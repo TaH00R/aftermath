@@ -1,0 +1,210 @@
+/*
+ * Accessibility modes. Each is one attribute on the root element, set by applyPrefs() in
+ * src/ui/kit/prefs.ts. They only change tokens, so they combine freely and every component follows.
+ *
+ * A mode outranks a design variation. Every block is declared three times over: on the root, on a
+ * design wrapper inside it ([data-design]), and on the wrapper's children, where a tuning layer may
+ * re-declare tokens. The declarations are !important because a design may be applied with any
+ * selector or as inline styles, and an accommodation the learner asked for must not depend on how
+ * a theme happened to be written. !important here only settles which declaration wins on those
+ * three; a component that sets a token on its own element (an inset focus ring) is not affected.
+ * A token set deeper than a child of the wrapper is not reached by the modes: do not set one there.
+ *
+ * No raw colours in this file: a mode picks from the reference tones in tokens.css.
+ */
+
+/* High contrast: black ground, white text and edges, every hairline visible. */
+:root[data-contrast="high"],
+:root[data-contrast="high"] [data-design],
+:root[data-contrast="high"] [data-design] > * {
+  --k-surface-well: var(--k-color-black) !important;
+  --k-surface-ground: var(--k-color-black) !important;
+  --k-surface-plate: var(--k-color-well) !important;
+  --k-surface-raised: var(--k-color-obsidian) !important;
+  --k-surface-hover: var(--k-color-ruins) !important;
+  --k-backdrop: var(--k-color-scrim-strong) !important;
+  --k-text: var(--k-color-white) !important;
+  --k-text-muted: var(--k-color-text-soft) !important;
+  --k-text-disabled: var(--k-color-text-muted) !important;
+  --k-link: var(--k-color-scientific-pale) !important;
+  --k-line: var(--k-color-edge) !important;
+  --k-edge: var(--k-color-white) !important;
+  --k-accent: var(--k-color-recovery-light) !important;
+  --k-accent-hover: var(--k-color-white) !important;
+  --k-accent-ink: var(--k-color-black) !important;
+  --k-fill: var(--k-color-text-muted) !important;
+  --k-fill-met: var(--k-color-recovery-light) !important;
+  --k-status-ok: var(--k-color-recovery-light) !important;
+  --k-status-warning: var(--k-color-warning-pale) !important;
+  --k-status-critical: var(--k-color-critical-pale) !important;
+  --k-status-inactive: var(--k-color-text-soft) !important;
+  --k-danger: var(--k-color-critical-pale) !important;
+  --k-danger-ink: var(--k-color-black) !important;
+  --k-danger-text: var(--k-color-critical-pale) !important;
+  --k-model: var(--k-color-scientific-pale) !important;
+  --k-model-text: var(--k-color-scientific-pale) !important;
+  --k-focus: var(--k-color-index) !important;
+  --k-focus-width: var(--k-border-heavy) !important;
+  --k-shadow-plate: none !important;
+  --k-shadow-well: none !important;
+}
+
+/* Enhanced focus: a wider ring with a dark band on both sides, shown for pointer focus too. */
+:root[data-focus="enhanced"],
+:root[data-focus="enhanced"] [data-design],
+:root[data-focus="enhanced"] [data-design] > * {
+  --k-focus-width: calc(2 * var(--k-border-strong)) !important;
+  --k-focus-offset: var(--k-border-heavy) !important;
+}
+:root[data-focus="enhanced"] :is(a, button, input, select, textarea, summary, [tabindex]):focus {
+  outline: var(--k-focus-width) solid var(--k-focus);
+  outline-offset: var(--k-focus-offset);
+  box-shadow: 0 0 0 calc(var(--k-focus-offset) + var(--k-focus-width) + var(--k-border-strong)) var(--k-surface-ground);
+}
+
+/* Text scale. Sizes are in rem, so one number moves all of them; space is in px and holds still. */
+:root[data-text-scale="1.25"] {
+  font-size: 125%;
+}
+:root[data-text-scale="1.5"] {
+  font-size: 150%;
+}
+:root[data-text-scale="2"] {
+  font-size: 200%;
+}
+
+/* Font. Readable puts the readable face everywhere, readings included. Mono does the same with the mono face. */
+:root[data-font="readable"],
+:root[data-font="readable"] [data-design],
+:root[data-font="readable"] [data-design] > * {
+  --k-font-heading: var(--k-font-readable) !important;
+  --k-font-body: var(--k-font-readable) !important;
+  --k-font-mono: var(--k-font-readable) !important;
+  --k-weight-heading: var(--k-weight-strong) !important;
+  --k-tracking-heading: 0em !important;
+}
+:root[data-font="mono"],
+:root[data-font="mono"] [data-design],
+:root[data-font="mono"] [data-design] > * {
+  --k-font-heading: var(--k-font-mono) !important;
+  --k-font-body: var(--k-font-mono) !important;
+  --k-tracking-heading: 0em !important;
+}
+
+/* Line spacing. Loose is the WCAG 1.4.12 set: line 2, paragraph 2em, letter 0.12em, word 0.16em. */
+:root[data-line-spacing="relaxed"],
+:root[data-line-spacing="relaxed"] [data-design],
+:root[data-line-spacing="relaxed"] [data-design] > * {
+  --k-leading-body: 1.75 !important;
+  --k-leading-tight: 1.45 !important;
+  --k-leading-heading: 1.3 !important;
+  --k-tracking-heading: 0em !important;
+  --k-letter-gap: 0.03em !important;
+  --k-word-gap: 0.06em !important;
+  --k-paragraph-gap: 1.25em !important;
+}
+:root[data-line-spacing="loose"],
+:root[data-line-spacing="loose"] [data-design],
+:root[data-line-spacing="loose"] [data-design] > * {
+  --k-leading-body: 2 !important;
+  --k-leading-tight: 1.6 !important;
+  --k-leading-heading: 1.4 !important;
+  --k-tracking-heading: 0.12em !important;
+  --k-letter-gap: 0.12em !important;
+  --k-word-gap: 0.16em !important;
+  --k-paragraph-gap: 2em !important;
+}
+
+/* Patient: larger targets, further apart. Nothing in the kit dismisses itself in any mode. */
+:root[data-patient="on"],
+:root[data-patient="on"] [data-design],
+:root[data-patient="on"] [data-design] > * {
+  --k-target: 56px !important;
+  --k-target-gap: 12px !important;
+}
+
+/* Reduced motion, by choice in the game or by the system setting. State still changes; nothing travels. */
+:root[data-motion="reduced"],
+:root[data-motion="reduced"] [data-design],
+:root[data-motion="reduced"] [data-design] > * {
+  --k-dur-press: 0ms !important;
+  --k-dur-state: 0ms !important;
+  --k-dur-enter: 0ms !important;
+}
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after,
+:root[data-motion="reduced"] ::backdrop {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :root [data-design],
+  :root [data-design] > * {
+    --k-dur-press: 0ms !important;
+    --k-dur-state: 0ms !important;
+    --k-dur-enter: 0ms !important;
+  }
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Forced colours (Windows contrast themes). The system replaces colours and drops shadows and
+ * gradients, so the role tokens become system colours. A component whose fill carries state
+ * adds `forced-color-adjust: none` and keeps working with these. The high-contrast selectors are
+ * repeated so that this block, which comes last, outranks that mode too.
+ */
+@media (forced-colors: active) {
+  :root,
+  :root [data-design],
+  :root [data-design] > *,
+  :root[data-contrast="high"],
+  :root[data-contrast="high"] [data-design],
+  :root[data-contrast="high"] [data-design] > * {
+    --k-surface-well: Canvas !important;
+    --k-surface-ground: Canvas !important;
+    --k-surface-plate: Canvas !important;
+    --k-surface-raised: ButtonFace !important;
+    --k-surface-hover: ButtonFace !important;
+    --k-backdrop: var(--k-color-scrim-strong) !important;
+    --k-text: CanvasText !important;
+    --k-text-muted: CanvasText !important;
+    --k-text-disabled: GrayText !important;
+    --k-link: LinkText !important;
+    --k-line: CanvasText !important;
+    --k-edge: CanvasText !important;
+    --k-accent: Highlight !important;
+    --k-accent-hover: Highlight !important;
+    --k-accent-ink: HighlightText !important;
+    --k-fill: Highlight !important;
+    --k-fill-met: Highlight !important;
+    --k-status-ok: CanvasText !important;
+    --k-status-warning: CanvasText !important;
+    --k-status-critical: CanvasText !important;
+    --k-status-inactive: CanvasText !important;
+    --k-danger: CanvasText !important;
+    --k-danger-ink: Canvas !important;
+    --k-danger-text: CanvasText !important;
+    --k-model: Highlight !important;
+    --k-model-text: CanvasText !important;
+    --k-focus: Highlight !important;
+    --k-shadow-plate: none !important;
+    --k-shadow-well: none !important;
+    --k-shadow-overlay: none !important;
+  }
+}

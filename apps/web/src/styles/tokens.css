@@ -1,0 +1,169 @@
+/*
+ * Tokens. Every one is prefixed --k- so it cannot collide with a variable another stylesheet sets.
+ *
+ * Two tiers:
+ *   1. Reference values (--k-color-*): the palette and the tones mixed from it. Raw values live in
+ *      this file and nowhere else. No component reads a reference value.
+ *   2. Role tokens (surface, text, line, edge, accent, fill, status, model, focus, type, space,
+ *      radius, border, shadow, motion): the only thing a component reads.
+ *
+ * Theming: a design variation overrides role tokens on its wrapper element ([data-design]). The
+ * accessibility modes in modes.css are written to win over any variation. Colours are plain hex so
+ * src/ui/kit/contrast.test.ts can compute every pairing.
+ */
+:root {
+  /* The eight colours fixed by DESIGN.md. */
+  --k-color-obsidian: #101719;
+  --k-color-ruins: #25322f;
+  --k-color-moss: #607c6b;
+  --k-color-recovery: #a8d5ba;
+  --k-color-warning: #d8a65d;
+  --k-color-critical: #cb6262;
+  --k-color-scientific: #739fbd;
+  --k-color-text: #e0ece7;
+
+  /* Supporting tones. Each is an sRGB mix of two colours above (or of one with black or white). */
+  --k-color-well: #0b1012; /* obsidian 70, black 30 */
+  --k-color-plate: #1b2524; /* obsidian 50, ruins 50 */
+  --k-color-hover: #32423c; /* ruins 78, moss 22 */
+  --k-color-line: #374841; /* ruins 70, moss 30 */
+  --k-color-edge: #80988a; /* moss 75, text 25 */
+  --k-color-text-muted: #b3c5bc; /* text 65, moss 35 */
+  --k-color-text-disabled: #798682; /* text 45, ruins 55 */
+  --k-color-recovery-light: #c2e2cf; /* recovery 70, white 30 */
+  --k-color-critical-light: #d29291; /* critical 65, text 35 */
+  --k-color-scientific-light: #94b6ca; /* scientific 70, text 30 */
+  --k-color-index: #e4c18e; /* warning 70, white 30 */
+
+  /* Tones used only by the high-contrast mode. */
+  --k-color-black: #000000;
+  --k-color-white: #ffffff;
+  --k-color-text-soft: #cddbd4; /* text 85, moss 15 */
+  --k-color-warning-pale: #e6c596; /* warning 65, white 35 */
+  --k-color-critical-pale: #e5b1b1; /* critical 50, white 50 */
+  --k-color-scientific-pale: #b9cfde; /* scientific 50, white 50 */
+
+  /* What dims the page behind a dialog. */
+  --k-color-scrim: rgb(5 9 10 / 0.78);
+  --k-color-scrim-strong: rgb(0 0 0 / 0.92);
+
+  /* Surfaces, darkest to lightest. A well is recessed and holds a reading; a raised plate takes a press. */
+  --k-surface-well: var(--k-color-well);
+  --k-surface-ground: var(--k-color-obsidian);
+  --k-surface-plate: var(--k-color-plate);
+  --k-surface-raised: var(--k-color-ruins);
+  --k-surface-hover: var(--k-color-hover);
+  --k-backdrop: var(--k-color-scrim);
+
+  /* Text. */
+  --k-text: var(--k-color-text);
+  --k-text-muted: var(--k-color-text-muted);
+  --k-text-disabled: var(--k-color-text-disabled);
+  --k-link: var(--k-color-scientific-light);
+
+  /* Lines. `line` only separates; `edge` is the boundary of something you can use, so it keeps 3:1. */
+  --k-line: var(--k-color-line);
+  --k-edge: var(--k-color-edge);
+
+  /* Recovery: the primary action, what is selected, a need that is met. */
+  --k-accent: var(--k-color-recovery);
+  --k-accent-hover: var(--k-color-recovery-light);
+  --k-accent-ink: var(--k-color-obsidian);
+
+  /* Quantities. Moss is an amount that is present; recovery is an amount that meets its target. */
+  --k-fill: var(--k-color-moss);
+  --k-fill-met: var(--k-color-recovery);
+
+  /* Status, always shown with a symbol and a word. */
+  --k-status-ok: var(--k-color-recovery);
+  --k-status-warning: var(--k-color-warning);
+  --k-status-critical: var(--k-color-critical-light);
+  --k-status-inactive: var(--k-color-text-muted);
+  --k-danger: var(--k-color-critical);
+  --k-danger-ink: var(--k-color-obsidian);
+  --k-danger-text: var(--k-color-critical-light);
+
+  /* Scientific blue is the model speaking: estimates and model notes. */
+  --k-model: var(--k-color-scientific);
+  --k-model-text: var(--k-color-scientific-light);
+
+  /* The index mark: where the keyboard is. */
+  --k-focus: var(--k-color-index);
+  --k-focus-width: 2px;
+  --k-focus-offset: 2px;
+
+  /* Type. Mono is for readings only: a number with its unit, a key, a fingerprint. */
+  --k-font-heading: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --k-font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --k-font-readable: "Atkinson Hyperlegible", system-ui, sans-serif; /* the "readable" font mode */
+  --k-size-sm: 0.875rem;
+  --k-size-md: 1rem;
+  --k-size-lg: 1.1875rem;
+  --k-size-xl: 1.4375rem;
+  --k-size-2xl: 1.75rem;
+  --k-size-3xl: 2.125rem;
+  --k-weight-regular: 400;
+  --k-weight-medium: 500;
+  --k-weight-strong: 600;
+  --k-weight-heading: 500;
+  --k-leading-body: 1.5;
+  --k-leading-tight: 1.25;
+  --k-leading-heading: 1.2;
+  --k-tracking-heading: -0.01em;
+  --k-letter-gap: 0em;
+  --k-word-gap: 0em;
+  --k-paragraph-gap: 0.75em;
+
+  /* Widths: the longest line of prose, then the most room a number, a line of text and a list may take. */
+  --k-measure: 68ch;
+  --k-width-narrow: 16rem;
+  --k-width-field: 32rem;
+  --k-width-wide: 40rem;
+
+  /* Space, in px so that it holds still when the text is scaled. */
+  --k-space-0: 2px;
+  --k-space-1: 4px;
+  --k-space-2: 8px;
+  --k-space-3: 12px;
+  --k-space-4: 16px;
+  --k-space-5: 24px;
+  --k-space-6: 32px;
+  --k-space-7: 48px;
+  --k-space-8: 64px;
+
+  /*
+   * The smallest side of anything you press, and the least gap between two of them. These are
+   * accessibility floors, not part of the space scale: a denser layout keeps full targets.
+   */
+  --k-target: 44px;
+  --k-target-gap: 8px;
+
+  /* Shape: machined corners. A control, and an overlay. */
+  --k-radius-1: 2px;
+  --k-radius-2: 4px;
+
+  /* Borders: a hairline, the strong line of a mark or a ring, the heavy bar of a selection. */
+  --k-border: 1px;
+  --k-border-strong: 2px;
+  --k-border-heavy: 3px;
+
+  /* The parts instruments are drawn from. */
+  --k-icon: 1.25em; /* an icon beside text */
+  --k-mark: 1.5rem; /* a check, radio or switch mark; a step marker is a little larger */
+  --k-track: 14px; /* the thickness of a bar or a slider track */
+  --k-tick: 8px; /* the length of a major tick on the graduated line */
+  --k-thumb: 20px; /* the width of a slider's index block */
+
+  /* Depth. Only an overlay floats; a plate has a lower edge and a well has an upper one. */
+  --k-shadow-plate: 0 1px 0 rgb(0 0 0 / 0.55);
+  --k-shadow-well: inset 0 1px 0 rgb(0 0 0 / 0.5);
+  --k-shadow-overlay: 0 18px 48px -8px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
+
+  /* Motion answers an action and then stops. `cycle` is one turn of the busy mark. */
+  --k-dur-press: 90ms;
+  --k-dur-state: 180ms;
+  --k-dur-enter: 240ms;
+  --k-dur-cycle: 900ms;
+  --k-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

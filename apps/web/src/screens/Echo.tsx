@@ -129,7 +129,7 @@ export function Echo() {
             </div>
             <Scroll label="Goals in each timeline">
             <table>
-              <caption>Goals in each timeline</caption>
+              <caption data-walk="compare">Goals in each timeline</caption>
               <thead>
                 <tr>
                   <th scope="col">Goal</th>

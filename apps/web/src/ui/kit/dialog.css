@@ -1,0 +1,65 @@
+/* Dialog: the one thing in the kit that floats, so the one thing with a cast shadow. No blur behind it. */
+.k-dialog {
+  inline-size: min(var(--k-width-wide), calc(100vw - 2 * var(--k-space-4)));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2 * var(--k-space-4));
+  margin: auto;
+  padding: 0;
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-overlay);
+  color: var(--k-text);
+  /* The dialog itself scrolls, so the keys scroll it wherever the focus is inside. */
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.k-dialog[open] {
+  animation: k-dialog-in var(--k-dur-enter) var(--k-ease-out);
+}
+.k-dialog::backdrop {
+  background: var(--k-backdrop);
+}
+@keyframes k-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--k-space-2));
+  }
+}
+/* The page behind a modal does not scroll. */
+:root:has(.k-dialog[open]) {
+  overflow: hidden;
+}
+
+.k-dialog__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--k-space-3);
+  padding: var(--k-space-3) var(--k-space-3) var(--k-space-3) var(--k-space-5);
+  border-block-end: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-plate);
+}
+.k-dialog__title {
+  min-inline-size: 0;
+  padding-block: var(--k-space-2);
+  font-size: var(--k-size-xl);
+  --k-focus-offset: var(--k-space-1);
+}
+.k-dialog__body {
+  padding: var(--k-space-5);
+}
+.k-dialog__actions {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--k-target-gap);
+  padding: var(--k-space-3) var(--k-space-5);
+  border-block-start: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-plate);
+}

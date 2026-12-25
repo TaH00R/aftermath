@@ -1,0 +1,203 @@
+/* A choice row. The native input covers the whole row, so the row is the target and the focus ring. */
+.k-choices {
+  min-inline-size: 0;
+  max-inline-size: var(--k-width-wide);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.k-choices > .k-field__label {
+  margin-block-end: var(--k-space-2);
+}
+.k-choices > .k-field__hint {
+  margin-block-end: var(--k-space-2);
+}
+.k-choices > .k-field__error {
+  margin-block-start: var(--k-space-2);
+}
+.k-choices__list {
+  display: grid;
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+}
+.k-choices:has(> .k-field__error) .k-choices__list {
+  border-color: var(--k-danger-text);
+}
+
+.k-choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-3);
+  min-block-size: var(--k-target);
+  max-inline-size: var(--k-width-wide);
+  margin: 0;
+  /* Centres one line of text in the target; more lines grow the row. */
+  padding-block: max(var(--k-space-2), calc((var(--k-target) - 1em * var(--k-leading-body)) / 2));
+  border: 0;
+  border-radius: var(--k-radius-1);
+  color: var(--k-text);
+  font-size: var(--k-size-md);
+  line-height: var(--k-leading-body);
+  cursor: pointer;
+}
+.k-choice .k-choice__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: inherit;
+  appearance: none;
+}
+.k-choice__mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--k-mark);
+  block-size: var(--k-mark);
+  margin-block-start: calc((1em * var(--k-leading-body) - var(--k-mark)) / 2);
+  border: var(--k-border-strong) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  color: transparent;
+  pointer-events: none;
+  transition:
+    background-color var(--k-dur-state) linear,
+    border-color var(--k-dur-state) linear;
+}
+.k-choice__text {
+  position: relative;
+  display: grid;
+  gap: var(--k-space-0);
+  min-inline-size: 0;
+  font-weight: var(--k-weight-medium);
+  pointer-events: none;
+}
+.k-choice__description {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-regular);
+}
+
+/* Chosen: the mark fills with the accent and shows its own shape. */
+.k-choice__input:checked + .k-choice__mark {
+  border-color: var(--k-accent);
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+}
+/* A radio stays round in every design: the shape is what tells it from a check. */
+.k-choice[data-kind="radio"] .k-choice__mark {
+  border-radius: 50%;
+}
+.k-choice[data-kind="radio"] .k-choice__mark::after {
+  content: "";
+  inline-size: calc(var(--k-mark) / 2.4);
+  block-size: calc(var(--k-mark) / 2.4);
+  border-radius: 50%;
+  background: currentColor;
+}
+.k-choice[data-kind="check"] .k-icon {
+  inline-size: calc(var(--k-mark) * 0.75);
+  block-size: calc(var(--k-mark) * 0.75);
+  stroke-width: 2.5;
+}
+
+/* Switch: a slide in a track. Left and dim is off; right and filled is on; the word says which. */
+.k-choice[data-kind="switch"] .k-choice__mark {
+  --slide: calc(var(--k-mark) * 2 / 3);
+  --track: calc(var(--k-mark) * 11 / 6);
+  --travel: calc((var(--track) - var(--slide)) / 2 - var(--k-border-strong) - var(--k-space-0));
+  inline-size: var(--track);
+}
+.k-choice[data-kind="switch"] .k-choice__mark i {
+  inline-size: var(--slide);
+  block-size: var(--slide);
+  border-radius: calc(var(--k-radius-1) / 2);
+  background: var(--k-edge);
+  transform: translateX(calc(-1 * var(--travel)));
+  transition: transform var(--k-dur-state) var(--k-ease-out);
+}
+.k-choice[data-kind="switch"] .k-choice__input:checked + .k-choice__mark i {
+  background: var(--k-accent-ink);
+  transform: translateX(var(--travel));
+}
+.k-choice__state {
+  position: relative;
+  min-inline-size: 2.25em;
+  margin-inline-start: auto;
+  color: var(--k-text-muted);
+  text-align: end;
+  pointer-events: none;
+}
+.k-choice__input:checked ~ .k-choice__state {
+  color: var(--k-text);
+  font-weight: var(--k-weight-strong);
+}
+
+/* In a list the rows share one frame, and the chosen row is framed in the accent. */
+.k-choices__list > .k-choice {
+  padding-inline: var(--k-space-3);
+  border-radius: 0;
+  --k-focus-offset: calc(-1 * var(--k-focus-width));
+}
+.k-choices__list > .k-choice + .k-choice {
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.k-choices__list > .k-choice:has(:checked) {
+  background: var(--k-surface-raised);
+  box-shadow: inset 0 0 0 var(--k-border-strong) var(--k-accent);
+}
+
+/* Not in service. */
+.k-choice:has(:disabled) {
+  color: var(--k-text-disabled);
+  cursor: not-allowed;
+}
+.k-choice:has(:disabled) :is(.k-choice__description, .k-choice__state) {
+  color: var(--k-text-disabled);
+}
+.k-choice__input:disabled + .k-choice__mark {
+  border-style: dashed;
+  border-color: var(--k-edge);
+  background: transparent;
+}
+.k-choice__input:disabled:checked + .k-choice__mark {
+  color: var(--k-text-disabled);
+}
+.k-choice[data-kind="switch"] .k-choice__input:disabled + .k-choice__mark i {
+  background: var(--k-text-disabled);
+}
+.k-choices__list > .k-choice:has(:disabled:checked) {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--k-border) var(--k-edge);
+}
+
+@media (hover: hover) {
+  .k-choice:hover:not(:has(:disabled)) .k-choice__mark {
+    border-color: var(--k-text);
+  }
+  .k-choice:hover:not(:has(:disabled)) .k-choice__input:checked + .k-choice__mark {
+    border-color: var(--k-accent-hover);
+    background: var(--k-accent-hover);
+  }
+  .k-choices__list > .k-choice:hover:not(:has(:disabled)) {
+    background: var(--k-surface-raised);
+  }
+}
+
+@media (forced-colors: active) {
+  .k-choice__mark {
+    forced-color-adjust: none;
+  }
+  .k-choices__list > .k-choice:has(:checked) {
+    outline: var(--k-border-strong) solid var(--k-accent);
+    outline-offset: calc(-1 * var(--k-border-strong));
+  }
+}

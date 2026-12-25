@@ -1,0 +1,197 @@
+/* Steps: stations along a line. The line is solid as far as the learner has come and dashed beyond. */
+.k-steps-wrap {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+.k-steps {
+  /* A station is a little larger than a choice mark. */
+  --station: calc(var(--k-mark) * 7 / 6);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-text);
+}
+.k-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--k-space-2);
+  min-inline-size: 0;
+  max-inline-size: none;
+  padding: 0 var(--k-space-3) 0 0;
+}
+.k-step::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc((var(--station) - var(--k-border)) / 2);
+  inset-inline: var(--station) 0;
+  border-block-start: var(--k-border) solid var(--k-edge);
+}
+.k-step:last-child::before {
+  content: none;
+}
+.k-step:not([data-state="done"])::before {
+  border-block-start-style: dashed;
+}
+.k-step__mark {
+  display: grid;
+  place-items: center;
+  inline-size: var(--station);
+  block-size: var(--station);
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  color: var(--k-text);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+  line-height: 1;
+}
+.k-step__mark .k-icon {
+  inline-size: calc(var(--station) * 4 / 7);
+  block-size: calc(var(--station) * 4 / 7);
+  stroke-width: 2.25;
+}
+.k-step__label {
+  font-weight: var(--k-weight-medium);
+  line-height: var(--k-leading-tight);
+}
+.k-step[data-state="done"] .k-step__mark {
+  color: var(--k-status-ok);
+}
+.k-step[data-state="current"] .k-step__mark {
+  border-color: var(--k-accent);
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+  font-weight: var(--k-weight-strong);
+}
+.k-step[data-state="current"] .k-step__label {
+  font-weight: var(--k-weight-strong);
+}
+.k-step[data-state="todo"] .k-step__mark {
+  border-style: dashed;
+  color: var(--k-text-muted);
+}
+.k-step[data-state="todo"] .k-step__label {
+  color: var(--k-text-muted);
+}
+@container (max-width: 34em) {
+  .k-steps {
+    grid-auto-flow: row;
+  }
+  .k-step {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--k-space-3);
+    padding: 0 0 var(--k-space-4);
+  }
+  .k-step:last-child {
+    padding-block-end: 0;
+  }
+  .k-step::before {
+    inset-block: var(--station) 0;
+    inset-inline: calc((var(--station) - var(--k-border)) / 2) auto;
+    border-block-start: 0;
+    border-inline-start: var(--k-border) solid var(--k-edge);
+  }
+  .k-step:not([data-state="done"])::before {
+    border-inline-start-style: dashed;
+  }
+}
+@media (forced-colors: active) {
+  .k-step[data-state="current"] .k-step__mark {
+    forced-color-adjust: none;
+  }
+}
+
+/* Timeline: one line with a tick for each entry. At the fork it splits into two, each ending in a block. */
+.k-timeline {
+  container-type: inline-size;
+  min-inline-size: 0;
+  color: var(--k-text);
+}
+.k-timeline__run {
+  min-inline-size: 0;
+  padding: 0 var(--k-space-4) 0 var(--k-space-5);
+  border-inline-start: var(--k-border) solid var(--k-edge);
+}
+.k-timeline__entries {
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-timeline__entry,
+.k-timeline__outcome,
+.k-timeline__fork {
+  position: relative;
+  max-inline-size: var(--k-measure);
+  margin: 0;
+  padding: 0 0 var(--k-space-4);
+}
+.k-timeline__entry::before,
+.k-timeline__outcome::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(0.5em * var(--k-leading-body));
+  inset-inline-start: calc(-1 * var(--k-space-5));
+  inline-size: var(--k-space-3);
+  border-block-start: var(--k-border) solid var(--k-edge);
+}
+.k-timeline__detail {
+  display: block;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-regular);
+}
+.k-timeline__fork {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.k-timeline__branches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.k-timeline__branches > .k-timeline__run {
+  padding-block-start: var(--k-space-4);
+}
+/* The first run carries on straight down; its upper edge reaches across to where the second begins. */
+.k-timeline__branches > .k-timeline__run:first-child {
+  border-block-start: var(--k-border) solid var(--k-edge);
+}
+.k-timeline__name {
+  margin-block-end: var(--k-space-3);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-strong);
+  letter-spacing: var(--k-letter-gap);
+}
+.k-timeline__outcome {
+  padding-block-end: 0;
+  font-weight: var(--k-weight-medium);
+}
+/* The end of a run: a block on the line where the entries had ticks. */
+.k-timeline__outcome::before {
+  inset-block-start: calc(0.5em * var(--k-leading-body) - var(--k-tick) / 2);
+  inset-inline-start: calc(-1 * var(--k-space-5) - (var(--k-tick) + var(--k-border)) / 2);
+  inline-size: var(--k-tick);
+  block-size: var(--k-tick);
+  border: 0;
+  background: var(--k-edge);
+}
+@container (max-width: 30em) {
+  .k-timeline__branches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-timeline__branches > .k-timeline__run:first-child {
+    border-block-start: 0;
+  }
+  /* Stacked, the second run gets its own line, so it does not read as a continuation of the first. */
+  .k-timeline__branches > .k-timeline__run + .k-timeline__run {
+    margin-block-start: var(--k-space-5);
+  }
+}

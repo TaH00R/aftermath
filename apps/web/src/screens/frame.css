@@ -1,0 +1,100 @@
+/*
+ * The frame every screen sits in, and the few layout pieces screens share. Role tokens only, so a
+ * design can restyle all of it; the class names here are the hooks a design may also re-lay.
+ *
+ *   .frame[data-phase][data-recovery][data-restored]   --recovery: 0 to 1, how much of the city is back
+ *     .frame__bar      .frame__brand  .frame__loop  .frame__nav
+ *     .frame__notice
+ *     .frame__main
+ *       .screen        .screen__head  .screen__title  .screen__lede
+ */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-block-size: inherit;
+}
+.frame__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-5);
+  padding: var(--k-space-2) var(--k-space-5);
+  border-block-end: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-plate);
+}
+.frame__brand {
+  display: flex;
+  flex: none;
+  gap: var(--k-space-2);
+  align-items: center;
+  margin: 0;
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-lg);
+  font-weight: var(--k-weight-strong);
+  letter-spacing: var(--k-tracking-heading);
+}
+.frame__mark {
+  flex: none;
+  inline-size: 1.35em;
+  block-size: 1.35em;
+  color: var(--k-accent);
+}
+.frame__loop {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+.frame__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+  margin-inline-start: auto;
+}
+.frame__notice {
+  margin: var(--k-space-4) var(--k-space-5) 0;
+}
+.frame__main {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: var(--k-space-6) var(--k-space-5) var(--k-space-8);
+}
+.frame__main:focus {
+  outline: none;
+}
+/* A heading that code moved focus to is a landing spot. The mark hugs its words, not the width of the page. */
+.frame__main :is(h1, h2)[tabindex="-1"] {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+@media (max-width: 40rem) {
+  .frame__bar {
+    padding-inline: var(--k-space-4);
+  }
+  .frame__main {
+    padding: var(--k-space-5) var(--k-space-4) var(--k-space-7);
+  }
+}
+
+/* A rebuilt screen. Everything inside it is kit components and the screen's own classes. */
+.screen {
+  display: grid;
+  gap: var(--k-space-6);
+  min-inline-size: 0;
+}
+.screen__head {
+  display: grid;
+  gap: var(--k-space-3);
+}
+.screen__title {
+  font-size: var(--k-size-3xl);
+}
+.screen__lede {
+  max-inline-size: var(--k-measure);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-lg);
+}

@@ -46,7 +46,7 @@ function Lab({ i }: { i: InterventionContent & { lab: NonNullable<InterventionCo
       <p className="callout" ref={bench} tabIndex={-1}>
         You predicted: <strong>{predicted?.label ?? done.choice}</strong>. {done.choice === lab.prediction.correct ? "Try it and check." : "Try it and see what happens."}
       </p>
-      <section aria-labelledby="bench-h">
+      <section aria-labelledby="bench-h" data-walk="bench">
         <h2 id="bench-h">The experiment</h2>
         {Bench ? <Bench params={lab.params} /> : <p>This experiment has no bench in this version. Its idea is below.</p>}
       </section>

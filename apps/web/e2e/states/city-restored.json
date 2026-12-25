@@ -1,0 +1,347 @@
+{
+ "version": 1,
+ "id": "ee5300d5-7854-4eb1-939f-4df775ad842d",
+ "phase": "world",
+ "prefs": {
+  "renderer": "structured",
+  "highContrast": false,
+  "reducedMotion": false,
+  "enhancedFocus": false,
+  "patient": false,
+  "textScale": 1,
+  "lineSpacing": "normal",
+  "font": "default",
+  "captions": true,
+  "readAloud": false
+ },
+ "consent": false,
+ "district": "fields",
+ "attempts": [
+  {
+   "id": "harvest#1",
+   "scenarioId": "harvest",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "A",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 334
+      },
+      {
+       "type": "compost",
+       "fieldId": "C",
+       "units": 5
+      },
+      {
+       "type": "predict",
+       "metric": "totalYield",
+       "value": 1900
+      },
+      {
+       "type": "run"
+      }
+     ]
+    },
+    {
+     "id": "echo-1",
+     "parentId": "main",
+     "forkIndex": 7,
+     "label": "What-if 1, from: Predicted total harvest: 1900 kg",
+     "actions": [
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "A",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 334
+      },
+      {
+       "type": "compost",
+       "fieldId": "C",
+       "units": 5
+      },
+      {
+       "type": "predict",
+       "metric": "totalYield",
+       "value": 1900
+      },
+      {
+       "type": "clear"
+      },
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 200
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 300
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 15
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 500
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "8a24c0092baee20d",
+   "hinted": false,
+   "recorded": true
+  },
+  {
+   "id": "harvest-retry#1",
+   "scenarioId": "harvest-retry",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 160
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 240
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 10
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 400
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "6be8dad289150453",
+   "hinted": false,
+   "recorded": true
+  }
+ ],
+ "activeAttemptId": "harvest-retry#1",
+ "interventionId": null,
+ "skipped": [],
+ "labs": {
+  "lab.ratio-blocks": {
+   "choice": "proportional",
+   "done": true
+  }
+ },
+ "hints": [],
+ "answers": {
+  "a.harvest.transfer-power": {
+   "assessmentId": "a.harvest.transfer-power",
+   "answer": [
+    10,
+    20,
+    50
+   ],
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  },
+  "a.harvest.transfer-bakery": {
+   "assessmentId": "a.harvest.transfer-bakery",
+   "answer": 120,
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  }
+ },
+ "observations": [
+  {
+   "refId": "harvest",
+   "scenarioId": "harvest",
+   "assisted": false,
+   "independent": false,
+   "id": "harvest#1/signal/harvest.allocation",
+   "source": "gameplay-signal",
+   "signalId": "harvest.allocation",
+   "outcome": "equal",
+   "conceptIds": [
+    "c.proportional-allocation",
+    "c.equity-equality"
+   ],
+   "correct": false,
+   "seq": 0
+  },
+  {
+   "refId": "harvest",
+   "scenarioId": "harvest",
+   "assisted": false,
+   "independent": false,
+   "id": "harvest#1/signal/harvest.compost",
+   "source": "gameplay-signal",
+   "signalId": "harvest.compost",
+   "outcome": "spread",
+   "conceptIds": [
+    "c.limiting-factor"
+   ],
+   "correct": false,
+   "seq": 1
+  },
+  {
+   "refId": "harvest",
+   "scenarioId": "harvest",
+   "assisted": false,
+   "independent": false,
+   "id": "harvest#1/prediction/totalYield",
+   "source": "prediction",
+   "conceptIds": [
+    "c.proportional-allocation",
+    "c.limiting-factor"
+   ],
+   "correct": false,
+   "signalId": "harvest.prediction",
+   "outcome": "over",
+   "seq": 2
+  },
+  {
+   "id": "lab/lab.ratio-blocks",
+   "source": "lab",
+   "refId": "lab.ratio-blocks",
+   "conceptIds": [
+    "c.ratio",
+    "c.proportional-allocation",
+    "c.equity-equality"
+   ],
+   "correct": true,
+   "assisted": false,
+   "independent": false,
+   "seq": 3,
+   "scenarioId": "harvest",
+   "signalId": "lab.ratio",
+   "outcome": "proportional"
+  },
+  {
+   "refId": "harvest-retry",
+   "scenarioId": "harvest-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "harvest-retry#1/signal/harvest.allocation",
+   "source": "gameplay-signal",
+   "signalId": "harvest.allocation",
+   "outcome": "proportional",
+   "conceptIds": [
+    "c.proportional-allocation",
+    "c.equity-equality"
+   ],
+   "correct": true,
+   "seq": 4
+  },
+  {
+   "refId": "harvest-retry",
+   "scenarioId": "harvest-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "harvest-retry#1/signal/harvest.compost",
+   "source": "gameplay-signal",
+   "signalId": "harvest.compost",
+   "outcome": "limiting-field",
+   "conceptIds": [
+    "c.limiting-factor"
+   ],
+   "correct": true,
+   "seq": 5
+  },
+  {
+   "id": "answer/a.harvest.transfer-power",
+   "source": "assessment",
+   "refId": "a.harvest.transfer-power",
+   "conceptIds": [
+    "c.ratio",
+    "c.proportional-allocation"
+   ],
+   "correct": true,
+   "answer": [
+    10,
+    20,
+    50
+   ],
+   "assisted": false,
+   "independent": true,
+   "seq": 6
+  },
+  {
+   "id": "answer/a.harvest.transfer-bakery",
+   "source": "assessment",
+   "refId": "a.harvest.transfer-bakery",
+   "conceptIds": [
+    "c.limiting-factor"
+   ],
+   "correct": true,
+   "answer": 120,
+   "assisted": false,
+   "independent": true,
+   "seq": 7
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+/* Read by assistive technology, not drawn. The one-pixel box is the technique, not a design value. */
+.k-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Every kit heading sets its own type, so its look never depends on its level or on page styles. */
+.k-heading {
+  margin: 0;
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-weight: var(--k-weight-heading);
+  line-height: var(--k-leading-heading);
+  letter-spacing: var(--k-tracking-heading);
+  text-wrap: balance;
+}
+
+/* Panel: a flat plate with a ruled head. No shadow: it does not float. */
+.k-panel {
+  min-inline-size: 0;
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+  color: var(--k-text);
+}
+.k-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-space-2) var(--k-space-4);
+  padding: var(--k-space-3) var(--k-space-4);
+  border-block-end: var(--k-border) solid var(--k-line);
+}
+.k-panel__title {
+  font-size: var(--k-size-lg);
+}
+.k-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-target-gap);
+}
+.k-panel__body {
+  padding: var(--k-space-4);
+}
+
+.k-section {
+  min-inline-size: 0;
+}
+.k-section + .k-section {
+  margin-block-start: var(--k-space-5);
+  padding-block-start: var(--k-space-5);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.k-section__title {
+  margin-block-end: var(--k-space-3);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-strong);
+  letter-spacing: var(--k-letter-gap);
+}
+
+.k-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-5);
+  padding: var(--k-space-2) var(--k-space-5);
+  border-block-end: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-plate);
+  color: var(--k-text);
+}
+.k-topbar__title {
+  flex: 1 1 auto;
+  margin: 0;
+  padding-block: var(--k-space-2);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  font-weight: var(--k-weight-heading);
+  line-height: var(--k-leading-heading);
+  letter-spacing: var(--k-tracking-heading);
+}
+.k-topbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-target-gap);
+}
+
+/* Off the page until it has focus, then a plate at the top corner. */
+.k-skip {
+  position: fixed;
+  inset-block-start: var(--k-space-2);
+  inset-inline-start: var(--k-space-2);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--k-target);
+  padding: var(--k-space-2) var(--k-space-4);
+  border-radius: var(--k-radius-1);
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+  font-weight: var(--k-weight-strong);
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--k-space-4)));
+}
+.k-skip:focus {
+  transform: none;
+}
+
+/* Disclosure: a ruled row that opens. The chevron turns; the row is the whole target. */
+.k-disclosure {
+  margin: 0;
+  max-inline-size: none;
+  border-block: var(--k-border) solid var(--k-line);
+}
+.k-disclosure + .k-disclosure {
+  border-block-start: 0;
+}
+.k-disclosure > .k-disclosure__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  min-block-size: var(--k-target);
+  padding: var(--k-space-2) var(--k-space-1);
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+  --k-focus-offset: calc(-1 * var(--k-focus-width));
+}
+.k-disclosure > .k-disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+.k-disclosure > .k-disclosure__summary::before {
+  content: none;
+}
+.k-disclosure__summary .k-icon {
+  color: var(--k-edge);
+  transition: transform var(--k-dur-state) var(--k-ease-out);
+}
+.k-disclosure[open] > .k-disclosure__summary .k-icon {
+  transform: rotate(90deg);
+}
+.k-disclosure__body {
+  padding: var(--k-space-1) var(--k-space-1) var(--k-space-4) calc(var(--k-icon) + var(--k-space-2) + var(--k-space-1));
+}
+@media (hover: hover) {
+  .k-disclosure > .k-disclosure__summary:hover {
+    background: var(--k-surface-raised);
+  }
+  .k-disclosure > .k-disclosure__summary:hover .k-icon {
+    color: var(--k-text);
+  }
+}

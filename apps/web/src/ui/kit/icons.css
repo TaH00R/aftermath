@@ -1,0 +1,41 @@
+.k-icon {
+  flex: none;
+  inline-size: var(--k-icon);
+  block-size: var(--k-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.k-symbol {
+  flex: none;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  fill: currentColor;
+}
+
+/* Tick marks. Narrower by a hairline so the first and last tick sit on the bar's own edges. */
+.k-scale {
+  display: block;
+  inline-size: calc(100% - var(--k-border));
+  block-size: var(--k-tick);
+  margin-inline-start: calc(var(--k-border) / 2);
+  overflow: visible;
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: var(--k-border);
+  shape-rendering: crispEdges;
+}
+.k-scale-ends {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--k-space-2);
+  min-block-size: calc(1em * var(--k-leading-tight));
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--k-leading-tight);
+}

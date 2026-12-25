@@ -1,0 +1,180 @@
+/* Meter, TargetMeter, ProbabilityBar: the numbers in words, then the same numbers on the graduated line. */
+.k-meter {
+  display: grid;
+  gap: var(--k-space-1);
+  min-inline-size: 0;
+  color: var(--k-text);
+}
+.k-meter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--k-space-4);
+  max-inline-size: none;
+  margin: 0;
+}
+.k-meter__label {
+  font-weight: var(--k-weight-medium);
+}
+/* A reading: mono, the measured figure in full strength and its scale quieter. */
+.k-meter__reading {
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.k-meter__reading b {
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+}
+.k-meter__band {
+  display: inline-block;
+  min-inline-size: 8em;
+  margin-inline-start: var(--k-space-3);
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  text-align: end;
+}
+.k-meter__state {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--k-space-1);
+  max-inline-size: none;
+  margin: 0;
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--k-weight-medium);
+}
+.k-meter__state[data-state="met"] {
+  color: var(--k-status-ok);
+  font-family: var(--k-font-body);
+}
+.k-meter__note {
+  max-inline-size: var(--k-measure);
+  margin: 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+
+.k-meter__graphic {
+  position: relative;
+  margin-block-start: var(--k-space-1);
+}
+/* The track is a well. Its edge is the scale's extent, so it keeps 3:1. */
+.k-meter__track {
+  position: relative;
+  block-size: var(--k-track);
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  overflow: hidden;
+}
+.k-meter__fill {
+  block-size: 100%;
+  background: var(--k-fill);
+  transition: inline-size var(--k-dur-state) var(--k-ease-out);
+}
+.k-meter__fill[data-met] {
+  background: var(--k-fill-met);
+}
+.k-meter[data-kind="probability"] .k-meter__fill {
+  background: var(--k-model);
+}
+/* Over the target: hatched, because more than the need is not more of the good. */
+.k-meter__surplus {
+  position: absolute;
+  inset-block: 0;
+  border-inline-end: var(--k-border) solid var(--k-fill-met);
+  background: repeating-linear-gradient(135deg, var(--k-fill-met) 0 var(--k-border-strong), transparent var(--k-border-strong) calc(3 * var(--k-border-strong)));
+}
+/* The target: a pointer above the track and a line through it and the ticks, edged in the ground colour so it shows on any fill. */
+.k-meter__target {
+  --cap: calc(var(--k-space-1) + var(--k-border));
+  position: absolute;
+  inset-block-start: calc(-1 * var(--cap));
+  inline-size: var(--k-border-strong);
+  block-size: calc(var(--cap) + var(--k-track) + var(--k-tick));
+  margin-inline-start: calc(var(--k-border-strong) / -2);
+  background: var(--k-text);
+  box-shadow: 0 0 0 var(--k-border) var(--k-surface-ground);
+}
+.k-meter__target::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-1 * var(--k-border));
+  inset-inline-start: calc(var(--k-border-strong) / 2 - var(--cap));
+  border: var(--cap) solid transparent;
+  border-block-start-color: var(--k-text);
+  border-block-end-width: 0;
+}
+.k-meter:has(.k-meter__target) .k-meter__graphic {
+  margin-block-start: var(--k-space-2);
+}
+.k-meter__target-label {
+  position: absolute;
+  inset-inline-start: var(--at);
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+  transform: translateX(-50%);
+}
+.k-meter__target-label[data-edge="start"] {
+  transform: none;
+}
+.k-meter__target-label[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+/* Readout: a label above a window. The window is a well, so it reads as measured, not as a control. */
+.k-readout {
+  display: inline-grid;
+  justify-items: start;
+  gap: var(--k-space-1);
+  min-inline-size: 0;
+  color: var(--k-text);
+}
+.k-readout__label {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+}
+.k-readout__window {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.4em;
+  max-inline-size: 100%;
+  padding: var(--k-space-1) var(--k-space-3);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.k-readout__figure {
+  min-inline-size: 0;
+  font-size: var(--k-size-xl);
+  font-weight: var(--k-weight-medium);
+  line-height: var(--k-leading-tight);
+  overflow-wrap: anywhere;
+}
+.k-readout[data-size="lg"] .k-readout__figure {
+  font-size: var(--k-size-3xl);
+  line-height: var(--k-leading-heading);
+}
+.k-readout__unit {
+  color: var(--k-text-muted);
+}
+
+@media (forced-colors: active) {
+  .k-meter__fill,
+  .k-meter__target,
+  .k-meter__target::before {
+    forced-color-adjust: none;
+  }
+  /* The hatching is a gradient, which forced colours drop: two bars stand in for it. */
+  .k-meter__surplus {
+    border-block: var(--k-space-1) solid var(--k-text);
+  }
+}

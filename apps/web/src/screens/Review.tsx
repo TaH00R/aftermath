@@ -93,7 +93,7 @@ export function Review() {
           <p>Your plan fits the model's rules, so I have nothing to add before you go on.</p>
         ) : suggested ? (
           <div className="callout">
-            <h3>{interventionById(suggested.interventionId)?.title}</h3>
+            <h3 data-walk="suggested">{interventionById(suggested.interventionId)?.title}</h3>
             <p>{interventionById(suggested.interventionId)?.summary}</p>
             <p className="note">Why this one: {whySuggested(suggested)}</p>
             <div className="actions">

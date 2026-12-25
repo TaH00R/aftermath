@@ -1,0 +1,125 @@
+/*
+ * Element defaults for the whole app: type, links, selection, the focus mark.
+ * Kept to element selectors so any class wins over them. Kit components never rely on these
+ * rules: each sets its own margin, font and size, so it looks the same on any page.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  accent-color: var(--k-accent);
+  scrollbar-color: var(--k-edge) var(--k-surface-well);
+}
+
+body {
+  min-block-size: 100dvh;
+  margin: 0;
+  background: var(--k-surface-ground);
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  line-height: var(--k-leading-body);
+  letter-spacing: var(--k-letter-gap);
+  word-spacing: var(--k-word-gap);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--k-font-heading);
+  font-weight: var(--k-weight-heading);
+  line-height: var(--k-leading-heading);
+  letter-spacing: var(--k-tracking-heading);
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--k-size-3xl);
+}
+h2 {
+  font-size: var(--k-size-2xl);
+}
+h3 {
+  font-size: var(--k-size-xl);
+}
+h4 {
+  font-size: var(--k-size-lg);
+}
+h5,
+h6 {
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-strong);
+}
+
+p {
+  margin: 0;
+  max-inline-size: var(--k-measure);
+  text-wrap: pretty;
+}
+p + p {
+  margin-block-start: var(--k-paragraph-gap);
+}
+strong,
+b {
+  font-weight: var(--k-weight-strong);
+}
+code,
+kbd,
+samp {
+  font-family: var(--k-font-mono);
+  font-size: 0.9375em;
+}
+a {
+  color: var(--k-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 0.14em;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  color: inherit;
+}
+input,
+textarea {
+  caret-color: var(--k-focus);
+}
+::selection {
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+}
+[hidden] {
+  display: none !important;
+}
+
+/*
+ * One focus mark for everything: an amber ring with a dark gap, so it reads on any surface.
+ * The selector is deliberately strong: no component style and no page style should remove it.
+ * A component that needs the ring inside its box (a row in a list) sets --k-focus-offset negative.
+ */
+:root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--k-focus-width) solid var(--k-focus);
+  outline-offset: var(--k-focus-offset);
+  box-shadow: 0 0 0 var(--k-focus-offset) var(--k-surface-ground);
+}

@@ -1,0 +1,4 @@
+/* The app's foundation: tokens, element defaults, accessibility modes. Loaded once through index.ts. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./modes.css";

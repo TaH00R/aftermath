@@ -1,0 +1,393 @@
+/*
+ * The stage the game is drawn on, the tuning layer, the A/B seam and the design lab's bar.
+ * The bar and the seam sit outside every design, so they read the kit's own tokens and look the
+ * same whichever design is showing.
+ */
+
+/* ---- The page behind the app ---- */
+:root {
+  scroll-padding-block-end: calc(var(--lab-h, 0px) + var(--k-space-4));
+}
+:root[data-scheme="light"] {
+  color-scheme: light;
+  scrollbar-color: auto;
+}
+body {
+  background: var(--page-ground, var(--k-surface-ground));
+}
+
+.stage {
+  position: relative;
+  padding-block-end: var(--lab-h, 0px);
+}
+
+/*
+ * ---- The design scope and the tuning layer ----
+ * A design re-declares tokens on .app. The same element repeats the ones the lab can tune under a
+ * second name, and .app__body, one level down, scales them. Two levels, because a custom property
+ * cannot be written in terms of its own inherited value.
+ */
+.app {
+  position: relative;
+  --base-space-0: var(--k-space-0);
+  --base-space-1: var(--k-space-1);
+  --base-space-2: var(--k-space-2);
+  --base-space-3: var(--k-space-3);
+  --base-space-4: var(--k-space-4);
+  --base-space-5: var(--k-space-5);
+  --base-space-6: var(--k-space-6);
+  --base-space-7: var(--k-space-7);
+  --base-space-8: var(--k-space-8);
+  --base-radius-1: var(--k-radius-1);
+  --base-radius-2: var(--k-radius-2);
+  --base-accent: var(--k-accent);
+  --base-accent-hover: var(--k-accent-hover);
+}
+.app__body {
+  --k-space-0: calc(var(--base-space-0) * var(--tune-density, 1));
+  --k-space-1: calc(var(--base-space-1) * var(--tune-density, 1));
+  --k-space-2: calc(var(--base-space-2) * var(--tune-density, 1));
+  --k-space-3: calc(var(--base-space-3) * var(--tune-density, 1));
+  --k-space-4: calc(var(--base-space-4) * var(--tune-density, 1));
+  --k-space-5: calc(var(--base-space-5) * var(--tune-density, 1));
+  --k-space-6: calc(var(--base-space-6) * var(--tune-density, 1));
+  --k-space-7: calc(var(--base-space-7) * var(--tune-density, 1));
+  --k-space-8: calc(var(--base-space-8) * var(--tune-density, 1));
+  /* Corners scale and, past 100%, also grow by a fixed step, so the slider does something on a square design too. */
+  --k-radius-1: max(0px, calc(var(--base-radius-1) * var(--tune-round, 1) + (var(--tune-round, 1) - 1) * 3px));
+  --k-radius-2: max(0px, calc(var(--base-radius-2) * var(--tune-round, 1) + (var(--tune-round, 1) - 1) * 3px));
+
+  /* What base.css sets on body, said again here so that it follows the design's tokens. */
+  min-block-size: calc(100dvh - var(--lab-h, 0px));
+  background: var(--k-surface-ground);
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  line-height: var(--k-leading-body);
+  letter-spacing: var(--k-letter-gap);
+  word-spacing: var(--k-word-gap);
+  accent-color: var(--k-accent);
+  scrollbar-color: var(--k-edge) var(--k-surface-well);
+}
+/* The accent's hue turns; its lightness and strength stay, so text on it keeps its contrast. Never in a contrast mode. */
+@supports (color: oklch(from red l c h)) {
+  @media (forced-colors: none) {
+    :root:not([data-contrast="high"]) .app__body[data-hue] {
+      --k-accent: oklch(from var(--base-accent) l c calc(h + var(--tune-hue, 0)));
+      --k-accent-hover: oklch(from var(--base-accent-hover) l c calc(h + var(--tune-hue, 0)));
+    }
+  }
+}
+
+/* ---- The copy in the second design ---- */
+.app--mirror {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 10;
+  display: flex;
+  min-block-size: 100%;
+  clip-path: inset(0 0 0 var(--split));
+}
+.app--mirror > .app__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.app--mirror [data-lab-focus] {
+  outline: var(--k-focus-width) solid var(--k-focus);
+  outline-offset: var(--k-focus-offset);
+}
+/* A dialog that is open on the live side is drawn in place on the copy. */
+.app--mirror dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+
+.stage__seam {
+  position: fixed;
+  inset-block: 0 var(--lab-h, 0px);
+  inset-inline-start: var(--split);
+  z-index: 20;
+  inline-size: 0;
+  border-inline-start: var(--k-border-strong) solid var(--k-focus);
+  pointer-events: none;
+}
+.stage__side {
+  position: absolute;
+  inset-block-end: var(--k-space-3);
+  display: flex;
+  gap: var(--k-space-2);
+  align-items: baseline;
+  padding: var(--k-space-1) var(--k-space-3);
+  border: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-well);
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-sm);
+  line-height: var(--k-leading-tight);
+  white-space: nowrap;
+}
+.stage__side b {
+  color: var(--k-focus);
+  font-family: var(--k-font-mono);
+}
+.stage__side[data-side="a"] {
+  inset-inline-end: var(--k-space-3);
+}
+.stage__side[data-side="b"] {
+  inset-inline-start: var(--k-space-3);
+}
+.stage__grip {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 22px;
+  block-size: 56px;
+  translate: -50% -50%;
+  margin-inline-start: -1px;
+  border: var(--k-border-strong) solid var(--k-surface-well);
+  border-radius: var(--k-radius-1);
+  background:
+    linear-gradient(to right, transparent 7px, var(--k-surface-well) 7px 9px, transparent 9px 13px, var(--k-surface-well) 13px 15px, transparent 15px) center / 100% 20px no-repeat,
+    var(--k-focus);
+  cursor: ew-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+/* ---- The bar ---- */
+.lab {
+  --thumb: 14px;
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 30;
+  container-type: inline-size;
+  border-block-start: var(--k-border) solid var(--k-edge);
+  background: var(--k-surface-well);
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-sm);
+  line-height: var(--k-leading-tight);
+}
+.lab__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-5);
+  padding: var(--k-space-2) var(--k-space-4);
+}
+.lab__row--tune {
+  border-block-start: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-ground);
+}
+.lab__title {
+  display: flex;
+  flex: none;
+  gap: var(--k-space-2);
+  align-items: center;
+  margin: 0;
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-heading);
+  letter-spacing: var(--k-tracking-heading);
+  white-space: nowrap;
+}
+/* The index mark, the same amber block that is the thumb of every slider here. */
+.lab__title i {
+  inline-size: 6px;
+  block-size: 1.1em;
+  background: var(--k-focus);
+}
+.lab__label {
+  flex: none;
+  color: var(--k-text-muted);
+  white-space: nowrap;
+}
+.lab__reading {
+  flex: none;
+  min-inline-size: 4.5ch;
+  color: var(--k-text);
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lab__design,
+.lab__range {
+  display: flex;
+  flex: 1 1 14rem;
+  gap: var(--k-space-3);
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 26rem;
+}
+.lab__design[data-side="a"]:not(.lab[data-compare] *) {
+  flex: 3 1 34rem;
+  max-inline-size: 46rem;
+}
+.lab__range {
+  flex-basis: 11rem;
+  max-inline-size: 20rem;
+}
+.lab__slider {
+  position: relative;
+  flex: 1 1 auto;
+  min-inline-size: 6rem;
+}
+.lab__range > input {
+  flex: 1 1 auto;
+  min-inline-size: 5rem;
+}
+.lab__note {
+  flex: 1 1 12rem;
+  max-inline-size: 26rem;
+  margin: 0;
+  color: var(--k-text-muted);
+}
+.lab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+  align-items: center;
+  margin-inline-start: auto;
+}
+.lab .k-button {
+  min-block-size: 36px;
+  padding-block: var(--k-space-1);
+  font-size: var(--k-size-sm);
+}
+.lab .k-button[aria-pressed="true"] {
+  border-color: var(--k-focus);
+  box-shadow: inset 0 calc(-1 * var(--k-border-heavy)) 0 var(--k-focus);
+}
+.lab__dot {
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-start: var(--k-space-1);
+  background: var(--k-focus);
+}
+.lab__keys {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--k-text-muted);
+  text-align: end;
+}
+
+/* A slider here is a hairline with an amber index block on it. */
+.lab input[type="range"] {
+  display: block;
+  inline-size: 100%;
+  block-size: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.lab input[type="range"]::-webkit-slider-runnable-track {
+  block-size: 2px;
+  background: var(--k-edge);
+}
+.lab input[type="range"]::-webkit-slider-thumb {
+  box-sizing: border-box;
+  inline-size: var(--thumb);
+  block-size: 24px;
+  margin-block-start: -11px;
+  border: var(--k-border-strong) solid var(--k-surface-well);
+  border-radius: 1px;
+  background: var(--k-focus);
+  appearance: none;
+}
+.lab input[type="range"]::-moz-range-track {
+  block-size: 2px;
+  background: var(--k-edge);
+}
+.lab input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--thumb);
+  block-size: 24px;
+  border: var(--k-border-strong) solid var(--k-surface-well);
+  border-radius: 1px;
+  background: var(--k-focus);
+}
+@media (forced-colors: active) {
+  .lab input[type="range"]::-webkit-slider-thumb,
+  .lab input[type="range"]::-moz-range-thumb,
+  .stage__grip {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+/* The stops: a tick and a name under each position the thumb can take. */
+.lab__stops {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: -6px;
+  padding-inline: calc(var(--thumb) / 2);
+}
+.lab__stop {
+  display: grid;
+  justify-items: center;
+  /* Zero wide, so the stops sit exactly at the thumb's positions; the name overflows evenly to both sides. */
+  inline-size: 0;
+  min-inline-size: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lab__stop i {
+  inline-size: 1px;
+  block-size: 6px;
+  margin-block-end: 2px;
+  background: var(--k-edge);
+}
+.lab__stop[data-on] {
+  color: var(--k-text);
+}
+.lab__stop[data-on] i {
+  inline-size: 3px;
+  background: var(--k-focus);
+}
+.lab__stop-name {
+  display: none;
+}
+
+/* Room for names: they replace the numbers and the separate reading, and the slider keeps clear of its neighbours. */
+@container (min-width: 68rem) {
+  .lab:not([data-compare]) .lab__design[data-side="a"] .lab__slider {
+    margin-inline: 2.5rem;
+  }
+  .lab:not([data-compare]) .lab__stop-name {
+    display: block;
+  }
+  .lab:not([data-compare]) .lab__stop-number,
+  .lab:not([data-compare]) .lab__design .lab__reading {
+    display: none;
+  }
+}
+@container (max-width: 48rem) {
+  .lab__note,
+  .lab__keys {
+    display: none;
+  }
+}
+
+/* Minimised: one button in the corner. */
+.lab--min {
+  inset-inline-start: auto;
+  inset-block-end: var(--k-space-3);
+  inset-inline-end: var(--k-space-3);
+  container-type: normal;
+  border: 0;
+  background: none;
+}
+.lab__opener {
+  border-color: var(--k-focus);
+}
+.lab__opener-name {
+  margin-inline-start: var(--k-space-2);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+}

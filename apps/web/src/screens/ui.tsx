@@ -1,6 +1,7 @@
 // Small shared pieces for the screens: one live region, a dialog, a number field that commits on
 // blur or Enter, a radio group and a status tag. Native elements throughout.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { announce } from "../ui/kit/index.js";
 
 /**
  * When the control that had focus is replaced by something else, focus must go to what replaced it,
@@ -17,26 +18,8 @@ export function useFocusWhen<T extends HTMLElement>(when: boolean) {
   return ref;
 }
 
-let push: ((text: string) => void) | null = null;
-/** Tell screen reader users something changed, without moving focus. */
-export const announce = (text: string): void => push?.(text);
-
-export function LiveRegion() {
-  const [msg, setMsg] = useState({ text: "", n: 0 });
-  useEffect(() => {
-    push = (text) => setMsg((m) => ({ text, n: m.n + 1 }));
-    return () => {
-      push = null;
-    };
-  }, []);
-  // The trailing space alternates so the same sentence twice in a row is still announced.
-  return (
-    <div className="visually-hidden" role="status" aria-live="polite">
-      {msg.text}
-      {msg.n % 2 ? " " : ""}
-    </div>
-  );
-}
+// One live region for the whole app: the kit's. Screens that still import from here get the same one.
+export { announce } from "../ui/kit/index.js";
 
 /** A modal on the native dialog element: Escape closes it and focus returns to where it was. */
 export function Modal({ open, title, onClose, children }: { open: boolean; title: string; onClose(): void; children: ReactNode }) {

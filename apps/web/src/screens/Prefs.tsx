@@ -3,17 +3,7 @@
 import type { AccessibilityPrefs } from "@aftermath/contracts";
 import { useGame } from "../game/store.js";
 
-/** Put the chosen settings on the root element, where the stylesheet reads them. */
-export function applyPrefs(p: AccessibilityPrefs): void {
-  const d = document.documentElement.dataset;
-  d.contrast = p.highContrast ? "high" : "normal";
-  d.motion = p.reducedMotion ? "reduced" : "full";
-  d.focus = p.enhancedFocus ? "enhanced" : "normal";
-  d.patient = p.patient ? "on" : "off";
-  d.textScale = String(p.textScale);
-  d.lineSpacing = p.lineSpacing;
-  d.font = p.font;
-}
+export { applyPrefs } from "../ui/kit/index.js";
 
 const SWITCHES: readonly { key: "highContrast" | "reducedMotion" | "enhancedFocus" | "patient" | "readAloud"; label: string; help: string }[] = [
   { key: "highContrast", label: "High contrast", help: "Stronger contrast between text, lines and background." },

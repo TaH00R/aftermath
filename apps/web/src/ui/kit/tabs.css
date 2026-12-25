@@ -1,0 +1,60 @@
+/* Tabs sit on a rule. The open tab is heavier and carries a bar on the rule, so it shows without colour. */
+.k-tabs {
+  min-inline-size: 0;
+}
+.k-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--k-space-1);
+  border-block-end: var(--k-border) solid var(--k-line);
+}
+.k-tab {
+  min-block-size: var(--k-target);
+  margin: 0 0 calc(-1 * var(--k-border));
+  padding: var(--k-space-2) var(--k-space-4);
+  border: 0;
+  border-block-end: var(--k-border-heavy) solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-medium);
+  line-height: var(--k-leading-tight);
+  text-align: center;
+  cursor: pointer;
+  --k-focus-offset: calc(-1 * var(--k-focus-width));
+}
+/* Holds the width of the heavier label, so opening a tab does not move its neighbours. */
+.k-tab::after {
+  content: attr(data-label);
+  content: attr(data-label) / "";
+  display: block;
+  block-size: 0;
+  overflow: hidden;
+  font-weight: var(--k-weight-strong);
+  visibility: hidden;
+}
+.k-tab[aria-selected="true"] {
+  border-block-end-color: var(--k-accent);
+  color: var(--k-text);
+  font-weight: var(--k-weight-strong);
+}
+.k-tabs__panel {
+  padding-block-start: var(--k-space-4);
+}
+@media (hover: hover) {
+  .k-tab:hover:not([aria-selected="true"]) {
+    border-block-end-color: var(--k-edge);
+    color: var(--k-text);
+  }
+}
+/* Forced colours would draw the transparent bar: it takes the ground colour until the tab is open. */
+@media (forced-colors: active) {
+  .k-tab {
+    border-block-end-color: var(--k-surface-ground);
+  }
+  .k-tab[aria-selected="true"] {
+    border-block-end-color: var(--k-accent);
+  }
+}

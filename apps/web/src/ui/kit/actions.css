@@ -1,0 +1,155 @@
+/* Button: a raised plate. It has a lower edge, and it drops by a hairline when pressed. */
+.k-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--k-space-2);
+  min-block-size: var(--k-target);
+  min-inline-size: var(--k-target);
+  margin: 0;
+  padding: var(--k-space-2) var(--k-space-4);
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-raised);
+  box-shadow: var(--k-shadow-plate);
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-medium);
+  line-height: var(--k-leading-tight);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--k-dur-press) linear,
+    border-color var(--k-dur-press) linear,
+    transform var(--k-dur-press) var(--k-ease-out);
+}
+.k-button:active {
+  box-shadow: none;
+  transform: translateY(var(--k-border));
+}
+.k-button[data-variant="primary"] {
+  border-color: var(--k-accent);
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+  font-weight: var(--k-weight-strong);
+}
+.k-button[data-variant="danger"] {
+  border-color: var(--k-danger);
+  color: var(--k-danger-text);
+}
+.k-button--icon {
+  inline-size: var(--k-target);
+  padding: 0;
+}
+
+@media (hover: hover) {
+  .k-button:hover {
+    border-color: var(--k-text);
+    background: var(--k-surface-hover);
+  }
+  .k-button[data-variant="primary"]:hover {
+    border-color: var(--k-accent-hover);
+    background: var(--k-accent-hover);
+  }
+  .k-button[data-variant="danger"]:hover {
+    border-color: var(--k-danger);
+    background: var(--k-danger);
+    color: var(--k-danger-ink);
+  }
+}
+
+/* Pressed and staying down (aria-pressed="true"): the plate sits in a well, ringed in the accent. */
+.k-button.k-button[aria-pressed="true"] {
+  border-color: var(--k-accent);
+  background: var(--k-surface-well);
+  box-shadow: inset 0 0 0 var(--k-border) var(--k-accent);
+  color: var(--k-text);
+}
+
+/* Not in service: a dashed outline, no plate. The same rule for every kind. */
+.k-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) {
+  border-style: dashed;
+  border-color: var(--k-edge);
+  background: transparent;
+  box-shadow: none;
+  color: var(--k-text-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+.k-button[aria-busy="true"] {
+  cursor: progress;
+  transform: none;
+}
+
+/* Busy: three scale ticks light in turn. With motion reduced they stay lit evenly, and the words say "working". */
+.k-busy {
+  display: inline-flex;
+  gap: var(--k-border-heavy);
+}
+.k-busy i {
+  inline-size: var(--k-border-heavy);
+  block-size: 0.75em;
+  background: currentColor;
+  opacity: 0.4;
+  animation: k-busy var(--k-dur-cycle) steps(1, end) infinite;
+}
+.k-busy i:nth-child(2) {
+  animation-delay: calc(var(--k-dur-cycle) / 3);
+}
+.k-busy i:nth-child(3) {
+  animation-delay: calc(var(--k-dur-cycle) * 2 / 3);
+}
+@keyframes k-busy {
+  0% {
+    opacity: 1;
+  }
+  33.4% {
+    opacity: 0.4;
+  }
+}
+
+.k-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-target-gap);
+}
+
+/* A key is a small plate with a thicker lower edge. */
+.k-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-1);
+  font: inherit;
+  white-space: nowrap;
+}
+.k-key {
+  display: inline-block;
+  min-inline-size: 1.75em;
+  padding: var(--k-space-0) var(--k-space-2);
+  border: var(--k-border) solid var(--k-edge);
+  border-block-end-width: var(--k-border-strong);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-raised);
+  color: var(--k-text);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+  line-height: var(--k-leading-tight);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .k-button[data-variant="primary"] {
+    forced-color-adjust: none;
+  }
+  /* Forced colours drop the inner ring, so the border itself thickens. */
+  .k-button.k-button[aria-pressed="true"] {
+    border-width: var(--k-border-heavy);
+  }
+}

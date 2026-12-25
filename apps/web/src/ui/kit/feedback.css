@@ -1,0 +1,106 @@
+/* Callout: a full outline in the tone's colour, its symbol, and its kind in words. */
+.k-callout {
+  --tone: var(--k-edge);
+  --tone-text: var(--k-text);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-3);
+  max-inline-size: calc(var(--k-measure) + 4 * var(--k-space-4));
+  padding: var(--k-space-3) var(--k-space-4);
+  border: var(--k-border) solid var(--tone);
+  border-radius: var(--k-radius-1);
+  color: var(--k-text);
+}
+.k-callout[data-tone="caution"] {
+  --tone: var(--k-status-warning);
+  --tone-text: var(--k-status-warning);
+}
+.k-callout[data-tone="model"] {
+  --tone: var(--k-model);
+  --tone-text: var(--k-model-text);
+}
+.k-callout > .k-icon {
+  margin-block-start: calc((1em * var(--k-leading-body) - var(--k-icon)) / 2);
+  color: var(--tone-text);
+}
+.k-callout__text {
+  min-inline-size: 0;
+}
+.k-callout__label {
+  margin: 0;
+  color: var(--tone-text);
+  font-weight: var(--k-weight-strong);
+}
+.k-callout__label + * {
+  margin-block-start: var(--k-space-1);
+}
+
+/* Status: the shape carries the colour, the word stays in the text colour. */
+.k-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+  white-space: nowrap;
+}
+.k-status[data-status="ok"] .k-symbol {
+  color: var(--k-status-ok);
+}
+.k-status[data-status="warning"] .k-symbol {
+  color: var(--k-status-warning);
+}
+.k-status[data-status="critical"] .k-symbol {
+  color: var(--k-status-critical);
+}
+.k-status[data-status="inactive"] {
+  color: var(--k-text-muted);
+}
+.k-status[data-status="inactive"] .k-symbol {
+  color: var(--k-status-inactive);
+}
+
+/* Empty: a dashed frame, like everything that is not in service yet. Error: a solid critical one. */
+.k-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--k-space-2);
+  padding: var(--k-space-5);
+  border: var(--k-border) dashed var(--k-edge);
+  border-radius: var(--k-radius-1);
+  color: var(--k-text);
+}
+.k-state[data-kind="error"] {
+  border: var(--k-border) solid var(--k-status-critical);
+}
+.k-state__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-2);
+  font-size: var(--k-size-lg);
+}
+.k-state__title .k-icon {
+  margin-block-start: calc((1em * var(--k-leading-heading) - var(--k-icon)) / 2);
+  color: var(--k-status-critical);
+}
+.k-state__next {
+  margin: 0;
+  max-inline-size: var(--k-measure);
+  color: var(--k-text-muted);
+}
+/* The engine's own words sit in a well, as a reading. */
+.k-state__detail {
+  margin: 0;
+  max-inline-size: var(--k-measure);
+  padding: var(--k-space-2) var(--k-space-3);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.k-state__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+  margin-block-start: var(--k-space-2);
+}

@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "id": "ee5300d5-7854-4eb1-939f-4df775ad842d",
+ "phase": "access",
+ "prefs": {
+  "renderer": "3d",
+  "highContrast": false,
+  "reducedMotion": false,
+  "enhancedFocus": false,
+  "patient": false,
+  "textScale": 1,
+  "lineSpacing": "normal",
+  "font": "default",
+  "captions": true,
+  "readAloud": false
+ },
+ "consent": null,
+ "district": null,
+ "attempts": [],
+ "activeAttemptId": null,
+ "interventionId": null,
+ "skipped": [],
+ "labs": {},
+ "hints": [],
+ "answers": {},
+ "observations": []
+}

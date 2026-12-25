@@ -1,0 +1,293 @@
+/* Field shell: label, hint, control, problem. */
+.k-field {
+  display: grid;
+  gap: var(--k-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  max-inline-size: var(--k-width-field);
+}
+.k-field--number {
+  max-inline-size: var(--k-width-narrow);
+}
+.k-field__label {
+  display: block;
+  margin: 0;
+  padding: 0;
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-medium);
+  line-height: var(--k-leading-tight);
+}
+.k-field__hint {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.k-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--k-space-2);
+  margin: 0;
+  color: var(--k-danger-text);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-medium);
+}
+.k-field__error .k-icon {
+  margin-block-start: calc((1em * var(--k-leading-body) - var(--k-icon)) / 2);
+}
+
+/* An input is a well: recessed, darker than the plate, with an edge you can see. */
+.k-field .k-input {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--k-target);
+  margin: 0;
+  padding: var(--k-space-2) var(--k-space-3);
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+  color: var(--k-text);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  line-height: var(--k-leading-tight);
+}
+/* A problem: the edge doubles and turns critical, and the words under the box say what to do. */
+.k-field .k-input[aria-invalid="true"] {
+  border-color: var(--k-danger-text);
+  box-shadow: inset 0 0 0 var(--k-border) var(--k-danger-text);
+}
+.k-field .k-input:disabled {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  color: var(--k-text-disabled);
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .k-field .k-input:hover:not(:disabled, [aria-invalid="true"]) {
+    border-color: var(--k-text);
+  }
+}
+
+/* Select: the same well, with a chevron that says a list opens. */
+.k-select {
+  position: relative;
+  display: block;
+}
+.k-field .k-select .k-input {
+  padding-inline-end: calc(2 * var(--k-space-3) + var(--k-icon));
+  text-overflow: ellipsis;
+  cursor: pointer;
+  appearance: none;
+}
+.k-field .k-select .k-input:disabled {
+  cursor: not-allowed;
+}
+.k-select .k-icon {
+  position: absolute;
+  inset-block-start: calc(50% - var(--k-icon) / 2);
+  inset-inline-end: var(--k-space-3);
+  color: var(--k-edge);
+  transform: rotate(90deg);
+  pointer-events: none;
+}
+.k-select .k-input:disabled + .k-icon {
+  color: var(--k-text-disabled);
+}
+.k-select option {
+  background: var(--k-surface-plate);
+  color: var(--k-text);
+}
+
+/* A number is a reading: mono, set against its unit at the right of the well. */
+.k-number {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.k-field .k-number .k-input {
+  padding-inline-end: calc(var(--k-space-3) + var(--unit-ch) * 1ch + min(var(--unit-ch), 1) * 0.5ch);
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.k-number .k-input::-webkit-inner-spin-button,
+.k-number .k-input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+.k-number__unit {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--k-space-3);
+  display: flex;
+  align-items: center;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  pointer-events: none;
+}
+.k-number .k-input:disabled + .k-number__unit {
+  color: var(--k-text-disabled);
+}
+
+/* Stepper: plate, well, plate, joined into one instrument. */
+.k-stepper {
+  display: flex;
+  align-items: stretch;
+}
+.k-stepper__button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--k-target);
+  min-block-size: var(--k-target);
+  margin: 0;
+  padding: 0;
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1) 0 0 var(--k-radius-1);
+  border-inline-end-width: 0;
+  background: var(--k-surface-raised);
+  color: var(--k-text);
+  font-size: var(--k-size-md);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--k-dur-press) linear;
+}
+.k-stepper__button:last-child {
+  border-radius: 0 var(--k-radius-1) var(--k-radius-1) 0;
+  border-inline-width: 0 var(--k-border);
+}
+.k-field .k-stepper .k-input {
+  border-radius: 0;
+}
+.k-stepper__button:is(:disabled, [aria-disabled="true"]) {
+  background: transparent;
+  color: var(--k-text-disabled);
+  cursor: not-allowed;
+}
+.k-stepper :focus-visible {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) {
+  .k-stepper__button:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--k-surface-hover);
+  }
+}
+
+/* Range: the native slider, redrawn as a track on the graduated line with an index block. */
+.k-range {
+  max-inline-size: var(--k-width-wide);
+}
+.k-range__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--k-space-2) var(--k-space-4);
+}
+.k-range__slider {
+  flex: 1 1 var(--k-width-narrow);
+  min-inline-size: 0;
+}
+.k-range__row > .k-number {
+  flex: 0 1 calc(var(--k-width-narrow) / 2);
+}
+.k-range .k-range__input {
+  /* The index block is as tall as the track and its own width together, and sits across the track. */
+  --block: calc(var(--k-track) + var(--k-thumb));
+  display: block;
+  inline-size: 100%;
+  block-size: var(--k-target);
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.k-range__input::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  block-size: var(--k-track);
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  /* The filled part ends under the middle of the block, which travels its own width short of the track. */
+  background: linear-gradient(to right, var(--k-fill) calc(var(--k-thumb) / 2 + (100% - var(--k-thumb)) * var(--at)), var(--k-surface-well) 0);
+}
+.k-range__input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  inline-size: var(--k-thumb);
+  block-size: var(--block);
+  margin-block-start: calc((var(--k-track) - var(--block)) / 2 - var(--k-border));
+  border: var(--k-border-strong) solid var(--k-surface-ground);
+  border-radius: var(--k-radius-1);
+  background: var(--k-text);
+  appearance: none;
+}
+.k-range__input::-moz-range-track {
+  box-sizing: border-box;
+  block-size: var(--k-track);
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+}
+.k-range__input::-moz-range-progress {
+  block-size: calc(var(--k-track) - 2 * var(--k-border));
+  background: var(--k-fill);
+}
+.k-range__input::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: var(--k-thumb);
+  block-size: var(--block);
+  border: var(--k-border-strong) solid var(--k-surface-ground);
+  border-radius: var(--k-radius-1);
+  background: var(--k-text);
+}
+/* Not in service: the track is dashed and empty, and the block dims. */
+.k-range .k-range__input:disabled {
+  cursor: not-allowed;
+}
+.k-range__input:disabled::-webkit-slider-runnable-track {
+  border-style: dashed;
+  background: transparent;
+}
+.k-range__input:disabled::-webkit-slider-thumb {
+  background: var(--k-text-disabled);
+}
+.k-range__input:disabled::-moz-range-track {
+  border-style: dashed;
+  background: transparent;
+}
+.k-range__input:disabled::-moz-range-progress {
+  background: transparent;
+}
+.k-range__input:disabled::-moz-range-thumb {
+  background: var(--k-text-disabled);
+}
+/* The ticks span the block's travel, so each one lines up with a value, and start where the block ends. */
+.k-range__slider .k-scale {
+  inline-size: calc(100% - var(--k-thumb) - var(--k-border));
+  margin-inline-start: calc((var(--k-thumb) + var(--k-border)) / 2);
+  margin-block-start: calc((var(--k-track) + var(--k-thumb) - var(--k-target)) / 2);
+}
+.k-range__slider .k-scale-ends {
+  padding-inline: var(--k-space-1);
+}
+
+@media (forced-colors: active) {
+  .k-range__input::-webkit-slider-runnable-track {
+    background: var(--k-surface-well);
+  }
+  .k-range__input::-webkit-slider-thumb,
+  .k-range__input::-moz-range-thumb {
+    forced-color-adjust: none;
+    border-color: var(--k-surface-ground);
+    background: var(--k-accent);
+  }
+}
