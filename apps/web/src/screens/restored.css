@@ -1,0 +1,214 @@
+/*
+ * Restored: a quiet page at the end of a district. The drawing of the district in a recessed well,
+ * and beside it the record of what was done. Role tokens only, so every design restyles it.
+ *
+ *   .screen.restored[data-recovery="damaged|stabilizing|restored"]   container for the layout
+ *     .restored__head  .restored__kicker
+ *     .restored__layout                 the drawing beside the record, or one under the other
+ *       .restored__view                 figure: the well
+ *         .restored-view[data-planted]  the drawing (svg)
+ *           .restored-view__ground  __hatch  __edge  __rule  __water  __ripple  __channel  __crop  __crack
+ *           .restored-view__terrace[data-planted]
+ *         .restored__caption
+ *       .restored__record               a kit Section
+ *         .restored__milestones  .restored__milestone[data-done]
+ *           .restored__index  .restored__words  .restored__go
+ *         .restored__note
+ *     .restored__actions
+ */
+.restored {
+  --restored-ink: var(--k-edge);
+  --restored-grow: var(--k-status-ok); /* a need that is met */
+  --restored-water: var(--k-text-muted);
+  container-type: inline-size;
+}
+.restored__kicker {
+  margin: 0;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.04em;
+}
+.restored__layout {
+  display: grid;
+  gap: var(--k-space-6);
+  align-items: start;
+}
+@container (min-width: 56rem) {
+  .restored__layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--k-space-7);
+  }
+}
+
+/* ---- The drawing ---- */
+.restored__view {
+  display: grid;
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: var(--k-space-5) var(--k-space-5) var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.restored-view {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.restored-view * {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: square;
+}
+.restored-view__ground {
+  stroke: none;
+}
+.restored-view__hatch {
+  stroke: var(--k-line);
+  stroke-width: 1;
+}
+.restored-view__edge {
+  fill: none;
+  stroke: var(--restored-ink);
+  stroke-width: 1.25;
+}
+.restored-view__rule {
+  stroke: var(--k-line);
+  stroke-width: 1;
+}
+.restored-view__water {
+  fill: var(--k-surface-ground);
+  stroke: none;
+}
+.restored-view__ripple {
+  stroke: var(--restored-water);
+  stroke-width: 1;
+  stroke-dasharray: 10 6;
+}
+.restored-view__channel {
+  fill: none;
+  stroke: var(--restored-water);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 4;
+}
+.restored-view__crop {
+  fill: none;
+  stroke: var(--restored-grow);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.restored-view__soil {
+  fill: var(--k-surface-raised);
+  stroke: none;
+}
+.restored-view__crack {
+  fill: none;
+  stroke: var(--k-text-disabled);
+  stroke-width: 1;
+}
+.restored__caption {
+  max-inline-size: var(--k-measure);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+
+/* ---- The record ---- */
+.restored__record > .k-section__title {
+  margin-block-end: var(--k-space-4);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  font-weight: var(--k-weight-heading);
+  letter-spacing: var(--k-tracking-heading);
+}
+.restored__milestones {
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.restored__milestone {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--k-space-3) var(--k-space-4);
+  align-items: start;
+  max-inline-size: none;
+  margin: 0;
+  padding: var(--k-space-4) 0;
+  border-block-end: var(--k-border) solid var(--k-line);
+}
+.restored__milestone:first-child {
+  border-block-start: var(--k-border) solid var(--k-edge);
+}
+.restored__index {
+  display: grid;
+  place-items: center;
+  block-size: 2.25rem;
+  border: var(--k-border) dashed var(--k-edge);
+  border-radius: var(--k-radius-1);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  line-height: 1;
+}
+.restored__milestone[data-done] .restored__index {
+  border-style: solid;
+  border-color: var(--k-status-ok);
+  color: var(--k-status-ok);
+}
+.restored__index .k-icon {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  stroke-width: 2.25;
+}
+.restored__words {
+  align-self: center;
+  margin: 0;
+  line-height: var(--k-leading-body);
+}
+.restored__milestone:not([data-done]) .restored__words {
+  color: var(--k-text-muted);
+}
+.restored__go {
+  grid-column: 2;
+  justify-self: start;
+}
+.restored__note {
+  max-inline-size: var(--k-measure);
+  margin: var(--k-space-4) 0 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+
+@container (max-width: 30rem) {
+  .restored__view {
+    padding: var(--k-space-3);
+  }
+}
+
+@media (forced-colors: active) {
+  .restored-view * {
+    forced-color-adjust: none;
+  }
+  .restored-view__edge,
+  .restored-view__ripple,
+  .restored-view__channel,
+  .restored-view__soil {
+  fill: var(--k-surface-raised);
+  stroke: none;
+}
+.restored-view__crack {
+    stroke: CanvasText;
+  }
+  .restored-view__hatch,
+  .restored-view__rule {
+    stroke: GrayText;
+  }
+  .restored-view__crop {
+    stroke: Highlight;
+  }
+  .restored-view__water,
+  .restored-view__soil {
+    fill: Canvas;
+  }
+}

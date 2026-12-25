@@ -65,7 +65,7 @@ const fill = async (page, pattern, value) => {
 };
 const focusIs = (page, tag, pattern) =>
   page
-    .waitForFunction(([t, src]) => document.activeElement?.tagName === t && new RegExp(src).test(document.activeElement.innerText), [tag.toUpperCase(), pattern.source], { timeout: 5000 })
+    .waitForFunction(([t, src]) => document.activeElement?.tagName === t && new RegExp(src).test(document.activeElement.textContent ?? ""), [tag.toUpperCase(), pattern.source], { timeout: 5000 })
     .catch(async () => {
       const f = await focused(page);
       throw new Error(`expected focus on <${tag}> ${pattern}, found <${f.tag}> "${f.name}"`);

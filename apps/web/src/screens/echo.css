@@ -1,0 +1,363 @@
+/*
+ * Echo: the learner's season as one line of numbered stations, what-ifs leaving it as dashed
+ * branches, and a comparison of two timelines. Role tokens only, so every design restyles it.
+ *
+ *   .screen.echo                       container for the layout below
+ *     .echo__head  .echo__kicker
+ *     .echo__layout                    one column, or the season beside the comparison
+ *       .echo__season                  a kit Section
+ *         .echo__hint
+ *         .echo-rail                   the solid line of the learner's own season
+ *           .echo-station[data-kind="start|plan|run"][data-current]
+ *             .echo-station__mark  .echo-station__words  .echo-station__tag  .echo-station__branch
+ *             .echo-forks  .echo-fork[data-done]  .echo-fork__name  .echo-fork__note  .echo-fork__outcome
+ *         .echo-rail__end  .echo-rail__end-label
+ *       .echo__compare                 a kit Section: .echo__pick, the kit Timeline, the tables below
+ *         .echo-goals  .echo-goal[data-met]  .echo-goal__value  .echo-figure
+ *         .echo-diff  .echo-diff__lines  .echo-diff__none
+ *           .echo-change  .echo-change__label  .echo-change__values  .echo-change__delta[data-sign]
+ *         .echo-objects                a kit Disclosure
+ *     .echo__actions
+ */
+.echo {
+  container-type: inline-size;
+}
+.echo__kicker {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.echo__layout {
+  display: grid;
+  gap: var(--k-space-7);
+  align-items: start;
+  min-inline-size: 0;
+}
+.echo__layout > .k-section {
+  container-type: inline-size;
+}
+.echo__layout > .k-section > .k-section__title {
+  margin-block-end: var(--k-space-2);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  font-weight: var(--k-weight-heading);
+  letter-spacing: var(--k-tracking-heading);
+}
+.echo__hint {
+  max-inline-size: var(--k-measure);
+  margin: 0 0 var(--k-space-5);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+@container (min-width: 62rem) {
+  .echo__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .echo__layout > .k-section + .k-section {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* ---- The rail: one station per step, joined by a solid line. ---- */
+.echo-rail {
+  --mark: 2.25rem;
+  --gap: var(--k-space-4);
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.echo-station {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "mark words action"
+    ".    forks forks";
+  align-items: center;
+  gap: var(--k-space-2) var(--gap);
+  max-inline-size: none;
+  margin: 0;
+  padding: var(--k-space-2) 0;
+}
+/* The line runs through the marks, from this station to the next and on to the end. */
+.echo-station::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc((var(--mark) - var(--k-border)) / 2);
+  border-inline-start: var(--k-border) solid var(--k-edge);
+}
+.echo-station:first-child::before {
+  inset-block-start: 50%;
+}
+.echo-station__mark {
+  position: relative;
+  grid-area: mark;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  block-size: var(--mark);
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.echo-station__words {
+  grid-area: words;
+  align-self: center;
+  margin: 0;
+  min-inline-size: 0;
+  line-height: var(--k-leading-tight);
+}
+.echo-station__tag {
+  display: block;
+  margin-block-start: var(--k-space-1);
+  color: var(--k-accent);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.04em;
+}
+.echo-station__branch {
+  grid-area: action;
+  justify-self: end;
+}
+.echo-station[data-kind="start"] .echo-station__words {
+  color: var(--k-text-muted);
+}
+.echo-station[data-current] .echo-station__mark {
+  border-color: var(--k-accent);
+  color: var(--k-accent);
+  font-weight: var(--k-weight-strong);
+}
+.echo-station[data-kind="run"] .echo-station__mark {
+  border-color: var(--k-text);
+  background: var(--k-text);
+  color: var(--k-surface-ground);
+  font-weight: var(--k-weight-strong);
+}
+
+/* ---- What-ifs: a dashed line that leaves the rail at its station and ends in a well. ---- */
+.echo-forks {
+  grid-area: forks;
+  display: grid;
+  gap: var(--k-space-3);
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.echo-fork {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--k-space-2);
+  max-inline-size: none;
+  margin: 0;
+  padding: var(--k-space-3) var(--k-space-4);
+  border: var(--k-border) dashed var(--k-edge);
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+/* The elbow from the rail to the well. Decoration: the words say the same. */
+.echo-fork::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-1 * var(--k-space-3));
+  inset-inline-start: calc(-1 * (var(--gap) + var(--mark) / 2 + var(--k-border) / 2));
+  inline-size: calc(var(--gap) + var(--mark) / 2);
+  block-size: calc(var(--k-space-3) + 1.25em);
+  border-block-end: var(--k-border) dashed var(--k-edge);
+  border-inline-start: var(--k-border) dashed var(--k-edge);
+  border-end-start-radius: var(--k-radius-2);
+}
+.echo-fork__name {
+  margin: 0;
+  font-weight: var(--k-weight-strong);
+}
+.echo-fork__note {
+  margin-inline-start: var(--k-space-2);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-regular);
+}
+.echo-fork__outcome {
+  margin: 0;
+}
+
+/* The end of the learner's own line: a solid block, like the end of a kit Timeline run. */
+.echo-rail__end {
+  position: relative;
+  display: grid;
+  gap: var(--k-space-1);
+  max-inline-size: none;
+  margin: 0;
+  padding: var(--k-space-3) 0 0 calc(2.25rem + var(--k-space-4));
+  font-weight: var(--k-weight-medium);
+}
+.echo-rail__end::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc((2.25rem - var(--k-border)) / 2);
+  block-size: calc(var(--k-space-3) + 0.6em);
+  border-inline-start: var(--k-border) solid var(--k-edge);
+}
+.echo-rail__end::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--k-space-3) + 0.6em);
+  inset-inline-start: calc((2.25rem - var(--k-tick)) / 2);
+  inline-size: var(--k-tick);
+  block-size: var(--k-tick);
+  background: var(--k-edge);
+}
+.echo-rail__end-label {
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-regular);
+  letter-spacing: 0.04em;
+}
+
+/* ---- The comparison ---- */
+.echo__compare > :not(.k-section__title) + :not(.k-section__title) {
+  margin-block-start: var(--k-space-6);
+}
+.echo__pick {
+  align-items: end;
+}
+.echo__compare .k-timeline {
+  padding: var(--k-space-5);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-plate);
+}
+.echo__compare .k-timeline__outcome {
+  font-weight: var(--k-weight-strong);
+}
+.echo__compare .k-timeline__outcome .k-timeline__detail {
+  font-family: var(--k-font-mono);
+  letter-spacing: 0.04em;
+}
+.echo-figure {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.echo-goal {
+  white-space: nowrap;
+}
+.echo-goal .echo-figure {
+  margin-inline-start: var(--k-space-3);
+}
+.echo-goal:not([data-met]) .k-status {
+  color: var(--k-text-muted);
+}
+
+/* What changed: a ruled list, the label, the two values and the change in a column of its own. */
+.echo-diff {
+  min-inline-size: 0;
+}
+.echo-diff__lines {
+  display: grid;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.echo-change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label delta"
+    "values delta";
+  align-items: baseline;
+  gap: var(--k-space-1) var(--k-space-4);
+  max-inline-size: none;
+  margin: 0;
+  padding: var(--k-space-2) 0;
+  border-block-end: var(--k-border) solid var(--k-line);
+}
+.echo-change:first-child {
+  border-block-start: var(--k-border) solid var(--k-edge);
+}
+.echo-change__label {
+  grid-area: label;
+  font-weight: var(--k-weight-medium);
+}
+.echo-change__values {
+  grid-area: values;
+  color: var(--k-text-muted);
+}
+.echo-change__values .echo-figure {
+  color: var(--k-text);
+}
+.echo-change__delta {
+  grid-area: delta;
+  align-self: center;
+  min-inline-size: 4.5ch;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.echo-diff__none {
+  margin: 0;
+  color: var(--k-text-muted);
+}
+.echo-objects .echo-change {
+  grid-template-areas:
+    "label"
+    "values";
+  grid-template-columns: minmax(0, 1fr);
+}
+.echo__compare .k-section + .k-section {
+  border: 0;
+  padding: 0;
+}
+
+/* ---- Narrow: the branch button goes under the words, the goal cells wrap. ---- */
+@container (max-width: 30rem) {
+  .echo-station {
+    grid-template-columns: var(--mark) minmax(0, 1fr);
+    grid-template-areas:
+      "mark words"
+      ".    action"
+      ".    forks";
+  }
+  .echo-station__branch {
+    justify-self: start;
+  }
+  .echo-goal {
+    white-space: normal;
+  }
+  .echo__compare .k-timeline {
+    padding: var(--k-space-4);
+  }
+}
+
+@media (forced-colors: active) {
+  .echo-station[data-kind="run"] .echo-station__mark {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+    color: Canvas;
+  }
+  .echo-rail__end::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
