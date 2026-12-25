@@ -439,3 +439,21 @@ Both scripts run in CI after the next push. No frame rate was measured: this mac
 Still open, and they need a person: a screen reader, a real voice for read aloud, frame rate on a laptop and a phone.
 
 Next: step 11, release.
+
+### 26 December: roadmap step 11, release preparation
+
+In a fresh local clone of 9026aca:
+
+```
+pnpm install --frozen-lockfile --prefer-offline
+pnpm --filter @aftermath/web build
+pnpm check                                       # 548 tests pass
+node apps/web/e2e/play.mjs --strict --jobs 5     # PASSED: 16 runs, equal state hashes
+node apps/web/e2e/shell.mjs                      # PASSED
+```
+
+A first attempt at the clone failed because `/tmp` was full; the run above is the second. In the working tree, the parity check, pytest, ruff and mypy pass.
+
+Written: `docs/acceptance.md`, `docs/demo.md`, `docs/submission.md` (draft), and new README screenshots. `main` was pushed with the user's approval.
+
+Next, for a person: screen reader, frame rate on real devices, licence, host and deployment, demo recording.

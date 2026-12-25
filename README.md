@@ -7,15 +7,16 @@ suggests an experiment that would help separate them.
 
 The game runs entirely in the browser. It needs no server, account, API key or `.env` file.
 
-![The Harvest crisis in the 3D view: a reservoir, a compost store and three terraces, beside controls for sharing out water and compost.](docs/screenshots/harvest-3d.png)
+![The Harvest crisis in 3D, partway through a season: a reservoir and compost store above three terraces, with the briefing open beside them.](docs/screenshots/harvest-3d.png)
 
 ## Screenshots
 
 | | |
 | --- | --- |
-| ![The landing screen, with a line drawing of the city's four districts.](docs/screenshots/landing.png) **Landing screen** | ![Harvest drawn as a flat diagram on a light, ruled-paper page.](docs/screenshots/harvest-notebook.png) **Harvest without 3D, in the Notebook design** |
-| ![Archive's review, listing three pieces of evidence, the explanation that fits best and a suggested lab.](docs/screenshots/review.png) **Archive's review: what might explain the result** | ![The ratio blocks lab: three basins given four blocks each, one spilling, one full and one short.](docs/screenshots/lab.png) **A lab that tests one idea** |
-| ![Echo, showing the steps of a season beside a what-if version that branches from it.](docs/screenshots/echo.png) **Echo: replay a decision and compare** | |
+| ![Foundry at night: lit ducts carry power from a turbine past a broken line, bridged by a spare link, to a lit clinic.](docs/screenshots/foundry-3d.png) **Foundry: where the power goes** | ![Exchange on its first market day: three stalls with price posts, crates sold and wanted, and a rack of credits.](docs/screenshots/exchange-3d.png) **Exchange: stock, prices and cash** |
+| ![The city with Fields and Foundry restored, green and lit, and Exchange still in ruins.](docs/screenshots/city-3d.png) **The city after two districts** | ![Harvest drawn as a flat diagram on a light, ruled-paper page.](docs/screenshots/harvest-notebook.png) **Harvest without 3D, in the Notebook design** |
+| ![The landing screen, with a line drawing of the city's four districts.](docs/screenshots/landing.png) **Landing screen** | ![Archive's review, listing three pieces of evidence, the explanation that fits best and a suggested lab.](docs/screenshots/review.png) **Archive's review: what might explain the result** |
+| ![The ratio blocks lab: three basins given four blocks each, one spilling, one full and one short.](docs/screenshots/lab.png) **A lab that tests one idea** | ![Echo, showing the steps of a season beside a what-if version that branches from it.](docs/screenshots/echo.png) **Echo: replay a decision and compare** |
 
 The screenshots come from a scripted play-through, not from a real learner.
 
@@ -50,8 +51,30 @@ The build is a static site in `apps/web/dist`, and it can be hosted under any pa
 | Foundry (Blackout) | Deciding which loads on a power grid get electricity |
 | Exchange | Prices, budget and profit in a market |
 
-You choose access settings before anything else, including a structured text view or a 3D view. The
-3D view needs WebGL2; without it, the game shows a drawing. Progress is saved in your browser only.
+Each crisis runs the same way: read the briefing, inspect objects, claim what holds something back and cite
+the readings that show it, make a plan, predict, and run it. Archive then weighs what might explain the
+result and suggests a lab. Echo lets you change one decision and compare. A second attempt and a transfer
+problem in another setting follow, and the district comes back in the city.
+
+You choose access settings before anything else, including the 3D view or the Notebook, which has the same
+controls as text, lists and tables. The 3D view needs WebGL2; without it, the Notebook opens. Progress is
+saved in your browser only.
+
+**Controls.** Everything works with Tab, Enter, Space and the arrow keys. In the 3D view you can also click or
+tap objects, drag to turn, and use the wheel or the buttons to move closer. Nothing needs a drag, and nothing
+is timed.
+
+### What the simulations leave out
+
+They are small models with whole numbers, made for teaching. Harvest has no weather, Foundry no losses or
+voltage, and Exchange no competitors. They are not advice about farming, power systems or money.
+
+### How Archive decides
+
+It keeps several explanations open and weighs them with probability tables written by hand, not learned from
+data. It says "not sure" when none stands out. It describes a line of reasoning in one crisis, never a
+person. The access settings do not count as evidence; the chosen view is used only to suggest activities that
+work in it. See the [model card](docs/evaluation/model-card.md).
 
 Add `?lab=open` to the address for the design lab, a bar for comparing seven visual designs.
 
@@ -70,7 +93,14 @@ pnpm --filter @aftermath/web build
 pnpm --filter @aftermath/web e2e
 ```
 
-`e2e:shell` checks the 3D scene with a mouse and with a finger.
+Three more checks need the same build:
+
+| Command | Checks |
+| --- | --- |
+| `pnpm --filter @aftermath/web e2e:shell` | The 3D scenes with a mouse and with a finger |
+| `pnpm --filter @aftermath/web e2e:modes` | 12 screens in high contrast, forced colours, large text, 320 px and without WebGL |
+| `pnpm --filter @aftermath/web e2e:faults` | Lost graphics, missing code, damaged saves, a page closed mid-run |
+
 Add `--districts foundry` to `e2e` to play one district, or `--jobs 2` on a small machine. `--save-states` rewrites
 the saved sessions in `apps/web/e2e/states`, which the screenshot tool opens.
 
@@ -124,6 +154,7 @@ This tests the learning model on authored cases and simulated learners, not on p
 | `research` | The synthetic evaluation |
 | `sites` | The showcase sites |
 | `brand` | Logo and mascot candidates |
+| `docs/acceptance.md` | What is checked, by what, and what is still open |
 | `docs/evaluation` | Model card, study protocol and synthetic results |
 | `docs/screenshots` | The images in this README |
 
@@ -132,10 +163,11 @@ This tests the learning model on authored cases and simulated learners, not on p
 This is a work in progress, built with AI assistance.
 
 - No study with learners has been run, so there is no evidence yet that it improves learning.
-- Accessibility has been checked with automated tools and a keyboard walk of Harvest. It has not been
-  tested with a screen reader, and no conformance is claimed.
-- In the 3D view, Harvest has a modelled scene. Foundry and Exchange show labelled blocks, and the city
-  screen is a 2D plan.
+- Accessibility has been checked with automated tools and a keyboard walk of all three crises in both views.
+  It has not been tested with a screen reader, and no conformance is claimed. [ACCESSIBILITY.md](ACCESSIBILITY.md)
+  lists the results and the known limits.
+- Frame rate has not been measured on a real graphics card or a real phone.
+- The Nexus district has no crisis. It is shown as closed, and it does not count towards the city's recovery.
 
 [PROGRESS.md](PROGRESS.md) records what is done, what was checked and what comes next.
 [PLAN.md](PLAN.md) and [ARCHITECTURE.md](ARCHITECTURE.md) describe the intended design, including parts

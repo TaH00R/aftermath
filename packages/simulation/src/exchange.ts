@@ -4,7 +4,7 @@ import type { AnyAction, BaseState, DomainEvent, Entity, GameplaySignal, Scenari
 
 /**
  * Exchange: the settlement's market reopens with a budget that cannot pay for everything.
- * A teaching toy (see docs/models/exchange.md): not a model of a real economy and not financial advice.
+ * A teaching toy (see "What the simulations leave out" in README.md): not a model of a real economy and not financial advice.
  * Whole credits and whole items only.
  *
  *   opening price = list price * (100 - cut) / 100               days 1..openingDays; authored to be exact

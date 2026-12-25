@@ -138,12 +138,12 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** every failure falls back without losing progress: passed. Measured numbers with a named device: open.
 
-### Step 11. Release (phase 10)
-- Fresh clone: install, check, build, play. Fill in the plan's 18-row acceptance matrix with evidence for each row.
-- Update README, credits, limitations and AI disclosure. Record a scripted demo with captions. Write the submission text.
-- **Needs approval:** pushing, choosing a host and deploying. Then smoke test the live address.
+### Step 11. Release (phase 10): prepared, 26 December
+- The 18-row matrix with evidence is in `docs/acceptance.md`; two rows are only partly met (screen reader; deployment).
+- README, limitations and AI disclosure are up to date. The demo script is `docs/demo.md` and the submission text is a draft in `docs/submission.md`.
+- **Needs a person:** choosing a licence and a host, deploying and testing the live address, and recording the demo.
 
-**Gate:** every row of the matrix is green, or is listed as a limitation with the feature removed from what is advertised.
+**Gate:** open until those are done.
 
 ## 4. Fitting the 28 December deadline
 
