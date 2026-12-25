@@ -162,6 +162,20 @@ Still stopped by the usage limit, to be resumed: the five showcase sites, the li
 
 Not checked: forced-colours mode in a real browser, a screen reader by hand, hover states by eye. The labels inside drawings are in drawing units and do not grow with the text size; the same facts are written in the page.
 
+### Sixth slice, same day: the 3D crisis in the game
+
+- **The crisis in 3D** (`apps/web/src/three/`, wired in `screens/Crisis.tsx`). When the 3D view is chosen and the browser has WebGL2, the workbench shows the terraces, reservoir and compost store as a three.js scene (React Three Fiber) in place of the drawing. Crops appear only once the season runs. three.js loads as its own chunk only in that case; otherwise the SVG drawing stays. The canvas has the same text description as the drawing, and every control and reading stays in the panels.
+- **The city in 3D is not built.** `three/WorldScene.tsx` is a stub that prints the description; the city screen keeps its SVG plan.
+- **Showcase site 1** (`sites/01-reconstruction`) is committed as work in progress: a three.js scene driven by GSAP ScrollTrigger, from the ruined terraces to a top-down plan that turns green. It builds and runs with 0 page errors; part of its copy is out of date. GSAP is used only there; the game's spec does not ask for it.
+- `e2e/shots.mjs --renderer 3d` captures screens in the 3D view.
+
+Commands and results (clean `git archive HEAD` on the build machine):
+- `pnpm check`: exit 0 (simulation 87, sites/shared 12, apps/web 126 passed and 1 skipped, research 31). Web build: built; `CrisisScene` is a separate 23 kB chunk.
+- `node e2e/play.mjs --designs all`: `PASSED: 17 runs completed by keyboard with equal state hashes`, 0 page errors and 0 axe findings in every run, the 3D run included (software WebGL).
+- `e2e/shots.mjs --states crisis-plan,crisis-outcome,retry-plan --designs instrument,notebook --widths 1280,390 --renderer 3d --axe`: no findings, no sideways scroll.
+
+Work stopped at 16:25 at the owner's request. The parallel workers (3D city, the five sites, mascots, Python service, Blackout and Exchange, interface copy, kit README) are stopped; their unfinished files are uncommitted on disk.
+
 ### Not done yet
 
 - The 3D view of the city and the crisis in the game.
@@ -172,7 +186,7 @@ Not checked: forced-colours mode in a real browser, a screen reader by hand, hov
 
 ### Next
 
-1. Wire the 3D scenes into the city and the crisis, with the structured view as the fallback.
+1. Build the 3D city (`three/WorldScene.tsx`) and wire it into the city screen as the crisis is.
 2. Review and integrate the parallel work as it lands, rerunning every check.
 3. Pick a default design with the owner.
 4. Blackout and Exchange into the game, then the Python parity tests and saving to the service.
