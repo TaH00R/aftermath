@@ -1,0 +1,231 @@
+[
+  {
+    "id": "blackout",
+    "version": 1,
+    "seed": 4099,
+    "kind": "blackout",
+    "district": "foundry",
+    "title": "Blackout: the dark yards",
+    "briefing": "A storm has cut the Foundry grid. The line from North yard to Mill yard has failed, so Mill yard and South yard are dark. The hill turbine gives up to 50 kW. The diesel set gives up to 40 kW, but its fuel store holds 120 kWh and the night lasts 6 hours. The four loads ask for 100 kW in total: the clinic 15 kW, the water pump 25 kW, the homes 30 kW and the workshop 30 kW. You have one spare link that adds 45 kW alongside one line. Decide where the link goes, which lines are closed, how much each generator gives and which loads are switched on. Predict the energy delivered, then run the 6 hours. The clinic and the pump need power in every hour, every load you switch on must keep its power, at least 400 kWh must reach the loads, and no more than 20 kWh may be generated and left unused.",
+    "initialState": {
+      "generators": [
+        { "id": "G1", "name": "Hill turbine", "capacityKw": 50, "storeKwh": null, "dispatchKw": 50 },
+        { "id": "G2", "name": "Diesel set", "capacityKw": 40, "storeKwh": 120, "dispatchKw": 0 }
+      ],
+      "substations": [
+        { "id": "S1", "name": "North yard" },
+        { "id": "S2", "name": "Mill yard" },
+        { "id": "S3", "name": "South yard" }
+      ],
+      "lines": [
+        { "id": "L1", "name": "Turbine line", "from": "G1", "to": "S1", "capacityKw": 60, "closed": true, "failed": false },
+        { "id": "L2", "name": "North to Mill line", "from": "S1", "to": "S2", "capacityKw": 60, "closed": true, "failed": true },
+        { "id": "L3", "name": "Mill to South line", "from": "S2", "to": "S3", "capacityKw": 40, "closed": true, "failed": false },
+        { "id": "L4", "name": "Diesel line", "from": "G2", "to": "S1", "capacityKw": 40, "closed": false, "failed": false }
+      ],
+      "loads": [
+        { "id": "clinic", "name": "Clinic", "at": "S3", "demandKw": 15, "priority": 1, "critical": true, "on": true },
+        { "id": "pump", "name": "Water pump", "at": "S2", "demandKw": 25, "priority": 2, "critical": true, "on": true },
+        { "id": "homes", "name": "Homes", "at": "S3", "demandKw": 30, "priority": 3, "critical": false, "on": true },
+        { "id": "workshop", "name": "Workshop", "at": "S1", "demandKw": 30, "priority": 4, "critical": false, "on": true }
+      ]
+    },
+    "rules": { "ticks": 6, "hoursPerTick": 1, "linkKw": 45, "energyTargetKwh": 400, "surplusLimitKwh": 20 },
+    "actionSchema": [
+      { "type": "bridge", "description": "Place the spare link alongside one line. Use the line id none to take the link away.", "params": { "lineId": "string" } },
+      { "type": "closeLine", "description": "Close a line's switch so that power can pass.", "params": { "lineId": "string" } },
+      { "type": "openLine", "description": "Open a line's switch so that nothing passes.", "params": { "lineId": "string" } },
+      { "type": "dispatch", "description": "Set how many kilowatts a generator gives.", "params": { "generatorId": "string", "kw": "integer" } },
+      { "type": "serve", "description": "Switch a load on for the whole interval.", "params": { "loadId": "string" } },
+      { "type": "shed", "description": "Switch a load off for the whole interval.", "params": { "loadId": "string" } },
+      { "type": "predict", "description": "Record a prediction before the interval runs.", "params": { "metric": "string", "value": "integer", "confidence": "enum" } },
+      { "type": "inspect", "description": "Read a detailed description of a generator, yard, line, load or the spare link.", "params": { "target": "string" } },
+      { "type": "step", "description": "Advance one tick of the interval.", "params": {} },
+      { "type": "run", "description": "Run the rest of the interval.", "params": {} },
+      { "type": "pause", "description": "Pause a running interval.", "params": {} },
+      { "type": "reset", "description": "Restore the starting state.", "params": {} },
+      { "type": "explain", "description": "Explain why each load has power or not, traced back to the cause.", "params": { "topic": "string" } }
+    ],
+    "conceptIds": ["c.power-energy", "c.energy-budget", "c.supply-demand-balance", "c.dependency-trace", "c.connectivity", "c.bottleneck"],
+    "objectives": [
+      { "id": "o.critical", "description": "Keep the clinic and the water pump supplied in every hour.", "metric": "criticalHoursMissed", "op": "<=", "value": 0, "conceptIds": ["c.dependency-trace", "c.connectivity"] },
+      { "id": "o.promise", "description": "Every load you switch on keeps its power for all 6 hours.", "metric": "brokenPromiseHours", "op": "<=", "value": 0, "conceptIds": ["c.energy-budget", "c.supply-demand-balance", "c.bottleneck"] },
+      { "id": "o.energy", "description": "Deliver at least 400 kWh to the loads over the 6 hours.", "metric": "servedKwh", "op": ">=", "value": 400, "conceptIds": ["c.power-energy", "c.energy-budget"] },
+      { "id": "o.balance", "description": "Leave no more than 20 kWh generated and unused.", "metric": "surplusKwh", "op": "<=", "value": 20, "conceptIds": ["c.supply-demand-balance"] }
+    ],
+    "predictionTargets": [
+      { "metric": "servedKwh", "label": "Energy delivered to the loads", "unit": "kWh", "conceptIds": ["c.power-energy", "c.energy-budget"], "tolerancePct": 5, "absTolerance": 10 },
+      { "metric": "gen:G2:hours", "label": "Hours the diesel set runs", "unit": "h", "conceptIds": ["c.energy-budget"], "tolerancePct": 0, "absTolerance": 0 },
+      { "metric": "surplusKwh", "label": "Energy generated and not used", "unit": "kWh", "conceptIds": ["c.supply-demand-balance"], "tolerancePct": 0, "absTolerance": 10 }
+    ],
+    "assessmentIds": ["a.blackout.baseline-energy", "a.blackout.baseline-trace", "a.blackout.post-energy", "a.blackout.post-trace"],
+    "transferAssessmentIds": ["a.blackout.transfer-water-trace", "a.blackout.transfer-water-rate"],
+    "interventionIds": ["lab.power-energy", "lab.dependency-trace", "lab.bottleneck", "probe.store-hours", "probe.reach", "clarify.blackout-table", "clarify.blackout-controls", "worked.energy-budget"],
+    "accessibleDescriptions": {
+      "scene": "A foundry district at night after a storm. A wind turbine turns on the hill above North yard, and a diesel set stands beside it, switched off. Lines run from North yard to Mill yard and on to South yard. North yard is lit. Mill yard and South yard are dark.",
+      "goal": "Give the clinic and the water pump power in every one of 6 hours, keep every load you switch on supplied, deliver at least 400 kWh and leave no more than 20 kWh unused.",
+      "controls": "Each line has a switch (closed or open). Each generator has a dispatch amount in kW: type a number or use the arrow keys. Each load has a switch (on or off). The spare link has a list of lines to choose from. Nothing needs dragging. Predictions are optional but help you check your reasoning.",
+      "network": "The hill turbine feeds North yard through the Turbine line (60 kW). The diesel set feeds North yard through the Diesel line (40 kW), which starts open. North yard supplies the workshop (30 kW) and feeds Mill yard through the North to Mill line (60 kW), which has failed. Mill yard supplies the water pump (25 kW) and feeds South yard through the Mill to South line (40 kW). South yard supplies the clinic (15 kW) and the homes (30 kW)."
+    },
+    "simplifications": [
+      "This is a teaching model of switching and dispatch on a diagram. It is authored for this lesson. It is not a power-flow study and not a guide to working on real equipment.",
+      "Lines lose nothing here: power sent equals power delivered. Real lines lose part of it as heat.",
+      "There is no voltage, no frequency and no start-up time. Each tick is one steady state.",
+      "A generator gives exactly what it is dispatched to give while its store lasts. Power that no load takes is counted as unused. A real grid cannot hold a surplus: its controls would cut the output.",
+      "A store is given as the electrical energy it can still supply, in kWh. Real fuel is measured in litres, and an engine turns only part of it into electricity.",
+      "A load gets all of its demand or nothing, and loads are supplied most important first. Real networks can also rotate or reduce loads.",
+      "Power flows one way along each line, and each yard has one feeding line.",
+      "The spare link adds its capacity alongside one line at once and without delay. It stands for rerouting in general.",
+      "The priorities, and the rule that a load you switch on must keep its power, are rules of the game."
+    ],
+    "diagnostics": {
+      "abstainBelow": 0.55,
+      "minMargin": 0.2,
+      "maxProbes": 3,
+      "hypotheses": [
+        { "id": "h.sound", "kind": "sound", "label": "Sound reasoning", "plain": "Your plan fits the model's rules; any shortfall looks like a slip rather than a misunderstanding.", "prior": 0.25 },
+        { "id": "h.energy-power", "kind": "misconception", "misconceptionId": "m.energy-is-power", "label": "Energy read as power", "plain": "A store given in kWh may have been read as if it were power in kW, without dividing by the hours it has to last.", "prior": 0.16 },
+        { "id": "h.symptom", "kind": "misconception", "misconceptionId": "m.symptom-is-cause", "label": "Fixing where it is dark", "plain": "The dark load, or the line next to it, may have seemed to be the fault, when the cause sits further back towards the generators.", "prior": 0.16 },
+        { "id": "h.more-generation", "kind": "misconception", "misconceptionId": "m.generation-fixes-disconnection", "label": "More generation for a cut-off section", "plain": "Raising generation may have seemed enough to restore loads that no working line connects to a generator.", "prior": 0.14 },
+        { "id": "h.unclear", "kind": "barrier", "label": "Unclear instructions", "plain": "The briefing may not have made the goal, the network or the numbers clear enough.", "prior": 0.11 },
+        { "id": "h.friction", "kind": "barrier", "label": "Interaction friction", "plain": "The controls may have made it hard to enter what you intended.", "prior": 0.08 },
+        { "id": "h.uncertain", "kind": "uncertain", "label": "Something else", "plain": "None of these explanations fits well; there may be a reason the model does not cover.", "prior": 0.1 }
+      ],
+      "signals": [
+        {
+          "id": "blackout.reroute",
+          "description": "Where the committed plan places the spare link, relative to the failed line.",
+          "outcomes": ["root-cause", "symptom", "none", "other"],
+          "likelihoods": {
+            "h.sound": [0.8, 0.04, 0.08, 0.08],
+            "h.energy-power": [0.6, 0.1, 0.18, 0.12],
+            "h.symptom": [0.1, 0.7, 0.12, 0.08],
+            "h.more-generation": [0.15, 0.1, 0.65, 0.1],
+            "h.unclear": [0.25, 0.2, 0.35, 0.2],
+            "h.friction": [0.25, 0.15, 0.4, 0.2],
+            "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          },
+          "mastery": {
+            "root-cause": { "conceptIds": ["c.dependency-trace"], "correct": true },
+            "symptom": { "conceptIds": ["c.dependency-trace"], "correct": false }
+          }
+        },
+        {
+          "id": "blackout.dispatch",
+          "description": "Energy the plan asks of a store-limited generator over the whole interval, against what its store holds.",
+          "outcomes": ["sustained", "outruns-store", "light", "unused"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.06, 0.16, 0.08],
+            "h.energy-power": [0.08, 0.72, 0.1, 0.1],
+            "h.symptom": [0.35, 0.25, 0.2, 0.2],
+            "h.more-generation": [0.15, 0.45, 0.2, 0.2],
+            "h.unclear": [0.15, 0.25, 0.25, 0.35],
+            "h.friction": [0.15, 0.2, 0.25, 0.4],
+            "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          },
+          "mastery": {
+            "sustained": { "conceptIds": ["c.power-energy", "c.energy-budget"], "correct": true },
+            "outruns-store": { "conceptIds": ["c.power-energy", "c.energy-budget"], "correct": false }
+          }
+        },
+        {
+          "id": "blackout.balance",
+          "description": "In the first tick of the plan, generation against what the switched-on loads can take.",
+          "outcomes": ["matched", "excess", "short"],
+          "likelihoods": {
+            "h.sound": [0.75, 0.13, 0.12],
+            "h.energy-power": [0.45, 0.4, 0.15],
+            "h.symptom": [0.12, 0.7, 0.18],
+            "h.more-generation": [0.06, 0.86, 0.08],
+            "h.unclear": [0.2, 0.5, 0.3],
+            "h.friction": [0.2, 0.55, 0.25],
+            "h.uncertain": [0.34, 0.33, 0.33]
+          },
+          "mastery": {
+            "matched": { "conceptIds": ["c.supply-demand-balance"], "correct": true }
+          }
+        },
+        {
+          "id": "blackout.prediction",
+          "description": "Accuracy of the predicted energy delivered, when a prediction was made.",
+          "outcomes": ["accurate", "over", "under"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.15, 0.15],
+            "h.energy-power": [0.1, 0.4, 0.5],
+            "h.symptom": [0.15, 0.7, 0.15],
+            "h.more-generation": [0.15, 0.7, 0.15],
+            "h.unclear": [0.26, 0.37, 0.37],
+            "h.friction": [0.4, 0.3, 0.3],
+            "h.uncertain": [0.34, 0.33, 0.33]
+          }
+        },
+        {
+          "id": "self.clarity",
+          "description": "Optional self-report after the interval: what, if anything, made it hard.",
+          "outcomes": ["clear", "instructions-unclear", "controls-hard", "unsure"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.1, 0.1, 0.1],
+            "h.energy-power": [0.55, 0.15, 0.1, 0.2],
+            "h.symptom": [0.55, 0.15, 0.1, 0.2],
+            "h.more-generation": [0.55, 0.15, 0.1, 0.2],
+            "h.unclear": [0.1, 0.7, 0.05, 0.15],
+            "h.friction": [0.1, 0.1, 0.7, 0.1],
+            "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "blackout-retry",
+    "variantOf": "blackout",
+    "independent": true,
+    "version": 1,
+    "seed": 6151,
+    "title": "Blackout retry: the long night",
+    "briefing": "A second storm, a longer night: 8 hours, counted in four ticks of 2 hours. This time the line from Mill yard to South yard has failed, so South yard and East yard are dark. The hill turbine gives up to 45 kW. The battery bank gives up to 50 kW from a store of 240 kWh. The loads ask for 100 kW in total: the clinic 20 kW, the water pump 30 kW, the homes 25 kW and the workshop 25 kW. The spare link adds 30 kW alongside one line. The clinic and the pump need power in every hour, every load you switch on must keep its power, at least 580 kWh must reach the loads, and no more than 20 kWh may be left unused. No hints are shown in this independent attempt.",
+    "initialState": {
+      "generators": [
+        { "id": "G1", "name": "Hill turbine", "capacityKw": 45, "storeKwh": null, "dispatchKw": 45 },
+        { "id": "G2", "name": "Battery bank", "capacityKw": 50, "storeKwh": 240, "dispatchKw": 0 }
+      ],
+      "substations": [
+        { "id": "S1", "name": "North yard" },
+        { "id": "S2", "name": "Mill yard" },
+        { "id": "S3", "name": "South yard" },
+        { "id": "S4", "name": "East yard" }
+      ],
+      "lines": [
+        { "id": "L1", "name": "Turbine line", "from": "G1", "to": "S1", "capacityKw": 50, "closed": true, "failed": false },
+        { "id": "L2", "name": "North to Mill line", "from": "S1", "to": "S2", "capacityKw": 90, "closed": true, "failed": false },
+        { "id": "L3", "name": "Mill to South line", "from": "S2", "to": "S3", "capacityKw": 60, "closed": true, "failed": true },
+        { "id": "L4", "name": "South to East line", "from": "S3", "to": "S4", "capacityKw": 30, "closed": true, "failed": false },
+        { "id": "L5", "name": "Battery line", "from": "G2", "to": "S1", "capacityKw": 50, "closed": false, "failed": false }
+      ],
+      "loads": [
+        { "id": "clinic", "name": "Clinic", "at": "S4", "demandKw": 20, "priority": 1, "critical": true, "on": true },
+        { "id": "pump", "name": "Water pump", "at": "S2", "demandKw": 30, "priority": 2, "critical": true, "on": true },
+        { "id": "homes", "name": "Homes", "at": "S3", "demandKw": 25, "priority": 3, "critical": false, "on": true },
+        { "id": "workshop", "name": "Workshop", "at": "S1", "demandKw": 25, "priority": 4, "critical": false, "on": true }
+      ]
+    },
+    "rules": { "ticks": 4, "hoursPerTick": 2, "linkKw": 30, "energyTargetKwh": 580, "surplusLimitKwh": 20 },
+    "objectives": [
+      { "id": "o.critical", "description": "Keep the clinic and the water pump supplied in every hour.", "metric": "criticalHoursMissed", "op": "<=", "value": 0, "conceptIds": ["c.dependency-trace", "c.connectivity"] },
+      { "id": "o.promise", "description": "Every load you switch on keeps its power for all 8 hours.", "metric": "brokenPromiseHours", "op": "<=", "value": 0, "conceptIds": ["c.energy-budget", "c.supply-demand-balance", "c.bottleneck"] },
+      { "id": "o.energy", "description": "Deliver at least 580 kWh to the loads over the 8 hours.", "metric": "servedKwh", "op": ">=", "value": 580, "conceptIds": ["c.power-energy", "c.energy-budget"] },
+      { "id": "o.balance", "description": "Leave no more than 20 kWh generated and unused.", "metric": "surplusKwh", "op": "<=", "value": 20, "conceptIds": ["c.supply-demand-balance"] }
+    ],
+    "predictionTargets": [
+      { "metric": "servedKwh", "label": "Energy delivered to the loads", "unit": "kWh", "conceptIds": ["c.power-energy", "c.energy-budget"], "tolerancePct": 5, "absTolerance": 10 },
+      { "metric": "gen:G2:hours", "label": "Hours the battery bank runs", "unit": "h", "conceptIds": ["c.energy-budget"], "tolerancePct": 0, "absTolerance": 0 },
+      { "metric": "surplusKwh", "label": "Energy generated and not used", "unit": "kWh", "conceptIds": ["c.supply-demand-balance"], "tolerancePct": 0, "absTolerance": 10 }
+    ],
+    "accessibleDescriptions": {
+      "scene": "The same district on a longer night. North yard and Mill yard are lit. South yard and East yard beyond them are dark. A battery bank stands beside the hill turbine, not yet connected.",
+      "goal": "Give the clinic and the water pump power in every one of 8 hours, keep every load you switch on supplied, deliver at least 580 kWh and leave no more than 20 kWh unused.",
+      "controls": "Each line has a switch (closed or open). Each generator has a dispatch amount in kW: type a number or use the arrow keys. Each load has a switch (on or off). The spare link has a list of lines to choose from. Nothing needs dragging.",
+      "network": "The hill turbine feeds North yard through the Turbine line (50 kW). The battery bank feeds North yard through the Battery line (50 kW), which starts open. North yard supplies the workshop (25 kW) and feeds Mill yard through the North to Mill line (90 kW). Mill yard supplies the water pump (30 kW) and feeds South yard through the Mill to South line (60 kW), which has failed. South yard supplies the homes (25 kW) and feeds East yard through the South to East line (30 kW). East yard supplies the clinic (20 kW)."
+    }
+  }
+]

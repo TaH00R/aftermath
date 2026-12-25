@@ -3,6 +3,8 @@ export * from "./rng.js";
 export * from "./types.js";
 export * from "./engine.js";
 export * from "./harvest.js";
+export * from "./blackout.js";
+export * from "./exchange.js";
 export * from "./registry.js";
 export * from "./content/resolve.js";
 export * from "./content/validate.js";

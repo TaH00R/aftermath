@@ -1,0 +1,97 @@
+[
+  {
+    "id": "a.exchange.baseline-percent", "version": 1, "role": "baseline", "form": "exchange-percent:A", "independent": true,
+    "conceptIds": ["c.percent-change", "c.percent-reversal"],
+    "context": "A clothes stall",
+    "prompt": "A coat costs 200 credits. The stall cuts the price by 10%. A week later it raises the new price by 10%. How many credits does the coat cost now?",
+    "rubric": ["Takes 10% of 200 credits for the cut (20 credits, leaving 180 credits)", "Takes 10% of the new price for the rise (18 credits)", "Gives 198 credits, not 200 credits"],
+    "answerValidator": { "type": "numeric", "target": 198, "tolerance": 0, "unit": "credits" },
+    "hint": "The second 10% is taken of the lower price.",
+    "explanation": "10% of 200 credits is 20 credits, so the cut price is 180 credits. 10% of 180 credits is 18 credits, so the price after the rise is 198 credits. The rise is taken of a smaller price than the cut was, so it adds less than the cut took away."
+  },
+  {
+    "id": "a.exchange.baseline-profit", "version": 1, "role": "baseline", "form": "exchange-profit:A", "independent": true,
+    "conceptIds": ["c.revenue-cost-profit"],
+    "context": "A juice stall",
+    "prompt": "A stall sells 40 cups of juice at 5 credits a cup. Each cup costs 3 credits to make. How many credits of profit does the stall make?",
+    "rubric": ["Finds the takings (40 × 5 = 200 credits)", "Finds the cost (40 × 3 = 120 credits)", "Takes the cost away from the takings (80 credits)"],
+    "answerValidator": { "type": "numeric", "target": 80, "tolerance": 0, "unit": "credits" },
+    "hint": "What did the 40 cups cost to make?",
+    "explanation": "The takings are 40 × 5 = 200 credits. The cups cost 40 × 3 = 120 credits to make. Profit is takings minus cost: 200 − 120 = 80 credits."
+  },
+  {
+    "id": "a.exchange.profit-probe", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.revenue-cost-profit"],
+    "context": "A lamp stall",
+    "prompt": "A stall sells 20 lamps at 30 credits each. Each lamp cost 22 credits to make. How much profit does the stall make on these lamps?",
+    "rubric": ["Finds the takings (600 credits) and the cost (440 credits)", "Takes the cost away from the takings (160 credits)"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "takings", "label": "600 credits" },
+      { "id": "profit", "label": "160 credits" },
+      { "id": "cost", "label": "440 credits" } ], "correct": "profit" },
+    "diagnostic": { "signalId": "probe.profit", "outcomes": { "takings": "takings", "profit": "profit", "cost": "cost" } },
+    "explanation": "The stall takes in 20 × 30 = 600 credits. The lamps cost 20 × 22 = 440 credits to make. Profit is takings minus cost: 600 − 440 = 160 credits."
+  },
+  {
+    "id": "a.exchange.table-check", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.budget-constraint"],
+    "context": "The Exchange briefing as a table",
+    "prompt": "Using the table, how many credits can go to production if the council's reserve is kept?",
+    "rubric": ["Reads the budget (1,700 credits) and the reserve (200 credits)", "Takes the reserve away from the budget (1,500 credits)"],
+    "answerValidator": { "type": "numeric", "target": 1500, "tolerance": 0, "unit": "credits" },
+    "diagnostic": { "signalId": "probe.exchange-table", "outcomes": { "correct": "correct", "incorrect": "incorrect" } },
+    "explanation": "The budget is 1,700 credits and the council asks for at least 200 credits held back, so 1,700 − 200 = 1,500 credits can go to production."
+  },
+  {
+    "id": "a.exchange.worked-check", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.revenue-cost-profit", "c.opportunity-cost"],
+    "context": "A second stall, after the worked example",
+    "prompt": "A stall has 60 credits. A kite costs 20 credits to make and sells for 26 credits. A ribbon costs 5 credits to make and sells for 7 credits. Everything made will sell. How many credits of profit does the better plan make?",
+    "rubric": ["Finds the profit on one item of each good (6 credits and 2 credits)", "Finds how many of each good the budget makes (3 kites or 12 ribbons)", "Compares the profit from the same budget (18 credits against 24 credits)"],
+    "answerValidator": { "type": "numeric", "target": 24, "tolerance": 0, "unit": "credits" },
+    "diagnostic": { "signalId": "worked.exchange-check", "outcomes": { "correct": "correct", "incorrect": "incorrect" } },
+    "explanation": "The budget makes 3 kites, which gain 3 × 6 = 18 credits, or 12 ribbons, which gain 12 × 2 = 24 credits. The ribbons are the better use of the same 60 credits, so the answer is 24 credits."
+  },
+  {
+    "id": "a.exchange.transfer-budgets", "version": 1, "role": "transfer", "independent": true,
+    "conceptIds": ["c.budget-constraint", "c.opportunity-cost"],
+    "context": "A district repair budget, not a market",
+    "prompt": "A district has 600 credits for repairs this year. A water pump costs 400 credits and serves 200 households. A footbridge costs 300 credits and serves 120 households. Street lamps cost 200 credits and serve 110 households. Each project can be built once. Which plan serves the most households without going over the budget?",
+    "rubric": ["Adds up the cost of each plan and compares it with 600 credits", "Rules out the plans that cost more than the budget (700 credits and 900 credits)", "Compares the households served by the plans that fit (310 against 230)", "Names what the chosen plan gives up (the footbridge)"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "pump-bridge", "label": "The pump and the footbridge" },
+      { "id": "pump-lamps", "label": "The pump and the lamps" },
+      { "id": "bridge-lamps", "label": "The footbridge and the lamps" },
+      { "id": "all-three", "label": "All three projects" } ], "correct": "pump-lamps" },
+    "hint": "First find which plans the budget can pay for.",
+    "explanation": "The pump and the footbridge cost 700 credits and all three projects cost 900 credits, so neither fits a budget of 600 credits. The pump and the lamps cost exactly 600 credits and serve 310 households. The footbridge and the lamps cost 500 credits and serve 230 households. The best plan that fits is the pump and the lamps. Its opportunity cost is the footbridge, which 120 households go without."
+  },
+  {
+    "id": "a.exchange.transfer-percent", "version": 1, "role": "transfer", "independent": true,
+    "conceptIds": ["c.percent-change", "c.percent-reversal"],
+    "context": "Two road budgets, not a market",
+    "prompt": "Two districts each had a road budget of 1,000 credits. District A kept its budget the same. District B cut its budget by 30% one year and raised the new budget by 30% the next year. By how many credits is District B's budget now below District A's?",
+    "rubric": ["Takes 30% of 1,000 credits for the cut (300 credits, leaving 700 credits)", "Takes 30% of 700 credits for the rise (210 credits, giving 910 credits)", "Compares the two budgets (1,000 − 910 = 90 credits)"],
+    "answerValidator": { "type": "numeric", "target": 90, "tolerance": 0, "unit": "credits" },
+    "hint": "The rise is 30% of the smaller budget.",
+    "explanation": "30% of 1,000 credits is 300 credits, so District B's budget falls to 700 credits. 30% of 700 credits is 210 credits, so it rises to 910 credits. District A still has 1,000 credits, so District B is 90 credits below it."
+  },
+  {
+    "id": "a.exchange.post-percent", "version": 1, "role": "post", "form": "exchange-percent:B", "independent": true,
+    "conceptIds": ["c.percent-change", "c.percent-reversal"],
+    "context": "A bicycle repair shop",
+    "prompt": "A wheel costs 300 credits. The shop cuts the price by 10%. A month later it raises the new price by 10%. How many credits does the wheel cost now?",
+    "rubric": ["Takes 10% of 300 credits for the cut (30 credits, leaving 270 credits)", "Takes 10% of the new price for the rise (27 credits)", "Gives 297 credits, not 300 credits"],
+    "answerValidator": { "type": "numeric", "target": 297, "tolerance": 0, "unit": "credits" },
+    "explanation": "10% of 300 credits is 30 credits, so the cut price is 270 credits. 10% of 270 credits is 27 credits, so the price after the rise is 297 credits."
+  },
+  {
+    "id": "a.exchange.post-profit", "version": 1, "role": "post", "form": "exchange-profit:B", "independent": true,
+    "conceptIds": ["c.revenue-cost-profit"],
+    "context": "A pottery stall",
+    "prompt": "A stall sells 30 bowls at 8 credits each. Each bowl costs 6 credits to make. How many credits of profit does the stall make?",
+    "rubric": ["Finds the takings (30 × 8 = 240 credits)", "Finds the cost (30 × 6 = 180 credits)", "Takes the cost away from the takings (60 credits)"],
+    "answerValidator": { "type": "numeric", "target": 60, "tolerance": 0, "unit": "credits" },
+    "explanation": "The takings are 30 × 8 = 240 credits. The bowls cost 30 × 6 = 180 credits to make. Profit is takings minus cost: 240 − 180 = 60 credits."
+  }
+]

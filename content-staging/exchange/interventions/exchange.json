@@ -1,0 +1,197 @@
+[
+  {
+    "id": "lab.percent-change", "version": 1, "kind": "lab",
+    "title": "Percent change: down and back up",
+    "summary": "Cut a price by a percent, raise the new price by the same percent, and see where it lands.",
+    "targetConcepts": ["c.percent-change", "c.percent-reversal"],
+    "hypothesisIds": ["h.percent-cancel"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.percent", "description": "The price the learner predicts after a cut and a rise of the same percent.",
+      "outcomes": ["lower", "cancel", "higher"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.1, 0.05], "h.percent-cancel": [0.12, 0.8, 0.08], "h.revenue-profit": [0.6, 0.3, 0.1],
+        "h.unlimited": [0.6, 0.3, 0.1], "h.unclear": [0.5, 0.35, 0.15], "h.friction": [0.65, 0.25, 0.1], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "percent-change",
+      "hypothesis": "A rise of the same percent as a cut leaves the price below where it started, because the rise is taken of the smaller price.",
+      "params": { "start": 80, "cutPct": 25, "risePct": 25, "unit": "credits" },
+      "prediction": {
+        "prompt": "A pair of boots costs 80 credits. The price is cut by 25%. Later the new price is raised by 25%. What do the boots cost now?",
+        "options": [
+          { "id": "cancel", "label": "80 credits: the cut and the rise cancel" },
+          { "id": "lower", "label": "75 credits: the rise is 25% of the lower price" },
+          { "id": "higher", "label": "85 credits: the rise comes last, so it counts for more" }
+        ],
+        "correct": "lower"
+      },
+      "takeaway": "A percent is a share of the value it is applied to. The cut is 25% of 80 credits, which is 20 credits. The rise is 25% of 60 credits, which is 15 credits. The price ends at 75 credits. Getting from 60 credits back to 80 credits takes a rise of 20 credits, and that is one third of 60 credits, more than 33%."
+    }
+  },
+  {
+    "id": "lab.supply-demand", "version": 1, "kind": "lab",
+    "title": "Supply and demand: the shelf limit",
+    "summary": "Set a price for a stall with a fixed number of jars and see how many are wanted, how many are sold and who goes without.",
+    "targetConcepts": ["c.demand-response"],
+    "hypothesisIds": ["h.unlimited"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.supply", "description": "The takings the learner predicts when more is wanted than the shelf holds.",
+      "outcomes": ["shelf", "wanted", "between"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.1, 0.05], "h.percent-cancel": [0.65, 0.25, 0.1], "h.revenue-profit": [0.6, 0.3, 0.1],
+        "h.unlimited": [0.2, 0.7, 0.1], "h.unclear": [0.5, 0.3, 0.2], "h.friction": [0.65, 0.2, 0.15], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "supply-demand",
+      "hypothesis": "A stall sells the smaller of what is wanted and what is on its shelf, however many buyers a price brings in.",
+      "params": { "stock": 30, "prices": [10, 12], "wanted": [40, 28], "unit": "jars" },
+      "prediction": {
+        "prompt": "A stall has 30 jars of honey on the shelf. At 10 credits a jar, 40 jars are wanted. How many credits does the stall take in at that price?",
+        "options": [
+          { "id": "wanted", "label": "400 credits: 40 jars at 10 credits" },
+          { "id": "shelf", "label": "300 credits: only the 30 jars on the shelf can be sold" },
+          { "id": "between", "label": "350 credits: halfway between 30 jars and 40 jars" }
+        ],
+        "correct": "shelf"
+      },
+      "takeaway": "A stall sells the smaller of what is wanted and what is on its shelf. At 10 credits, 40 jars are wanted and 30 are sold, so 10 buyers go without. At 12 credits, 28 jars are wanted and 28 are sold, so 2 jars stay on the shelf. The number wanted at each price is a rule of this toy, not a measurement of real buyers."
+    }
+  },
+  {
+    "id": "lab.budget-tradeoff", "version": 1, "kind": "lab",
+    "title": "Budget tradeoff: one budget, two uses",
+    "summary": "Spend a fixed budget on two goods in different mixes and compare the profit each mix leaves.",
+    "targetConcepts": ["c.budget-constraint", "c.opportunity-cost"],
+    "hypothesisIds": ["h.unlimited", "h.revenue-profit"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.budget", "description": "The plan the learner predicts leaves the most profit from a fixed budget.",
+      "outcomes": ["whistles", "lanterns", "both"],
+      "likelihoods": {
+        "h.sound": [0.8, 0.12, 0.08], "h.percent-cancel": [0.55, 0.3, 0.15], "h.revenue-profit": [0.2, 0.65, 0.15],
+        "h.unlimited": [0.15, 0.2, 0.65], "h.unclear": [0.4, 0.3, 0.3], "h.friction": [0.6, 0.25, 0.15], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "budget-tradeoff",
+      "hypothesis": "A budget spent on one good cannot also be spent on another, and the better use is the one that gains more profit from each credit, not the one with the higher selling price.",
+      "params": { "budget": 120, "labels": ["Lantern", "Whistle"], "costs": [30, 10], "prices": [40, 15] },
+      "prediction": {
+        "prompt": "You have 120 credits. A lantern costs 30 credits to make and sells for 40 credits. A whistle costs 10 credits to make and sells for 15 credits. Everything you make will sell. Which plan leaves the most profit?",
+        "options": [
+          { "id": "lanterns", "label": "4 lanterns: each one sells for the most" },
+          { "id": "whistles", "label": "12 whistles: each credit spent gains more" },
+          { "id": "both", "label": "4 lanterns and 12 whistles: make all of both" }
+        ],
+        "correct": "whistles"
+      },
+      "takeaway": "The same 120 credits make 4 lanterns or 12 whistles. The lanterns gain 4 × 10 = 40 credits. The whistles gain 12 × 5 = 60 credits. Making all of both would cost 240 credits, twice the budget. Choosing lanterns gives up 20 credits of profit, and that is the opportunity cost of the choice."
+    }
+  },
+  {
+    "id": "probe.revenue-profit", "version": 1, "kind": "probe",
+    "title": "Takings or profit",
+    "summary": "A short question about what a stall has gained after its sales.",
+    "targetConcepts": ["c.revenue-cost-profit"],
+    "hypothesisIds": ["h.revenue-profit"],
+    "burden": 0.15,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.exchange.profit-probe",
+    "expectedObservations": {
+      "id": "probe.profit", "description": "Response to the takings or profit question.",
+      "outcomes": ["profit", "takings", "cost"],
+      "likelihoods": {
+        "h.sound": [0.88, 0.07, 0.05], "h.percent-cancel": [0.7, 0.2, 0.1], "h.revenue-profit": [0.15, 0.78, 0.07],
+        "h.unlimited": [0.6, 0.28, 0.12], "h.unclear": [0.5, 0.3, 0.2], "h.friction": [0.7, 0.18, 0.12], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    }
+  },
+  {
+    "id": "clarify.exchange-table", "version": 1, "kind": "clarification",
+    "title": "The same briefing as a table",
+    "summary": "Re-read the crisis as a plain table of prices, costs and wants, then answer one check question.",
+    "targetConcepts": ["c.budget-constraint"],
+    "hypothesisIds": ["h.unclear"],
+    "burden": 0.2,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.exchange.table-check",
+    "body": [
+      "Goal: a profit of at least 1,050 credits, no more than 10 loaves of bread demand unmet, at least 200 credits held back, and list prices again from day 3.",
+      "Budget: 1,700 credits. Six market days. On days 1 and 2 every price is 20% below its list price.",
+      "Bread: list price 25 credits, opening price 20 credits, 15 credits to make, ready for day 1. Wanted each day: 15 loaves at the opening price, 10 loaves at the list price.",
+      "Candles: list price 50 credits, opening price 40 credits, 25 credits to make, ready from day 2, 4 already on the shelf. Wanted each day: 8 candles at the opening price, 6 candles at the list price.",
+      "Blankets: list price 100 credits, opening price 80 credits, 90 credits to make, ready from day 3. Wanted each day: 4 blankets at the opening price, 2 blankets at the list price.",
+      "Each good sells the smaller of what is wanted and what is on its shelf. Profit is takings minus the cost of everything made."
+    ],
+    "expectedObservations": {
+      "id": "probe.exchange-table", "description": "Check question answered after the table view.",
+      "outcomes": ["correct", "incorrect"],
+      "likelihoods": {
+        "h.sound": [0.92, 0.08], "h.percent-cancel": [0.8, 0.2], "h.revenue-profit": [0.75, 0.25], "h.unlimited": [0.55, 0.45],
+        "h.unclear": [0.85, 0.15], "h.friction": [0.75, 0.25], "h.uncertain": [0.5, 0.5]
+      }
+    }
+  },
+  {
+    "id": "clarify.exchange-controls", "version": 1, "kind": "clarification",
+    "title": "Try a different way to enter the plan",
+    "summary": "Enter the same plan in a simple table of number fields, then tell us whether that was easier. Your settings only change if you choose to.",
+    "targetConcepts": [],
+    "hypothesisIds": ["h.friction"],
+    "burden": 0.2,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "body": [
+      "The structured view lists the budget, the price change and every good with a labelled number field.",
+      "You can switch to it now for this crisis only, or keep the current view.",
+      "Nothing about your progress changes either way."
+    ],
+    "expectedObservations": {
+      "id": "self.exchange-controls", "description": "Self-report after trying the alternative input.",
+      "outcomes": ["easier", "same", "harder"],
+      "likelihoods": {
+        "h.sound": [0.2, 0.65, 0.15], "h.percent-cancel": [0.2, 0.65, 0.15], "h.revenue-profit": [0.2, 0.65, 0.15], "h.unlimited": [0.2, 0.65, 0.15],
+        "h.unclear": [0.3, 0.55, 0.15], "h.friction": [0.7, 0.2, 0.1], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    }
+  },
+  {
+    "id": "worked.profit-per-credit", "version": 1, "kind": "worked-example",
+    "title": "Worked example: profit from the same budget",
+    "summary": "Follow a step-by-step comparison of two ways to spend one budget, then try one yourself (counted as assisted practice).",
+    "targetConcepts": ["c.revenue-cost-profit", "c.opportunity-cost"],
+    "hypothesisIds": ["h.revenue-profit", "h.unclear"],
+    "burden": 0.4,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.exchange.worked-check",
+    "body": [
+      "A stall has 90 credits. A scarf costs 30 credits to make and sells for 36 credits. A spoon costs 9 credits to make and sells for 12 credits. Everything made will sell.",
+      "Profit on one scarf: 36 − 30 = 6 credits. Profit on one spoon: 12 − 9 = 3 credits.",
+      "The budget makes 3 scarves (3 × 30 = 90 credits) or 10 spoons (10 × 9 = 90 credits). It cannot make both.",
+      "3 scarves gain 3 × 6 = 18 credits. 10 spoons gain 10 × 3 = 30 credits.",
+      "Spoons gain more from the same 90 credits. Choosing scarves would give up 12 credits of profit. That is the opportunity cost.",
+      "Check: the takings would be 108 credits for scarves and 120 credits for spoons. Neither is the profit, because the 90 credits of cost comes off first."
+    ],
+    "expectedObservations": {
+      "id": "worked.exchange-check", "description": "Assisted check after the worked example.",
+      "outcomes": ["correct", "incorrect"],
+      "likelihoods": {
+        "h.sound": [0.92, 0.08], "h.percent-cancel": [0.8, 0.2], "h.revenue-profit": [0.55, 0.45], "h.unlimited": [0.65, 0.35],
+        "h.unclear": [0.8, 0.2], "h.friction": [0.75, 0.25], "h.uncertain": [0.5, 0.5]
+      }
+    }
+  }
+]

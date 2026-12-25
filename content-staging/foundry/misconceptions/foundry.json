@@ -1,0 +1,14 @@
+[
+  { "id": "m.energy-is-power", "conceptId": "c.power-energy", "title": "Energy equals power",
+    "description": "Reading a store in kWh as if it were power in kW, or quoting kW when asked for kWh. In Blackout it shows as a diesel set dispatched at 40 kW from a 120 kWh store for a 6 hour night: the store is empty after 3 hours and a load loses its power.",
+    "evidence": ["blackout.dispatch:outruns-store", "blackout.prediction:under", "lab.energy:same-number", "probe.store:power-as-energy"],
+    "competingHypotheses": ["h.more-generation", "h.unclear"], "probes": ["lab.power-energy", "probe.store-hours", "worked.energy-budget"] },
+  { "id": "m.symptom-is-cause", "conceptId": "c.dependency-trace", "title": "The downstream symptom is the root cause",
+    "description": "Treating the dark load, or the part next to it, as the fault instead of following its supply back to the first part that stopped working. In Blackout it shows as the spare link placed on an intact line that is dark only because a line before it has failed.",
+    "evidence": ["blackout.reroute:symptom", "blackout.balance:excess", "lab.trace:at-the-symptom"],
+    "competingHypotheses": ["h.more-generation", "h.friction"], "probes": ["lab.dependency-trace"] },
+  { "id": "m.generation-fixes-disconnection", "conceptId": "c.connectivity", "title": "Adding generation fixes a disconnected network",
+    "description": "Believing that more generation restores loads that no working line connects to a generator. In Blackout it shows as both generators raised while the failed line is left as it is: the dark yards stay dark and the extra power is unused.",
+    "evidence": ["blackout.reroute:none", "blackout.balance:excess", "blackout.prediction:over", "lab.path-limit:generator", "probe.reach:more-power"],
+    "competingHypotheses": ["h.symptom", "h.unclear"], "probes": ["lab.bottleneck", "probe.reach"] }
+]

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "a.blackout.baseline-energy", "version": 1, "role": "baseline", "form": "blackout-energy:A", "independent": true,
+    "conceptIds": ["c.power-energy", "c.energy-budget"],
+    "context": "A battery and a row of lights",
+    "prompt": "A battery holds 48 kWh. It feeds lights that draw 8 kW. For how many hours can it keep them on?",
+    "rubric": ["Reads 48 kWh as energy and 8 kW as power", "Divides the energy by the power (48 ÷ 8)", "Gives the answer in hours (6 hours)"],
+    "answerValidator": { "type": "numeric", "target": 6, "tolerance": 0.1, "unit": "h" },
+    "hint": "Energy is power multiplied by time. Which of the three is missing here?",
+    "explanation": "Energy is power multiplied by time, so time is energy divided by power: 48 kWh ÷ 8 kW = 6 hours."
+  },
+  {
+    "id": "a.blackout.baseline-trace", "version": 1, "role": "baseline", "form": "blackout-trace:A", "independent": true,
+    "conceptIds": ["c.dependency-trace"],
+    "context": "A row of street lamps",
+    "prompt": "Power runs from a generator along one cable through lamp posts 1, 2, 3 and 4, in that order. Posts 1 and 2 are lit. Posts 3 and 4 are dark. Where is the most likely break?",
+    "rubric": ["Uses the lit posts to rule out everything up to post 2", "Places the break between the last lit post and the first dark one"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "between-3-4", "label": "Between post 3 and post 4" },
+      { "id": "between-2-3", "label": "Between post 2 and post 3" },
+      { "id": "at-the-end", "label": "At post 4, the last dark one" },
+      { "id": "generator", "label": "At the generator" } ], "correct": "between-2-3" },
+    "hint": "Which is the last post that still has power?",
+    "explanation": "Posts 1 and 2 are lit, so power reaches post 2. Post 3 is the first dark one, so the break is between post 2 and post 3. Post 4 is dark only because post 3 is."
+  },
+  {
+    "id": "a.blackout.store-probe", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.energy-budget"],
+    "context": "A fuel store and one generator",
+    "prompt": "A fuel store holds 90 kWh. A generator fed by it runs at a steady 30 kW. After 2 hours, how much is left in the store?",
+    "rubric": ["Multiplies power by time to get the energy used (30 kW × 2 h = 60 kWh)", "Takes that from the store (90 kWh less 60 kWh leaves 30 kWh)"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "left-60", "label": "60 kWh: it has used 30" },
+      { "id": "left-30", "label": "30 kWh: 30 kW for 2 hours is 60 kWh used" },
+      { "id": "left-90", "label": "90 kWh: running at 30 kW does not use up the store" } ], "correct": "left-30" },
+    "diagnostic": { "signalId": "probe.store", "outcomes": { "left-30": "budget", "left-60": "power-as-energy", "left-90": "no-draw" } },
+    "explanation": "30 kW for 2 hours uses 30 × 2 = 60 kWh. The store held 90 kWh, so 30 kWh is left. Taking away 30 treats the power as if it were energy."
+  },
+  {
+    "id": "a.blackout.reach-probe", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.connectivity"],
+    "context": "One yard behind a failed line",
+    "prompt": "A yard is dark because the only line that feeds it has failed. The generator at the other end of that line is raised from 40 kW to 80 kW. What does the dark yard get now?",
+    "rubric": ["Checks whether a working path joins the generator and the yard", "States that generation cannot pass a line that carries nothing"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "more", "label": "The extra 40 kW: more generation reaches every load" },
+      { "id": "some", "label": "A part of the extra power" },
+      { "id": "none", "label": "Still nothing: no working line reaches it" } ], "correct": "none" },
+    "diagnostic": { "signalId": "probe.reach", "outcomes": { "none": "no-path", "more": "more-power", "some": "some-power" } },
+    "explanation": "The yard's only feeding line carries nothing, so no power reaches it whatever the generator makes. The yard needs a working path first."
+  },
+  {
+    "id": "a.blackout.table-check", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.supply-demand-balance"],
+    "context": "The Blackout briefing as a table",
+    "prompt": "Using the table: the two generators can give at most 90 kW at the same moment. By how many kilowatts is the total demand of the four loads higher than that?",
+    "rubric": ["Adds the four demands (15 + 25 + 30 + 30 = 100 kW)", "Takes away the most the generators give at one moment (100 kW less 90 kW leaves 10 kW)"],
+    "answerValidator": { "type": "numeric", "target": 10, "tolerance": 0, "unit": "kW" },
+    "diagnostic": { "signalId": "probe.blackout-table", "outcomes": { "correct": "correct", "incorrect": "incorrect" } },
+    "explanation": "The loads ask for 15 + 25 + 30 + 30 = 100 kW. The generators give at most 50 + 40 = 90 kW at one moment, so demand is 10 kW higher. Some load has to stay off."
+  },
+  {
+    "id": "a.blackout.worked-check", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.power-energy", "c.energy-budget"],
+    "context": "A second store, after the worked example",
+    "prompt": "A store holds 150 kWh and has to last 5 hours. What is the highest steady power it can give for the whole time, in kW?",
+    "rubric": ["Divides the store by the hours (150 ÷ 5)", "Gives the answer as power in kW (30 kW)"],
+    "answerValidator": { "type": "numeric", "target": 30, "tolerance": 0.5, "unit": "kW" },
+    "diagnostic": { "signalId": "worked.blackout-check", "outcomes": { "correct": "correct", "incorrect": "incorrect" } },
+    "explanation": "150 kWh ÷ 5 h = 30 kW. Check: 30 kW × 5 h = 150 kWh."
+  },
+  {
+    "id": "a.blackout.transfer-water-trace", "version": 1, "role": "transfer", "independent": true,
+    "conceptIds": ["c.dependency-trace", "c.connectivity"],
+    "context": "A village water system, not a power grid",
+    "prompt": "A spring fills Tank A. Pipe 1 carries water from Tank A to Tank B. From Tank B, pipe 2 runs to the village tap and pipe 3 runs to the school tap. Both taps are dry. Tank A is full. Tank B is empty. Which one thing do you check first?",
+    "rubric": ["Sees that the two dry taps can share one cause", "Follows the water back to the last place that still has it (Tank A)", "Places the fault between the full tank and the empty one (pipe 1)", "Rejects more water at the spring, because Tank A is already full"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "pipe-2", "label": "Pipe 2, because the village tap is dry" },
+      { "id": "both-taps", "label": "The two taps, because they are the parts that stopped" },
+      { "id": "pipe-1", "label": "Pipe 1, between the full tank and the empty one" },
+      { "id": "spring", "label": "The spring, to send more water into Tank A" } ], "correct": "pipe-1" },
+    "hint": "Which is the last place that still has water?",
+    "explanation": "Tank A is full and Tank B is empty, so the water stops between them: pipe 1. Both taps are dry because Tank B is empty. More water at the spring would not help, because Tank A is already full and the water still cannot pass pipe 1."
+  },
+  {
+    "id": "a.blackout.transfer-water-rate", "version": 1, "role": "transfer", "independent": true,
+    "conceptIds": ["c.energy-budget", "c.bottleneck"],
+    "context": "A water tank and a standpipe, not a power grid",
+    "prompt": "A tank holds 1,260 litres and nothing refills it. A standpipe has to run at one steady flow for 7 hours. The pipe between the tank and the standpipe can carry at most 150 litres per hour. What is the highest steady flow the standpipe can have for the whole 7 hours, in litres per hour?",
+    "rubric": ["Finds the flow the tank can keep up for 7 hours (1,260 ÷ 7 = 180 litres per hour)", "Compares it with what the pipe can carry (150 litres per hour)", "Takes the smaller of the two (150 litres per hour)"],
+    "answerValidator": { "type": "numeric", "target": 150, "tolerance": 1, "unit": "L/h" },
+    "hint": "Two things limit the flow. Work out each one.",
+    "explanation": "The tank can keep up 1,260 ÷ 7 = 180 litres per hour for 7 hours. The pipe carries at most 150 litres per hour, so the pipe is the limit: 150 litres per hour. At that flow the tank still holds 210 litres at the end."
+  },
+  {
+    "id": "a.blackout.post-energy", "version": 1, "role": "post", "form": "blackout-energy:B", "independent": true,
+    "conceptIds": ["c.power-energy", "c.energy-budget"],
+    "context": "A fuel tank and a pump",
+    "prompt": "A fuel tank holds enough fuel for 84 kWh. It feeds a pump that draws 12 kW. For how many hours can the pump run?",
+    "rubric": ["Reads 84 kWh as energy and 12 kW as power", "Divides the energy by the power (84 ÷ 12)", "Gives the answer in hours (7 hours)"],
+    "answerValidator": { "type": "numeric", "target": 7, "tolerance": 0.1, "unit": "h" },
+    "explanation": "Time is energy divided by power: 84 kWh ÷ 12 kW = 7 hours."
+  },
+  {
+    "id": "a.blackout.post-trace", "version": 1, "role": "post", "form": "blackout-trace:B", "independent": true,
+    "conceptIds": ["c.dependency-trace"],
+    "context": "A conveyor line in a factory",
+    "prompt": "Five machines stand in a row, and each one passes parts to the next: machine 1 to 2 to 3 to 4 to 5. Machines 1, 2 and 3 are working. Machines 4 and 5 stand idle with no parts. Where is the most likely stoppage?",
+    "rubric": ["Uses the working machines to rule out everything up to machine 3", "Places the stoppage between the last working machine and the first idle one"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "between-4-5", "label": "Between machine 4 and machine 5" },
+      { "id": "at-the-end", "label": "At machine 5, the last idle one" },
+      { "id": "between-3-4", "label": "Between machine 3 and machine 4" },
+      { "id": "start", "label": "At machine 1" } ], "correct": "between-3-4" },
+    "explanation": "Machines 1, 2 and 3 are working, so parts reach machine 3. Machine 4 is the first idle one, so the stoppage is between machine 3 and machine 4. Machine 5 is idle only because machine 4 is."
+  }
+]

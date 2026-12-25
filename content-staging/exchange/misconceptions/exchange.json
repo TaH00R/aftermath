@@ -1,0 +1,14 @@
+[
+  { "id": "m.percent-cancel", "conceptId": "c.percent-reversal", "title": "Equal percentage up and down cancel",
+    "description": "Believing that a cut of some percent followed by a rise of the same percent returns to the starting value. In Exchange a 20% cut takes a 100-credit blanket to 80 credits, and a 20% rise then takes it to 96 credits, not back to 100 credits.",
+    "evidence": ["exchange.pricing:same-percent", "lab.percent:cancel"],
+    "competingHypotheses": ["h.unclear", "h.friction"], "probes": ["lab.percent-change"] },
+  { "id": "m.revenue-profit", "conceptId": "c.revenue-cost-profit", "title": "Revenue equals profit",
+    "description": "Treating the money taken in from sales as the gain, without taking away what the goods cost to make. In Exchange it shows as money following the highest selling price, and as a profit prediction close to the takings.",
+    "evidence": ["exchange.spending:dear-first", "exchange.prediction:over", "probe.profit:takings", "lab.budget:lanterns"],
+    "competingHypotheses": ["h.unlimited", "h.unclear"], "probes": ["probe.revenue-profit", "worked.profit-per-credit"] },
+  { "id": "m.unlimited", "conceptId": "c.budget-constraint", "title": "Resources are unlimited",
+    "description": "Planning as if the budget and the shelves could cover every want, so that nothing has to be given up. In Exchange it shows as spending the reserve, or as making more of a good than buyers want.",
+    "evidence": ["exchange.spending:reserve-spent", "exchange.spending:overstock", "exchange.prediction:over", "lab.budget:both", "lab.supply:wanted"],
+    "competingHypotheses": ["h.revenue-profit", "h.unclear"], "probes": ["lab.budget-tradeoff", "lab.supply-demand"] }
+]

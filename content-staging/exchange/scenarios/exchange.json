@@ -1,0 +1,172 @@
+[
+  {
+    "id": "exchange",
+    "version": 1,
+    "seed": 1618,
+    "kind": "exchange",
+    "district": "exchange",
+    "title": "Exchange: the empty market",
+    "briefing": "The settlement's market reopens tomorrow with almost nothing on the shelves: 4 candles. You have a budget of 1,700 credits and six market days. Bread, candles and blankets each cost credits to make, and candles and blankets take time to arrive. To bring people back, every price is 20% below its list price on days 1 and 2. You decide how many of each good to make and by what percent the opening prices change from day 3. Then you predict the profit and run the days. The council asks for four things: a profit of at least 1,050 credits, no more than 10 loaves of bread demand left unmet, at least 200 credits held back for emergencies, and every good back at its list price from day 3. The budget cannot pay for everything buyers want, so some wants go unmet. You choose which.",
+    "initialState": {
+      "budget": 1700,
+      "goods": [
+        { "id": "bread", "name": "Bread", "unit": "loaf", "units": "loaves", "listPrice": 25, "unitCost": 15, "leadDays": 0, "baseDemand": 10, "priceStep": 1, "demandMin": 4, "demandMax": 20, "stock": 0 },
+        { "id": "candles", "name": "Candles", "unit": "candle", "units": "candles", "listPrice": 50, "unitCost": 25, "leadDays": 1, "baseDemand": 6, "priceStep": 5, "demandMin": 2, "demandMax": 10, "stock": 4 },
+        { "id": "blankets", "name": "Blankets", "unit": "blanket", "units": "blankets", "listPrice": 100, "unitCost": 90, "leadDays": 2, "baseDemand": 2, "priceStep": 10, "demandMin": 0, "demandMax": 4, "stock": 0 }
+      ]
+    },
+    "rules": { "days": 6, "openingDays": 2, "openingCutPct": 20, "minChangePct": -50, "maxChangePct": 100, "reserve": 200, "staple": "bread", "stapleUnmetMax": 10 },
+    "actionSchema": [
+      { "type": "produce", "description": "Set how many items of a good to make. The cost comes out of the budget at once.", "params": { "goodId": "string", "units": "integer" } },
+      { "type": "reprice", "description": "Set the percent change applied to every opening price once the opening days are over. A cut is a negative number.", "params": { "percent": "integer" } },
+      { "type": "clear", "description": "Remove every order and set the percent change back to 0.", "params": {} },
+      { "type": "predict", "description": "Record a prediction before the market opens.", "params": { "metric": "string", "value": "integer", "confidence": "enum" } },
+      { "type": "inspect", "description": "Read a detailed description of the budget, the market or a good.", "params": { "target": "string" } },
+      { "type": "step", "description": "Run one market day.", "params": {} },
+      { "type": "run", "description": "Run the rest of the market days.", "params": {} },
+      { "type": "pause", "description": "Pause a running season.", "params": {} },
+      { "type": "reset", "description": "Restore the starting state.", "params": {} },
+      { "type": "explain", "description": "Explain where the money went, why profit differs from takings and what the spending ruled out.", "params": { "topic": "string" } }
+    ],
+    "conceptIds": ["c.percent-change", "c.percent-reversal", "c.demand-response", "c.revenue-cost-profit", "c.budget-constraint", "c.opportunity-cost"],
+    "objectives": [
+      { "id": "o.profit", "description": "Earn a profit of at least 1,050 credits over the six days.", "metric": "profit", "op": ">=", "value": 1050, "conceptIds": ["c.revenue-cost-profit", "c.opportunity-cost"] },
+      { "id": "o.bread", "description": "Let no more than 10 loaves of bread demand go unmet.", "metric": "good:bread:unmet", "op": "<=", "value": 10, "conceptIds": ["c.demand-response", "c.budget-constraint"] },
+      { "id": "o.reserve", "description": "Hold back at least 200 credits of the budget.", "metric": "heldBack", "op": ">=", "value": 200, "conceptIds": ["c.budget-constraint"] },
+      { "id": "o.list-price", "description": "From day 3, sell every good at its list price again.", "metric": "priceGap", "op": "==", "value": 0, "conceptIds": ["c.percent-change", "c.percent-reversal"] }
+    ],
+    "predictionTargets": [
+      { "metric": "profit", "label": "Profit over the season", "unit": "credits", "conceptIds": ["c.revenue-cost-profit"], "tolerancePct": 10, "absTolerance": 20 },
+      { "metric": "revenue", "label": "Takings (revenue) over the season", "unit": "credits", "conceptIds": ["c.demand-response"], "tolerancePct": 5, "absTolerance": 20 },
+      { "metric": "good:bread:unmet", "label": "Bread demand left unmet", "unit": "loaves", "conceptIds": ["c.demand-response"], "tolerancePct": 0, "absTolerance": 2 }
+    ],
+    "assessmentIds": ["a.exchange.baseline-percent", "a.exchange.baseline-profit", "a.exchange.post-percent", "a.exchange.post-profit"],
+    "transferAssessmentIds": ["a.exchange.transfer-budgets", "a.exchange.transfer-percent"],
+    "interventionIds": ["lab.percent-change", "lab.supply-demand", "lab.budget-tradeoff", "probe.revenue-profit", "clarify.exchange-table", "clarify.exchange-controls", "worked.profit-per-credit"],
+    "accessibleDescriptions": {
+      "scene": "A covered market hall with three stalls and a cash box on the counter. The bread stall and the blanket stall are bare. Four candles stand on the candle stall. A board by the door lists each good's list price and the opening discount.",
+      "goal": "Spend up to 1,700 credits on bread, candles and blankets, and choose the percent change in prices from day 3, to earn at least 1,050 credits of profit, leave no more than 10 loaves of bread demand unmet, hold back at least 200 credits and return every price to its list price.",
+      "controls": "Each good has a number field for how many to make. One more number field sets the percent change in prices after the opening days. Type a number or use the arrow keys. The budget line shows what is committed and what is held back. Predictions are optional but help you check your reasoning."
+    },
+    "simplifications": [
+      "This is a teaching toy. It is not a model of a real economy and it is not financial advice.",
+      "Demand follows one simple rule. Each good has a fixed number of buyers a day at its list price, one more for every full step of price below it and one fewer for every full step above it, inside fixed limits. Real buyers do not behave this simply.",
+      "Prices are whole credits. A percent change is rounded to the nearest whole credit, and a half rounds up.",
+      "Profit is takings minus the cost of everything made this season. Stock on the shelf at the start counts as already paid for, and unsold stock at the end counts for nothing.",
+      "Orders are placed and paid once, before day 1. There is no restocking, borrowing, wages, rent or tax.",
+      "The list prices, the opening discount, the reserve and the bread target are rules of the game. They are not advice on how a market should be run.",
+      "Nothing is random. The same plan always gives the same result."
+    ],
+    "diagnostics": {
+      "abstainBelow": 0.55,
+      "minMargin": 0.2,
+      "maxProbes": 3,
+      "hypotheses": [
+        { "id": "h.sound", "kind": "sound", "label": "Sound reasoning", "plain": "Your choices fit the model's rules; any shortfall looks like a slip rather than a misunderstanding.", "prior": 0.25 },
+        { "id": "h.percent-cancel", "kind": "misconception", "misconceptionId": "m.percent-cancel", "label": "Equal percents seem to cancel", "plain": "A rise of the same percent as the cut may have seemed to bring a price back to where it started.", "prior": 0.16 },
+        { "id": "h.revenue-profit", "kind": "misconception", "misconceptionId": "m.revenue-profit", "label": "Takings seem to be profit", "plain": "The money coming in from sales may have been counted as the gain, before taking away what the goods cost.", "prior": 0.16 },
+        { "id": "h.unlimited", "kind": "misconception", "misconceptionId": "m.unlimited", "label": "Everything seems affordable", "plain": "The plan may have treated the budget or the shelves as able to cover every want, with nothing given up.", "prior": 0.14 },
+        { "id": "h.unclear", "kind": "barrier", "label": "Unclear instructions", "plain": "The briefing may not have made the goal or the numbers clear enough.", "prior": 0.11 },
+        { "id": "h.friction", "kind": "barrier", "label": "Interaction friction", "plain": "The controls may have made it hard to enter what you intended.", "prior": 0.08 },
+        { "id": "h.uncertain", "kind": "uncertain", "label": "Something else", "plain": "None of these explanations fits well; there may be a reason the model does not cover.", "prior": 0.1 }
+      ],
+      "signals": [
+        {
+          "id": "exchange.pricing",
+          "description": "The percent change chosen for prices after the opening, compared with the opening cut and the list prices.",
+          "outcomes": ["restored", "same-percent", "kept-discount", "above-list", "other"],
+          "likelihoods": {
+            "h.sound": [0.8, 0.04, 0.04, 0.04, 0.08],
+            "h.percent-cancel": [0.12, 0.7, 0.06, 0.04, 0.08],
+            "h.revenue-profit": [0.4, 0.1, 0.25, 0.1, 0.15],
+            "h.unlimited": [0.5, 0.1, 0.15, 0.1, 0.15],
+            "h.unclear": [0.25, 0.1, 0.35, 0.1, 0.2],
+            "h.friction": [0.3, 0.08, 0.37, 0.05, 0.2],
+            "h.uncertain": [0.2, 0.2, 0.2, 0.2, 0.2]
+          },
+          "mastery": {
+            "restored": { "conceptIds": ["c.percent-change", "c.percent-reversal"], "correct": true },
+            "same-percent": { "conceptIds": ["c.percent-reversal"], "correct": false }
+          }
+        },
+        {
+          "id": "exchange.spending",
+          "description": "How the committed plan divides the budget between goods and the reserve.",
+          "outcomes": ["ranked", "dear-first", "reserve-spent", "overstock", "idle", "other"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.04, 0.05, 0.04, 0.05, 0.12],
+            "h.percent-cancel": [0.45, 0.08, 0.1, 0.07, 0.08, 0.22],
+            "h.revenue-profit": [0.1, 0.45, 0.12, 0.1, 0.15, 0.08],
+            "h.unlimited": [0.08, 0.15, 0.45, 0.2, 0.04, 0.08],
+            "h.unclear": [0.15, 0.12, 0.2, 0.1, 0.23, 0.2],
+            "h.friction": [0.15, 0.08, 0.1, 0.07, 0.4, 0.2],
+            "h.uncertain": [0.17, 0.17, 0.17, 0.17, 0.16, 0.16]
+          },
+          "mastery": {
+            "ranked": { "conceptIds": ["c.budget-constraint", "c.opportunity-cost"], "correct": true },
+            "dear-first": { "conceptIds": ["c.opportunity-cost", "c.revenue-cost-profit"], "correct": false },
+            "reserve-spent": { "conceptIds": ["c.budget-constraint"], "correct": false },
+            "overstock": { "conceptIds": ["c.demand-response"], "correct": false }
+          }
+        },
+        {
+          "id": "exchange.prediction",
+          "description": "Accuracy of the profit prediction, when one was made.",
+          "outcomes": ["accurate", "over", "under"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.17, 0.13],
+            "h.percent-cancel": [0.45, 0.35, 0.2],
+            "h.revenue-profit": [0.1, 0.8, 0.1],
+            "h.unlimited": [0.2, 0.6, 0.2],
+            "h.unclear": [0.3, 0.35, 0.35],
+            "h.friction": [0.4, 0.3, 0.3],
+            "h.uncertain": [0.34, 0.33, 0.33]
+          }
+        },
+        {
+          "id": "self.clarity",
+          "description": "Optional self-report after the season: what, if anything, made it hard.",
+          "outcomes": ["clear", "instructions-unclear", "controls-hard", "unsure"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.1, 0.1, 0.1],
+            "h.percent-cancel": [0.55, 0.15, 0.1, 0.2],
+            "h.revenue-profit": [0.55, 0.15, 0.1, 0.2],
+            "h.unlimited": [0.55, 0.15, 0.1, 0.2],
+            "h.unclear": [0.1, 0.7, 0.05, 0.15],
+            "h.friction": [0.1, 0.1, 0.7, 0.1],
+            "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "exchange-retry",
+    "variantOf": "exchange",
+    "independent": true,
+    "version": 1,
+    "seed": 3141,
+    "title": "Exchange retry: after the frost",
+    "briefing": "A hard frost shut the market for a week. It reopens for five days with bare shelves and a budget of 1,150 credits. This time every price is 50% below its list price on day 1 only. Decide how many loaves, candles and blankets to make and by what percent the opening prices change from day 2. The council asks for a profit of at least 500 credits, no more than 8 loaves of bread demand left unmet, at least 150 credits held back, and every good back at its list price from day 2. No hints are shown in this independent attempt.",
+    "initialState": {
+      "budget": 1150,
+      "goods": [
+        { "id": "bread", "name": "Bread", "unit": "loaf", "units": "loaves", "listPrice": 20, "unitCost": 12, "leadDays": 0, "baseDemand": 12, "priceStep": 1, "demandMin": 4, "demandMax": 20, "stock": 0 },
+        { "id": "candles", "name": "Candles", "unit": "candle", "units": "candles", "listPrice": 40, "unitCost": 20, "leadDays": 1, "baseDemand": 5, "priceStep": 4, "demandMin": 2, "demandMax": 8, "stock": 0 },
+        { "id": "blankets", "name": "Blankets", "unit": "blanket", "units": "blankets", "listPrice": 120, "unitCost": 100, "leadDays": 2, "baseDemand": 2, "priceStep": 20, "demandMin": 0, "demandMax": 4, "stock": 0 }
+      ]
+    },
+    "rules": { "days": 5, "openingDays": 1, "openingCutPct": 50, "minChangePct": -50, "maxChangePct": 150, "reserve": 150, "staple": "bread", "stapleUnmetMax": 8 },
+    "objectives": [
+      { "id": "o.profit", "description": "Earn a profit of at least 500 credits over the five days.", "metric": "profit", "op": ">=", "value": 500, "conceptIds": ["c.revenue-cost-profit", "c.opportunity-cost"] },
+      { "id": "o.bread", "description": "Let no more than 8 loaves of bread demand go unmet.", "metric": "good:bread:unmet", "op": "<=", "value": 8, "conceptIds": ["c.demand-response", "c.budget-constraint"] },
+      { "id": "o.reserve", "description": "Hold back at least 150 credits of the budget.", "metric": "heldBack", "op": ">=", "value": 150, "conceptIds": ["c.budget-constraint"] },
+      { "id": "o.list-price", "description": "From day 2, sell every good at its list price again.", "metric": "priceGap", "op": "==", "value": 0, "conceptIds": ["c.percent-change", "c.percent-reversal"] }
+    ],
+    "accessibleDescriptions": {
+      "scene": "The same market hall after a frost. All three stalls are bare. The board by the door shows new list prices and a half-price opening day.",
+      "goal": "Spend up to 1,150 credits on bread, candles and blankets, and choose the percent change in prices from day 2, to earn at least 500 credits of profit, leave no more than 8 loaves of bread demand unmet, hold back at least 150 credits and return every price to its list price.",
+      "controls": "Each good has a number field for how many to make. One more number field sets the percent change in prices after the opening day. Type a number or use the arrow keys."
+    }
+  }
+]

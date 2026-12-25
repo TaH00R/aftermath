@@ -1,0 +1,218 @@
+[
+  {
+    "id": "lab.power-energy", "version": 1, "kind": "lab",
+    "title": "Store and draw: how long it lasts",
+    "summary": "Set the power drawn from a 60 kWh store and see how many hours the store lasts.",
+    "targetConcepts": ["c.power-energy", "c.energy-budget"],
+    "hypothesisIds": ["h.energy-power"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.energy", "description": "How long the learner predicts a 60 kWh store lasts at a draw of 20 kW.",
+      "outcomes": ["divide", "same-number", "multiply"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.08, 0.07], "h.energy-power": [0.15, 0.7, 0.15], "h.symptom": [0.6, 0.22, 0.18],
+        "h.more-generation": [0.55, 0.27, 0.18], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.6, 0.2, 0.2], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "power-energy",
+      "hypothesis": "A store lasts its energy divided by the power drawn from it: kilowatt-hours divided by kilowatts gives hours.",
+      "params": { "storeKwh": 60, "drawKw": 20, "drawChoicesKw": [10, 15, 20, 30, 60], "intervalHours": 6 },
+      "prediction": {
+        "prompt": "A store holds 60 kWh. A load draws 20 kW from it. For how long can the store supply that load?",
+        "options": [
+          { "id": "same-number", "label": "For as long as needed: 60 is more than 20" },
+          { "id": "divide", "label": "3 hours: 60 kWh divided by 20 kW" },
+          { "id": "multiply", "label": "1,200 hours: 60 multiplied by 20" }
+        ],
+        "correct": "divide"
+      },
+      "takeaway": "kW says how fast energy is used. kWh says how much energy there is. Divide the store by the draw to get the hours it lasts, or divide the store by the hours to get the draw it can keep up."
+    }
+  },
+  {
+    "id": "lab.dependency-trace", "version": 1, "kind": "lab",
+    "title": "Trace the dark lamp",
+    "summary": "Four boxes in a row pass power along. Break one link, see which boxes go dark, then work back from the dark lamp to the break.",
+    "targetConcepts": ["c.dependency-trace"],
+    "hypothesisIds": ["h.symptom"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.trace", "description": "Which link the learner would look at first when the last two boxes in a row are dark.",
+      "outcomes": ["first-dark-link", "at-the-symptom", "at-the-source"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.08, 0.07], "h.energy-power": [0.65, 0.2, 0.15], "h.symptom": [0.15, 0.72, 0.13],
+        "h.more-generation": [0.4, 0.25, 0.35], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.6, 0.2, 0.2], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "dependency-trace",
+      "hypothesis": "Everything after a break goes dark, so the break sits between the last lit box and the first dark one.",
+      "params": { "nodes": ["Source", "Relay A", "Relay B", "Lamp"], "lit": [1, 1, 0, 0], "brokenLink": 2 },
+      "prediction": {
+        "prompt": "Power passes along a row: Source, Relay A, Relay B, Lamp. The lamp is dark. Relay B is dark. Relay A is lit. Which link do you look at first?",
+        "options": [
+          { "id": "at-the-symptom", "label": "The link from Relay B to the lamp: it touches the dark lamp" },
+          { "id": "first-dark-link", "label": "The link from Relay A to Relay B: from the last lit box to the first dark one" },
+          { "id": "at-the-source", "label": "The source: nothing works without it" }
+        ],
+        "correct": "first-dark-link"
+      },
+      "takeaway": "A dark part tells you that something before it has stopped. Follow the dark parts back until you reach a lit one. The link between them is the cause, and work on anything after it changes nothing."
+    }
+  },
+  {
+    "id": "lab.bottleneck", "version": 1, "kind": "lab",
+    "title": "The narrowest line",
+    "summary": "Three lines in a row carry power to a load. Change the generator and each line, and see what reaches the end.",
+    "targetConcepts": ["c.bottleneck", "c.connectivity"],
+    "hypothesisIds": ["h.more-generation"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.path-limit", "description": "Predicted power at the end of three lines in a row after the generator is raised.",
+      "outcomes": ["smallest", "generator", "average"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.07, 0.08], "h.energy-power": [0.6, 0.22, 0.18], "h.symptom": [0.55, 0.25, 0.2],
+        "h.more-generation": [0.15, 0.72, 0.13], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.6, 0.2, 0.2], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "bottleneck",
+      "hypothesis": "A path delivers no more than its smallest line can carry, however much is generated at the start. A line that carries nothing makes that 0 kW.",
+      "params": { "capacitiesKw": [80, 30, 60], "generatorKw": 50, "raisedGeneratorKw": 100, "labels": ["Line 1", "Line 2", "Line 3"] },
+      "prediction": {
+        "prompt": "Three lines in a row can carry 80 kW, 30 kW and 60 kW. The generator at the start is raised from 50 kW to 100 kW. How much power can reach the end now?",
+        "options": [
+          { "id": "generator", "label": "100 kW: more generation means more power at the end" },
+          { "id": "average", "label": "About 57 kW: the three lines share the limit" },
+          { "id": "smallest", "label": "30 kW, the same as before: the smallest line sets the limit" }
+        ],
+        "correct": "smallest"
+      },
+      "takeaway": "The smallest line on a path sets what gets through. Raising the generator changes nothing until that line is helped. A line that is open or has failed carries 0 kW, so no amount of generation gets past it."
+    }
+  },
+  {
+    "id": "probe.store-hours", "version": 1, "kind": "probe",
+    "title": "Store check",
+    "summary": "One question about what is left in a store after a generator has run from it.",
+    "targetConcepts": ["c.energy-budget"],
+    "hypothesisIds": ["h.energy-power"],
+    "burden": 0.15,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.blackout.store-probe",
+    "expectedObservations": {
+      "id": "probe.store", "description": "Response to the store question.",
+      "outcomes": ["budget", "power-as-energy", "no-draw"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.08, 0.07], "h.energy-power": [0.15, 0.7, 0.15], "h.symptom": [0.6, 0.22, 0.18],
+        "h.more-generation": [0.55, 0.25, 0.2], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.65, 0.2, 0.15], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    }
+  },
+  {
+    "id": "probe.reach", "version": 1, "kind": "probe",
+    "title": "Reach check",
+    "summary": "One question about what more generation does for a yard whose feeding line has failed.",
+    "targetConcepts": ["c.connectivity"],
+    "hypothesisIds": ["h.more-generation"],
+    "burden": 0.15,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.blackout.reach-probe",
+    "expectedObservations": {
+      "id": "probe.reach", "description": "Response to the reach question.",
+      "outcomes": ["no-path", "more-power", "some-power"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.07, 0.08], "h.energy-power": [0.62, 0.2, 0.18], "h.symptom": [0.45, 0.3, 0.25],
+        "h.more-generation": [0.12, 0.58, 0.3], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.65, 0.2, 0.15], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    }
+  },
+  {
+    "id": "clarify.blackout-table", "version": 1, "kind": "clarification",
+    "title": "The same briefing as a table",
+    "summary": "Read the crisis again as a plain list of sources, lines and loads, then answer one check question.",
+    "targetConcepts": ["c.supply-demand-balance"],
+    "hypothesisIds": ["h.unclear"],
+    "burden": 0.2,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.blackout.table-check",
+    "body": [
+      "Goal: the clinic and the water pump have power in all 6 hours. Every load you switch on keeps its power. At least 400 kWh reaches the loads. No more than 20 kWh is generated and left unused.",
+      "Hill turbine: up to 50 kW, with no limit on energy. Connected to North yard.",
+      "Diesel set: up to 40 kW, from a store of 120 kWh. Its line to North yard starts open.",
+      "North to Mill line: 60 kW, failed. Mill to South line: 40 kW, intact but dark.",
+      "Spare link: adds 45 kW alongside one line of your choice.",
+      "North yard: workshop, 30 kW, priority 4.",
+      "Mill yard: water pump, 25 kW, priority 2, critical.",
+      "South yard: clinic, 15 kW, priority 1, critical. Homes, 30 kW, priority 3.",
+      "In each hour, the loads that are switched on are supplied most important first. A load gets all of its demand or nothing."
+    ],
+    "expectedObservations": {
+      "id": "probe.blackout-table", "description": "Check question answered after the table view.",
+      "outcomes": ["correct", "incorrect"],
+      "likelihoods": {
+        "h.sound": [0.92, 0.08], "h.energy-power": [0.78, 0.22], "h.symptom": [0.75, 0.25], "h.more-generation": [0.72, 0.28],
+        "h.unclear": [0.85, 0.15], "h.friction": [0.75, 0.25], "h.uncertain": [0.5, 0.5]
+      }
+    }
+  },
+  {
+    "id": "clarify.blackout-controls", "version": 1, "kind": "clarification",
+    "title": "Try a different way to set the plan",
+    "summary": "Set the same plan in a simple list of labelled switches and number fields, then tell us whether that was easier. Your settings only change if you choose to.",
+    "targetConcepts": [],
+    "hypothesisIds": ["h.friction"],
+    "burden": 0.2,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "body": [
+      "The structured view lists every line, generator and load with a labelled control: a switch for each line and each load, a number field for each generator, and a list of lines for the spare link.",
+      "You can switch to it now for this crisis only, or keep the current view.",
+      "Nothing about your progress changes either way."
+    ],
+    "expectedObservations": {
+      "id": "self.blackout-controls", "description": "Self-report after trying the other way to set the plan.",
+      "outcomes": ["easier", "same", "harder"],
+      "likelihoods": {
+        "h.sound": [0.2, 0.65, 0.15], "h.energy-power": [0.2, 0.65, 0.15], "h.symptom": [0.2, 0.65, 0.15], "h.more-generation": [0.2, 0.65, 0.15],
+        "h.unclear": [0.3, 0.55, 0.15], "h.friction": [0.7, 0.2, 0.1], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    }
+  },
+  {
+    "id": "worked.energy-budget", "version": 1, "kind": "worked-example",
+    "title": "Worked example: how hard a store can be drawn",
+    "summary": "Follow one store through a 4 hour interval step by step, then try one yourself (counted as assisted practice).",
+    "targetConcepts": ["c.power-energy", "c.energy-budget"],
+    "hypothesisIds": ["h.energy-power", "h.unclear"],
+    "burden": 0.4,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.blackout.worked-check",
+    "body": [
+      "A battery holds 80 kWh. It has to last 4 hours.",
+      "Energy is power multiplied by time. At 40 kW, one hour uses 40 kWh, so 80 kWh lasts 80 ÷ 40 = 2 hours. The last 2 hours get nothing.",
+      "To last all 4 hours, divide the store by the hours: 80 kWh ÷ 4 h = 20 kW.",
+      "Check: 20 kW × 4 h = 80 kWh, exactly what the store holds.",
+      "So 20 kW is the highest steady power this store can give for the whole interval, even though the battery could give 40 kW for a shorter time."
+    ],
+    "expectedObservations": {
+      "id": "worked.blackout-check", "description": "Assisted check after the worked example.",
+      "outcomes": ["correct", "incorrect"],
+      "likelihoods": {
+        "h.sound": [0.92, 0.08], "h.energy-power": [0.55, 0.45], "h.symptom": [0.8, 0.2], "h.more-generation": [0.78, 0.22],
+        "h.unclear": [0.8, 0.2], "h.friction": [0.75, 0.25], "h.uncertain": [0.5, 0.5]
+      }
+    }
+  }
+]
