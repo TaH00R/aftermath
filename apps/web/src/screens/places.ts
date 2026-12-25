@@ -16,7 +16,7 @@ export const RECOVERY_WORDS: Record<Recovery, { tone: "ok" | "warning" | "critic
 };
 
 /** What a district calls its independent retry season. */
-export const RETRY_NAME: Partial<Record<DistrictId, string>> = { fields: "drought season", exchange: "season after the frost" };
+export const RETRY_NAME: Partial<Record<DistrictId, string>> = { fields: "drought season", exchange: "season after the frost", foundry: "long night" };
 
 export const MILESTONE_WORDS: Record<MilestoneId, string> = {
   solved: "A plan that meets every goal of the crisis.",

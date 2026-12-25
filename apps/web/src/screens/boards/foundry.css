@@ -1,0 +1,114 @@
+/* The Foundry diagram. It shares the base drawing and key styles (.hs, .hs-key) with Harvest.
+   Every colour is a role token: what is set in the plan is the plain fill, what has power is the met fill,
+   what has no power is hatched, a failed line carries the critical mark, and the spare link is the accent. */
+.fs .fs-figure {
+  font-size: 12px;
+}
+.fs-wire,
+.fs-stub {
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.fs-wire--live {
+  stroke: var(--k-fill-met);
+  stroke-width: 4;
+}
+.fs-fault {
+  fill: none;
+  stroke: var(--k-status-critical);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.fs-link {
+  fill: none;
+  stroke: var(--k-accent);
+  stroke-width: 3;
+  stroke-dasharray: 6 3;
+}
+.fs-bus {
+  fill: var(--k-text);
+}
+.fs-bus[data-live="true"] {
+  fill: var(--k-fill-met);
+}
+.fs-bus[data-live="false"] {
+  stroke: var(--k-edge);
+  stroke-width: 1;
+}
+.fs-gen,
+.fs-load {
+  fill: var(--k-surface-well);
+  stroke: var(--k-edge);
+  stroke-width: 1.5;
+}
+.fs-gen--set,
+.fs-load--on {
+  fill: var(--k-fill);
+}
+.fs-gen--live,
+.fs-load--met {
+  fill: var(--k-fill-met);
+}
+.fs-load--off {
+  stroke-dasharray: 3 2;
+}
+.fs-gen__wave {
+  fill: none;
+  stroke: var(--k-text);
+  stroke-width: 1.5;
+}
+.fs-hatch__ground {
+  fill: var(--k-surface-well);
+}
+.fs-hatch__line {
+  stroke: var(--k-edge);
+  stroke-width: 2.5;
+}
+.fs-swatch {
+  flex: none;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: var(--k-border) solid var(--k-edge);
+  background: var(--k-fill);
+}
+.fs-swatch[data-kind="met"] {
+  background: var(--k-fill-met);
+}
+.fs-swatch[data-kind="off"] {
+  border-style: dashed;
+  background: var(--k-surface-well);
+}
+.fs-swatch[data-kind="dark"] {
+  background: repeating-linear-gradient(-45deg, var(--k-edge) 0 2px, var(--k-surface-well) 2px 5px);
+}
+.fs-swatch[data-kind="fault"] {
+  border: 0;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--k-status-critical) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--k-status-critical) 42% 58%, transparent 58%);
+}
+.fs-swatch[data-kind="link"] {
+  inline-size: 1.5rem;
+  block-size: 0;
+  border: 0;
+  border-block-start: 3px dashed var(--k-accent);
+}
+.foundry__part {
+  display: grid;
+  gap: var(--k-space-2);
+  padding-block-start: var(--k-space-3);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.foundry__part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-space-2);
+}
+.foundry__part-name {
+  margin: 0;
+  font-size: var(--k-text-md, 1rem);
+}

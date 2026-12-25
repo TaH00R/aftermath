@@ -25,7 +25,8 @@ describe("the session finds its crises in the content", () => {
   it("Fields has Harvest and its independent drought retry", () => {
     const plan = S.planFor("fields")!;
     expect([plan.main.id, plan.retry?.id]).toEqual(["harvest", "harvest-retry"]);
-    expect(S.planFor("foundry")).toBeNull();
+    expect(S.planFor("foundry")?.retry?.id).toBe("blackout-retry");
+    expect(S.planFor("nexus")).toBeNull();
     expect(S.mainOf(plan.retry!).id).toBe("harvest");
   });
 });

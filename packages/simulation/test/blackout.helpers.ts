@@ -1,37 +1,12 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { ContentBundle, Scenario } from "@aftermath/contracts";
 import { blackout, type BlackoutState } from "../src/blackout.js";
-import { loadContent, type LoadedContent } from "../src/content/node-loader.js";
+import { loadContent } from "../src/content/node-loader.js";
 import { transition } from "../src/engine.js";
-import { registerModule } from "../src/registry.js";
-import type { BaseState, ScenarioModule } from "../src/types.js";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-const FOLDERS = ["concepts", "scenarios", "misconceptions", "interventions", "assessments"] as const;
 
-// The module is not in registry.ts yet, so it is registered here, before any content is validated.
-registerModule(blackout as unknown as ScenarioModule<BaseState>);
-
-/**
- * Live content plus the staged Foundry files, merged in a temporary folder the way an integrator would merge them.
- * The folder stays inside the repository (node_modules is git-ignored) and is removed as soon as it has been read,
- * so a test run leaves nothing behind, also when the runner stops its workers without an exit event.
- */
-function loadMerged(): LoadedContent {
-  const cache = join(ROOT, "packages/simulation/node_modules/.cache");
-  mkdirSync(cache, { recursive: true });
-  const dir = mkdtempSync(join(cache, "foundry-"));
-  try {
-    cpSync(join(ROOT, "content"), dir, { recursive: true });
-    for (const folder of FOLDERS) cpSync(join(ROOT, "content-staging/foundry", folder, "foundry.json"), join(dir, folder, "foundry.json"));
-    return loadContent(dir);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-}
-
-const loaded = loadMerged();
+const loaded = loadContent(join(ROOT, "content"));
 export const contentErrors = loaded.errors;
 export const content: ContentBundle = loaded.bundle;
 

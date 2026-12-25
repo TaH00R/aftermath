@@ -1,14 +1,16 @@
 {
-  "fingerprint": "7c4690e12275fa2b",
+  "fingerprint": "5844267d9dae65a9",
   "meta": {
     "kind": "Synthetic engineering evaluation. No learner took part. The model's parameters are authored, not fitted.",
     "seed": 20261225,
     "node": "v22.24.0",
     "content": {
-      "fingerprint": "b6c11dafb0cafe61",
+      "fingerprint": "97ebccb106ee7951",
       "scenarios": {
         "exchange": 1,
         "exchange-retry": 1,
+        "blackout": 1,
+        "blackout-retry": 1,
         "harvest": 1,
         "harvest-retry": 1
       },
@@ -24,7 +26,13 @@
         "c.equity-equality": 1,
         "c.limiting-factor": 1,
         "c.saturation": 1,
-        "c.stock-flow": 1
+        "c.stock-flow": 1,
+        "c.power-energy": 1,
+        "c.energy-budget": 1,
+        "c.supply-demand-balance": 1,
+        "c.dependency-trace": 1,
+        "c.connectivity": 1,
+        "c.bottleneck": 1
       },
       "interventions": {
         "lab.percent-change": 1,
@@ -40,7 +48,15 @@
         "probe.saturation": 1,
         "clarify.table-view": 1,
         "clarify.controls": 1,
-        "worked.proportional": 1
+        "worked.proportional": 1,
+        "lab.power-energy": 1,
+        "lab.dependency-trace": 1,
+        "lab.bottleneck": 1,
+        "probe.store-hours": 1,
+        "probe.reach": 1,
+        "clarify.blackout-table": 1,
+        "clarify.blackout-controls": 1,
+        "worked.energy-budget": 1
       },
       "assessments": {
         "a.exchange.baseline-percent": 1,
@@ -60,7 +76,17 @@
         "a.harvest.transfer-power": 1,
         "a.harvest.transfer-bakery": 1,
         "a.harvest.post-ratio": 1,
-        "a.harvest.post-limiting": 1
+        "a.harvest.post-limiting": 1,
+        "a.blackout.baseline-energy": 1,
+        "a.blackout.baseline-trace": 1,
+        "a.blackout.store-probe": 1,
+        "a.blackout.reach-probe": 1,
+        "a.blackout.table-check": 1,
+        "a.blackout.worked-check": 1,
+        "a.blackout.transfer-water-trace": 1,
+        "a.blackout.transfer-water-rate": 1,
+        "a.blackout.post-energy": 1,
+        "a.blackout.post-trace": 1
       }
     },
     "cases": {
@@ -7221,23 +7247,23 @@
         "level": 0.1,
         "replicates": 200,
         "leading": {
-          "k": 182,
+          "k": 172,
           "n": 15000,
-          "rate": 0.012133333333333333
+          "rate": 0.011466666666666667
         },
         "abstain": {
-          "k": 300,
+          "k": 264,
           "n": 15000,
-          "rate": 0.02
+          "rate": 0.0176
         },
         "recommendation": {
-          "k": 193,
+          "k": 197,
           "n": 15000,
-          "rate": 0.012866666666666667
+          "rate": 0.013133333333333334
         },
         "casesEver": {
           "leading": 5,
-          "abstain": 9,
+          "abstain": 8,
           "recommendation": 4
         }
       },
@@ -7246,24 +7272,24 @@
         "level": 0.25,
         "replicates": 200,
         "leading": {
-          "k": 526,
+          "k": 505,
           "n": 15000,
-          "rate": 0.03506666666666667
+          "rate": 0.033666666666666664
         },
         "abstain": {
-          "k": 729,
+          "k": 706,
           "n": 15000,
-          "rate": 0.0486
+          "rate": 0.047066666666666666
         },
         "recommendation": {
-          "k": 569,
+          "k": 564,
           "n": 15000,
-          "rate": 0.03793333333333333
+          "rate": 0.0376
         },
         "casesEver": {
           "leading": 17,
           "abstain": 19,
-          "recommendation": 18
+          "recommendation": 20
         }
       },
       {
@@ -7271,24 +7297,24 @@
         "level": 0.5,
         "replicates": 200,
         "leading": {
-          "k": 1361,
+          "k": 1426,
           "n": 15000,
-          "rate": 0.09073333333333333
+          "rate": 0.09506666666666666
         },
         "abstain": {
-          "k": 1436,
+          "k": 1513,
           "n": 15000,
-          "rate": 0.09573333333333334
+          "rate": 0.10086666666666666
         },
         "recommendation": {
-          "k": 1305,
+          "k": 1369,
           "n": 15000,
-          "rate": 0.087
+          "rate": 0.09126666666666666
         },
         "casesEver": {
           "leading": 34,
-          "abstain": 42,
-          "recommendation": 28
+          "abstain": 40,
+          "recommendation": 30
         }
       },
       {
@@ -7296,24 +7322,24 @@
         "level": 0.1,
         "replicates": 200,
         "leading": {
-          "k": 253,
+          "k": 268,
           "n": 15000,
-          "rate": 0.016866666666666665
+          "rate": 0.017866666666666666
         },
         "abstain": {
-          "k": 425,
+          "k": 395,
           "n": 15000,
-          "rate": 0.028333333333333332
+          "rate": 0.026333333333333334
         },
         "recommendation": {
-          "k": 319,
+          "k": 316,
           "n": 15000,
-          "rate": 0.021266666666666666
+          "rate": 0.021066666666666668
         },
         "casesEver": {
-          "leading": 8,
-          "abstain": 14,
-          "recommendation": 11
+          "leading": 9,
+          "abstain": 15,
+          "recommendation": 14
         }
       },
       {
@@ -7321,24 +7347,24 @@
         "level": 0.25,
         "replicates": 200,
         "leading": {
-          "k": 717,
+          "k": 754,
           "n": 15000,
-          "rate": 0.0478
+          "rate": 0.05026666666666667
         },
         "abstain": {
-          "k": 999,
+          "k": 972,
           "n": 15000,
-          "rate": 0.0666
+          "rate": 0.0648
         },
         "recommendation": {
-          "k": 900,
+          "k": 981,
           "n": 15000,
-          "rate": 0.06
+          "rate": 0.0654
         },
         "casesEver": {
-          "leading": 22,
-          "abstain": 28,
-          "recommendation": 28
+          "leading": 25,
+          "abstain": 27,
+          "recommendation": 26
         }
       },
       {
@@ -7346,24 +7372,24 @@
         "level": 0.5,
         "replicates": 200,
         "leading": {
-          "k": 1675,
+          "k": 1718,
           "n": 15000,
-          "rate": 0.11166666666666666
+          "rate": 0.11453333333333333
         },
         "abstain": {
-          "k": 1884,
+          "k": 1947,
           "n": 15000,
-          "rate": 0.1256
+          "rate": 0.1298
         },
         "recommendation": {
-          "k": 1841,
+          "k": 1960,
           "n": 15000,
-          "rate": 0.12273333333333333
+          "rate": 0.13066666666666665
         },
         "casesEver": {
           "leading": 45,
-          "abstain": 52,
-          "recommendation": 42
+          "abstain": 56,
+          "recommendation": 49
         }
       },
       {
@@ -7376,14 +7402,14 @@
           "rate": 0
         },
         "abstain": {
-          "k": 614,
+          "k": 542,
           "n": 15000,
-          "rate": 0.040933333333333335
+          "rate": 0.03613333333333334
         },
         "recommendation": {
-          "k": 32,
+          "k": 27,
           "n": 15000,
-          "rate": 0.0021333333333333334
+          "rate": 0.0018
         },
         "casesEver": {
           "leading": 0,
@@ -7401,14 +7427,14 @@
           "rate": 0
         },
         "abstain": {
-          "k": 1299,
+          "k": 1270,
           "n": 15000,
-          "rate": 0.0866
+          "rate": 0.08466666666666667
         },
         "recommendation": {
-          "k": 90,
+          "k": 109,
           "n": 15000,
-          "rate": 0.006
+          "rate": 0.007266666666666667
         },
         "casesEver": {
           "leading": 0,
@@ -7426,14 +7452,14 @@
           "rate": 0
         },
         "abstain": {
-          "k": 2186,
+          "k": 2463,
           "n": 15000,
-          "rate": 0.14573333333333333
+          "rate": 0.1642
         },
         "recommendation": {
-          "k": 125,
+          "k": 111,
           "n": 15000,
-          "rate": 0.008333333333333333
+          "rate": 0.0074
         },
         "casesEver": {
           "leading": 0,
@@ -7531,9 +7557,9 @@
           "rate": 0
         },
         "recommendation": {
-          "k": 4,
+          "k": 3,
           "n": 15000,
-          "rate": 0.0002666666666666667
+          "rate": 0.0002
         },
         "casesEver": {
           "leading": 0,
@@ -7556,9 +7582,9 @@
           "rate": 0
         },
         "recommendation": {
-          "k": 128,
+          "k": 125,
           "n": 15000,
-          "rate": 0.008533333333333334
+          "rate": 0.008333333333333333
         },
         "casesEver": {
           "leading": 0,
@@ -7581,14 +7607,14 @@
           "rate": 0
         },
         "recommendation": {
-          "k": 348,
+          "k": 352,
           "n": 15000,
-          "rate": 0.0232
+          "rate": 0.023466666666666667
         },
         "casesEver": {
           "leading": 0,
           "abstain": 0,
-          "recommendation": 10
+          "recommendation": 9
         }
       }
     ],
@@ -8576,18 +8602,18 @@
     "results": {
       "reducerOneAction": {
         "what": "transition(): one allocate action on a planned state",
-        "medianNs": 77,
-        "p95Ns": 95
+        "medianNs": 83,
+        "p95Ns": 99
       },
       "reducerFullSeason": {
         "what": "transition(): run, all 10 ticks of a season from a planned state",
-        "medianNs": 3956,
-        "p95Ns": 4417
+        "medianNs": 3871,
+        "p95Ns": 4296
       },
       "director": {
         "what": "rankInterventions(): 7 candidates, learner with 3 pieces of evidence",
-        "medianNs": 28080,
-        "p95Ns": 28517
+        "medianNs": 28151,
+        "p95Ns": 28572
       }
     }
   }
