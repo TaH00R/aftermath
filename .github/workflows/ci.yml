@@ -1,0 +1,40 @@
+# Everything a fresh clone must pass: content validation, type checks, unit tests, a production build
+# of the game, and the keyboard-only walk through it in a real browser.
+name: ci
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["brand/**", "sites/0*/**", "**/*.md"]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Content, types and unit tests
+        run: pnpm check
+      - name: Build the game
+        run: pnpm --filter @aftermath/web build
+      - name: Install the browser for the walk
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Play the game by keyboard in four configurations
+        run: pnpm --filter @aftermath/web e2e
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: keyboard-walk
+          path: apps/web/shots/e2e
+          if-no-files-found: ignore
