@@ -41,13 +41,21 @@ The numbers come from `harvestView` in `crisisModel.ts`.
 | Water height in the reservoir | Volume over capacity |
 | Length of a terrace | Its water need, on one litre scale for all terraces |
 | Flagged line across a terrace | Litres assigned |
-| Wet soil along a terrace | Litres used so far |
+| Water in the furrows and darker, damp soil along a terrace | Litres used so far |
 | Water past the end of a terrace | Runoff so far, drawn to scale up to the apron |
 | Pale soil | Share of the soil still short of nutrients |
 | Heaps on a terrace or in the store | Compost units placed or left |
 | Number of plants | Harvest grown so far over full harvest |
-| Ripples in the channel | Water arriving during this step |
+| Height and colour of the crop | Final harvest of this plan over full harvest: short and dry when it falls short. Only after planning |
+| Crates on the dock | Total harvest so far, one crate for every 100 kg |
+| Flagged post on the dock | The harvest goal |
+| Water in the channel | Share of the reservoir on its way to the terraces |
+| Ripples in the channel | The season is playing |
 | Drop or heap on a name plate | What limits the terrace, shown only after planning |
+
+Scenery, which stands for nothing: the settlement and its lit windows, the road, the water tower, the reeds, the ruins and the soil probes. The probes mark where a reading is taken and show no value.
+
+`node apps/web/e2e/contact.mjs` draws equal shares and shares by need at the start, middle and end in one picture. `crisisModel.test.ts` checks that every difference is a number from the state, and that a plan shows no outcome before it runs.
 
 Foundry and Exchange have no scene of their own yet; their tables are added with their scenes.
 

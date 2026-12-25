@@ -86,6 +86,13 @@ const pick = async (page, label, text) => {
   await page.keyboard.type(text);
 };
 
+/** Run the season to its end. In the shell it plays step by step: speed it up once, and it stays fast. */
+const runSeason = async (page) => {
+  await press(page, /^Run the season$/);
+  const fast = page.locator(".shell__run [aria-pressed=false]");
+  if ((await fast.count()) > 0) await press(page, /^Fast$/);
+};
+
 /** In the 3D shell the controls are in panels: open one from the strip, unless it is open. */
 const panel = async (page, name) => {
   if ((await page.locator(".shell").count()) === 0) return;
@@ -238,7 +245,7 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
   await panel(page, "Predict");
   await fill(page, ...d.predict);
   await press(page, /^Record prediction$/);
-  await press(page, /^Run the season$/);
+  await runSeason(page);
   await focusIs(page, "h2", /The season is over/);
   await look("crisis-outcome");
   await press(page, /^See what Archive noticed$/);
@@ -260,7 +267,7 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
   await press(page, d.branch);
   await screen(d.crisis, "what-if");
   await d.whatIf(page);
-  await press(page, /^Run the season$/);
+  await runSeason(page);
   await focusIs(page, "h2", /The season is over/);
   await press(page, /^Back to Echo$/);
   await screen(/^Echo$/, "echo-compare");
@@ -272,7 +279,7 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
   await press(page, /^Go on to the /);
   await screen(d.retry, "retry-plan");
   await d.second(page);
-  await press(page, /^Run the season$/);
+  await runSeason(page);
   await focusIs(page, "h2", /The season is over/);
   await look("retry-outcome");
   await press(page, /^Go to the transfer problems$/);

@@ -73,13 +73,13 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** Harvest can be planned and run from the shell by mouse, touch and keyboard at 1280 and 390 px, with the same hashes as Notebook. Passed.
 
-### Step 3. Finish the Harvest world (phase 3)
-- Add what the scene lacks: settlement, road, water tower, sample points, reeds, a visible channel to each terrace.
-- Tie each visual to a state value: channel flow, soil moisture, crop height and colour, runoff, compost heaps. Record the mapping in `docs/visual-bible.md`.
-- Play the season step by step with pause and speed. Today "Run" jumps straight to the end.
-- No outcome may show while planning; extend the existing no-leak test to the scene's view model.
+### Step 3. Finish the Harvest world (phase 3): done, 26 December
+- Added to the scene: a dock where the harvest arrives in crates of 100 kg, damp soil, crops that are shorter and drier when the plan falls short, soil probes, and the settlement, road, water tower and reeds as scenery. The mapping is in `docs/visual-bible.md`.
+- "Run the season" plays step by step in the 3D view, with Pause, Fast and Run to the end. With reduced motion it goes straight to the end. The Notebook does as before.
+- Echo shows a season as one entry however it was stepped.
+- `crisisModel.test.ts` checks that the scene's view model shows no outcome while planning.
 
-**Gate:** equal shares and shares by need look clearly different in screenshots at the start, middle and end, and each difference traces to a state value.
+**Gate:** equal shares and shares by need look clearly different in screenshots at the start, middle and end, and each difference traces to a state value. Passed: `apps/web/e2e/contact.mjs`.
 
 ### Step 4. Archive, hypothesis and Basin (phases 4 and 6)
 - Inspecting an object records its measurements in the Archive journal. The briefing gives the problem; the measurements come from inspection.

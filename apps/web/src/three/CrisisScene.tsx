@@ -36,14 +36,14 @@ function centreOf(site: Site, view: HarvestView, id: string | null): V3 | null {
   return level ? [level.length / 2, level.y, level.zc] : null;
 }
 
-function Terraces({ scenario, state, selected, onSelect, reducedMotion, insets, quality, wheel, description }: Inner<HarvestState>) {
+function Terraces({ scenario, state, selected, onSelect, reducedMotion, insets, quality, wheel, playing = false, description }: Inner<HarvestState>) {
   const view = harvestView(scenario, state);
   const lengths = view.fields.map((f) => f.length).join();
   const site = useMemo(() => layoutSite(lengths.split(",").map(Number)), [lengths]);
   const framing = useMemo<Framing>(() => ({ points: site.frame, ...ANGLES }), [site]);
   return (
     <Stage description={description} reducedMotion={reducedMotion} framing={framing} extent={site.extent} insets={insets} quality={quality} wheel={wheel} focus={centreOf(site, view, selected)}>
-      <TerraceWorld site={site} view={view} state={state} selected={selected} onSelect={onSelect} entities={entitiesOf(scenario, state)} />
+      <TerraceWorld site={site} view={view} state={state} playing={playing} selected={selected} onSelect={onSelect} entities={entitiesOf(scenario, state)} />
     </Stage>
   );
 }
@@ -55,16 +55,18 @@ interface TerraceWorldProps {
   site: Site;
   view: HarvestView;
   state: HarvestState;
+  playing: boolean;
   selected: string | null;
   onSelect: (id: string) => void;
   entities: Entity[];
 }
 
-function TerraceWorld({ site, view, state, selected, onSelect, entities }: TerraceWorldProps) {
+function TerraceWorld({ site, view, state, playing, selected, onSelect, entities }: TerraceWorldProps) {
   const crops = view.fields.map((f) => f.crop).join();
   const mounds = Math.min(60, state.compost.initial); // shortcut: at most 60 heaps are drawn; raise it if a scenario has more compost units
-  const statics = useMemo(() => ({ mass: buildSite(site, view.scale), land: buildSiteTerrain(site), spots: siteSpots(site) }), [site, view.scale]);
-  const rig = useMemo(() => createHarvestRig(site, crops.split(","), mounds, true), [site, crops, mounds]);
+  const { slots, goal } = view.dock;
+  const statics = useMemo(() => ({ mass: buildSite(site, view.scale, { slots, goal }), land: buildSiteTerrain(site), spots: siteSpots(site) }), [site, view.scale, slots, goal]);
+  const rig = useMemo(() => createHarvestRig(site, crops.split(","), mounds, slots, true), [site, crops, mounds, slots]);
   useEffect(() => () => void (statics.mass.dispose(), statics.land.dispose()), [statics]);
   useEffect(() => () => rig.dispose(), [rig]);
 
@@ -72,7 +74,7 @@ function TerraceWorld({ site, view, state, selected, onSelect, entities }: Terra
   const ticks = useRef({ last: state.tick, moved: 1 });
   if (ticks.current.last !== state.tick) ticks.current = { last: state.tick, moved: Math.abs(state.tick - ticks.current.last) };
   useEased(rig.pack(view), rig.update, Math.min(1800, 450 + 140 * ticks.current.moved), [rig]);
-  useIdle(state.status === "running" && !state.paused, rig.ripple);
+  useIdle(playing, rig.ripple);
 
   // On a narrow canvas the terrace plates hang inwards from the site's west edge, so none is cut off.
   const narrow = useThree((three) => three.size.width < 560);

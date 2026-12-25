@@ -287,3 +287,22 @@ Found and fixed on the way: a crash when an object was picked (an effect returne
 Not checked: a real phone, a real graphics card (the browser runs draw in software), a screen reader, and the changed CI file, which runs only after a push.
 
 Next: step 3, the Harvest world.
+
+### 26 December: roadmap step 3, the Harvest world
+
+The scene now shows the harvest itself: crates on a dock, with a post at the goal. Soil darkens where it is watered, and a crop that will fall short is shorter and drier. The settlement, road, water tower and reeds are scenery. In 3D "Run the season" plays step by step, with Pause, Fast and Run to the end.
+
+```
+pnpm check                                          # exit 0; 500 tests (simulation 169, web 279, research 31, sites 12 + 9)
+pnpm --filter @aftermath/simulation check:parity    # exit 0
+pnpm --filter @aftermath/web build                  # exit 0
+node apps/web/e2e/play.mjs --strict --jobs 5        # PASSED: 13 runs, same hashes as before, 0 page errors, 0 axe findings, 104 s
+node apps/web/e2e/shell.mjs                         # PASSED, now with pausing and going on
+node apps/web/e2e/contact.mjs                       # the comparison picture; looked at, the two plans differ at steps 0, 5 and 10
+```
+
+Changed outside the scene: Echo shows a season as one entry however many steps it was played in. No Python changed, so pytest was not rerun after step 2.
+
+Not checked: how smoothly it runs on a real graphics card. In the review page (`?scene`), which is not part of the game, the "Turn view" label is cut off.
+
+Next: step 4, the Archive journal, claims and Basin.

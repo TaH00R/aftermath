@@ -1,7 +1,7 @@
 // What the crisis scene draws, as plain numbers, and the same thing in words. No three.js here, so the app can
 // use the description without loading the 3D code, and the mapping can be tested in Node.
 import type { Scenario } from "@aftermath/contracts";
-import { limitingFactor, moduleFor, totalAllocated, type BaseState, type Entity, type HarvestState } from "@aftermath/simulation";
+import { limitingFactor, moduleFor, projectedYield, totalAllocated, type BaseState, type Entity, type HarvestState } from "@aftermath/simulation";
 import type { Insets } from "./insets.js";
 import type { Quality } from "./quality.js";
 
@@ -18,6 +18,8 @@ export interface CrisisSceneProps {
   quality?: Quality;
   /** The wheel moves the view closer. Only where the page behind does not scroll. */
   wheel?: boolean;
+  /** The season is playing: water ripples in the channel. When it is not, the picture is still. */
+  playing?: boolean;
 }
 
 /** World length of the terrace with the largest water need. All terraces share its litre scale. */
@@ -41,6 +43,9 @@ export function entitiesOf(scenario: Scenario, state: BaseState): Entity[] {
   }
 }
 
+/** The total harvest the crisis asks for, in kg. */
+const goalOf = (scenario: Scenario): number | null => scenario.objectives.find((o) => o.metric === "totalYield")?.value ?? null;
+
 export interface FieldView {
   id: string;
   crop: string;
@@ -60,6 +65,8 @@ export interface FieldView {
   /** Places for plants, and how many have grown (the last one can be partly grown). */
   slots: number;
   plants: number;
+  /** Final harvest over full harvest for this plan: how tall and how green the crop is. null while planning. */
+  vigour: number | null;
   /** Compost units lying on the terrace, and how many of them cover soil that was short of nutrients. */
   compost: number;
   compostUsed: number;
@@ -76,8 +83,14 @@ export interface HarvestView {
   scale: number;
   reservoir: { level: number; unassigned: number; status: Entity["status"] };
   store: { units: number; status: Entity["status"] };
+  /** The dock below the terraces: one crate for every `unit` kg grown so far, room for `slots`, a post at `goal` crates. */
+  dock: { unit: number; crates: number; slots: number; goal: number | null };
   fields: FieldView[];
 }
+
+const NICE = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000] as const;
+/** Kilograms in one crate: a round number that makes at most 20 crates of a full harvest. */
+const crateOf = (kg: number): number => NICE.find((n) => kg / n <= 20) ?? Math.ceil(kg / 20);
 
 /** Every drawn quantity of a Harvest state. Planning shows what is given and what was chosen, never a projection. */
 export function harvestView(scenario: Scenario, state: HarvestState): HarvestView {
@@ -85,10 +98,14 @@ export function harvestView(scenario: Scenario, state: HarvestState): HarvestVie
   const scale = MAX_FIELD_LENGTH / Math.max(...state.fields.map((f) => f.waterDemand));
   const planning = state.status === "planning";
   const r = state.reservoir;
+  const full = state.fields.reduce((a, f) => a + f.potentialYield, 0);
+  const unit = crateOf(full);
+  const goal = goalOf(scenario);
   return {
     scale,
     reservoir: { level: r.volume / r.capacity, unassigned: Math.max(0, r.initial - totalAllocated(state)) / r.capacity, status: status.get("reservoir") ?? "ok" },
     store: { units: state.compost.available, status: status.get("compost") ?? "ok" },
+    dock: { unit, crates: state.fields.reduce((a, f) => a + f.progress, 0) / unit, slots: Math.ceil(full / unit), goal: goal === null ? null : goal / unit },
     fields: state.fields.map((f) => {
       const length = f.waterDemand * scale;
       const slots = slotsFor(length);
@@ -105,6 +122,7 @@ export function harvestView(scenario: Scenario, state: HarvestState): HarvestVie
         fertile: Math.min(f.nutrientBase + f.compostAllocated, f.nutrientNeed) / f.nutrientNeed,
         slots,
         plants: (slots * f.progress) / f.potentialYield,
+        vigour: planning ? null : projectedYield(f) / f.potentialYield,
         compost: f.compostAllocated,
         compostUsed: Math.min(f.compostAllocated, Math.max(0, f.nutrientNeed - f.nutrientBase)),
         flow: state.status === "running" && f.waterDelivered < f.waterAllocated ? f.waterAllocated / r.initial : 0,
@@ -149,6 +167,11 @@ export function describeScene(scenario: Scenario, state: BaseState, selected: st
     lines.push(`${s}.`);
   }
   lines.push(`Compost store: ${state.compost.available} of ${state.compost.initial} units left.`);
+  const { unit } = harvestView(scenario, state).dock;
+  const goal = goalOf(scenario);
+  const grown = state.fields.reduce((a, f) => a + f.progress, 0);
+  lines.push(`On a dock below the terraces one crate stands for every ${unit} kg grown: ${planning ? "it is empty" : `${grown} kg so far`}${goal === null ? "" : `, and a post marks the goal of ${goal} kg`}.`);
   if (planning) lines.push("Nothing has been delivered and nothing has grown yet.");
+  lines.push("A road runs past the dock to a small settlement. A rusted water tower on the hill is dry. These are scenery.");
   return lines.join(" ") + tail;
 }

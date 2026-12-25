@@ -7,7 +7,7 @@ import { MAT } from "./materials.js";
 import { mix, P, TONE } from "./palette.js";
 
 export interface Spot {
-  kind: "rock" | "rubble" | "dead" | "scrub";
+  kind: "rock" | "rubble" | "dead" | "scrub" | "reed";
   x: number;
   y: number;
   z: number;
@@ -26,20 +26,33 @@ const deadTree = (): THREE.BufferGeometry =>
     g.cyl(0.006, 0.02, 0.3, -0.02, 0.78, 0, bark, { rot: [0.7, 4, 0.5], sides: 4 });
   }));
 
-const TINT: Record<Exclude<Spot["kind"], "dead">, THREE.Color> = { rock: TONE.rock, rubble: TONE.concrete, scrub: mix(TONE.moss, TONE.ground, 0.35) };
+let reeds: THREE.BufferGeometry | undefined;
+/** A clump of reeds of height 1. */
+const reedClump = (): THREE.BufferGeometry =>
+  (reeds ??= part((g) => {
+    for (const [x, z, h, lean] of [[0, 0, 1, 0.05], [0.09, 0.04, 0.8, -0.14], [-0.08, 0.06, 0.88, 0.16], [0.03, -0.09, 0.7, -0.08], [-0.05, -0.05, 0.62, 0.22]] as const) {
+      g.box(0.025, h, 0.025, x, 0, z, mix(TONE.moss, TONE.straw, 0.4), { rot: [lean, 0, lean * 0.7] });
+      if (h > 0.75) g.cyl(0.03, 0.03, 0.18, x + Math.sin(-lean * 0.7) * h, h * 0.92, z + Math.sin(lean) * h, TONE.timber, { sides: 5 });
+    }
+  }));
 
-/** Rocks, rubble, dead trees and scrub, as two instanced meshes. They never move. */
+const TINT: Record<Exclude<Spot["kind"], "dead" | "reed">, THREE.Color> = { rock: TONE.rock, rubble: TONE.concrete, scrub: mix(TONE.moss, TONE.ground, 0.35) };
+
+/** Rocks, rubble, dead trees, scrub and reeds, as three instanced meshes. They never move. */
 export function Scatter({ spots }: { spots: readonly Spot[] }) {
   const batches = useMemo(() => {
     const lumps = new Batch(UNIT_BLOB, MAT.tint, spots.length);
     const trees = new Batch(deadTree(), MAT.matte, spots.length);
+    const rushes = new Batch(reedClump(), MAT.matte, spots.length);
     for (const s of spots) {
       if (s.kind === "dead") trees.put(s.x, s.y - 0.05, s.z, s.size, s.size, s.size, undefined, s.turn);
+      else if (s.kind === "reed") rushes.put(s.x, s.y - 0.05, s.z, s.size, s.size, s.size, undefined, s.turn);
       else lumps.put(s.x, s.y, s.z, s.size, s.size * (s.kind === "scrub" ? 0.75 : 0.6), s.size * 0.85, TINT[s.kind], s.turn, 0.85 + ((s.turn * 7) % 0.3));
     }
     lumps.end();
     trees.end();
-    return [lumps, trees];
+    rushes.end();
+    return [lumps, trees, rushes];
   }, [spots]);
   useEffect(() => () => batches.forEach((b) => b.mesh.dispose()), [batches]);
   return (

@@ -93,6 +93,15 @@ async function visit(browser, origin, { name, width, height, touch }) {
   check(after.attempts[0].hash === before.attempts[0].hash && after.selectedId === before.selectedId, `${name}: changing view and back changes no state`);
 
   await press(button("Run the season"));
+  await press(button("Pause"));
+  const step = async () => (await session()).attempts[0].branches[0].actions.filter((a) => a.type === "step").length;
+  const at1 = await step();
+  await page.waitForTimeout(1500); // longer than a step takes to come
+  check(at1 >= 1 && at1 < 10 && (await step()) === at1, `${name}: a paused season stays where it is (step ${at1})`);
+  await shot("paused");
+  await press(button("Continue"));
+  await press(button("Fast"));
+  await page.getByRole("heading", { name: "The season is over" }).waitFor({ timeout: 15_000 });
   await shot("results");
   check(await page.getByRole("heading", { name: "The season is over" }).isVisible(), `${name}: the results open when the season ends`);
   await page.keyboard.press("Escape");

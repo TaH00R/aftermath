@@ -274,20 +274,24 @@ export function useSeason() {
     if (bad) invalid.current.add(id);
     else invalid.current.delete(id);
   }, []);
-  /** Step or run. An amount that was typed but refused must be fixed first, or the season would run on the old value. */
-  const season = (type: "step" | "run"): void => {
+  /** Step or run. Says whether it ran; `quiet` leaves a step unannounced. An amount that was typed but refused must be fixed first, or the season would run on the old value. */
+  const season = (type: "step" | "run", quiet = false): boolean => {
     const first = [...invalid.current][0];
     if (first) {
       setBlocked("One amount was not accepted. Fix it before the season runs.");
       document.getElementById(first)?.focus();
-      return;
+      return false;
     }
     setBlocked(null);
     const refused = act({ type });
-    if (refused) return setBlocked(refused);
+    if (refused) {
+      setBlocked(refused);
+      return false;
+    }
     const now = currentPlay(useGame.getState().session)?.state;
     if (now?.status === "complete") announce("The season is over. The results are below.");
-    else if (now) announce(`Step ${now.tick} of ${now.maxTicks}.`);
+    else if (now && !quiet) announce(`Step ${now.tick} of ${now.maxTicks}.`);
+    return true;
   };
   const startOver = (): void => {
     act({ type: "reset" });

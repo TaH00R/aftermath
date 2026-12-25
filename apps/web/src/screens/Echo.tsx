@@ -1,10 +1,10 @@
 // Echo: go back to a decision, branch from it, and compare the two outcomes side by side.
 // A branch is a what-if. It can show you what would have happened; it is never evidence about you.
 import type { Scenario } from "@aftermath/contracts";
-import { checkpoints, diffStates, evaluateObjectives, moduleFor, type Branch } from "@aftermath/simulation";
+import { checkpoints, diffStates, evaluateObjectives, moduleFor, type Branch, type Checkpoint } from "@aftermath/simulation";
 import { useState } from "react";
 import { scenarioById } from "../content.js";
-import { activeAttempt, branchState, echoCheckpoints, mainBranch } from "../game/session.js";
+import { activeAttempt, branchState, decisions, echoCheckpoints, mainBranch } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Button, Disclosure, EmptyState, Section, SelectField, StatusTag, Timeline, Toolbar, VisuallyHidden, type TimelineBranch, type TimelineEntry } from "../ui/kit/index.js";
 import { actionWords, metricWords } from "./words.js";
@@ -13,11 +13,14 @@ import "./echo.css";
 const two = (n: number): string => String(n).padStart(2, "0");
 const signed = (n: number): string => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
 
+/** What was done at a checkpoint. A season played to its end reads the same whether it was run at once or stepped. */
+const wordsFor = (scenario: Scenario, branch: Branch, p: Checkpoint): string => (p.index === 0 ? "The start, before any decision" : actionWords(p.status === "complete" ? { type: "run" } : branch.actions[p.index - 1], scenario));
+
 /** The steps of one line that changed something, in words, numbered from 1. */
 function stepsOf(scenario: Scenario, branch: Branch): TimelineEntry[] {
-  return checkpoints(moduleFor(scenario), scenario, branch.actions)
+  return decisions(checkpoints(moduleFor(scenario), scenario, branch.actions))
     .slice(1)
-    .map((p) => ({ label: actionWords(branch.actions[p.index - 1], scenario) }));
+    .map((p) => ({ label: wordsFor(scenario, branch, p) }));
 }
 
 /** How many steps two lines share from the start. */
@@ -49,9 +52,8 @@ export function Echo() {
   const scenario = scenarioById(attempt.scenarioId);
   const mod = moduleFor(scenario);
   const main = mainBranch(attempt);
-  const points = echoCheckpoints(attempt);
+  const points = decisions(echoCheckpoints(attempt));
   const lastPlan = [...points].reverse().find((p) => p.status === "planning");
-  const stepWords = (index: number): string => (index === 0 ? "The start, before any decision" : actionWords(main.actions[index - 1], scenario));
   const primary = scenario.predictionTargets[0];
 
   const lines = attempt.branches.map((b, i) => {
@@ -117,7 +119,7 @@ export function Echo() {
           <p className="echo__hint">The solid line is what you did. A dashed line is a what-if that leaves it at that step.</p>
           <ol className="echo-rail">
             {points.map((p, i) => {
-              const words = stepWords(p.index);
+              const words = wordsFor(scenario, main, p);
               const forks = whatIfs.filter((l) => l.branch.forkIndex === p.index);
               return (
                 <li key={p.index} className="echo-station" data-kind={p.index === 0 ? "start" : p.status === "planning" ? "plan" : "run"} data-current={p === lastPlan || undefined}>

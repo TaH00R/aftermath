@@ -9,11 +9,14 @@ import { useQuality } from "../three/quality.js";
 import { Button, Callout, Icon, IconButton, StatusTag, Toolbar, VisuallyHidden } from "../ui/kit/index.js";
 import { BOARDS } from "./boards/index.js";
 import { Goals, Help, Outcome, Predicted, Predictions, useOutcomeFocus, useSeason } from "./crisis-parts.js";
+import { announce } from "./ui.js";
 import "./shell.css";
 
 const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
 
 type PanelId = "brief" | "objects" | "predict" | "archive" | "results";
+/** Milliseconds between the steps of a season that is playing. */
+const PACE = { normal: 900, fast: 300 } as const;
 const TITLE: Record<PanelId, string> = { brief: "Briefing", objects: "Objects", predict: "Your prediction", archive: "Archive", results: "Results" };
 
 /** How much of the scene the title and the open panel cover, so that the camera frames what is left. */
@@ -53,7 +56,7 @@ export function CrisisShell({ play }: { play: Play }) {
   const setPrefs = useGame((g) => g.setPrefs);
   const goTo = useGame((g) => g.goTo);
   const openEcho = useGame((g) => g.openEcho);
-  const quality = useQuality((q) => q.quality);
+  const { quality, fast, setFast } = useQuality();
   const { act, onInvalid, invalid, blocked, setBlocked, season, startOver } = useSeason();
   const planning = state.status === "planning";
   const complete = state.status === "complete";
@@ -63,6 +66,28 @@ export function CrisisShell({ play }: { play: Play }) {
   const brief = useRef<HTMLElement>(null);
   const panelBox = useRef<HTMLElement>(null);
   const insets = useInsets(host, brief, panelBox, panel !== null);
+
+  // Playing sends one step at a time, so leaving, pausing or skipping on finds the season where it was seen.
+  const [wanted, setPlay] = useState(false);
+  const playing = wanted && state.status === "running";
+  const advance = useRef(season);
+  advance.current = season;
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setTimeout(() => advance.current("step", true), fast ? PACE.fast : PACE.normal);
+    return () => window.clearTimeout(id);
+  }, [playing, state.tick, fast]);
+  const start = (): void => {
+    if (reducedMotion) return void season("run");
+    if (!season("step", true)) return;
+    setPlay(true);
+    if (insets.bottom > 0) setPanel(null); // a sheet from below would cover what is about to happen
+    announce("The season is running.");
+  };
+  const pause = (): void => {
+    setPlay(false);
+    announce(`Paused at step ${state.tick} of ${state.maxTicks}.`);
+  };
 
   // The results open when the season ends, before the heading takes focus, and go when it is started over.
   const shown = complete && panel !== null && (panel === "predict" || panel === "archive") ? "results" : !complete && panel === "results" ? "objects" : panel;
@@ -127,7 +152,7 @@ export function CrisisShell({ play }: { play: Play }) {
 
       <div className="shell__scene" ref={host}>
         <Suspense fallback={Drawing ? <Drawing scenario={scenario} state={state} /> : null}>
-          <CrisisScene scenario={scenario} state={state} selected={selected} onSelect={pick} reducedMotion={reducedMotion} insets={insets} quality={quality} wheel />
+          <CrisisScene scenario={scenario} state={state} selected={selected} onSelect={pick} reducedMotion={reducedMotion} insets={insets} quality={quality} playing={playing} wheel />
         </Suspense>
       </div>
 
@@ -208,17 +233,36 @@ export function CrisisShell({ play }: { play: Play }) {
 
       {!complete && (
         <Toolbar label="Season controls" className="shell__run">
-          <Button variant="primary" icon="run" onClick={() => season("run")}>
-            {planning ? "Run the season" : "Run to the end"}
+          {/* One button in one place, so focus stays on it as its meaning changes. */}
+          <Button key="play" variant="primary" icon={playing ? "pause" : "run"} onClick={playing ? pause : start}>
+            {planning ? "Run the season" : playing ? "Pause" : "Continue"}
           </Button>
-          <Button icon="step" onClick={() => season("step")}>
-            {board.stepLabel?.(state) ?? (
-              <>
-                Step<VisuallyHidden> one tenth of the season</VisuallyHidden>
-              </>
-            )}
-          </Button>
-          <Button icon="reset" onClick={startOver}>
+          {playing ? (
+            <Button key="pace" aria-pressed={fast} onClick={() => setFast(!fast)}>
+              Fast
+            </Button>
+          ) : (
+            <Button key="step" icon="step" onClick={() => season("step")}>
+              {board.stepLabel?.(state) ?? (
+                <>
+                  Step<VisuallyHidden> one tenth of the season</VisuallyHidden>
+                </>
+              )}
+            </Button>
+          )}
+          {!planning && (
+            <Button key="end" onClick={() => season("run")}>
+              Run to the end
+            </Button>
+          )}
+          <Button
+            key="over"
+            icon="reset"
+            onClick={() => {
+              setPlay(false);
+              startOver();
+            }}
+          >
             Start over
           </Button>
         </Toolbar>

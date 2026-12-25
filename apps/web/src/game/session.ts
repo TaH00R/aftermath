@@ -436,6 +436,9 @@ export function startRetry(s: Session): Session {
 
 export const openEcho = (s: Session): Session => (activeAttempt(s) ? { ...s, phase: "echo" } : s);
 
+/** The decisions of a line, and then the season as one entry however it was stepped: a plan is fixed once it runs. */
+export const decisions = <P extends { status: string }>(points: readonly P[]): P[] => points.filter((p, i) => p.status === "planning" || i === points.length - 1);
+
 /** Fork the learner's own line at a checkpoint and step into the what-if. */
 export function forkAt(s: Session, index: number, label: string): Session {
   const a = activeAttempt(s);

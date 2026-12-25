@@ -24,6 +24,10 @@ export const FLOOR = -1.7;
 export const RIDGES = [0.3275, 0.8425, 1.3575, 1.8725] as const;
 export const FURROWS = [0.07, 0.585, 1.1, 1.615, 2.13] as const;
 
+/** Crates on the dock in front of the lowest terrace: their size, and the length each one takes. */
+export const CRATE = { size: 0.4, pitch: 0.5 } as const;
+export const dockAt = (site: Pick<Site, "zEnd">, crate: number): { x: number; y: number; z: number } => ({ x: crate * CRATE.pitch, y: FLOOR + 0.22, z: site.zEnd + 1.35 });
+
 export interface Level {
   /** Height of the shelf. */
   y: number;
@@ -90,7 +94,7 @@ export function rulerStep(scale: number): number {
 const MOSSY = { top: TONE.moss, topShare: 0.4 };
 
 /** Everything on the site that does not change with the state, as one mesh. `scale` is world units per litre. */
-export function buildSite(site: Site, scale: number): THREE.BufferGeometry {
+export function buildSite(site: Site, scale: number, dock: { slots: number; goal: number | null }): THREE.BufferGeometry {
   const g = new Geo(5);
   const W = X1 - X0;
   const cx = (X0 + X1) / 2;
@@ -211,6 +215,47 @@ export function buildSite(site: Site, scale: number): THREE.BufferGeometry {
   g.box(0.36, 0.26, 0.36, s.x1 + 0.7, s.y + 0.35, s.z1 - 0.34, TONE.timber, { rot: [0, -0.2, 0], vary: 0.14 });
   g.box(0.03, 0.8, 0.03, tx + 0.9, s.y + 0.05, tz + 0.5, TONE.timber, { rot: [0.12, 0, 0.1] });
 
+  // The dock: a slab with a line for every fifth crate, and a flagged post where the harvest meets the goal.
+  const d0 = dockAt(site, 0);
+  const dockLength = dock.slots * CRATE.pitch;
+  g.box(dockLength + 0.3, 1.6, 0.8, d0.x + dockLength / 2, d0.y - 1.6, d0.z, TONE.concreteDark, { top: TONE.concrete });
+  for (let c = 0; c <= dock.slots; c += 5) g.box(0.05, 0.03, 0.8, dockAt(site, c).x, d0.y, d0.z, TONE.mark, { vary: 0 });
+  if (dock.goal !== null) {
+    const at = dockAt(site, dock.goal);
+    for (const z of [at.z - 0.36, at.z + 0.36]) g.box(0.06, 1.05, 0.06, at.x, at.y, z, TONE.mark, { vary: 0 });
+    g.box(0.06, 0.06, 0.78, at.x, at.y + 1.02, at.z, TONE.mark, { vary: 0 });
+    g.box(0.4, 0.26, 0.03, at.x + 0.22, at.y + 0.8, at.z + 0.36, TONE.mark, { vary: 0 });
+  }
+
+  // A soil probe at the head of each terrace: where a reading is taken. It shows no value.
+  for (const L of site.levels) {
+    g.cyl(0.03, 0.03, 0.95, 0.32, L.y, L.fz0 - 0.22, TONE.rust, { sides: 5 });
+    g.box(0.24, 0.2, 0.12, 0.32, L.y + 0.85, L.fz0 - 0.22, TONE.concreteLight, { vary: 0 });
+    g.box(0.16, 0.1, 0.02, 0.32, L.y + 0.9, L.fz0 - 0.15, TONE.panel, { vary: 0 });
+  }
+
+  // Scenery: the road past the dock, the settlement it leads to, and a dry water tower on the hill.
+  for (const [x, z, turn] of roadSlabs(site)) if (g.rand() < 0.9) g.box(0.92, 0.5, 1.15, x, siteHill(site, x, z) - 0.42, z, g.rand() < 0.3 ? mix(TONE.concrete, TONE.moss, 0.5) : TONE.concrete, { rot: [0, turn, 0], vary: 0.1 });
+  for (const [dx, dz, w, dp, h, turn] of HOUSES) {
+    const x = SETTLEMENT.x + dx;
+    const z = SETTLEMENT.z + dz;
+    const y = siteHill(site, x, z) - 0.5;
+    const put = (part: (t: { rot: [number, number, number] }) => void): void => part({ rot: [0, turn, 0] });
+    put((t) => g.box(w, h + 0.5, dp, x, y, z, TONE.concreteLight, { ...t, vary: 0.08 }));
+    put((t) => g.wedge(w + 0.24, 0.5, dp + 0.24, x, y + h + 0.5, z, TONE.rust, { ...t, vary: 0.1 }));
+    const front = (along: number, up: number, ww: number, hh: number, tone: THREE.Color): void =>
+      void g.box(ww, hh, 0.04, x + Math.sin(turn) * (dp / 2) + Math.cos(turn) * along, y + up, z + Math.cos(turn) * (dp / 2) - Math.sin(turn) * along, tone, { rot: [0, turn, 0], vary: 0 });
+    front(-w * 0.22, 0.5, 0.3, 0.6, TONE.timber);
+    front(w * 0.2, 0.85, 0.32, 0.26, TONE.lamp);
+  }
+  const wx = X1 + 2.6;
+  const wz = -TOP_DEPTH - 0.6;
+  const wy = siteHill(site, wx, wz) - 0.3;
+  for (const dx of [-0.6, 0.6]) for (const dz of [-0.6, 0.6]) g.box(0.12, 3, 0.12, wx + dx, wy, wz + dz, TONE.rust);
+  for (const h of [1, 2]) for (const dz of [-0.6, 0.6]) g.box(1.3, 0.07, 0.07, wx, wy + h, wz + dz, TONE.rust);
+  g.cyl(0.95, 0.95, 1.3, wx, wy + 3, wz, TONE.concreteDark, { sides: 9, vary: 0.14 });
+  g.cyl(0.1, 1.05, 0.5, wx, wy + 4.3, wz, TONE.rust, { sides: 9 });
+
   // What is left of the research station: an instrument mast, broken walls with their rebar, a fallen slab.
   const mx = 4.5;
   const mz = -0.9;
@@ -230,6 +275,29 @@ export function buildSite(site: Site, scale: number): THREE.BufferGeometry {
   ruin(9, -TOP_DEPTH - 1.7, 2.2, 1.5, 0.3);
   g.box(2.6, 0.3, 1.8, 7.6, siteHill(site, 7.6, -TOP_DEPTH - 3.8) - 0.1, -TOP_DEPTH - 3.8, TONE.concreteDark, { rot: [0.3, 0.5, 0.1], ...MOSSY });
   return g.build();
+}
+
+const SETTLEMENT = { x: -8.6, z: 5.6 } as const;
+/** Houses: offset from the settlement's middle, width, depth, height, turn. */
+const HOUSES = [
+  [-1.7, -1.8, 1.7, 1.3, 1, 0.5],
+  [0.7, -1.2, 1.4, 1.2, 1.25, 0.25],
+  [-3.2, 0.5, 1.5, 1.3, 1.1, 0.8],
+  [-0.9, 1.3, 1.9, 1.3, 1, 0.35],
+  [1.6, 1.4, 1.2, 1.1, 0.9, 0.1],
+] as const;
+
+/** The road: slabs from the settlement down to the dock and on along the valley, each [x, z, turn]. */
+function roadSlabs(site: Site): [number, number, number][] {
+  const line: [number, number][] = [[SETTLEMENT.x - 0.4, SETTLEMENT.z + 2.8], [-5.6, site.zEnd + 1.6], [-2.6, site.zEnd + 2.5], [12, site.zEnd + 2.6], [30, site.zEnd + 1.4]];
+  const out: [number, number, number][] = [];
+  for (let i = 1; i < line.length; i++) {
+    const [x0, z0] = line[i - 1]!;
+    const [x1, z1] = line[i]!;
+    const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.98);
+    for (let s = 0; s < n; s++) out.push([lerp(x0, x1, s / n), lerp(z0, z1, s / n), -Math.atan2(z1 - z0, x1 - x0)]);
+  }
+  return out;
 }
 
 /** The colour of open ground. Moss and dry patches fade in and out; steep faces are bare rock; `bed` (0..1) is how much of a dry riverbed it is. */
@@ -289,11 +357,21 @@ export function buildSiteTerrain(site: Site): THREE.BufferGeometry {
 export function siteSpots(site: Site, seed = 9): Spot[] {
   const rand = mulberry32(seed);
   const out: Spot[] = [];
+  const road = roadSlabs(site);
+  const taken = (x: number, z: number): boolean => Math.hypot(x - SETTLEMENT.x + 0.8, z - SETTLEMENT.z) < 4.4 || road.some(([a, b]) => Math.hypot(x - a, z - b) < 1.3) || (x > -0.8 && x < X1 && z > site.zEnd && z < site.zEnd + 2.2);
+  // Reeds stand in clumps along both edges of the old riverbed.
+  for (let i = 0; i < 90; i++) {
+    const clump = X0 - 12 + (i % 15) * 2.6;
+    const x = clump + (rand() - 0.5) * 1.5;
+    const z = riverZ(site, clump) + (i % 2 ? 2.2 : -2.2) + (rand() - 0.5) * 0.9;
+    if (!taken(x, z)) out.push({ kind: "reed", x, y: siteHill(site, x, z), z, size: 0.7 + rand() * 0.6, turn: rand() * 6.28 });
+  }
   for (let i = 0; i < 300; i++) {
     const x = X0 - 24 + rand() * (X1 - X0 + 52);
     const z = -TOP_DEPTH - 22 + rand() * (TOP_DEPTH + site.zEnd + 40);
     const roll = rand();
     if (x > X0 - 0.7 && x < X1 + 0.7 && z > -TOP_DEPTH - 0.5 && z < site.zEnd + 0.9) continue;
+    if (taken(x, z)) continue;
     const inBed = z > site.zEnd && Math.abs(z - riverZ(site, x)) < 3; // only stones lie in the riverbed
     const kind = roll < 0.46 || inBed ? "rock" : roll < 0.7 ? "dead" : "scrub";
     out.push({ kind, x, y: siteHill(site, x, z), z, size: kind === "dead" ? 1.3 + rand() * 1.6 : kind === "rock" ? 0.2 + rand() * rand() * 1.1 : 0.25 + rand() * 0.4, turn: rand() * 6.28 });

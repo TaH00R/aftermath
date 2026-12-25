@@ -6,7 +6,7 @@ import { APRON_END, ROWS, slotsFor, type HarvestView } from "./crisisModel.js";
 import { part, UNIT_BLOB, UNIT_BOX } from "./geo.js";
 import { MAT } from "./materials.js";
 import { mix, TONE } from "./palette.js";
-import { CHANNEL_X, FIELD_DEPTH, FURROWS, LEVEL_DEPTH, RIDGES, STEP, type Site } from "./site.js";
+import { CHANNEL_X, CRATE, dockAt, FIELD_DEPTH, FURROWS, LEVEL_DEPTH, RIDGES, STEP, type Site } from "./site.js";
 
 const HOLD = new THREE.Object3D();
 const INK = new THREE.Color();
@@ -74,8 +74,14 @@ const cropShapes = (): Record<Shape, THREE.BufferGeometry> =>
     }),
   });
 
-/** Numbers per field in the list `update` takes: plan x, wet x, spill, base share, fertile share, plants, flow, spill clipped. */
-const PER_FIELD = 8;
+/** Numbers per field in the list `update` takes: plan x, wet x, spill, base share, fertile share, plants, flow, spill clipped, vigour. */
+const PER_FIELD = 9;
+/** Numbers before the fields: reservoir level, level once all is given, crates on the dock. */
+const HEAD = 3;
+/** What turns the leaf colour into dry straw, as a tint. */
+const DRY = new THREE.Color(TONE.straw.r / TONE.leaf.r, TONE.straw.g / TONE.leaf.g, TONE.straw.b / TONE.leaf.b);
+const GREEN = new THREE.Color(1, 1, 1);
+const LEAF = new THREE.Color();
 const FOAM = mix(TONE.water, TONE.mark, 0.6);
 const BED = 0.72; // furrow floors are this much darker than the ridges
 
@@ -91,10 +97,10 @@ export interface HarvestRig {
 }
 
 /**
- * `crops` names each field's crop. `mounds` is how many compost heaps exist in all. `marks` draws the plan
+ * `crops` names each field's crop. `mounds` is how many compost heaps exist in all, `crates` how many fit on the dock. `marks` draws the plan
  * markers (the crisis shows them; the city's Fields district does not).
  */
-export function createHarvestRig(site: Site, crops: readonly string[], mounds: number, marks: boolean): HarvestRig {
+export function createHarvestRig(site: Site, crops: readonly string[], mounds: number, crates: number, marks: boolean): HarvestRig {
   const rand = mulberry32(41);
   const fields = site.levels.map((L, i) => {
     const slots = slotsFor(L.length);
@@ -104,8 +110,10 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     const plants = Array.from({ length: slots }, (_, n) => {
-      mesh.setColorAt(n, INK.setScalar(0.86 + rand() * 0.26));
+      const tone = 0.86 + rand() * 0.26;
+      mesh.setColorAt(n, INK.setScalar(tone));
       return {
+        tone,
         x: ((Math.floor(n / ROWS) + 0.5) * L.length * ROWS) / slots + (rand() - 0.5) * 0.07,
         z: L.fz0 + RIDGES[n % ROWS]! + (rand() - 0.5) * 0.08,
         turn: rand() * 6.28,
@@ -122,7 +130,7 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
   });
   const sum = (pick: (f: (typeof fields)[number]) => number): number => fields.reduce((a, f) => a + pick(f), 0);
   const n = fields.length;
-  const blocks = new Batch(UNIT_BOX, MAT.tint, n * 16 + sum((f) => f.cracks.length));
+  const blocks = new Batch(UNIT_BOX, MAT.tint, n * 26 + crates + sum((f) => f.cracks.length));
   const water = new Batch(UNIT_BOX, MAT.water, n * 12 + 4, false);
   const lines = new Batch(UNIT_BOX, MAT.mark, n * 7 + 1, false);
   const lumps = new Batch(UNIT_BLOB, MAT.tint, mounds + sum((f) => f.stones.length));
@@ -154,8 +162,8 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
     ripple,
 
     pack(view) {
-      const out = [view.reservoir.level, view.reservoir.unassigned];
-      for (const f of view.fields) out.push(marks ? f.planX : -1, f.wetX, f.spill, f.base, f.fertile, f.plants, f.flow, f.spillClipped ? 1 : 0);
+      const out = [view.reservoir.level, view.reservoir.unassigned, view.dock.crates];
+      for (const f of view.fields) out.push(marks ? f.planX : -1, f.wetX, f.spill, f.base, f.fertile, f.plants, f.flow, f.spillClipped ? 1 : 0, f.vigour ?? 1);
       // one heap per compost unit: on its terrace, where it covers pale soil if any is left, or in the store
       let placed = 0;
       view.fields.forEach((f, i) => {
@@ -173,7 +181,7 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
 
     update(v, dim = 1) {
       shade = dim;
-      const value = (i: number, j: number): number => v[2 + i * PER_FIELD + j]!;
+      const value = (i: number, j: number): number => v[HEAD + i * PER_FIELD + j]!;
       for (const batch of [blocks, water, lines, lumps]) batch.begin();
       wet.length = 0;
       const run = (x0: number, z0: number, x1: number, z1: number, y: number, flow: number): void => {
@@ -188,6 +196,12 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
       water.put(q.x, q.y, q.z + 0.07, 0.2, v[0]! * q.h, 0.04);
       // A bracket on the gauge: where the water will stand once everything assigned has gone.
       if (marks) lines.put(q.x, q.y + v[1]! * q.h - 0.03, q.z + 0.1, 0.46, 0.06, 0.05);
+
+      // The harvest so far on the dock: whole crates, and the last one as full as its share.
+      for (let c = 0; c < Math.min(crates, Math.ceil(v[2]! - 1e-6)); c++) {
+        const at = dockAt(site, c + 0.5);
+        blocks.put(at.x, at.y, at.z, CRATE.size, CRATE.size * clamp01(v[2]! - c), CRATE.size, c % 2 ? TONE.timber : TONE.straw, 0, dim);
+      }
 
       // Water still on its way to each terrace and everything below it.
       const carry = fields.map((_, i) => fields.slice(i).reduce((a, _f, j) => a + value(i + j, 6), 0));
@@ -205,8 +219,12 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
 
         // Soil along the bed: fertile, then the part compost covers, then pale where nutrients are still missing.
         for (const [x0, x1, tone] of [[0, baseX, TONE.soil], [baseX, fertileX, TONE.compost], [fertileX, L.length, TONE.soilPale]] as const) {
-          blocks.put((x0 + x1) / 2, top, L.zc, x1 - x0, 0.04, FIELD_DEPTH, tone, 0, dim * BED);
-          for (const r of RIDGES) blocks.put((x0 + x1) / 2, top + 0.04, L.fz0 + r, x1 - x0, 0.07, 0.375, tone, 0, dim);
+          // Damp, and so darker, as far as the water has been used.
+          const edge = Math.min(x1, Math.max(x0, wetX));
+          for (const [a, z, damp] of [[x0, edge, 0.62], [edge, x1, 1]] as const) {
+            blocks.put((a + z) / 2, top, L.zc, z - a, 0.04, FIELD_DEPTH, tone, 0, dim * BED * damp);
+            for (const r of RIDGES) blocks.put((a + z) / 2, top + 0.04, L.fz0 + r, z - a, 0.07, 0.375, tone, 0, dim * damp);
+          }
         }
         // Water in the furrows as far as it has been used, and past the end of the bed what has run off.
         for (const z of FURROWS) water.put(wetX / 2, top + 0.04, L.fz0 + z, wetX, 0.035, 0.14);
@@ -238,20 +256,25 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
           lumps.put(s.x, top + 0.11, L.fz0 + s.z, k, k * 0.7, k, TONE.stone, s.turn, dim);
         }
         // Crops: plant n stands once `plants` passes n, so the planted length is progress / potential of the bed.
+        // A crop that will fall short of its full harvest is shorter and drier by that share.
+        const vigour = clamp01(value(i, 8));
+        LEAF.copy(DRY).lerp(GREEN, vigour * vigour);
         const count = Math.min(f.plants.length, Math.ceil(plants - 1e-6));
         for (let p = 0; p < count; p++) {
           const plant = f.plants[p]!;
           HOLD.position.set(plant.x, top + 0.11, plant.z);
           HOLD.rotation.set(0, plant.turn, 0);
-          HOLD.scale.setScalar(plant.size * Math.sqrt(clamp01(plants - p)));
+          HOLD.scale.setScalar(plant.size * (0.55 + 0.45 * vigour) * Math.sqrt(clamp01(plants - p)));
           HOLD.updateMatrix();
           f.mesh.setMatrixAt(p, HOLD.matrix);
+          f.mesh.setColorAt(p, INK.copy(LEAF).multiplyScalar(plant.tone * dim));
         }
         f.mesh.count = count;
         f.mesh.instanceMatrix.needsUpdate = true;
+        if (f.mesh.instanceColor) f.mesh.instanceColor.needsUpdate = true;
       });
 
-      for (let m = 0, at = 2 + n * PER_FIELD; m < mounds; m++, at += 3) lumps.put(v[at]!, v[at + 1]!, v[at + 2]!, 0.17, 0.1, 0.17, TONE.compost, m * 1.7, dim * 0.9);
+      for (let m = 0, at = HEAD + n * PER_FIELD; m < mounds; m++, at += 3) lumps.put(v[at]!, v[at + 1]!, v[at + 2]!, 0.17, 0.1, 0.17, TONE.compost, m * 1.7, dim * 0.9);
       for (const batch of [blocks, water, lines, lumps]) batch.end();
       ripple(0);
     },

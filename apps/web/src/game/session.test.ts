@@ -312,3 +312,15 @@ describe("older and damaged saves", () => {
     expect(S.activeAttempt(S.forkAt(back, 0, "again"))!.branches.map((b) => b.id)).toEqual(["main", "echo-1", "echo-2"]);
   });
 });
+
+describe("a season in Echo", () => {
+  it("is one entry after the decisions, whether it was run at once or stepped", () => {
+    const plan = [{ type: "allocate", fieldId: "A", liters: 160 }, { type: "allocate", fieldId: "B", liters: 240 }];
+    const line = (season: unknown[]) => S.decisions(S.echoCheckpoints(S.activeAttempt(playAll(S.enterDistrict(fresh(), "fields"), [...plan, ...season]))!));
+    const once = line([{ type: "run" }]);
+    const stepped = line(Array.from({ length: 10 }, () => ({ type: "step" })));
+    expect(stepped.map((p) => [p.status, p.hash])).toEqual(once.map((p) => [p.status, p.hash]));
+    expect(once.map((p) => p.status)).toEqual(["planning", "planning", "planning", "complete"]);
+    expect(line([{ type: "step" }, { type: "step" }]).at(-1)).toMatchObject({ status: "running", tick: 2 });
+  });
+});

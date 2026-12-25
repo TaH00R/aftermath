@@ -13,7 +13,10 @@ function stored(): Quality {
   }
 }
 
-export const useQuality = create<{ quality: Quality; set(quality: Quality): void }>((set) => ({
+/** `fast`: how quickly a season plays. It holds for the visit only. */
+export const useQuality = create<{ quality: Quality; set(quality: Quality): void; fast: boolean; setFast(fast: boolean): void }>((set) => ({
+  fast: false,
+  setFast: (fast) => set({ fast }),
   quality: stored(),
   set: (quality) => {
     set({ quality });
