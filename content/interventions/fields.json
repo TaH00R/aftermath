@@ -1,0 +1,196 @@
+[
+  {
+    "id": "lab.ratio-blocks", "version": 1, "kind": "lab",
+    "title": "Ratio blocks: sharing by need",
+    "summary": "Split twelve water blocks between three basins that need 2, 4 and 6 blocks, and see which split fills every basin without overflow.",
+    "targetConcepts": ["c.ratio", "c.proportional-allocation", "c.equity-equality"],
+    "hypothesisIds": ["h.equal-fair"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.ratio", "description": "Which split the learner predicts fills every basin with nothing left over.",
+      "outcomes": ["proportional", "equal", "other"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.05, 0.1], "h.equal-fair": [0.15, 0.75, 0.1], "h.more-water": [0.5, 0.3, 0.2],
+        "h.additive": [0.6, 0.2, 0.2], "h.unclear": [0.5, 0.25, 0.25], "h.friction": [0.55, 0.2, 0.25], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "ratio-blocks",
+      "hypothesis": "Shares proportional to need fill every basin; equal shares overflow small basins and leave large ones short.",
+      "params": { "total": 12, "demands": [2, 4, 6], "labels": ["Basin 1", "Basin 2", "Basin 3"] },
+      "prediction": {
+        "prompt": "Twelve blocks, three basins that need 2, 4 and 6. Which split fills every basin with no blocks spilling over?",
+        "options": [
+          { "id": "equal", "label": "4, 4 and 4 — the same for everyone" },
+          { "id": "proportional", "label": "2, 4 and 6 — each gets what it needs" },
+          { "id": "other", "label": "6, 6 and 0 — fill the biggest first" }
+        ],
+        "correct": "proportional"
+      },
+      "takeaway": "Equal amounts give equal inputs, not equal outcomes. When needs differ, sharing in proportion to need gives every basin the same fraction of what it needs."
+    }
+  },
+  {
+    "id": "lab.limiting-factor", "version": 1, "kind": "lab",
+    "title": "Limiting factor bench",
+    "summary": "Adjust water and nutrient supply for a seedling separately and watch which one caps its growth.",
+    "targetConcepts": ["c.limiting-factor", "c.saturation"],
+    "hypothesisIds": ["h.additive", "h.more-water"],
+    "burden": 0.3,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.limiting", "description": "Predicted growth with full water and half the nutrients.",
+      "outcomes": ["min", "average", "max"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.1, 0.05], "h.equal-fair": [0.6, 0.25, 0.15], "h.more-water": [0.25, 0.2, 0.55],
+        "h.additive": [0.15, 0.7, 0.15], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.6, 0.2, 0.2], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "limiting-factor",
+      "hypothesis": "Growth follows the scarcer input relative to need, not the average or the more plentiful one.",
+      "params": { "water": 100, "nutrients": 50 },
+      "prediction": {
+        "prompt": "A seedling receives 100% of the water it needs but only 50% of the nutrients. What share of full growth will it reach?",
+        "options": [
+          { "id": "max", "label": "100% — the water is fully supplied" },
+          { "id": "average", "label": "75% — halfway between the two" },
+          { "id": "min", "label": "50% — the scarcer input sets growth" }
+        ],
+        "correct": "min"
+      },
+      "takeaway": "In a limiting-factor model the smallest satisfaction wins. Adding more of a plentiful input does nothing until the scarce one is raised."
+    }
+  },
+  {
+    "id": "lab.depletion", "version": 1, "kind": "lab",
+    "title": "Reservoir depletion",
+    "summary": "Set daily draw and inflow for a reservoir and find when it runs dry.",
+    "targetConcepts": ["c.stock-flow"],
+    "hypothesisIds": [],
+    "burden": 0.35,
+    "representations": ["manipulative", "visual3d", "text", "table"],
+    "prerequisites": [],
+    "expectedObservations": {
+      "id": "lab.depletion", "description": "Predicted days until the reservoir empties.",
+      "outcomes": ["net-flow", "ignores-inflow", "other"],
+      "likelihoods": {
+        "h.sound": [0.8, 0.1, 0.1], "h.equal-fair": [0.6, 0.25, 0.15], "h.more-water": [0.6, 0.25, 0.15],
+        "h.additive": [0.55, 0.3, 0.15], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.6, 0.2, 0.2], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    },
+    "lab": {
+      "type": "depletion",
+      "hypothesis": "A stock falls by outflow minus inflow each day, so time to empty is stock divided by net outflow.",
+      "params": { "stock": 1000, "draw": 120, "inflow": 20 },
+      "prediction": {
+        "prompt": "The reservoir holds 1,000 L. Each day 120 L is drawn and 20 L of spring water flows in. After how many days is it empty?",
+        "options": [
+          { "id": "ignores-inflow", "label": "About 8 days (1,000 ÷ 120)" },
+          { "id": "net-flow", "label": "10 days (1,000 ÷ 100 net)" },
+          { "id": "other", "label": "50 days (1,000 ÷ 20)" }
+        ],
+        "correct": "net-flow"
+      },
+      "takeaway": "Only the net flow changes the stock. A small inflow still stretches the time a store lasts."
+    }
+  },
+  {
+    "id": "probe.saturation", "version": 1, "kind": "probe",
+    "title": "Overflow check",
+    "summary": "A short question about what happens to water poured beyond a plant's need.",
+    "targetConcepts": ["c.saturation"],
+    "hypothesisIds": ["h.more-water"],
+    "burden": 0.15,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.harvest.saturation-probe",
+    "expectedObservations": {
+      "id": "probe.saturation", "description": "Response to the overflow question.",
+      "outcomes": ["cap", "more", "less"],
+      "likelihoods": {
+        "h.sound": [0.85, 0.08, 0.07], "h.equal-fair": [0.6, 0.25, 0.15], "h.more-water": [0.15, 0.75, 0.1],
+        "h.additive": [0.45, 0.4, 0.15], "h.unclear": [0.45, 0.3, 0.25], "h.friction": [0.65, 0.2, 0.15], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    }
+  },
+  {
+    "id": "clarify.table-view", "version": 1, "kind": "clarification",
+    "title": "The same briefing as a table",
+    "summary": "Re-read the crisis as a plain table of needs and supplies, then answer one check question.",
+    "targetConcepts": ["c.limiting-factor"],
+    "hypothesisIds": ["h.unclear"],
+    "burden": 0.2,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.harvest.table-check",
+    "body": [
+      "Goal: at least 1,800 kg of food, no water lost to runoff.",
+      "Supplies: 1,000 L of water and 15 compost units.",
+      "Terrace A: needs 200 L water and 20 nutrient units, has 20. Full harvest 400 kg.",
+      "Terrace B: needs 300 L water and 30 nutrient units, has only 15. Full harvest 600 kg.",
+      "Lowland C: needs 500 L water and 50 nutrient units, has 50. Full harvest 1,000 kg.",
+      "Each terrace grows to the smaller of its water share and nutrient share."
+    ],
+    "expectedObservations": {
+      "id": "probe.table", "description": "Check question answered after the table view.",
+      "outcomes": ["correct", "incorrect"],
+      "likelihoods": {
+        "h.sound": [0.92, 0.08], "h.equal-fair": [0.75, 0.25], "h.more-water": [0.75, 0.25], "h.additive": [0.6, 0.4],
+        "h.unclear": [0.85, 0.15], "h.friction": [0.75, 0.25], "h.uncertain": [0.5, 0.5]
+      }
+    }
+  },
+  {
+    "id": "clarify.controls", "version": 1, "kind": "clarification",
+    "title": "Try a different way to enter amounts",
+    "summary": "Enter the same allocations in a simple table of number fields, then tell us whether that was easier. Your settings only change if you choose to.",
+    "targetConcepts": [],
+    "hypothesisIds": ["h.friction"],
+    "burden": 0.2,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "body": [
+      "The structured view lists every terrace with a labelled number field for water and compost.",
+      "You can switch to it now for this crisis only, or keep the current view.",
+      "Nothing about your progress changes either way."
+    ],
+    "expectedObservations": {
+      "id": "self.controls", "description": "Self-report after trying the alternative input.",
+      "outcomes": ["easier", "same", "harder"],
+      "likelihoods": {
+        "h.sound": [0.2, 0.65, 0.15], "h.equal-fair": [0.2, 0.65, 0.15], "h.more-water": [0.2, 0.65, 0.15], "h.additive": [0.2, 0.65, 0.15],
+        "h.unclear": [0.3, 0.55, 0.15], "h.friction": [0.7, 0.2, 0.1], "h.uncertain": [0.34, 0.33, 0.33]
+      }
+    }
+  },
+  {
+    "id": "worked.proportional", "version": 1, "kind": "worked-example",
+    "title": "Worked example: proportional shares",
+    "summary": "Follow a step-by-step proportional split for a well, then try one yourself (counted as assisted practice).",
+    "targetConcepts": ["c.ratio", "c.proportional-allocation"],
+    "hypothesisIds": ["h.equal-fair", "h.unclear"],
+    "burden": 0.4,
+    "representations": ["text", "table"],
+    "prerequisites": [],
+    "assessmentId": "a.harvest.worked-check",
+    "body": [
+      "A well holds 600 L. Homes need 100, 200 and 300 L: 600 L in total.",
+      "The well covers 600 ÷ 600 = 100% of total need, so each home gets its full need.",
+      "If the well held only 300 L, it would cover 300 ÷ 600 = 50% of need.",
+      "Each home then gets 50% of its own need: 50, 100 and 150 L. Every home is short by the same fraction.",
+      "Check: 50 + 100 + 150 = 300 L, exactly what the well holds."
+    ],
+    "expectedObservations": {
+      "id": "worked.check", "description": "Assisted check after the worked example.",
+      "outcomes": ["correct", "incorrect"],
+      "likelihoods": {
+        "h.sound": [0.92, 0.08], "h.equal-fair": [0.6, 0.4], "h.more-water": [0.8, 0.2], "h.additive": [0.8, 0.2],
+        "h.unclear": [0.8, 0.2], "h.friction": [0.75, 0.25], "h.uncertain": [0.5, 0.5]
+      }
+    }
+  }
+]

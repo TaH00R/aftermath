@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aftermath.local/schemas/misconception.schema.json",
+  "title": "Misconception (content schema v1)",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "conceptId", "title", "description", "evidence", "competingHypotheses", "probes"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "conceptId": { "$ref": "common.schema.json#/$defs/id" },
+    "title": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9.-]*:[a-z][a-z0-9-]*$" } },
+    "competingHypotheses": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/id" } },
+    "probes": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/id" } }
+  }
+}

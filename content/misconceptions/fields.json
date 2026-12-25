@@ -1,0 +1,14 @@
+[
+  { "id": "m.equal-fair", "conceptId": "c.equity-equality", "title": "Equal is always fair",
+    "description": "Believing that giving every recipient the same amount is fair regardless of differing needs. In Harvest it leaves Lowland C short while Terrace A overflows.",
+    "evidence": ["harvest.allocation:equal", "lab.ratio:equal", "harvest.compost:spread"],
+    "competingHypotheses": ["h.unclear", "h.uncertain"], "probes": ["lab.ratio-blocks", "worked.proportional"] },
+  { "id": "m.more-water", "conceptId": "c.saturation", "title": "More water always improves growth",
+    "description": "Believing extra input always increases output, ignoring that need is capped. In Harvest, water above demand runs off.",
+    "evidence": ["harvest.allocation:over-demand", "probe.saturation:more", "harvest.prediction:over"],
+    "competingHypotheses": ["h.additive", "h.friction"], "probes": ["probe.saturation"] },
+  { "id": "m.additive", "conceptId": "c.limiting-factor", "title": "Inputs add rather than limit",
+    "description": "Believing that a surplus of one input compensates for a shortage of another, rather than the scarcest input setting growth.",
+    "evidence": ["harvest.allocation:over-demand", "harvest.compost:none", "lab.limiting:average", "harvest.prediction:over"],
+    "competingHypotheses": ["h.more-water", "h.unclear"], "probes": ["lab.limiting-factor"] }
+]

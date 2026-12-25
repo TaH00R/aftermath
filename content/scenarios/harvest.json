@@ -1,0 +1,157 @@
+[
+  {
+    "id": "harvest",
+    "version": 1,
+    "seed": 1729,
+    "kind": "harvest",
+    "district": "fields",
+    "title": "Harvest: the dry terraces",
+    "briefing": "The settlement's last reservoir holds 1,000 litres for the growing season. Three terraces need different amounts of water, and one is short of nutrients. Decide how much water and compost each terrace receives, predict the harvest, then run the season. The settlement needs at least 1,800 kg of food, and every litre matters.",
+    "initialState": {
+      "reservoir": { "capacity": 1000, "volume": 1000 },
+      "compost": { "available": 15 },
+      "fields": [
+        { "id": "A", "name": "Terrace A", "crop": "beans", "waterDemand": 200, "nutrientNeed": 20, "nutrientBase": 20, "potentialYield": 400 },
+        { "id": "B", "name": "Terrace B", "crop": "maize", "waterDemand": 300, "nutrientNeed": 30, "nutrientBase": 15, "potentialYield": 600 },
+        { "id": "C", "name": "Lowland C", "crop": "rice", "waterDemand": 500, "nutrientNeed": 50, "nutrientBase": 50, "potentialYield": 1000 }
+      ]
+    },
+    "rules": { "ticksPerSeason": 10, "harvestTarget": 1800 },
+    "actionSchema": [
+      { "type": "allocate", "description": "Set the litres of water a field receives this season.", "params": { "fieldId": "string", "liters": "integer" } },
+      { "type": "compost", "description": "Set the compost (nutrient units) a field receives.", "params": { "fieldId": "string", "units": "integer" } },
+      { "type": "clear", "description": "Remove all allocations.", "params": {} },
+      { "type": "predict", "description": "Record a prediction before the season runs.", "params": { "metric": "string", "value": "integer", "confidence": "enum" } },
+      { "type": "inspect", "description": "Read a detailed description of an object.", "params": { "target": "string" } },
+      { "type": "step", "description": "Advance one tick (a tenth of the season).", "params": {} },
+      { "type": "run", "description": "Run the rest of the season.", "params": {} },
+      { "type": "pause", "description": "Pause a running season.", "params": {} },
+      { "type": "reset", "description": "Restore the starting state.", "params": {} },
+      { "type": "explain", "description": "Explain what limits each field.", "params": { "topic": "string" } }
+    ],
+    "conceptIds": ["c.ratio", "c.proportional-allocation", "c.equity-equality", "c.limiting-factor", "c.saturation", "c.stock-flow"],
+    "objectives": [
+      { "id": "o.feed", "description": "Harvest at least 1,800 kg so the settlement eats through winter.", "metric": "totalYield", "op": ">=", "value": 1800, "conceptIds": ["c.proportional-allocation", "c.limiting-factor"] },
+      { "id": "o.no-runoff", "description": "Lose no water to runoff.", "metric": "runoff", "op": "<=", "value": 0, "conceptIds": ["c.saturation"] }
+    ],
+    "predictionTargets": [
+      { "metric": "totalYield", "label": "Total harvest", "unit": "kg", "conceptIds": ["c.proportional-allocation", "c.limiting-factor"], "tolerancePct": 5, "absTolerance": 20 },
+      { "metric": "field:B:yield", "label": "Terrace B harvest", "unit": "kg", "conceptIds": ["c.limiting-factor"], "tolerancePct": 5, "absTolerance": 10 },
+      { "metric": "runoff", "label": "Water lost to runoff", "unit": "L", "conceptIds": ["c.saturation"], "tolerancePct": 0, "absTolerance": 10 }
+    ],
+    "assessmentIds": ["a.harvest.baseline-ratio", "a.harvest.baseline-limiting", "a.harvest.post-ratio", "a.harvest.post-limiting"],
+    "transferAssessmentIds": ["a.harvest.transfer-power", "a.harvest.transfer-bakery"],
+    "interventionIds": ["lab.ratio-blocks", "lab.limiting-factor", "lab.depletion", "probe.saturation", "clarify.table-view", "clarify.controls", "worked.proportional"],
+    "accessibleDescriptions": {
+      "scene": "A ruined research terrace above a dry valley. A concrete reservoir sits at the top; pipes run down to three terraces of different sizes. Terrace A is small, Terrace B is medium with pale, nutrient-poor soil, Lowland C is the largest.",
+      "goal": "Share 1,000 litres and 15 compost units among three terraces to harvest at least 1,800 kg with no water wasted.",
+      "controls": "Each terrace has a water amount and a compost amount. Type a number or use the arrow keys. Predictions are optional but help you check your reasoning."
+    },
+    "simplifications": [
+      "Yield is the crop's potential multiplied by the smaller of its water and nutrient satisfaction. This is a teaching model, not an agronomic forecast.",
+      "Water above a field's demand runs off and adds no growth; real overwatering can also harm crops.",
+      "Evaporation, rainfall and soil storage are ignored.",
+      "Water is delivered evenly across ten ticks in whole litres."
+    ],
+    "diagnostics": {
+      "abstainBelow": 0.55,
+      "minMargin": 0.2,
+      "maxProbes": 3,
+      "hypotheses": [
+        { "id": "h.sound", "kind": "sound", "label": "Sound reasoning", "plain": "Your choices fit the model's rules; any shortfall looks like a slip rather than a misunderstanding.", "prior": 0.25 },
+        { "id": "h.equal-fair", "kind": "misconception", "misconceptionId": "m.equal-fair", "label": "Equal shares seem fair", "plain": "Giving every field the same amount may have seemed fairest, even though their needs differ.", "prior": 0.18 },
+        { "id": "h.more-water", "kind": "misconception", "misconceptionId": "m.more-water", "label": "More water always helps", "plain": "Extra water may have seemed to always increase growth, even past what a field needs.", "prior": 0.14 },
+        { "id": "h.additive", "kind": "misconception", "misconceptionId": "m.additive", "label": "Inputs add up", "plain": "Plenty of one input (water) may have seemed able to make up for too little of another (nutrients).", "prior": 0.14 },
+        { "id": "h.unclear", "kind": "barrier", "label": "Unclear instructions", "plain": "The briefing may not have made the goal or the numbers clear enough.", "prior": 0.11 },
+        { "id": "h.friction", "kind": "barrier", "label": "Interaction friction", "plain": "The controls may have made it hard to enter what you intended.", "prior": 0.08 },
+        { "id": "h.uncertain", "kind": "uncertain", "label": "Something else", "plain": "None of these explanations fits well; there may be a reason the model does not cover.", "prior": 0.1 }
+      ],
+      "signals": [
+        {
+          "id": "harvest.allocation",
+          "description": "Pattern of the committed water allocation.",
+          "outcomes": ["proportional", "equal", "over-demand", "under-total", "other"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.05, 0.05, 0.05, 0.15],
+            "h.equal-fair": [0.05, 0.75, 0.05, 0.05, 0.1],
+            "h.more-water": [0.1, 0.25, 0.45, 0.05, 0.15],
+            "h.additive": [0.25, 0.1, 0.45, 0.05, 0.15],
+            "h.unclear": [0.15, 0.2, 0.15, 0.25, 0.25],
+            "h.friction": [0.15, 0.15, 0.1, 0.35, 0.25],
+            "h.uncertain": [0.2, 0.2, 0.2, 0.2, 0.2]
+          }
+        },
+        {
+          "id": "harvest.compost",
+          "description": "Where compost went relative to the nutrient-short field.",
+          "outcomes": ["limiting-field", "spread", "none", "other"],
+          "likelihoods": {
+            "h.sound": [0.75, 0.1, 0.05, 0.1],
+            "h.equal-fair": [0.25, 0.5, 0.15, 0.1],
+            "h.more-water": [0.3, 0.2, 0.35, 0.15],
+            "h.additive": [0.15, 0.35, 0.35, 0.15],
+            "h.unclear": [0.25, 0.25, 0.3, 0.2],
+            "h.friction": [0.25, 0.2, 0.35, 0.2],
+            "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          }
+        },
+        {
+          "id": "harvest.prediction",
+          "description": "Accuracy of the total-harvest prediction, when one was made.",
+          "outcomes": ["accurate", "over", "under"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.15, 0.15],
+            "h.equal-fair": [0.3, 0.4, 0.3],
+            "h.more-water": [0.2, 0.6, 0.2],
+            "h.additive": [0.2, 0.6, 0.2],
+            "h.unclear": [0.3, 0.35, 0.35],
+            "h.friction": [0.4, 0.3, 0.3],
+            "h.uncertain": [0.34, 0.33, 0.33]
+          }
+        },
+        {
+          "id": "self.clarity",
+          "description": "Optional self-report after the season: what, if anything, made it hard.",
+          "outcomes": ["clear", "instructions-unclear", "controls-hard", "unsure"],
+          "likelihoods": {
+            "h.sound": [0.7, 0.1, 0.1, 0.1],
+            "h.equal-fair": [0.55, 0.15, 0.1, 0.2],
+            "h.more-water": [0.55, 0.15, 0.1, 0.2],
+            "h.additive": [0.55, 0.15, 0.1, 0.2],
+            "h.unclear": [0.1, 0.7, 0.05, 0.15],
+            "h.friction": [0.1, 0.1, 0.7, 0.1],
+            "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "harvest-retry",
+    "variantOf": "harvest",
+    "independent": true,
+    "version": 1,
+    "seed": 2718,
+    "title": "Harvest retry: drought season",
+    "briefing": "A drought leaves only 800 litres and 10 compost units. The settlement needs at least 1,550 kg. No hints are shown in this independent attempt.",
+    "initialState": {
+      "reservoir": { "capacity": 1000, "volume": 800 },
+      "compost": { "available": 10 },
+      "fields": [
+        { "id": "A", "name": "Terrace A", "crop": "beans", "waterDemand": 200, "nutrientNeed": 20, "nutrientBase": 20, "potentialYield": 400 },
+        { "id": "B", "name": "Terrace B", "crop": "maize", "waterDemand": 300, "nutrientNeed": 30, "nutrientBase": 15, "potentialYield": 600 },
+        { "id": "C", "name": "Lowland C", "crop": "rice", "waterDemand": 500, "nutrientNeed": 50, "nutrientBase": 50, "potentialYield": 1000 }
+      ]
+    },
+    "rules": { "ticksPerSeason": 10, "harvestTarget": 1550 },
+    "objectives": [
+      { "id": "o.feed", "description": "Harvest at least 1,550 kg despite the drought.", "metric": "totalYield", "op": ">=", "value": 1550, "conceptIds": ["c.proportional-allocation", "c.limiting-factor"] },
+      { "id": "o.no-runoff", "description": "Lose no water to runoff.", "metric": "runoff", "op": "<=", "value": 0, "conceptIds": ["c.saturation"] }
+    ],
+    "accessibleDescriptions": {
+      "scene": "The same terraces in drought: the reservoir is only 80% full and the soil is cracked.",
+      "goal": "Share 800 litres and 10 compost units to harvest at least 1,550 kg with no water wasted.",
+      "controls": "Each terrace has a water amount and a compost amount. Type a number or use the arrow keys."
+    }
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aftermath.local/schemas/assessment.schema.json",
+  "title": "Assessment (content schema v1)",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "version", "conceptIds", "context", "prompt", "independent", "role", "rubric", "answerValidator", "explanation"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "version": { "type": "integer", "minimum": 1 },
+    "conceptIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+    "context": { "$ref": "common.schema.json#/$defs/text" },
+    "prompt": { "$ref": "common.schema.json#/$defs/text" },
+    "independent": { "type": "boolean" },
+    "role": { "enum": ["baseline", "probe", "retry", "transfer", "post"] },
+    "form": { "type": "string", "pattern": "^[a-z0-9-]+:[A-Z]$" },
+    "rubric": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/text" } },
+    "hint": { "$ref": "common.schema.json#/$defs/text" },
+    "explanation": { "$ref": "common.schema.json#/$defs/text" },
+    "diagnostic": {
+      "type": "object", "additionalProperties": false, "required": ["signalId", "outcomes"],
+      "properties": {
+        "signalId": { "$ref": "common.schema.json#/$defs/id" },
+        "outcomes": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } }
+      }
+    },
+    "answerValidator": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["type", "target", "tolerance", "unit"],
+          "properties": { "type": { "const": "numeric" }, "target": { "type": "number" }, "tolerance": { "type": "number", "minimum": 0 }, "unit": { "type": "string", "maxLength": 16 } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "options", "correct"],
+          "properties": { "type": { "const": "choice" }, "options": { "$ref": "common.schema.json#/$defs/options" }, "correct": { "type": "string" } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "labels", "target", "tolerance", "unit"],
+          "properties": { "type": { "const": "vector" }, "labels": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+            "target": { "type": "array", "minItems": 2, "items": { "type": "number" } }, "tolerance": { "type": "number", "minimum": 0 },
+            "total": { "type": "number" }, "unit": { "type": "string", "maxLength": 16 } } }
+      ]
+    }
+  }
+}

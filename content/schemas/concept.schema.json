@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aftermath.local/schemas/concept.schema.json",
+  "title": "Concept (content schema v1)",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "version", "title", "district", "summary", "prerequisites", "objectives", "bkt"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "version": { "type": "integer", "minimum": 1 },
+    "title": { "$ref": "common.schema.json#/$defs/text" },
+    "district": { "$ref": "common.schema.json#/$defs/district" },
+    "summary": { "$ref": "common.schema.json#/$defs/text" },
+    "prerequisites": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+    "objectives": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/text" } },
+    "bkt": {
+      "type": "object", "additionalProperties": false, "required": ["prior", "slip", "guess", "transit"],
+      "properties": {
+        "prior": { "$ref": "common.schema.json#/$defs/probability" },
+        "slip": { "$ref": "common.schema.json#/$defs/probability" },
+        "guess": { "$ref": "common.schema.json#/$defs/probability" },
+        "transit": { "$ref": "common.schema.json#/$defs/probability" }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aftermath.local/schemas/common.schema.json",
+  "title": "AFTERMATH shared definitions (content schema v1)",
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9.:-]*$", "maxLength": 64 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+    "probability": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+    "district": { "enum": ["fields", "foundry", "exchange", "nexus"] },
+    "signal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "description", "outcomes", "likelihoods"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "description": { "$ref": "#/$defs/text" },
+        "outcomes": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } },
+        "likelihoods": {
+          "type": "object", "minProperties": 2,
+          "propertyNames": { "pattern": "^h\\.[a-z0-9-]+$" },
+          "additionalProperties": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/probability" } }
+        }
+      }
+    },
+    "options": {
+      "type": "array", "minItems": 2,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"],
+        "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 32 }, "label": { "$ref": "#/$defs/text" } } }
+    }
+  }
+}

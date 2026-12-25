@@ -1,0 +1,96 @@
+[
+  {
+    "id": "a.harvest.baseline-ratio", "version": 1, "role": "baseline", "form": "harvest-ratio:A", "independent": true,
+    "conceptIds": ["c.ratio", "c.proportional-allocation"],
+    "context": "A village well",
+    "prompt": "A well holds 300 L. Three homes need 100 L, 200 L and 300 L. If the water is shared in proportion to need, how many litres does the home that needs 300 L receive?",
+    "rubric": ["Finds total need (600 L)", "Finds the fraction of need that can be met (300 ÷ 600 = one half)", "Applies that fraction to the home's own need (150 L)"],
+    "answerValidator": { "type": "numeric", "target": 150, "tolerance": 1, "unit": "L" },
+    "hint": "First find what fraction of the total need the well can cover.",
+    "explanation": "Total need is 600 L and the well holds 300 L, so every home can receive half of what it needs. Half of 300 L is 150 L."
+  },
+  {
+    "id": "a.harvest.baseline-limiting", "version": 1, "role": "baseline", "form": "harvest-limiting:A", "independent": true,
+    "conceptIds": ["c.limiting-factor"],
+    "context": "Seedlings in a nursery",
+    "prompt": "In a limiting-factor model, seedlings receive 100% of the water they need but only 40% of the nutrients. About what share of full growth do they reach?",
+    "rubric": ["Identifies nutrients as the scarcer input", "Uses the smaller satisfaction rather than an average or the larger one"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "max", "label": "100%" }, { "id": "average", "label": "70%" }, { "id": "min", "label": "40%" } ], "correct": "min" },
+    "hint": "Which of the two inputs runs out first?",
+    "explanation": "Growth follows the scarcer input. Nutrients cover 40% of need, so growth reaches about 40% no matter how much water is available."
+  },
+  {
+    "id": "a.harvest.saturation-probe", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.saturation"],
+    "context": "A single potted plant",
+    "prompt": "A plant needs 200 mL of water this week. In this model, you pour 300 mL instead. Compared with pouring exactly 200 mL, the plant grows:",
+    "rubric": ["Recognises that need is capped", "States that the extra water is not used"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "more", "label": "More — extra water means extra growth" },
+      { "id": "cap", "label": "The same — the extra 100 mL drains away unused" },
+      { "id": "less", "label": "Less — any extra water stops growth" } ], "correct": "cap" },
+    "diagnostic": { "signalId": "probe.saturation", "outcomes": { "more": "more", "cap": "cap", "less": "less" } },
+    "explanation": "In this model a plant uses water only up to its need. The extra 100 mL runs off, so growth is the same. (Real overwatering can also harm roots; the model leaves that out.)"
+  },
+  {
+    "id": "a.harvest.table-check", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.limiting-factor"],
+    "context": "The Harvest briefing as a table",
+    "prompt": "Using the table, which terrace cannot reach its full harvest even with all the water it needs, unless it also gets compost?",
+    "rubric": ["Reads nutrient supply against nutrient need", "Identifies Terrace B (15 of 30 units)"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "A", "label": "Terrace A" }, { "id": "B", "label": "Terrace B" }, { "id": "C", "label": "Lowland C" } ], "correct": "B" },
+    "diagnostic": { "signalId": "probe.table", "outcomes": { "correct": "correct", "incorrect": "incorrect" } },
+    "explanation": "Terrace B has 15 nutrient units but needs 30, so nutrients cap it at half its potential until compost is added."
+  },
+  {
+    "id": "a.harvest.worked-check", "version": 1, "role": "probe", "independent": false,
+    "conceptIds": ["c.ratio", "c.proportional-allocation"],
+    "context": "A second well, after the worked example",
+    "prompt": "A well holds 400 L. Homes need 200 L, 200 L and 400 L. Shared in proportion to need, how many litres does the home that needs 400 L receive?",
+    "rubric": ["Finds total need (800 L)", "Finds the covered fraction (one half)", "Applies it to the home's need (200 L)"],
+    "answerValidator": { "type": "numeric", "target": 200, "tolerance": 1, "unit": "L" },
+    "diagnostic": { "signalId": "worked.check", "outcomes": { "correct": "correct", "incorrect": "incorrect" } },
+    "explanation": "Total need is 800 L and the well holds 400 L: half of need. Half of 400 L is 200 L."
+  },
+  {
+    "id": "a.harvest.transfer-power", "version": 1, "role": "transfer", "independent": true,
+    "conceptIds": ["c.ratio", "c.proportional-allocation"],
+    "context": "A clinic microgrid, not a farm",
+    "prompt": "A clinic's generator can supply 80 kW. A vaccine fridge needs 20 kW, the lights need 40 kW and the water pump needs 100 kW. Share the 80 kW so each load receives the same fraction of what it needs. Enter the kilowatts for each load.",
+    "rubric": ["Finds total need (160 kW)", "Finds the covered fraction (80 ÷ 160 = one half)", "Gives each load half its need (10, 20, 50 kW)", "Does not exceed 80 kW in total"],
+    "answerValidator": { "type": "vector", "labels": ["Vaccine fridge", "Lights", "Water pump"], "target": [10, 20, 50], "tolerance": 1, "total": 80, "unit": "kW" },
+    "hint": "What fraction of the total need can the generator cover?",
+    "explanation": "Total need is 160 kW; 80 kW covers half. Half of each need is 10, 20 and 50 kW, which adds to exactly 80 kW."
+  },
+  {
+    "id": "a.harvest.transfer-bakery", "version": 1, "role": "transfer", "independent": true,
+    "conceptIds": ["c.limiting-factor"],
+    "context": "A bakery, not a farm",
+    "prompt": "A bakery has enough flour for 200 loaves, enough yeast for 120 loaves and oven time for 300 loaves. Each loaf needs all three. How many loaves can it bake?",
+    "rubric": ["Recognises every input is required for each loaf", "Chooses the smallest capacity (120)"],
+    "answerValidator": { "type": "numeric", "target": 120, "tolerance": 0, "unit": "loaves" },
+    "hint": "Which ingredient runs out first?",
+    "explanation": "Yeast runs out after 120 loaves, so the extra flour and oven time cannot be used. The scarcest input sets the output."
+  },
+  {
+    "id": "a.harvest.post-ratio", "version": 1, "role": "post", "form": "harvest-ratio:B", "independent": true,
+    "conceptIds": ["c.ratio", "c.proportional-allocation"],
+    "context": "A greenhouse water tank",
+    "prompt": "A tank holds 450 L. Three greenhouses need 150 L, 300 L and 450 L. If the water is shared in proportion to need, how many litres does the greenhouse that needs 450 L receive?",
+    "rubric": ["Finds total need (900 L)", "Finds the covered fraction (one half)", "Applies it to the greenhouse's own need (225 L)"],
+    "answerValidator": { "type": "numeric", "target": 225, "tolerance": 1, "unit": "L" },
+    "explanation": "Total need is 900 L and the tank holds 450 L, so each greenhouse gets half its need. Half of 450 L is 225 L."
+  },
+  {
+    "id": "a.harvest.post-limiting", "version": 1, "role": "post", "form": "harvest-limiting:B", "independent": true,
+    "conceptIds": ["c.limiting-factor"],
+    "context": "A workshop machine",
+    "prompt": "In a limiting-factor model, a machine receives 100% of the fuel it needs but only 30% of the lubricant. About what share of full output does it reach?",
+    "rubric": ["Identifies lubricant as the scarcer input", "Uses the smaller satisfaction"],
+    "answerValidator": { "type": "choice", "options": [
+      { "id": "max", "label": "100%" }, { "id": "average", "label": "65%" }, { "id": "min", "label": "30%" } ], "correct": "min" },
+    "explanation": "Output follows the scarcer input. Lubricant covers 30% of need, so output reaches about 30%."
+  }
+]

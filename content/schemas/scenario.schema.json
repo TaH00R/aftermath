@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aftermath.local/schemas/scenario.schema.json",
+  "title": "Scenario (content schema v1). Validated after variantOf inheritance is resolved.",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "version", "seed", "kind", "district", "title", "briefing", "initialState", "rules", "actionSchema", "conceptIds",
+    "objectives", "predictionTargets", "assessmentIds", "transferAssessmentIds", "interventionIds", "accessibleDescriptions", "simplifications", "diagnostics"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "variantOf": { "$ref": "common.schema.json#/$defs/id" },
+    "independent": { "type": "boolean" },
+    "version": { "type": "integer", "minimum": 1 },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "kind": { "enum": ["harvest", "blackout", "exchange", "nexus"] },
+    "district": { "$ref": "common.schema.json#/$defs/district" },
+    "title": { "$ref": "common.schema.json#/$defs/text" },
+    "briefing": { "$ref": "common.schema.json#/$defs/text" },
+    "initialState": { "type": "object" },
+    "rules": { "type": "object", "additionalProperties": { "type": ["integer", "string", "boolean"] } },
+    "actionSchema": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["type", "description", "params"],
+        "properties": {
+          "type": { "type": "string", "pattern": "^[a-zA-Z]+$" },
+          "description": { "$ref": "common.schema.json#/$defs/text" },
+          "params": { "type": "object", "additionalProperties": { "enum": ["integer", "string", "enum"] } }
+        } }
+    },
+    "conceptIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+    "objectives": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "description", "metric", "op", "value", "conceptIds"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "description": { "$ref": "common.schema.json#/$defs/text" },
+          "metric": { "type": "string", "minLength": 1 },
+          "op": { "enum": [">=", "<=", "=="] },
+          "value": { "type": "integer" },
+          "conceptIds": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } }
+        } }
+    },
+    "predictionTargets": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["metric", "label", "unit", "conceptIds", "tolerancePct", "absTolerance"],
+        "properties": {
+          "metric": { "type": "string", "minLength": 1 },
+          "label": { "$ref": "common.schema.json#/$defs/text" },
+          "unit": { "type": "string", "maxLength": 16 },
+          "conceptIds": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/id" } },
+          "tolerancePct": { "type": "integer", "minimum": 0, "maximum": 50 },
+          "absTolerance": { "type": "integer", "minimum": 0 }
+        } }
+    },
+    "assessmentIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+    "transferAssessmentIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+    "interventionIds": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/id" } },
+    "accessibleDescriptions": {
+      "type": "object", "required": ["scene", "goal", "controls"],
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/text" }
+    },
+    "simplifications": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/text" } },
+    "diagnostics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["hypotheses", "signals", "abstainBelow", "minMargin", "maxProbes"],
+      "properties": {
+        "abstainBelow": { "$ref": "common.schema.json#/$defs/probability" },
+        "minMargin": { "$ref": "common.schema.json#/$defs/probability" },
+        "maxProbes": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "hypotheses": {
+          "type": "array", "minItems": 3,
+          "items": { "type": "object", "additionalProperties": false, "required": ["id", "kind", "label", "plain", "prior"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^h\\.[a-z0-9-]+$" },
+              "kind": { "enum": ["sound", "misconception", "barrier", "uncertain"] },
+              "misconceptionId": { "$ref": "common.schema.json#/$defs/id" },
+              "label": { "$ref": "common.schema.json#/$defs/text" },
+              "plain": { "$ref": "common.schema.json#/$defs/text" },
+              "prior": { "$ref": "common.schema.json#/$defs/probability" }
+            } }
+        },
+        "signals": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/signal" } }
+      }
+    }
+  }
+}
