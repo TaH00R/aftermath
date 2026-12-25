@@ -194,6 +194,14 @@ Work stopped at 16:25 at the owner's request. The parallel workers (3D city, the
 - Site 1 is in the workspace, so `pnpm check` typechecks it. `content/index.ts` finds the JSON files with `import.meta.glob`. The kit README holds the contrast table, and its test runs again (no skipped tests).
 - Clean export of HEAD on the build machine: `pnpm check` exit 0 (simulation 161, sites/shared 12, web 128, research 31), web build and site 1 build exit 0, `node e2e/play.mjs` PASSED 5 runs, 0 page errors, 0 axe findings.
 
+### Ninth slice, same day: everything on disk is in the repository
+
+- Committed the interface copy (`apps/web/src/copy/`), the Python service (`apps/api/`), its parity fixtures, the living mascots and showcase sites 2 to 5. Site 5 got its page (the film, captions, transcript and status list). The film's draft renders (`sites/05-film/film/out/`) stay out of git.
+- The parity script ran Harvest on every scenario and stopped. It now records the initial hash for Harvest only, and the Python validator leaves the Blackout and Exchange engine checks to TypeScript.
+- Sites 2 to 5 are in the workspace, so `pnpm check` runs their checks too.
+- Clean export of HEAD on the build machine: `pnpm check` exit 0 (simulation 161, sites/shared 12, web 257, research 31, site 5 9). All six web builds exit 0. Python: `pytest` all passed, ruff and mypy clean, `export-parity.ts --check` current. `node e2e/play.mjs` PASSED 5 runs, 0 page errors, 0 axe findings.
+- Not reviewed by eye: the Python service's own endpoints, sites 2 to 5 in a browser, and the film page.
+
 ### Not done yet
 
 - The 3D view of the city and the crisis in the game.
