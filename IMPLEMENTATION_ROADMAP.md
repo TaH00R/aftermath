@@ -64,13 +64,14 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** a full crisis with evidence, hypothesis and branch runs in Node, survives save and reload, and the Harvest hashes are unchanged. Passed for all three districts.
 
-### Step 2. Game shell (phase 2)
-- New crisis layout for the 3D view: full-window scene; district and objective top left; step and status top right; a bottom strip with Inspect, Archive, Experiment, Basin and Echo.
-- One contextual panel for the selected object, holding the existing board controls. On a phone it becomes a bottom sheet.
-- An object list that selects the same things as clicking. Camera focus, bounded zoom, reset. A quality setting.
-- The current page layout becomes Notebook Mode, unchanged in function. Switching views mid-crisis keeps everything.
+### Step 2. Game shell (phase 2): done, 26 December
+- `screens/CrisisShell.tsx`: the scene fills the window under the bar. A strip holds Briefing, Objects, Predict, Archive, Echo and the season controls. One panel opens at a time; on a narrow window, or at a large text size, it is a sheet from below.
+- `screens/Crisis.tsx` keeps the page as the Notebook. Both are made of the same parts (`crisis-parts.tsx`).
+- The camera frames what the panel leaves clear, closes in on the selected object, and can be turned and reset. Settings has a light quality level.
+- Foundry and Exchange open in the Notebook with their drawings until they have scenes. The stand-in blocks are gone from the game.
+- Experiment and Basin join the strip in step 4, when they do something.
 
-**Gate:** Harvest can be planned and run from the shell by mouse, touch and keyboard at 1280 and 390 px, with the same hashes as Notebook.
+**Gate:** Harvest can be planned and run from the shell by mouse, touch and keyboard at 1280 and 390 px, with the same hashes as Notebook. Passed.
 
 ### Step 3. Finish the Harvest world (phase 3)
 - Add what the scene lacks: settlement, road, water tower, sample points, reeds, a visible channel to each terrace.

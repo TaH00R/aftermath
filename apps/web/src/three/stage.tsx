@@ -3,8 +3,10 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
-import { fitCamera, type Box, type V3 } from "./frame.js";
+import { closer, fitCamera, ZOOM, type Box, type V3 } from "./frame.js";
+import { clearArea, NO_INSETS, SHORT, type Insets } from "./insets.js";
 import { TONE } from "./palette.js";
+import type { Quality } from "./quality.js";
 import "./scene.css";
 
 /** Vertical field of view. Narrow, so the view is close to isometric but keeps some depth. */
@@ -27,9 +29,24 @@ export interface Framing {
 interface StageState {
   reducedMotion: boolean;
   onScreen: { current: boolean };
+  insets: Insets;
 }
-const StageContext = createContext<StageState>({ reducedMotion: true, onScreen: { current: true } });
+const StageContext = createContext<StageState>({ reducedMotion: true, onScreen: { current: true }, insets: NO_INSETS });
 export const useReducedMotion = (): boolean => useContext(StageContext).reducedMotion;
+
+/** World scale of one CSS pixel for a sprite that keeps its size on screen. */
+export function usePixel(): number {
+  const { insets } = useContext(StageContext);
+  const size = useThree((s) => s.size);
+  return (2 * Math.tan((FOV * Math.PI) / 360)) / clearArea(size.width, size.height, insets).height;
+}
+
+/** Only a strip of the picture is in the clear, as above a sheet on a phone. */
+export function useShort(): boolean {
+  const { insets } = useContext(StageContext);
+  const size = useThree((s) => s.size);
+  return clearArea(size.width, size.height, insets).height < SHORT;
+}
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   override state = { failed: false };
@@ -50,11 +67,18 @@ export interface StageProps {
   extent: Box;
   /** Let the camera sway slowly while idle. Never happens with reduced motion. */
   drift?: boolean;
+  insets?: Insets;
+  /** The point the view closes in on. */
+  focus?: V3 | null;
+  quality?: Quality;
+  wheel?: boolean;
   children: ReactNode;
 }
 
-export function Stage({ description, reducedMotion, framing, extent, drift = false, children }: StageProps) {
+export function Stage({ description, reducedMotion, framing, extent, drift = false, insets = NO_INSETS, focus = null, quality = "full", wheel = false, children }: StageProps) {
   const [turn, setTurn] = useState(0);
+  const [zoom, setZoom] = useState<number>(ZOOM.min);
+  const zoomBy = (steps: number): void => setZoom((z) => Math.min(ZOOM.max, Math.max(ZOOM.min, z + steps * ZOOM.step)));
   const [lost, setLost] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const onScreen = useRef(true);
@@ -64,7 +88,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
     io.observe(host.current);
     return () => io.disconnect();
   }, []);
-  const stage = useMemo(() => ({ reducedMotion, onScreen }), [reducedMotion]);
+  const stage = useMemo(() => ({ reducedMotion, onScreen, insets }), [reducedMotion, insets]);
   const inWords = (why: string) => (
     <p className="am3-note">
       <strong>{why}</strong>
@@ -75,14 +99,15 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
     <div className="am3-scene" ref={host}>
       <Boundary fallback={inWords("The 3D view could not start in this browser. In words, it shows this.")}>
         <Canvas
+          key={quality}
           role="img"
           aria-label={description}
           frameloop="demand"
           flat
-          shadows="percentage"
-          dpr={[1, 1.75]}
-          gl={{ antialias: true }}
-          camera={{ fov: FOV, near: 1, far: 900, position: [20, 30, 40] }}
+          shadows={quality === "full" ? "percentage" : false}
+          dpr={quality === "full" ? [1, 1.75] : 1}
+          gl={{ antialias: quality === "full" }}
+          camera={{ manual: true, fov: FOV, near: 1, far: 900, position: [20, 30, 40] }}
           onCreated={({ gl }) => {
             gl.shadowMap.autoUpdate = false; // the shadow map is redrawn only when something that casts one changes
             gl.shadowMap.needsUpdate = true;
@@ -98,7 +123,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
         >
           <StageContext.Provider value={stage}>
             <Atmosphere box={extent} />
-            <Rig framing={framing} turn={turn} onTurn={setTurn} drift={drift} />
+            <Rig framing={framing} turn={turn} onTurn={setTurn} zoom={zoom} onZoom={wheel ? zoomBy : null} focus={focus} drift={drift} />
             <Budget />
             {children}
           </StageContext.Provider>
@@ -106,10 +131,29 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
       </Boundary>
       {lost && inWords("The 3D view stopped. In words, it showed this.")}
       {framing.turn > 0 && (
-        <label className="am3-turn">
-          Turn view
-          <input type="range" min={-framing.turn} max={framing.turn} step={5} value={turn} onChange={(e) => setTurn(Number(e.target.value))} />
-        </label>
+        <div className="am3-view" role="group" aria-label="View of the scene">
+          <label className="am3-turn">
+            Turn view
+            <input type="range" min={-framing.turn} max={framing.turn} step={5} value={turn} onChange={(e) => setTurn(Number(e.target.value))} />
+          </label>
+          {/* aria-disabled, so a press that reaches the limit does not lose the keyboard's place. */}
+          <button type="button" className="am3-button" aria-label="Move the view farther" aria-disabled={zoom <= ZOOM.min || undefined} onClick={() => zoomBy(-1)}>
+            −
+          </button>
+          <button type="button" className="am3-button" aria-label="Move the view closer" aria-disabled={zoom >= ZOOM.max || undefined} onClick={() => zoomBy(1)}>
+            +
+          </button>
+          <button
+            type="button"
+            className="am3-button"
+            onClick={() => {
+              setTurn(0);
+              setZoom(ZOOM.min);
+            }}
+          >
+            Reset view
+          </button>
+        </div>
       )}
     </div>
   );
@@ -154,18 +198,35 @@ function Atmosphere({ box }: { box: Box }) {
 }
 
 /** Places the camera, eases it when the view changes, and turns the view on a sideways drag. */
-function Rig({ framing, turn, onTurn, drift }: { framing: Framing; turn: number; onTurn: (degrees: number) => void; drift: boolean }) {
-  const { reducedMotion } = useContext(StageContext);
-  const camera = useThree((s) => s.camera);
+interface RigProps {
+  framing: Framing;
+  turn: number;
+  onTurn: (degrees: number) => void;
+  zoom: number;
+  onZoom: ((steps: number) => void) | null;
+  focus: V3 | null;
+  drift: boolean;
+}
+function Rig({ framing, turn, onTurn, zoom, onZoom, focus, drift }: RigProps) {
+  const { reducedMotion, insets } = useContext(StageContext);
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
-  const aspect = size.width / Math.max(1, size.height);
+  const clear = clearArea(size.width, size.height, insets);
+  const aspect = clear.width / clear.height;
+  // The picture is composed for the clear area and drawn on past its edges, under whatever covers them.
+  useLayoutEffect(() => {
+    camera.setViewOffset(clear.width, clear.height, -insets.left, -insets.top, size.width, size.height);
+    invalidate();
+  }, [camera, clear.width, clear.height, insets.left, insets.top, size.width, size.height, invalidate]);
+  const focusKey = focus?.join() ?? "";
   const goal = useMemo(() => {
     const angle = aspect < 0.9 ? framing.tall : framing.wide;
-    return fitCamera(framing.points, angle.azimuth + turn, angle.elevation, FOV, aspect);
-  }, [framing, turn, aspect]);
+    const at = focusKey ? (focusKey.split(",").map(Number) as unknown as V3) : null;
+    return closer(fitCamera(framing.points, angle.azimuth + turn, angle.elevation, FOV, aspect), at && clear.height < SHORT ? Math.max(zoom, 2) : zoom, at);
+  }, [framing, turn, aspect, zoom, focusKey, clear.height]);
   // Half the size of what is framed: the fog begins in front of it and closes behind it.
   const radius = useMemo(() => {
     const span = [0, 1, 2].map((i) => Math.max(...framing.points.map((p) => p[i]!)) - Math.min(...framing.points.map((p) => p[i]!)));
@@ -229,6 +290,24 @@ function Rig({ framing, turn, onTurn, drift }: { framing: Framing; turn: number;
       window.removeEventListener("pointerup", up);
     };
   }, [gl, framing.turn, onTurn]);
+  const zoomNow = useRef(onZoom);
+  zoomNow.current = onZoom;
+  const wheels = onZoom !== null;
+  useEffect(() => {
+    if (!wheels) return;
+    const el = gl.domElement;
+    let sum = 0; // a trackpad sends many small moves: one step of zoom for each notch's worth
+    const roll = (e: WheelEvent): void => {
+      if (e.ctrlKey) return; // the browser's own page zoom
+      e.preventDefault();
+      sum += e.deltaMode === 0 ? e.deltaY : e.deltaY * 40;
+      if (Math.abs(sum) < 80) return;
+      zoomNow.current?.(sum < 0 ? 1 : -1);
+      sum = 0;
+    };
+    el.addEventListener("wheel", roll, { passive: false });
+    return () => el.removeEventListener("wheel", roll);
+  }, [gl, wheels]);
   return null;
 }
 

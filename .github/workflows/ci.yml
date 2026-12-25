@@ -34,6 +34,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Play every district by keyboard; accessibility findings fail the run
         run: pnpm --filter @aftermath/web e2e --strict --jobs 2
+      - name: Use the 3D scene with a mouse and with a finger
+        run: pnpm --filter @aftermath/web e2e:shell
       - uses: actions/upload-artifact@v7
         if: always()
         with:

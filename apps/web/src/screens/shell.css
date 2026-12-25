@@ -1,0 +1,260 @@
+/*
+ * The 3D shell: the scene fills what the bar leaves of the window. Role tokens only.
+ *
+ *   .shell[data-status][data-panel]
+ *     .shell__scene                        the canvas, under everything
+ *     .shell__brief  .shell__title .shell__goal  .shell__status .shell__clock
+ *     .shell__panel[data-panel]            one at a time: at the side when wide, a sheet from below when narrow
+ *     .shell__tools  .shell__run           the strip under the scene
+ */
+/* The layout follows the width in text units, so a large text size gets the narrow layout on a wide window too. */
+.frame:has(.shell) {
+  container: frame / inline-size;
+}
+.frame:has(.shell) .frame__main {
+  display: grid;
+  max-inline-size: none;
+  padding: 0;
+}
+.crisis.shell {
+  position: relative;
+  display: grid;
+  grid-template: "scene scene" minmax(0, 1fr) "problem problem" auto "tools run" auto / 1fr auto;
+  gap: 0;
+  min-block-size: 26rem;
+  /* The strip and the panels size themselves; a container on the shell would stop the panel being one. */
+  container: none;
+}
+.shell__scene,
+.shell__brief,
+.shell__panel {
+  grid-area: scene;
+}
+.shell__scene {
+  position: relative;
+  min-inline-size: 0;
+  background: var(--k-surface-well);
+}
+.shell__scene > * {
+  position: absolute;
+  inset: 0;
+}
+.shell__brief {
+  z-index: 1;
+  display: flex;
+  gap: var(--k-space-3);
+  align-items: flex-start;
+  align-self: start;
+  justify-content: space-between;
+  padding: var(--k-space-3);
+  pointer-events: none;
+}
+.shell__title,
+.shell__status {
+  pointer-events: auto;
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+}
+.shell__title {
+  display: grid;
+  gap: var(--k-space-1);
+  max-inline-size: 28rem;
+  padding: var(--k-space-2) var(--k-space-3);
+}
+.shell__title .screen__title {
+  font-size: var(--k-size-xl);
+}
+.shell__goal {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.shell__status {
+  display: flex;
+  flex-wrap: wrap;
+  padding: var(--k-space-1);
+}
+.shell__clock {
+  margin: 0;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+
+.shell__panel {
+  z-index: 2;
+  position: absolute;
+  inset-block: 5rem var(--k-space-3);
+  inset-inline-end: var(--k-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-space-4);
+  box-sizing: border-box;
+  inline-size: 24rem;
+  max-inline-size: calc(100% - 2 * var(--k-space-3));
+  block-size: fit-content;
+  max-block-size: calc(100% - 5rem - var(--k-space-3));
+  padding: var(--k-space-3) var(--k-space-4) var(--k-space-4);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+  scroll-padding-block: 4rem var(--k-space-4);
+}
+.shell__panel[data-panel="results"] {
+  inline-size: 30rem;
+}
+.shell__panel > * {
+  flex: none;
+  margin: 0;
+}
+.shell__panel-head {
+  position: sticky;
+  inset-block-start: calc(-1 * var(--k-space-3));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: calc(-1 * var(--k-space-3));
+  padding-block: var(--k-space-1);
+  background: var(--k-surface-plate);
+}
+.shell__panel-head .k-button {
+  margin-inline-start: auto;
+}
+.shell__panel-title {
+  font-size: var(--k-size-lg);
+}
+/* The panel is the plate, so the parts inside it drop theirs. */
+.crisis.shell .shell__panel :is(.crisis__goals, .crisis__outcome) {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.shell__panel .crisis__goal-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell__objects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+  padding: 0;
+  list-style: none;
+}
+.shell__objects [aria-pressed="true"] {
+  border-color: var(--k-accent);
+  box-shadow: inset 0 0 0 var(--k-border) var(--k-accent);
+}
+.shell__object-status {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.shell__clear {
+  align-self: flex-start;
+}
+
+.shell__tools,
+.shell__run {
+  padding: var(--k-space-2) var(--k-space-3);
+  border-block-start: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-plate);
+}
+.shell__tools {
+  grid-area: tools;
+}
+.shell[data-status="complete"] .shell__tools {
+  grid-column: 1 / -1;
+}
+.shell__run {
+  grid-area: run;
+  justify-content: flex-end;
+}
+.shell__tools [aria-expanded="true"] {
+  border-color: var(--k-accent);
+  box-shadow: inset 0 calc(-1 * var(--k-border-heavy)) 0 var(--k-accent);
+}
+.shell__problem {
+  grid-area: problem;
+  margin: 0;
+  padding: var(--k-space-2) var(--k-space-3);
+  background: var(--k-surface-plate);
+}
+
+/* Narrow: the panel is a sheet from below, the strip is two rows, and the bar gives its height to the scene. */
+@container frame (max-width: 48rem) {
+  .crisis.shell {
+    grid-template: "scene" minmax(0, 1fr) "problem" auto "tools" auto "run" auto / minmax(0, 1fr);
+  }
+  .shell__panel,
+  .shell__panel[data-panel="results"] {
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: 60%;
+    border-inline: 0;
+    border-block-end: 0;
+    border-radius: 0;
+  }
+  .shell__panel[data-panel="results"] {
+    max-block-size: 75%;
+  }
+  .shell__brief {
+    gap: var(--k-space-1);
+    padding: var(--k-space-2);
+  }
+  .shell__title {
+    gap: 0;
+    padding: var(--k-space-1) var(--k-space-2);
+  }
+  .shell__title .screen__title {
+    font-size: var(--k-size-md);
+  }
+  .shell__goal {
+    display: none; /* the first line of the briefing's goals says it */
+  }
+  .shell__tools,
+  .shell__run {
+    gap: var(--k-space-1);
+    padding: var(--k-space-1) var(--k-space-2);
+  }
+  .shell__run {
+    justify-content: flex-start;
+    border-block-start: 0;
+  }
+  .shell :is(.shell__tools, .shell__run, .shell__status) .k-button {
+    flex: 1 1 auto;
+    padding-inline: var(--k-space-2);
+    font-size: var(--k-size-sm);
+  }
+  .shell[data-panel] .am3-view {
+    display: none; /* there is no room beside the sheet; closing it brings the controls back */
+  }
+  .frame:has(.shell) .frame__bar {
+    gap: var(--k-space-1) var(--k-space-2);
+    padding-inline: var(--k-space-2);
+  }
+  .frame:has(.shell) .frame__nav {
+    gap: var(--k-space-1);
+  }
+  .frame:has(.shell) .frame__nav .k-button {
+    padding-inline: var(--k-space-2);
+    font-size: var(--k-size-sm);
+  }
+  .frame:has(.shell) .frame__brand {
+    font-size: 0;
+  }
+  .frame:has(.shell) .frame__mark {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+  /* Still read out; on a phone it would take a quarter of the screen. */
+  .frame:has(.shell) .frame__loop {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

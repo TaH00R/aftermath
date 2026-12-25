@@ -5,7 +5,7 @@ import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { HEX } from "./palette.js";
-import { FOV, useCursor } from "./stage.js";
+import { useCursor, usePixel, useShort } from "./stage.js";
 
 /**
  * ok: disc. warning: diamond. critical: triangle. inactive: ring. These match the symbols in the engine's status text.
@@ -168,7 +168,8 @@ export function Plate({ at, text, status, marks = [], selected = false, fromLeft
   const key = marks.join();
   const plate = useMemo(() => drawPlate(text, status, key ? (key.split(",") as Glyph[]) : [], selected, px), [text, status, key, selected, px, face]);
   useEffect(() => () => plate.texture.dispose(), [plate]);
-  const unit = (2 * Math.tan((FOV * Math.PI) / 360)) / size.height; // sprite scale of one CSS pixel
+  const unit = usePixel();
+  const short = useShort();
   const click = onClick
     ? {
         ...cursor,
@@ -178,6 +179,7 @@ export function Plate({ at, text, status, marks = [], selected = false, fromLeft
         },
       }
     : {};
+  if (short && !selected) return null; // the names would cover each other; the object list has them all
   return (
     <sprite position={[at[0], at[1], at[2]]} scale={[plate.w * unit, plate.h * unit, 1]} center={[fromLeft ? 0 : 0.5, 0]} renderOrder={10} {...click}>
       <spriteMaterial map={plate.texture} transparent depthTest={false} depthWrite={false} sizeAttenuation={false} fog={false} />

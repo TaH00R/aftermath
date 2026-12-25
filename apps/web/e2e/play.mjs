@@ -6,7 +6,7 @@
 // compares the engine's state hashes and the evidence between all the runs of a district.
 //
 //   pnpm --filter @aftermath/web build && node apps/web/e2e/play.mjs [--shots DIR] [--districts a,b]
-//     [--designs all|a,b] [--jobs N] [--save-states] [--strict]
+//     [--designs all|a,b] [--only run,run] [--jobs N] [--save-states] [--strict]
 //
 // --designs plays Fields again in each named design (wide and at 320 px), which is how a design's
 // contrast and reflow are checked. --jobs sets how many runs play at the same time (default 4).
@@ -86,8 +86,18 @@ const pick = async (page, label, text) => {
   await page.keyboard.type(text);
 };
 
+/** In the 3D shell the controls are in panels: open one from the strip, unless it is open. */
+const panel = async (page, name) => {
+  if ((await page.locator(".shell").count()) === 0) return;
+  await tabTo(page, new RegExp(`^${name}$`));
+  if ((await page.evaluate(() => document.activeElement.getAttribute("aria-expanded"))) !== "true") await page.keyboard.press("Enter");
+};
+const inShell = async (page) => (await page.locator(".shell").count()) > 0;
+
 const harvestPlan = async (page, water, compost) => {
+  await panel(page, "Objects");
   for (const [i, name] of ["Terrace A", "Terrace B", "Lowland C"].entries()) {
+    if (await inShell(page)) await press(page, new RegExp(`^${name}$`));
     await fill(page, new RegExp(`^Water for ${name}$`), water[i]);
     if (compost[i]) await fill(page, new RegExp(`^Compost for ${name}$`), compost[i]);
   }
@@ -118,6 +128,7 @@ const DISTRICTS = {
     lab: [/^4, 4 and 4/, 1],
     branch: /^Branch from here: Predicted total harvest/,
     whatIf: async (page) => {
+      await panel(page, "Objects");
       await press(page, /^Clear the plan$/);
       await harvestPlan(page, [200, 300, 500], [0, 15, 0]);
     },
@@ -172,7 +183,7 @@ const DISTRICTS = {
   },
 };
 
-async function play(browser, origin, { name: run, district = "fields", view, width = 1280, text = null, query = "lab=off", save = false }) {
+async function play(browser, origin, { name: run, district = "fields", view, width = 1280, text = null, motion = null, query = "lab=off", save = false }) {
   const d = DISTRICTS[district];
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await context.newPage();
@@ -205,6 +216,7 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
     await tabTo(page, /^3D scene/);
     await page.keyboard.press("ArrowDown");
   }
+  if (motion === "reduced") await press(page, /^Reduce motion/, "Space");
   if (text) {
     await tabTo(page, /^Text size/);
     await page.keyboard.type(text); // typing in a closed select picks the option that starts with it
@@ -220,7 +232,10 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
 
   // First season: a plan that holds one misconception.
   await screen(d.crisis, "crisis-plan");
+  const shell = await inShell(page);
   await d.first(page);
+  if (await inShell(page)) await look("crisis-objects");
+  await panel(page, "Predict");
   await fill(page, ...d.predict);
   await press(page, /^Record prediction$/);
   await press(page, /^Run the season$/);
@@ -286,6 +301,7 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
     sideways,
     suggested,
     compared,
+    shell,
     phase: session.phase,
     hashes: session.attempts.map((a) => [a.id, a.hash]),
     evidence: session.observations.map((o) => [o.id, o.outcome ?? o.correct, o.assisted, o.independent]),
@@ -299,6 +315,7 @@ const problems = [];
 const runs = [];
 const districts = arg("districts", Object.keys(DISTRICTS).join(",")).split(",").filter(Boolean);
 for (const d of districts) if (!DISTRICTS[d]) throw new Error(`unknown district "${d}". Known: ${Object.keys(DISTRICTS).join(", ")}`);
+const only = arg("only", "").split(",").filter(Boolean); // run names, for working on one of them
 const planned = [
   ...districts.flatMap((district) => [
     { name: `${district}-structured`, district, view: "structured", save: saveStates && district === "fields" },
@@ -307,6 +324,8 @@ const planned = [
   ]),
   ...(districts.includes("fields")
     ? [
+        { name: "fields-3d-phone", view: "3d", width: 390 },
+        { name: "fields-3d-large-text", view: "3d", text: "200", motion: "reduced" },
         { name: "fields-large-text", view: "structured", text: "200" },
         { name: "fields-with-lab", view: "structured", query: "lab=open" },
         ...designs.flatMap((d) => [
@@ -315,7 +334,8 @@ const planned = [
         ]),
       ]
     : []),
-];
+].filter((r) => only.length === 0 || only.includes(r.name));
+if (planned.length === 0) throw new Error("no run matches");
 // The runs share nothing, so they play side by side, each worker in its own browser. One that fails does not stop the rest.
 // The 3D runs take longest, so they start first.
 const queue = [...planned.entries()].sort(([, a], [, b]) => Number(b.view === "3d") - Number(a.view === "3d")).values();
@@ -348,6 +368,7 @@ for (const r of finished) {
   if (r.phase !== "world") problems.push(`${r.run}: ended in phase ${r.phase}`);
   const expected = DISTRICTS[r.district].suggests;
   if (!expected.test(r.suggested)) problems.push(`${r.run}: Archive suggested "${r.suggested}", expected ${expected}`);
+  if (r.view === "3d" && r.district === "fields" && !r.shell) problems.push(`${r.run}: the crisis did not open in the 3D shell`);
   if (r.compared !== 1) problems.push(`${r.run}: Echo did not show the comparison`);
   if (r.evidence.some(([id]) => /echo/.test(id))) problems.push(`${r.run}: a what-if was recorded as evidence`);
   for (const s of r.sideways) problems.push(`${r.run}: ${s}`);

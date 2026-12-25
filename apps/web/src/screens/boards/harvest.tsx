@@ -38,6 +38,8 @@ export function Amount({ id, label, unit, unitLabel, hint, value, step, min = 0,
     onInvalid(id, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
+  // A box that is gone holds nothing: the engine's value stands.
+  useEffect(() => () => onInvalid(id, false), [id, onInvalid]);
   return (
     <Stepper
       id={id}
@@ -120,76 +122,117 @@ function FieldPlan({ f, entity, state, act, onInvalid }: { f: Field; entity: Ent
   );
 }
 
+/** What is left to assign, or what the season has made of it so far. */
+function Supply({ state }: { state: HarvestState }) {
+  return (
+    <div className="harvest__supply">
+      {state.status === "planning" ? (
+        <>
+          <Meter label="Water still to assign" value={state.reservoir.initial - totalAllocated(state)} max={state.reservoir.initial} unit="L" unitLabel="litres" />
+          <Meter label="Compost still to assign" value={state.compost.initial - totalCompost(state)} max={state.compost.initial} unit="units" />
+        </>
+      ) : (
+        <>
+          <Meter label="Reservoir" value={state.reservoir.volume} max={state.reservoir.capacity} unit="L" unitLabel="litres" />
+          <div className="harvest__readouts">
+            <Readout label={state.status === "complete" ? "Harvest" : "Grown so far"} value={state.fields.reduce((a, f) => a + f.progress, 0)} unit="kg" unitLabel="kilograms" size="lg" />
+            <Readout label="Runoff" value={state.fields.reduce((a, f) => a + f.runoff, 0)} unit="L" unitLabel="litres" />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Facts({ entity }: { entity: Entity }) {
+  return (
+    <dl className="harvest__facts">
+      {entity.facts.map((x) => (
+        <div key={x.label}>
+          <dt>{x.label}</dt>
+          <dd>{x.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** One terrace: its givens and its two amounts while planning, its state in the engine's words afterwards. */
+function FieldCard({ f, entity, state, act, onInvalid }: { f: Field; entity: Entity; state: HarvestState; act: Act; onInvalid: BoardProps["onInvalid"] }) {
+  const planning = state.status === "planning";
+  return (
+    <section aria-labelledby={`field-${f.id}`}>
+      <header className="harvest__field-head">
+        <h3 id={`field-${f.id}`} className="harvest__name">
+          {f.name}
+        </h3>
+        <span className="harvest__crop">{f.crop}</span>
+        {planning ? (
+          <span className="harvest__potential">
+            Full harvest <b>{f.potentialYield} kg</b>
+          </span>
+        ) : (
+          <StatusTag status={entity.status}>{entity.statusText}</StatusTag>
+        )}
+      </header>
+      {planning ? (
+        <FieldPlan f={f} entity={entity} state={state} act={act} onInvalid={onInvalid} />
+      ) : (
+        <>
+          <Facts entity={entity} />
+          <InWords entity={entity} state={state} act={act} />
+        </>
+      )}
+    </section>
+  );
+}
+
 function Plan({ scenario, state: base, act, onInvalid }: BoardProps) {
   const state = base as HarvestState;
   const entities = moduleFor(scenario).entities(state, scenario);
-  const planning = state.status === "planning";
-  const waterLeft = state.reservoir.initial - totalAllocated(state);
-  const compostLeft = state.compost.initial - totalCompost(state);
-  const grown = state.fields.reduce((a, f) => a + f.progress, 0);
-  const runoff = state.fields.reduce((a, f) => a + f.runoff, 0);
   return (
     <div className="harvest__plan" data-status={state.status}>
-      <div className="harvest__supply">
-        {planning ? (
-          <>
-            <Meter label="Water still to assign" value={waterLeft} max={state.reservoir.initial} unit="L" unitLabel="litres" />
-            <Meter label="Compost still to assign" value={compostLeft} max={state.compost.initial} unit="units" />
-          </>
-        ) : (
-          <>
-            <Meter label="Reservoir" value={state.reservoir.volume} max={state.reservoir.capacity} unit="L" unitLabel="litres" />
-            <div className="harvest__readouts">
-              <Readout label={state.status === "complete" ? "Harvest" : "Grown so far"} value={grown} unit="kg" unitLabel="kilograms" size="lg" />
-              <Readout label="Runoff" value={runoff} unit="L" unitLabel="litres" />
-            </div>
-          </>
-        )}
-      </div>
+      <Supply state={state} />
       <ul className="harvest__fields">
-        {state.fields.map((f) => {
-          const entity = entities.find((e) => e.id === f.id)!;
-          return (
-            <li key={f.id} className="harvest__field" data-field={f.id}>
-              <section aria-labelledby={`field-${f.id}`}>
-                <header className="harvest__field-head">
-                  <h3 id={`field-${f.id}`} className="harvest__name">
-                    {f.name}
-                  </h3>
-                  <span className="harvest__crop">{f.crop}</span>
-                  {planning ? (
-                    <span className="harvest__potential">
-                      Full harvest <b>{f.potentialYield} kg</b>
-                    </span>
-                  ) : (
-                    <StatusTag status={entity.status}>{entity.statusText}</StatusTag>
-                  )}
-                </header>
-                {planning ? (
-                  <FieldPlan f={f} entity={entity} state={state} act={act} onInvalid={onInvalid} />
-                ) : (
-                  <>
-                    <dl className="harvest__facts">
-                      {entity.facts.map((x) => (
-                        <div key={x.label}>
-                          <dt>{x.label}</dt>
-                          <dd>{x.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <InWords entity={entity} state={state} act={act} />
-                  </>
-                )}
-              </section>
-            </li>
-          );
-        })}
+        {state.fields.map((f) => (
+          <li key={f.id} className="harvest__field" data-field={f.id}>
+            <FieldCard f={f} entity={entities.find((e) => e.id === f.id)!} state={state} act={act} onInvalid={onInvalid} />
+          </li>
+        ))}
       </ul>
-      {planning && (
+      {state.status === "planning" && (
         <Button className="harvest__clear" icon="reset" onClick={() => act({ type: "clear" })}>
           Clear the plan
         </Button>
       )}
+    </div>
+  );
+}
+
+function Detail({ id, scenario, state: base, act, onInvalid }: BoardProps & { id: string }) {
+  const state = base as HarvestState;
+  const entity = moduleFor(scenario).entities(state, scenario).find((e) => e.id === id);
+  const f = state.fields.find((x) => x.id === id);
+  if (!entity) return null;
+  return (
+    <div className="harvest__plan" data-status={state.status}>
+      <div className="harvest__field" data-field={id}>
+        {f ? (
+          <FieldCard key={id} f={f} entity={entity} state={state} act={act} onInvalid={onInvalid} />
+        ) : (
+          <section aria-labelledby={`object-${id}`}>
+            <header className="harvest__field-head">
+              <h3 id={`object-${id}`} className="harvest__name">
+                {entity.label}
+              </h3>
+              <StatusTag status={entity.status}>{entity.statusText}</StatusTag>
+            </header>
+            <Facts entity={entity} />
+            <InWords key={id} entity={entity} state={state} act={act} />
+          </section>
+        )}
+      </div>
+      <Supply state={state} />
     </div>
   );
 }
@@ -200,6 +243,8 @@ const nameOf = (scenario: BoardProps["scenario"], id: unknown): string =>
 export const harvestBoard: Board = {
   Scene: HarvestScene,
   Plan,
+  Detail,
+  canClear: true,
   actionWords(a, scenario) {
     if (a.type === "allocate") return `Water for ${nameOf(scenario, a.fieldId)} set to ${String(a.liters)} L`;
     if (a.type === "compost") return `Compost for ${nameOf(scenario, a.fieldId)} set to ${String(a.units)} units`;

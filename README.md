@@ -53,8 +53,7 @@ The build is a static site in `apps/web/dist`, and it can be hosted under any pa
 You choose access settings before anything else, including a structured text view or a 3D view. The
 3D view needs WebGL2; without it, the game shows a drawing. Progress is saved in your browser only.
 
-The bar at the foot of the page is the design lab, for comparing seven visual designs. Add `?lab=off`
-to the address to hide it.
+Add `?lab=open` to the address for the design lab, a bar for comparing seven visual designs.
 
 ## Run the tests
 
@@ -71,7 +70,8 @@ pnpm --filter @aftermath/web build
 pnpm --filter @aftermath/web e2e
 ```
 
-Add `--districts foundry` to play one district, or `--jobs 2` on a small machine. `--save-states` rewrites
+`e2e:shell` checks the 3D scene with a mouse and with a finger.
+Add `--districts foundry` to `e2e` to play one district, or `--jobs 2` on a small machine. `--save-states` rewrites
 the saved sessions in `apps/web/e2e/states`, which the screenshot tool opens.
 
 ## Other parts of the repository

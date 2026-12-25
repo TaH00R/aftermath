@@ -2,6 +2,7 @@
 // and none is ever treated as evidence about you. Used by the Access screen and by Settings.
 import type { AccessibilityPrefs } from "@aftermath/contracts";
 import { useGame } from "../game/store.js";
+import { useQuality } from "../three/quality.js";
 import { ChoiceList, SelectField, Switch } from "../ui/kit/index.js";
 import "./entry.css";
 
@@ -37,6 +38,8 @@ const SCALES = [
 export function PrefsForm() {
   const prefs = useGame((g) => g.session.prefs);
   const setPrefs = useGame((g) => g.setPrefs);
+  const quality = useQuality((q) => q.quality);
+  const setQuality = useQuality((q) => q.set);
   return (
     <form className="prefs" onSubmit={(e) => e.preventDefault()}>
       <ChoiceList
@@ -46,10 +49,22 @@ export function PrefsForm() {
         value={prefs.renderer}
         onChange={(renderer) => setPrefs({ renderer })}
         options={[
-          { value: "3d", label: "3D scene with the controls beside it", description: "The district is drawn in 3D, with every control and reading in the panels beside it." },
-          { value: "structured", label: "Structured text only, no 3D scene", description: "The same controls and readings as text, lists and tables. Nothing is drawn." },
+          { value: "3d", label: "3D scene, with controls over it", description: "The district fills the window. Select things in it or from a list. Where a district has no 3D scene yet, the Notebook opens instead." },
+          { value: "structured", label: "Notebook, no 3D scene", description: "The same controls and readings on one page, as text, lists and tables, with a flat drawing." },
         ]}
       />
+      {prefs.renderer === "3d" && (
+        <SelectField
+          label="3D detail"
+          hint="Light leaves out shadows and smooth edges, for a slower device. It shows the same things."
+          options={[
+            { value: "full", label: "Full" },
+            { value: "light", label: "Light" },
+          ]}
+          value={quality}
+          onChange={setQuality}
+        />
+      )}
       {GROUPS.map((g) => (
         <fieldset className="prefs__group" key={g.legend}>
           <legend className="prefs__legend">{g.legend}</legend>

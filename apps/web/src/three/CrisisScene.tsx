@@ -27,13 +27,22 @@ export default function CrisisScene(props: CrisisSceneProps) {
 
 type Inner<S> = Omit<CrisisSceneProps, "state"> & { state: S; description: string };
 
-function Terraces({ scenario, state, selected, onSelect, reducedMotion, description }: Inner<HarvestState>) {
+/** The middle of an object, for the view to close in on. */
+function centreOf(site: Site, view: HarvestView, id: string | null): V3 | null {
+  const mid = (r: { x0: number; x1: number; z0: number; z1: number; y: number }): V3 => [(r.x0 + r.x1) / 2, r.y, (r.z0 + r.z1) / 2];
+  if (id === "reservoir") return mid(site.basin);
+  if (id === "compost") return mid(site.store);
+  const level = site.levels[view.fields.findIndex((f) => f.id === id)];
+  return level ? [level.length / 2, level.y, level.zc] : null;
+}
+
+function Terraces({ scenario, state, selected, onSelect, reducedMotion, insets, quality, wheel, description }: Inner<HarvestState>) {
   const view = harvestView(scenario, state);
   const lengths = view.fields.map((f) => f.length).join();
   const site = useMemo(() => layoutSite(lengths.split(",").map(Number)), [lengths]);
   const framing = useMemo<Framing>(() => ({ points: site.frame, ...ANGLES }), [site]);
   return (
-    <Stage description={description} reducedMotion={reducedMotion} framing={framing} extent={site.extent}>
+    <Stage description={description} reducedMotion={reducedMotion} framing={framing} extent={site.extent} insets={insets} quality={quality} wheel={wheel} focus={centreOf(site, view, selected)}>
       <TerraceWorld site={site} view={view} state={state} selected={selected} onSelect={onSelect} entities={entitiesOf(scenario, state)} />
     </Stage>
   );

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit -p .",
     "lint": "tsc --noEmit -p .",
     "test": "vitest run",
-    "e2e": "node e2e/play.mjs"
+    "e2e": "node e2e/play.mjs",
+    "e2e:shell": "node e2e/shell.mjs"
   },
   "dependencies": {
     "@aftermath/contracts": "workspace:*",

@@ -44,8 +44,8 @@ const defaults = (): LabState => ({
   compare: false,
   split: 50,
   ...TUNE_DEFAULTS,
-  // A phone has no room for a bar of sliders: it starts as a button.
-  bar: typeof matchMedia === "function" && matchMedia("(min-width: 900px)").matches ? "open" : "min",
+  // A tool for choosing the design, not part of the game: only the address opens it.
+  bar: "off",
   tune: false,
 });
 

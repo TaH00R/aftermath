@@ -32,6 +32,10 @@ export interface Board {
   Scene?: ComponentType<SceneProps>;
   /** The objects of the crisis with their controls. It shows the plan while planning and the same objects read-only afterwards. */
   Plan: ComponentType<BoardProps>;
+  /** One object with its controls, for the 3D shell's panel. Only a crisis with a 3D scene of its own has it. */
+  Detail?: ComponentType<BoardProps & { id: string }>;
+  /** The engine has a command that empties the plan and keeps the predictions. */
+  canClear?: boolean;
   /** The words on the button that runs one step, when "Step one tenth of the season" does not fit the district. */
   stepLabel?(state: BaseState): string;
   /** A domain action in words for the Echo timeline, or null to use the default. */

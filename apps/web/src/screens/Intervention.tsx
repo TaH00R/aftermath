@@ -223,10 +223,10 @@ export function Intervention() {
         <Panel title="Try it" className="experiment__try">
           <div className="experiment__actions">
             {session.prefs.renderer === "3d" ? (
-              <Button onClick={() => setPrefs({ renderer: "structured" })}>Switch to the structured view</Button>
+              <Button onClick={() => setPrefs({ renderer: "structured" })}>Switch to the Notebook</Button>
             ) : (
               <p className="experiment__note" ref={structured} tabIndex={-1}>
-                You are using the structured view.
+                You are using the Notebook.
               </p>
             )}
             <Button icon="settings" onClick={() => open("settings")}>

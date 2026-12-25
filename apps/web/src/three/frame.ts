@@ -6,6 +6,18 @@ export interface Box {
   min: V3;
   max: V3;
 }
+/** How close the view can come: 1 shows the whole site. */
+export const ZOOM = { min: 1, max: 2.5, step: 0.5 } as const;
+
+/** Bring a shot closer, moving towards `focus` as it does. At zoom 1 the shot is unchanged. */
+export function closer(shot: Shot, zoom: number, focus: V3 | null): Shot {
+  const target = shot.target.clone();
+  if (focus) target.lerp(new Vector3(focus[0], focus[1], focus[2]), 1 - 1 / zoom);
+  const distance = shot.distance / zoom;
+  const out = shot.position.clone().sub(shot.target).normalize();
+  return { target, distance, position: target.clone().addScaledVector(out, distance) };
+}
+
 export interface Shot {
   position: Vector3;
   target: Vector3;

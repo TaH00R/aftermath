@@ -266,3 +266,24 @@ Commands and results (working tree, Node 26.15.0):
 - `shots.mjs --states echo-compare,mirror`: the version 1 saves in `e2e/states/` open in the browser.
 
 Next: step 2, the game shell.
+
+### 26 December: roadmap step 2, the game shell
+
+Harvest in 3D now fills the window (`CrisisShell.tsx`), with one panel at a time over it and the season controls under it. The old page is the Notebook. Both are made of the same parts, and changing view in the middle of a plan changes no state. Foundry and Exchange use the Notebook until their scenes exist. The design lab bar appears only with `?lab=open`.
+
+```
+pnpm check                                          # exit 0; 493 tests (simulation 169, web 272, research 31, sites 12 + 9)
+pnpm --filter @aftermath/simulation check:parity    # exit 0
+pnpm --filter @aftermath/web build                  # exit 0
+node apps/web/e2e/play.mjs --strict                 # PASSED: 13 runs, 0 page errors, 0 axe findings, 109 s
+node apps/web/e2e/shell.mjs                         # PASSED: mouse at 1280 px, touch at 390 px
+uv run --no-sync pytest -q; uv run --no-sync ruff check .   # in apps/api: pass
+```
+
+New runs: Fields in 3D at 390 px and at 200% text. All seven Fields runs, old and new, end with the same hashes: harvest#1=8a24c0092baee20d, harvest-retry#1=6be8dad289150453.
+
+Found and fixed on the way: a crash when an object was picked (an effect returned a value that React took for a cleanup function); name plates piled up above the phone sheet; 200% text on a wide window had almost no scene left.
+
+Not checked: a real phone, a real graphics card (the browser runs draw in software), a screen reader, and the changed CI file, which runs only after a push.
+
+Next: step 3, the Harvest world.

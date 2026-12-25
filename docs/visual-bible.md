@@ -57,6 +57,13 @@ Foundry and Exchange have no scene of their own yet; their tables are added with
 - With reduced motion, the new state appears at once and the camera cuts.
 - No flashing, no camera shake, and no motion that must be watched to continue.
 
+## Camera and panels
+
+- The scene fills the window. Panels cover it; the camera frames the part that stays clear (`insets.ts`).
+- The view can turn 40 degrees either way and close in to 2.5 times, towards the selected object. Selecting alone does not move the camera, except above a sheet on a phone, where there is room for one object only.
+- Name plates other than the selected one are left out when that clear part is short.
+- Light quality drops shadows and smooth edges. It never drops a visual that stands for a state value.
+
 ## Geometry and assets
 
 - Geometry is made in code. Static parts are merged into one mesh; repeated parts are instanced.

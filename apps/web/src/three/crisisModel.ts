@@ -2,6 +2,8 @@
 // use the description without loading the 3D code, and the mapping can be tested in Node.
 import type { Scenario } from "@aftermath/contracts";
 import { limitingFactor, moduleFor, totalAllocated, type BaseState, type Entity, type HarvestState } from "@aftermath/simulation";
+import type { Insets } from "./insets.js";
+import type { Quality } from "./quality.js";
 
 export interface CrisisSceneProps {
   scenario: Scenario;
@@ -11,6 +13,11 @@ export interface CrisisSceneProps {
   selected: string | null;
   onSelect: (id: string) => void;
   reducedMotion: boolean;
+  /** CSS pixels at each edge that something else covers. The camera frames the crisis in what is left. */
+  insets?: Insets;
+  quality?: Quality;
+  /** The wheel moves the view closer. Only where the page behind does not scroll. */
+  wheel?: boolean;
 }
 
 /** World length of the terrace with the largest water need. All terraces share its litre scale. */
