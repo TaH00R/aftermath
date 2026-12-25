@@ -1,7 +1,7 @@
 // The crisis as a place: the 3D scene fills the window, a strip of instruments runs under it, and one panel at a
 // time opens over it. Everything the panel holds is the same component, or the same command, as in the Notebook.
 import { objectsOf } from "@aftermath/simulation";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { lazy, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import type { Play } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { NO_INSETS, type Insets } from "../three/insets.js";
@@ -12,6 +12,7 @@ import { Goals, Help, Outcome, Predicted, Predictions, useOutcomeFocus, useSeaso
 import { BasinTable, hasJournal, Labs, labsOf, ObjectJournal, useFlows } from "./journal.js";
 import { announce } from "./ui.js";
 import { inTerms } from "./words.js";
+import { SceneSlot } from "./SceneSlot.js";
 import "./shell.css";
 
 const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
@@ -157,9 +158,9 @@ export function CrisisShell({ play }: { play: Play }) {
       </header>
 
       <div className="shell__scene" ref={host}>
-        <Suspense fallback={Drawing ? <Drawing scenario={scenario} state={state} /> : null}>
+        <SceneSlot fallback={Drawing ? <Drawing scenario={scenario} state={state} /> : null}>
           <CrisisScene scenario={scenario} state={state} selected={selected} onSelect={pick} reducedMotion={reducedMotion} insets={insets} quality={quality} playing={playing} flows={shown === "basin" ? flows : undefined} wheel />
-        </Suspense>
+        </SceneSlot>
       </div>
 
       <Toolbar label="Panels" className="shell__tools">

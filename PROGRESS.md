@@ -411,3 +411,31 @@ Read aloud is tested with a recorder in place of the voice: what is said, that n
 Not checked: a real phone, a real graphics card, a screen reader, CI.
 
 Next: step 9, accessibility verification.
+
+### 26 December: roadmap steps 9 and 10, the parts a machine can check
+
+```
+node apps/web/e2e/modes.mjs      # PASSED: 96 screens (12 screens, 8 modes), 56 s
+node apps/web/e2e/faults.mjs     # PASSED: lost graphics context, missing scene code, 3 damaged saves, a page closed mid-run, 12 trips between scenes
+```
+
+Two defects found and fixed:
+- If a scene's code did not load, the whole screen went blank. The drawing now takes its place, with a sentence saying so.
+- At 320 px the city picture stayed stuck and covered the list of districts. `modes.mjs` now fails when a focused control is covered; it was run on the old build to see that it does.
+
+Measured in this build, by counting WebGL calls and files, not by timing:
+
+| | Draw calls for one change of view | Triangles |
+| --- | --- | --- |
+| City | 14 | 18,996 |
+| Fields | 14 | 38,014 |
+| Foundry | 21 | 22,240 |
+| Exchange | 12 | 14,922 |
+
+The page is 0.92 MB before a scene and 1.96 MB with one, uncompressed; the scripts are about 445 kB with gzip, of which three.js and its React binding are about 250 kB. The heap was 16 MB after 4 trips between city and crisis and 16 MB after 12.
+
+Both scripts run in CI after the next push. No frame rate was measured: this machine draws in software in these tests.
+
+Still open, and they need a person: a screen reader, a real voice for read aloud, frame rate on a laptop and a phone.
+
+Next: step 11, release.

@@ -11,7 +11,9 @@
     "lint": "tsc --noEmit -p .",
     "test": "vitest run",
     "e2e": "node e2e/play.mjs",
-    "e2e:shell": "node e2e/shell.mjs"
+    "e2e:shell": "node e2e/shell.mjs",
+    "e2e:modes": "node e2e/modes.mjs",
+    "e2e:faults": "node e2e/faults.mjs"
   },
   "dependencies": {
     "@aftermath/contracts": "workspace:*",

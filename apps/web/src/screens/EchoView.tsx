@@ -2,7 +2,7 @@
 // that step. The scene is the crisis's own; without 3D, or without a scene, the drawing takes its place.
 import type { Scenario } from "@aftermath/contracts";
 import type { Branch } from "@aftermath/simulation";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, useMemo, useState } from "react";
 import { objectDiffs, seasonAt } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { useQuality } from "../three/quality.js";
@@ -10,6 +10,7 @@ import { webglAvailable } from "../three/support.js";
 import { Button, DataTable, RangeField, Section, Toolbar } from "../ui/kit/index.js";
 import { BOARDS } from "./boards/index.js";
 import { inTerms } from "./words.js";
+import { SceneSlot } from "./SceneSlot.js";
 
 const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
 
@@ -52,7 +53,7 @@ export function EchoView({ scenario, left, right }: { scenario: Scenario; left: 
       </p>
       {in3d ? (
         <div className="echo-view__scene">
-          <Suspense fallback={drawing}>
+          <SceneSlot fallback={drawing}>
             <CrisisScene
               scenario={scenario}
               state={state}
@@ -62,7 +63,7 @@ export function EchoView({ scenario, left, right }: { scenario: Scenario; left: 
               quality={quality}
               changed={[...new Set(diffs.map((d) => d.objectId))]}
             />
-          </Suspense>
+          </SceneSlot>
         </div>
       ) : (
         drawing && <div className="echo-view__drawing">{drawing}</div>

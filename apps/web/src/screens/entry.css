@@ -599,3 +599,17 @@
 .awakening[data-view="3d"] .awakening__console {
   max-inline-size: 100%;
 }
+
+/* ---------------------------------------------------------------- a scene that could not be loaded */
+.scene-slot {
+  display: grid;
+  align-content: center;
+  gap: var(--k-space-4);
+  block-size: 100%;
+}
+.scene-slot__note {
+  max-inline-size: var(--k-measure);
+  margin-inline: auto;
+  padding: var(--k-space-4);
+  background: var(--k-surface-well);
+}

@@ -170,9 +170,6 @@
   .city__body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .city__map {
-    position: static;
-  }
 }
 
 .city__map {
@@ -307,4 +304,11 @@
 .city__districts,
 .city__district {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* In one column the picture scrolls away with the page: stuck, it would cover the list below it. */
+@media (max-width: 60rem) {
+  .city__map {
+    position: static;
+  }
 }

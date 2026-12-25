@@ -125,19 +125,18 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** all released districts pass the same walks. No stand-in remains. Passed: 16 runs.
 
-### Step 9. Accessibility verification (phase 7)
-- Accessibility is built in every step; this step checks the whole. Same actions in both views must give the same state, evidence and hypotheses.
-- Check 200% text, 320 px, high contrast, forced colours, reduced motion and no WebGL.
-- **Needs a person:** one full crisis with a real screen reader (Orca or NVDA).
+### Step 9. Accessibility verification (phase 7): automated part done, 26 December
+- `e2e/modes.mjs` checks 12 screens in 8 modes. Results and known limits are in `ACCESSIBILITY.md`.
+- **Still needs a person:** one full crisis with a real screen reader (Orca or NVDA).
 
-**Gate:** both crises can be completed in both views. Results and known limits are written in `ACCESSIBILITY.md`.
+**Gate:** all crises can be completed in both views. Passed by keyboard; open for a screen reader.
 
-### Step 10. Performance and resilience (phase 9)
-- Measure frame time, draw calls and load size; reuse geometry, add detail levels, and load each district separately.
-- Test context loss, a failed scene load, a corrupt save, refresh mid-run and repeated scene changes.
-- **Needs a person:** measurements on a real laptop and phone. Software rendering here says nothing about frame rate.
+### Step 10. Performance and resilience (phase 9): automated part done, 26 December
+- `e2e/faults.mjs`: a lost graphics context, scene code that does not load, damaged saves, a page closed mid-run, and 12 trips between scenes. A failed scene load used to stop the whole screen; now the drawing takes its place.
+- Each scene draws in 12 to 21 calls. The three districts share one small file (about 30 kB); splitting it further would save nothing next to three.js itself.
+- **Still needs a person:** frame rate on a real laptop and a real phone. Software rendering here says nothing about it.
 
-**Gate:** measured numbers are recorded with the device named. Every failure falls back to Notebook without losing progress.
+**Gate:** every failure falls back without losing progress: passed. Measured numbers with a named device: open.
 
 ### Step 11. Release (phase 10)
 - Fresh clone: install, check, build, play. Fill in the plan's 18-row acceptance matrix with evidence for each row.

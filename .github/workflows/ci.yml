@@ -36,6 +36,10 @@ jobs:
         run: pnpm --filter @aftermath/web e2e --strict --jobs 2
       - name: Use the 3D scene with a mouse and with a finger
         run: pnpm --filter @aftermath/web e2e:shell
+      - name: Every screen in high contrast, forced colours, large text, 320 px and without WebGL
+        run: pnpm --filter @aftermath/web e2e:modes
+      - name: Lost graphics, missing code, damaged saves and a page closed mid-run
+        run: pnpm --filter @aftermath/web e2e:faults
       - uses: actions/upload-artifact@v7
         if: always()
         with:
