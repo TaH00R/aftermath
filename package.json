@@ -1,6 +1,7 @@
 {
   "name": "aftermath",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "engines": { "node": ">=22" },

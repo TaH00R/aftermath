@@ -175,5 +175,12 @@ that are not built.
 
 ## Licence
 
-The repository has no licence file yet. Third-party assets in `sites` and `brand` are credited in the
-`NOTICE.md` files there.
+Aftermath's own code and content are under the [MIT licence](LICENSE).
+
+That does not cover work by other people, which keeps its own terms. The `NOTICE.md` files in `sites` and `brand`
+list it. In particular:
+
+- `sites/03-signal/src/vendor/glyph-3d` came with **no licence**. Nothing here gives you a right to reuse it.
+- `sites/01-reconstruction` uses GSAP, which has its own "no charge" licence and is not open source.
+
+The game in `apps/web` uses neither. Its build carries the licence texts of its libraries and typefaces in `licences/`.

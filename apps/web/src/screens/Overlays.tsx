@@ -171,6 +171,10 @@ function About() {
       <Section title="Licences">
         <dl className="about__licences">
           <div>
+            <dt>Aftermath</dt>
+            <dd>The game's own code and content are under the MIT licence. Copyright 2026 TaH00R.</dd>
+          </div>
+          <div>
             <dt>Typefaces</dt>
             <dd>Inter, Space Grotesk, IBM Plex Mono and Atkinson Hyperlegible. The design lab adds Archivo, B612, Bricolage Grotesque, Figtree, Fraunces, Geist, Geist Mono, JetBrains Mono, Public Sans and Source Serif 4. Each is under the SIL Open Font License.</dd>
           </div>
@@ -183,6 +187,9 @@ function About() {
             <dd>Procedural: no downloaded models or textures.</dd>
           </div>
         </dl>
+        <p>
+          Full texts: <a href="licences/libraries.md">libraries</a> and <a href="licences/typefaces.txt">typefaces</a>.
+        </p>
       </Section>
     </div>
   );
