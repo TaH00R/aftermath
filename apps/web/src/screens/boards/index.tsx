@@ -1,4 +1,5 @@
-// One board per kind of crisis: the controls for making its plan, and the words for its actions and numbers.
+// One board per kind of crisis: a drawing of the district, the controls for making its plan, and the words
+// for its actions and numbers.
 // A new district adds a file here and one line to BOARDS; the crisis screen itself does not change.
 import type { Scenario, ScenarioKind } from "@aftermath/contracts";
 import type { BaseState } from "@aftermath/simulation";
@@ -14,7 +15,19 @@ export interface BoardProps {
   onInvalid(id: string, invalid: boolean): void;
 }
 
+/** What a district's drawing is drawn from. It only reads: every change goes through the plan. */
+export interface SceneProps {
+  scenario: Scenario;
+  state: BaseState;
+}
+
 export interface Board {
+  /**
+   * The district as a live drawing of the engine's state, beside the plan on wide screens. It is a
+   * picture: every fact in it must also be in the Plan's text. While planning it may show only the
+   * learner's inputs and the givens, never the model's projection.
+   */
+  Scene?: ComponentType<SceneProps>;
   /** The objects of the crisis with their controls. It shows the plan while planning and the same objects read-only afterwards. */
   Plan: ComponentType<BoardProps>;
   /** A domain action in words for the Echo timeline, or null to use the default. */

@@ -1,0 +1,365 @@
+/*
+ * The Harvest board: the plan column and the schematic. Role tokens only, so every design restyles it.
+ *
+ *   .harvest__plan[data-status]
+ *     .harvest__supply      what is left to assign (two kit meters), or the reservoir and harvest readings
+ *     .harvest__readouts
+ *     .harvest__fields > .harvest__field[data-field]
+ *       .harvest__field-head  .harvest__name  .harvest__crop  .harvest__potential (or the status tag)
+ *       .harvest__controls    the two steppers
+ *       .harvest__facts       the engine's facts once the season runs
+ *       .harvest__words       the engine's description, on request
+ *     .harvest__clear
+ *
+ *   svg.hs[data-status]     the schematic. Parts: .hs-hill .hs-ground .hs-soil, .hs-tank .hs-water .hs-assigned
+ *                           .hs-tick, .hs-pip(--full), .hs-pipe .hs-pipe__bore .hs-pipe__water .hs-outlet,
+ *                           .hs-track .hs-fill(--met) .hs-over .hs-target, .hs-nutrient .hs-compost .hs-seg,
+ *                           .hs-seed .hs-crop (__stem __leaf __head), .hs-runoff, .hs-letter .hs-caption .hs-figure
+ *   .hs-key > li > .hs-key__swatch[data-kind="water|met|over|soil|compost|need"]   the key under the drawing
+ */
+.harvest__plan {
+  display: grid;
+  gap: var(--k-space-4);
+}
+.harvest__supply {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--k-space-3) var(--k-space-5);
+  padding: var(--k-space-3) var(--k-space-4) var(--k-space-2);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.harvest__readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-3) var(--k-space-5);
+  align-items: end;
+}
+.harvest__fields {
+  display: grid;
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.harvest__field > section {
+  display: grid;
+  gap: var(--k-space-3);
+  padding: var(--k-space-3) var(--k-space-4) var(--k-space-2);
+  border: var(--k-border) solid var(--k-line);
+  border-inline-start: var(--k-border-heavy) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+}
+.harvest__field-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1) var(--k-space-3);
+  align-items: baseline;
+}
+.harvest__name {
+  font-size: var(--k-size-lg);
+}
+.harvest__crop {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.harvest__potential,
+.harvest__field-head .k-status {
+  margin-inline-start: auto;
+}
+.harvest__potential {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.harvest__potential b {
+  color: var(--k-text);
+  font-family: var(--k-font-mono);
+  font-weight: var(--k-weight-medium);
+}
+.harvest__controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--k-space-2) var(--k-space-4);
+}
+/* Label, hint, stepper and problem share rows across the two fields, so the steppers line up whatever the hints say. */
+.harvest__controls .k-field {
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: var(--k-space-2);
+  max-inline-size: none;
+}
+.harvest__facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.harvest__facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--k-space-3);
+  padding-block: var(--k-space-1);
+  border-block-end: var(--k-border) solid var(--k-line);
+}
+.harvest__facts dt {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.harvest__facts dd {
+  margin: 0;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.harvest__words {
+  border-block-end: 0;
+}
+.harvest__words .k-disclosure__summary {
+  font-size: var(--k-size-sm);
+}
+.harvest__clear {
+  justify-self: start;
+}
+
+/* The schematic. Every colour is a role token: water is an amount present (fill), a need that is met is
+   the met fill, compost the learner added is the accent, the part past a need is hatched. */
+.hs {
+  --grid: color-mix(in srgb, var(--k-line) 55%, transparent);
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  /* A faint survey grid behind the drawing only, never behind text. */
+  background:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px,
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px;
+}
+:root[data-contrast="high"] .hs {
+  --grid: color-mix(in srgb, var(--k-line) 30%, transparent);
+}
+.hs text {
+  fill: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+}
+.hs .hs-caption {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+/* The key: real text, so it stays readable when the drawing is small. */
+.hs-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1) var(--k-space-4);
+  margin: 0;
+  padding: 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+  list-style: none;
+}
+.hs-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--k-space-2);
+}
+.hs-key__swatch {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 0.625rem;
+  border: var(--k-border) solid var(--k-edge);
+  background: var(--k-fill);
+}
+.hs-key__swatch[data-kind="met"] {
+  background: var(--k-fill-met);
+}
+.hs-key__swatch[data-kind="over"] {
+  background: repeating-linear-gradient(-45deg, var(--k-fill-met) 0 2px, var(--k-surface-well) 2px 5px);
+}
+.hs-key__swatch[data-kind="soil"] {
+  background: var(--k-edge);
+}
+.hs-key__swatch[data-kind="compost"] {
+  background: var(--k-accent);
+}
+.hs-key__swatch[data-kind="need"] {
+  inline-size: var(--k-border-strong);
+  block-size: 1rem;
+  margin-inline: calc(0.75rem - 1px);
+  border: 0;
+  background: var(--k-text);
+}
+.hs .hs-figure {
+  fill: var(--k-text);
+  font-size: 17px;
+}
+.hs .hs-letter {
+  fill: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-size: 20px;
+}
+.hs-hill {
+  fill: var(--k-surface-raised);
+  stroke: var(--k-line);
+  stroke-width: 1;
+}
+.hs-ground {
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: 2;
+}
+.hs-soil {
+  fill: var(--k-surface-hover);
+}
+.hs-tank {
+  fill: var(--k-surface-well);
+  stroke: var(--k-edge);
+  stroke-width: 2;
+}
+.hs-water {
+  fill: var(--k-fill);
+}
+.hs-assigned {
+  fill: none;
+  stroke: var(--k-fill);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.hs-hatch__ground {
+  fill: var(--k-surface-well);
+}
+.hs-hatch__line {
+  stroke: var(--k-fill-met);
+  stroke-width: 2.5;
+}
+.hs-tick {
+  stroke: var(--k-edge);
+  stroke-width: 1;
+}
+.hs-tick--major {
+  stroke: var(--k-text-muted);
+}
+.hs-pip {
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.hs-pip--full {
+  fill: var(--k-accent);
+  stroke: var(--k-accent);
+  stroke-dasharray: none;
+}
+.hs-pipe,
+.hs-pipe__bore,
+.hs-pipe__water {
+  fill: none;
+  stroke-linejoin: round;
+}
+.hs-pipe {
+  stroke: var(--k-edge);
+  stroke-width: 11;
+}
+.hs-pipe__bore {
+  stroke: var(--k-surface-well);
+  stroke-width: 8;
+}
+.hs-pipe__water {
+  stroke: var(--k-fill);
+}
+.hs-outlet {
+  fill: var(--k-edge);
+}
+.hs-track {
+  fill: var(--k-surface-well);
+  stroke: var(--k-edge);
+  stroke-width: 1;
+}
+.hs-fill {
+  fill: var(--k-fill);
+}
+.hs-fill--met {
+  fill: var(--k-fill-met);
+}
+.hs-target {
+  stroke: var(--k-text);
+  stroke-width: 2;
+}
+.hs-nutrient {
+  fill: var(--k-edge);
+}
+.hs-compost {
+  fill: var(--k-accent);
+}
+.hs-seg {
+  stroke: var(--k-surface-raised);
+  stroke-width: 2;
+}
+.hs-seed {
+  fill: var(--k-text-muted);
+}
+.hs-crop__stem {
+  fill: none;
+  stroke: var(--k-fill-met);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.hs-crop__leaf,
+.hs-crop__head {
+  fill: var(--k-fill-met);
+}
+.hs-runoff path {
+  fill: var(--k-fill);
+}
+@media (forced-colors: active) {
+  .hs * {
+    forced-color-adjust: none;
+  }
+  .hs-hill,
+  .hs-tank,
+  .hs-track,
+  .hs-hatch__ground {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .hs-pipe__bore {
+    stroke: Canvas;
+  }
+  .hs-pipe,
+  .hs-ground,
+  .hs-tick,
+  .hs-target,
+  .hs-pip,
+  .hs-seg,
+  .hs-crop__stem,
+  .hs-hatch__line {
+    stroke: CanvasText;
+  }
+  .hs-water,
+  .hs-fill,
+  .hs-fill--met,
+  .hs-nutrient,
+  .hs-compost,
+  .hs-pip--full,
+  .hs-crop__leaf,
+  .hs-crop__head,
+  .hs-runoff path,
+  .hs-outlet,
+  .hs-seed,
+  .hs text {
+    fill: CanvasText;
+  }
+  .hs-pipe__water {
+    stroke: Highlight;
+  }
+  .hs-assigned {
+    stroke: CanvasText;
+  }
+  .hs-key__swatch {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+  .hs-key__swatch[data-kind="over"] {
+    background: repeating-linear-gradient(-45deg, CanvasText 0 2px, Canvas 2px 5px);
+  }
+}

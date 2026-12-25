@@ -1,55 +1,68 @@
-// The crisis: read the briefing, make a plan, predict, run the season, see what happened.
-// Everything here is ordinary DOM and works by keyboard. The 3D scene, when it is on, shows the same state.
+// The crisis: read the briefing, make a plan on the workbench, predict, run the season, see what happened.
+// Everything here is ordinary DOM and works by keyboard. The district's drawing shows the same state as the text.
 import type { Scenario } from "@aftermath/contracts";
 import { moduleFor, type BaseState } from "@aftermath/simulation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { currentPlay, mainOf, type Play } from "../game/session.js";
 import { useGame } from "../game/store.js";
+import { Button, Callout, DataTable, Disclosure, Icon, Meter, NumberField, SelectField, StatusTag, Toolbar } from "../ui/kit/index.js";
 import { BOARDS } from "./boards/index.js";
+import "./crisis.css";
 import { Thing, type Act } from "./Thing.js";
-import { announce, Done, Say, Tag, useFocusWhen } from "./ui.js";
+import { announce, useFocusWhen } from "./ui.js";
 import { objectiveResult } from "./words.js";
 
-const CONFIDENCE = [
-  { id: "", label: "Not saying" },
-  { id: "low", label: "Low" },
-  { id: "medium", label: "Medium" },
-  { id: "high", label: "High" },
-] as const;
+type Sure = "" | "low" | "medium" | "high";
+const CONFIDENCE: { value: Sure; label: string }[] = [
+  { value: "", label: "Not saying" },
+  { value: "low", label: "Low" },
+  { value: "medium", label: "Medium" },
+  { value: "high", label: "High" },
+];
+interface Draft {
+  value: number | null;
+  confidence: Sure;
+}
+
+/** The goals as a strip. Open until the season is over, then met or not met, as a shape and a word. */
+function Goals({ play, heading: H = "h2" }: { play: Play; heading?: "h2" | "h3" }) {
+  const done = play.state.status === "complete";
+  return (
+    <section className="crisis__goals" aria-labelledby="goals-h" data-done={done || undefined}>
+      <H id="goals-h" className="crisis__label">
+        Goals
+      </H>
+      <ul className="crisis__goal-list">
+        {play.objectives.map((o) => (
+          <li key={o.id} className="crisis__goal" data-met={done ? String(o.met) : undefined}>
+            {done ? <StatusTag status={o.met ? "ok" : "critical"}>{o.met ? "Met" : "Not met"}</StatusTag> : <StatusTag status="inactive">Open</StatusTag>}
+            <span className="crisis__goal-text">{o.description}</span>
+            {done && <span className="crisis__goal-result">{objectiveResult(o)}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function Predictions({ scenario, state, act }: { scenario: Scenario; state: BaseState; act: Act }) {
-  const fromState = () => Object.fromEntries(state.predictions.map((p) => [p.metric, { value: String(p.value), confidence: p.confidence ?? "" }]));
-  const [drafts, setDrafts] = useState<Record<string, { value: string; confidence: string }>>(fromState);
+  const fromState = (): Record<string, Draft> =>
+    Object.fromEntries(state.predictions.map((p) => [p.metric, { value: p.value, confidence: (p.confidence ?? "") as Sure }]));
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(fromState);
   const [problem, setProblem] = useState<string | null>(null);
   // The recorded predictions changed (recorded, or the season was started over): show what the engine holds.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => setDrafts(fromState()), [state.predictions]);
-  const edit = (metric: string, patch: Partial<{ value: string; confidence: string }>) =>
-    setDrafts((d) => ({ ...d, [metric]: { value: d[metric]?.value ?? "", confidence: d[metric]?.confidence ?? "", ...patch } }));
+  const edit = (metric: string, patch: Partial<Draft>) =>
+    setDrafts((d) => ({ ...d, [metric]: { value: d[metric]?.value ?? null, confidence: d[metric]?.confidence ?? "", ...patch } }));
 
-  if (state.status !== "planning") {
-    return state.predictions.length === 0 ? null : (
-      <ul>
-        {state.predictions.map((p) => {
-          const t = scenario.predictionTargets.find((x) => x.metric === p.metric);
-          return (
-            <li key={p.metric}>
-              {t?.label ?? p.metric}: you predicted {p.value} {t?.unit}
-              {p.confidence ? `, ${p.confidence} confidence` : ""}.
-            </li>
-          );
-        })}
-      </ul>
-    );
-  }
   const submit = (e: FormEvent): void => {
     e.preventDefault();
     let recorded = 0;
     for (const t of scenario.predictionTargets) {
       const d = drafts[t.metric];
-      if (!d || d.value.trim() === "") continue;
-      const value = Number(d.value);
-      const refused = Number.isInteger(value) ? act({ type: "predict", metric: t.metric, value, ...(d.confidence ? { confidence: d.confidence } : {}) }) : "A prediction is a whole number.";
+      if (!d || d.value === null) continue;
+      const refused = Number.isInteger(d.value) ? act({ type: "predict", metric: t.metric, value: d.value, ...(d.confidence ? { confidence: d.confidence } : {}) }) : "A prediction is a whole number.";
       if (refused) return setProblem(`${t.label}: ${refused}`);
       recorded += 1;
     }
@@ -57,45 +70,48 @@ function Predictions({ scenario, state, act }: { scenario: Scenario; state: Base
     if (recorded > 0) announce(recorded === 1 ? "Prediction recorded." : `${recorded} predictions recorded.`);
   };
   return (
-    <form onSubmit={submit} noValidate>
-      <p>Before the season runs, say what you expect. This is optional, and it is how you check your own reasoning. Any of the three is enough.</p>
-      {scenario.predictionTargets.map((t) => {
-        const recorded = state.predictions.find((p) => p.metric === t.metric);
-        return (
-          <div className="prediction" key={t.metric}>
-            <div className="amount">
-              <label htmlFor={`predict-${t.metric}`}>{t.label}</label>
-              <div className="amount-row">
-                <input id={`predict-${t.metric}`} type="number" inputMode="numeric" step={1} value={drafts[t.metric]?.value ?? ""} onChange={(e) => edit(t.metric, { value: e.target.value })} />
-                <span className="unit">{t.unit}</span>
-              </div>
+    <form className="crisis__predict-form" onSubmit={submit} noValidate>
+      <div className="crisis__targets">
+        {scenario.predictionTargets.map((t) => {
+          const recorded = state.predictions.find((p) => p.metric === t.metric);
+          return (
+            <div className="crisis__target" role="group" aria-label={t.label} key={t.metric}>
+              <NumberField id={`predict-${t.metric}`} label={t.label} unit={t.unit} min={0} value={drafts[t.metric]?.value ?? null} onChange={(value) => edit(t.metric, { value })} />
+              <SelectField label="How sure are you?" options={CONFIDENCE} value={drafts[t.metric]?.confidence ?? ""} onChange={(confidence) => edit(t.metric, { confidence })} />
+              {recorded && (
+                <p className="crisis__recorded">
+                  <Icon name="check" /> Recorded: {recorded.value} {t.unit}
+                  {recorded.confidence ? `, ${recorded.confidence} confidence` : ""}.
+                </p>
+              )}
             </div>
-            <label className="inline">
-              How sure are you?
-              <select value={drafts[t.metric]?.confidence ?? ""} onChange={(e) => edit(t.metric, { confidence: e.target.value })}>
-                {CONFIDENCE.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {recorded && (
-              <p className="note">
-                Recorded: {recorded.value} {t.unit}
-                {recorded.confidence ? `, ${recorded.confidence} confidence` : ""}.
-              </p>
-            )}
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
       {problem && (
-        <p className="error" role="alert">
-          {problem}
+        <p className="crisis__problem" role="alert">
+          <Icon name="critical" /> <span>{problem}</span>
         </p>
       )}
-      <button type="submit">Record prediction</button>
+      <Button type="submit">Record prediction</Button>
     </form>
+  );
+}
+
+/** What the learner said they expect, once the season has started. */
+function Predicted({ scenario, state }: { scenario: Scenario; state: BaseState }) {
+  return (
+    <ul className="crisis__predicted">
+      {state.predictions.map((p) => {
+        const t = scenario.predictionTargets.find((x) => x.metric === p.metric);
+        return (
+          <li key={p.metric}>
+            {t?.label ?? p.metric}: you predicted {p.value} {t?.unit}
+            {p.confidence ? `, ${p.confidence} confidence` : ""}.
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -106,6 +122,33 @@ const SELF_REPORT = [
   { id: "unsure", label: "I am not sure" },
 ];
 
+/**
+ * A one-off answer as a row of buttons. Each press is a deliberate act, so moving through the options
+ * with the keyboard never records anything. The pressed button stays where it is, so focus stays with it.
+ */
+function SelfReport({ said, onSay }: { said: string | null; onSay(id: string): void }) {
+  const id = useId();
+  return (
+    <div className="crisis__self" role="group" aria-labelledby={id}>
+      <p id={id} className="crisis__self-prompt">
+        Was anything in the way? You can leave this out.
+      </p>
+      <div className="crisis__self-options">
+        {SELF_REPORT.filter((o) => said === null || o.id === said).map((o) => (
+          <Button key={o.id} icon={said === null ? undefined : "check"} aria-pressed={said === null ? undefined : true} onClick={() => said === null && onSay(o.id)}>
+            {o.label}
+          </Button>
+        ))}
+      </div>
+      {said !== null && (
+        <p className="crisis__note" role="status">
+          Noted. Archive weighs this with everything else.
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Outcome({ play, headingRef }: { play: Play; headingRef: React.RefObject<HTMLHeadingElement | null> }) {
   const { scenario, state, whatIf, objectives } = play;
   const crisis = mainOf(scenario);
@@ -115,60 +158,75 @@ function Outcome({ play, headingRef }: { play: Play; headingRef: React.RefObject
   const tryAgain = useGame((g) => g.tryAgain);
   const lines = moduleFor(scenario).explain(state, scenario);
   const notes = lines.filter((l) => l.startsWith("Model note: ")).map((l) => l.slice("Model note: ".length));
-  const allMet = objectives.every((o) => o.met);
+  const met = objectives.filter((o) => o.met).length;
   const canSay = !whatIf && !scenario.independent && crisis.diagnostics.signals.some((s) => s.id === "self.clarity");
   return (
-    <section aria-labelledby="outcome-h">
-      <h2 id="outcome-h" ref={headingRef} tabIndex={-1}>
-        The season is over
-      </h2>
-      <ul className="objectives">
-        {objectives.map((o) => (
-          <li key={o.id}>
-            <Done done={o.met} yes="Met" no="Not met" /> {o.description} <span className="note">{objectiveResult(o)}</span>
-          </li>
-        ))}
-      </ul>
-      {state.resolved.length > 0 && (
-        <>
-          <h3>Your predictions</h3>
-          <ul>
-            {state.resolved.map((r) => {
-              const t = scenario.predictionTargets.find((x) => x.metric === r.metric);
-              return (
-                <li key={r.metric}>
-                  {t?.label ?? r.metric}: you predicted {r.value} {t?.unit}, the result was {r.actual} {t?.unit}. {r.correct ? "That is close." : `That is ${Math.abs(r.value - r.actual)} ${t?.unit ?? ""} apart.`}
-                </li>
-              );
-            })}
+    <section className="crisis__outcome" aria-labelledby="outcome-h">
+      <header className="crisis__outcome-head">
+        <h2 id="outcome-h" className="crisis__outcome-title" ref={headingRef} tabIndex={-1}>
+          The season is over
+        </h2>
+        <p className="crisis__tally">
+          {met === objectives.length ? "Every goal met." : `${met} of ${objectives.length} goals met.`}
+        </p>
+      </header>
+      <Goals play={play} heading="h3" />
+      <div className="crisis__outcome-grid">
+        {state.resolved.length > 0 && (
+          <div className="crisis__resolved">
+            <DataTable
+              caption="Your predictions against the result"
+              rowHeader="Prediction"
+              columns={[
+                { key: "said", header: "You predicted", numeric: true },
+                { key: "was", header: "Result", numeric: true },
+                { key: "gap", header: "How close" },
+              ]}
+              rows={state.resolved.map((r) => {
+                const t = scenario.predictionTargets.find((x) => x.metric === r.metric);
+                const unit = t?.unit ?? "";
+                return {
+                  key: r.metric,
+                  header: t?.label ?? r.metric,
+                  cells: {
+                    said: `${r.value} ${unit}`,
+                    was: `${r.actual} ${unit}`,
+                    gap: r.correct ? <StatusTag status="ok">Close</StatusTag> : <StatusTag status="warning">{`${Math.abs(r.value - r.actual)} ${unit} apart`}</StatusTag>,
+                  },
+                };
+              })}
+            />
+          </div>
+        )}
+        <div className="crisis__why">
+          <h3 className="crisis__label">Why it came out this way</h3>
+          <ul className="crisis__lines">
+            {lines
+              .filter((l) => !l.startsWith("Model note: "))
+              .map((l) => (
+                <li key={l}>{l}</li>
+              ))}
           </ul>
-        </>
-      )}
-      <h3>Why it came out this way</h3>
-      <ul>
-        {lines
-          .filter((l) => !l.startsWith("Model note: "))
-          .map((l) => (
-            <li key={l}>{l}</li>
-          ))}
-      </ul>
-      <details>
-        <summary>What this model leaves out</summary>
-        <ul>
-          {notes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
-      </details>
-      {canSay && <Say label="Was anything in the way? You can leave this out." options={SELF_REPORT} said={said} onSay={(id) => selfReport(crisis.id, "self.clarity", id)} />}
-      <div className="actions">
-        <button type="button" className="primary" onClick={leaveOutcome}>
+          {notes.length > 0 && (
+            <Disclosure className="crisis__leaves-out" summary="What this model leaves out">
+              <ul className="crisis__lines">
+                {notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </Disclosure>
+          )}
+        </div>
+      </div>
+      {canSay && <SelfReport said={said} onSay={(id) => selfReport(crisis.id, "self.clarity", id)} />}
+      <div className="crisis__next">
+        <Button variant="primary" icon="run" onClick={leaveOutcome}>
           {whatIf ? "Back to Echo" : scenario.independent ? "Go to the transfer problems" : "See what Archive noticed"}
-        </button>
-        {!whatIf && scenario.independent && !allMet && (
-          <button type="button" onClick={tryAgain}>
+        </Button>
+        {!whatIf && scenario.independent && met < objectives.length && (
+          <Button icon="reset" onClick={tryAgain}>
             Try this season again
-          </button>
+          </Button>
         )}
       </div>
     </section>
@@ -194,20 +252,27 @@ export function Crisis() {
 
   if (!play) {
     return (
-      <>
-        <h1 tabIndex={-1}>No crisis is open</h1>
-        <p>Choose a district in the city to begin.</p>
-        <button type="button" className="primary" onClick={() => goTo("world")}>
-          Go to the city
-        </button>
-      </>
+      <div className="screen crisis">
+        <header className="screen__head">
+          <h1 className="screen__title" tabIndex={-1}>
+            No crisis is open
+          </h1>
+          <p className="screen__lede">Choose a district in the city to begin.</p>
+        </header>
+        <div>
+          <Button variant="primary" onClick={() => goTo("world")}>
+            Go to the city
+          </Button>
+        </div>
+      </div>
     );
   }
-  const { scenario, state, attempt, whatIf, objectives } = play;
+  const { scenario, state, attempt, whatIf } = play;
   const mod = moduleFor(scenario);
   const act: Act = (action) => send(action)?.message ?? null;
-  const metrics = mod.metrics(state);
   const Board = BOARDS[scenario.kind];
+  const planning = state.status === "planning";
+  const complete = state.status === "complete";
 
   /** Step or run. An amount that was typed but refused must be fixed first, or the season would run on the old value. */
   const season = (type: "step" | "run"): void => {
@@ -225,99 +290,129 @@ export function Crisis() {
     else if (now) announce(`Step ${now.tick} of ${now.maxTicks}.`);
   };
 
-  return (
-    <>
-      <h1 tabIndex={-1}>{scenario.title}</h1>
-      {whatIf && (
-        <p className="callout">
-          <strong>This is a what-if.</strong> It is a copy of your season from an earlier point. Change anything and run it. It is never counted as evidence about you.{" "}
-          <button type="button" className="quiet" onClick={() => goTo("echo")}>
-            Back to Echo
-          </button>
-        </p>
-      )}
-      <p className="lede">{scenario.briefing}</p>
-      <p>{scenario.accessibleDescriptions.controls}</p>
-
-      {state.status === "complete" ? (
-        <Outcome play={play} headingRef={outcome} />
-      ) : (
-        <section aria-labelledby="goals-h">
-          <h2 id="goals-h">Goals</h2>
-          <ul className="objectives">
-            {objectives.map((o) => (
-              <li key={o.id}>
-                <Tag tone="inactive">○ Open</Tag> {o.description}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="plan-h">
-        <h2 id="plan-h">{state.status === "planning" ? "Your plan" : state.status === "running" ? `The season, step ${state.tick} of ${state.maxTicks}` : "How the season went"}</h2>
-        {Board ? (
-          <Board.Plan
-            scenario={scenario}
-            state={state}
-            act={act}
-            onInvalid={(id, bad) => {
-              if (bad) invalid.current.add(id);
-              else invalid.current.delete(id);
-            }}
-          />
-        ) : (
-          <div className="things">
-            {mod.entities(state, scenario).map((e) => (
-              <Thing key={e.id} entity={e} state={state} act={act} />
-            ))}
-          </div>
+  const bench = (
+    <section className="crisis__bench" aria-labelledby="plan-h">
+      <h2 id="plan-h" className="crisis__label">
+        {planning ? "Your plan" : complete ? "How the season went" : `The season, step ${state.tick} of ${state.maxTicks}`}
+      </h2>
+      {planning && <p className="crisis__how">{scenario.accessibleDescriptions.controls}</p>}
+      <div className="crisis__workbench">
+        {Board?.Scene && (
+          <figure className="crisis__schematic">
+            <Board.Scene scenario={scenario} state={state} />
+            <figcaption className="crisis__caption">{planning ? "The district as you have planned it. Every number in the drawing is also written in the plan." : "The district as the season stands. Every number in the drawing is also written beside it."}</figcaption>
+          </figure>
         )}
-        {state.status === "running" && typeof metrics.totalYield === "number" && <p className="remaining">Grown so far: {metrics.totalYield} kg.</p>}
-      </section>
+        <div className="crisis__plan">
+          {Board ? (
+            <Board.Plan
+              scenario={scenario}
+              state={state}
+              act={act}
+              onInvalid={(id, bad) => {
+                if (bad) invalid.current.add(id);
+                else invalid.current.delete(id);
+              }}
+            />
+          ) : (
+            <div className="crisis__things">
+              {mod.entities(state, scenario).map((e) => (
+                <Thing key={e.id} entity={e} state={state} act={act} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 
-      {(state.status === "planning" || state.predictions.length > 0) && scenario.predictionTargets.length > 0 && (
-        <section aria-labelledby="predict-h">
-          <h2 id="predict-h">Your prediction</h2>
+  return (
+    <div className="screen crisis" data-status={state.status} data-what-if={whatIf || undefined}>
+      <div className="crisis__intro">
+        <header className="screen__head crisis__head">
+          <h1 className="screen__title" tabIndex={-1}>
+            {scenario.title}
+          </h1>
+          <p className="screen__lede">{scenario.briefing}</p>
+          {whatIf && (
+            <Callout className="crisis__what-if">
+              <p>
+                <strong>This is a what-if.</strong> It is a copy of your season from an earlier point. Change anything and run it. It is never counted as evidence about you.
+              </p>
+              <Button onClick={() => goTo("echo")}>Back to Echo</Button>
+            </Callout>
+          )}
+        </header>
+        {!complete && <Goals play={play} />}
+      </div>
+
+      {complete && <Outcome play={play} headingRef={outcome} />}
+
+      {bench}
+
+      {planning && scenario.predictionTargets.length > 0 && (
+        <section className="crisis__predict" aria-labelledby="predict-h">
+          <div className="crisis__step-head">
+            <h2 id="predict-h" className="crisis__label">
+              Your prediction
+            </h2>
+            <p className="crisis__note">Before the season runs, say what you expect. This is optional, and it is how you check your own reasoning. Any of the three is enough.</p>
+          </div>
           <Predictions scenario={scenario} state={state} act={act} />
         </section>
       )}
+      {!planning && !complete && state.predictions.length > 0 && (
+        <section className="crisis__predict" aria-labelledby="predict-h">
+          <h2 id="predict-h" className="crisis__label">
+            Your prediction
+          </h2>
+          <Predicted scenario={scenario} state={state} />
+        </section>
+      )}
 
-      {state.status !== "complete" && (
-        <section aria-labelledby="season-h">
-          <h2 id="season-h">Run the season</h2>
+      {!complete && (
+        <section className="crisis__run" aria-labelledby="season-h">
+          <h2 id="season-h" className="crisis__label">
+            Run the season
+          </h2>
+          <div className="crisis__run-body">
+            <Toolbar label="Season controls" className="crisis__controls">
+              <Button variant="primary" icon="run" onClick={() => season("run")}>
+                {planning ? "Run the season" : "Run to the end"}
+              </Button>
+              <Button icon="step" onClick={() => season("step")}>
+                Step one tenth of the season
+              </Button>
+              <Button
+                icon="reset"
+                onClick={() => {
+                  act({ type: "reset" });
+                  setBlocked(null);
+                  announce("Started over. The plan is empty.");
+                }}
+              >
+                Start over
+              </Button>
+            </Toolbar>
+            {!planning && (
+              <div className="crisis__season">
+                <Meter label="Season" value={state.tick} max={state.maxTicks} unit="steps" />
+              </div>
+            )}
+          </div>
           {blocked && (
-            <p className="error" role="alert">
-              {blocked}
+            <p className="crisis__problem" role="alert">
+              <Icon name="critical" /> <span>{blocked}</span>
             </p>
           )}
-          <div className="actions">
-            <button type="button" className="primary" onClick={() => season("run")}>
-              {state.status === "planning" ? "Run the season" : "Run to the end"}
-            </button>
-            <button type="button" onClick={() => season("step")}>
-              Step one tenth of the season
-            </button>
-            <button
-              type="button"
-              className="quiet"
-              onClick={() => {
-                act({ type: "reset" });
-                setBlocked(null);
-                announce("Started over. The plan is empty.");
-              }}
-            >
-              Start over
-            </button>
-          </div>
           {!whatIf &&
             !attempt.recorded &&
             (attempt.hinted ? (
-              <div className="callout" ref={help} tabIndex={-1}>
+              <Callout tone="model" className="crisis__archive" ref={help} tabIndex={-1}>
                 <p>
                   <strong>Archive, on your plan as it stands.</strong> This season now counts as assisted.
                 </p>
-                <ul>
+                <ul className="crisis__lines">
                   {mod
                     .explain(state, scenario)
                     .filter((l) => !l.startsWith("Model note: "))
@@ -325,17 +420,17 @@ export function Crisis() {
                       <li key={l}>{l}</li>
                     ))}
                 </ul>
-              </div>
+              </Callout>
             ) : (
-              <p>
-                <button type="button" className="quiet" onClick={askForHelp}>
+              <div className="crisis__ask">
+                <Button icon="model" onClick={askForHelp}>
                   Ask Archive to explain what limits each part of this plan
-                </button>{" "}
-                <span className="note">If you ask, this season counts as assisted.</span>
-              </p>
+                </Button>
+                <p className="crisis__note">If you ask, this season counts as assisted.</p>
+              </div>
             ))}
         </section>
       )}
-    </>
+    </div>
   );
 }
