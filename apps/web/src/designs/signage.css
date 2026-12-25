@@ -158,7 +158,7 @@
 [data-design="signage"] .frame__brand {
   gap: var(--k-space-3);
   font-family: var(--k-font-heading);
-  font-size: var(--k-size-xl);
+  font-size: min(var(--k-size-xl), 8vw); /* at 200% text the word must still fit a 320 px screen */
   font-stretch: 72%;
   font-weight: 850;
   letter-spacing: calc(var(--k-letter-gap) + 0.06em);
@@ -189,7 +189,7 @@
 }
 [data-design="signage"] :is(.screen__title, .frame__main h1) {
   font-family: var(--k-font-heading);
-  font-size: var(--k-size-3xl);
+  font-size: min(var(--k-size-3xl), 12vw); /* a long word must fit a 320 px screen at 200% text */
   font-stretch: 75%;
   font-weight: 800;
   line-height: var(--k-leading-heading);
