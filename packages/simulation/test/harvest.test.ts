@@ -230,13 +230,28 @@ describe("Predictions and gameplay signals", () => {
     expect(r.ok && r.events[0]).toMatchObject({ type: "plan-committed", data: { signals: ["harvest.allocation:equal", "harvest.compost:none"] } });
   });
   it("describes every entity with quantities and a non-colour status", () => {
-    const s = play(S, allocate(333, 333, 334));
+    const planned = play(S, allocate(333, 333, 334));
+    const s = play(S, [...allocate(333, 333, 334), { type: "step" }]);
     const entities = harvest.entities(s, S);
     expect(entities.map((e) => e.id)).toEqual(["reservoir", "compost", "A", "B", "C"]);
     const b = entities.find((e) => e.id === "B")!;
     expect(b.summary).toContain("limited by nutrients");
-    expect(b.summary).toContain("33 L would run off");
-    for (const e of entities) expect(e.statusText).toMatch(/^[●◆▲] \w+/);
+    expect(b.summary).toContain("33 L runs off");
+    for (const e of [...entities, ...harvest.entities(planned, S)]) expect(e.statusText).toMatch(/^[●◆▲○] \w+/);
+  });
+  it("does not give the outcome away while the plan is being made", () => {
+    const planned = play(S, [...allocate(333, 333, 334), { type: "compost", fieldId: "B", units: 15 }]);
+    for (const e of harvest.entities(planned, S)) {
+      const text = [e.summary, e.statusText, ...e.facts.map((f) => `${f.label} ${f.value}`)].join(" ");
+      expect(text).not.toMatch(/limit|run off|runs off|grown|Thriving|Stressed|Failing/i);
+      // No projected yield: the only kilogram figures are each field's full harvest.
+      expect(text.match(/\d+ kg/g) ?? []).toEqual(e.kind === "field" ? [`${planned.fields.find((f) => f.id === e.id)!.potentialYield} kg`, `${planned.fields.find((f) => f.id === e.id)!.potentialYield} kg`] : []);
+    }
+    const b = harvest.entities(planned, S).find((e) => e.id === "B")!;
+    expect(b.summary).toContain("333 L allocated and 30 nutrient units");
+  });
+  it("explains one field on request", () => {
+    const s = play(S, allocate(333, 333, 334));
     const lines = harvest.explain(s, S, "B");
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("50%");

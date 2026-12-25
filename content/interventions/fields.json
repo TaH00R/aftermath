@@ -128,7 +128,7 @@
     "prerequisites": [],
     "assessmentId": "a.harvest.table-check",
     "body": [
-      "Goal: at least 1,800 kg of food, no water lost to runoff.",
+      "Goal: at least 1,800 kg of food, every terrace at 75% of its full harvest or more, no water lost to runoff.",
       "Supplies: 1,000 L of water and 15 compost units.",
       "Terrace A: needs 200 L water and 20 nutrient units, has 20. Full harvest 400 kg.",
       "Terrace B: needs 300 L water and 30 nutrient units, has only 15. Full harvest 600 kg.",

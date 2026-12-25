@@ -221,27 +221,40 @@ function entities(s: HarvestState): Entity[] {
   ];
   for (const f of s.fields) {
     const nutrients = f.nutrientBase + f.compostAllocated;
+    const given =
+      `${f.name} (${f.crop}) needs ${f.waterDemand} L of water and ${f.nutrientNeed} nutrient units for a full harvest of ${f.potentialYield} kg; ` +
+      `it has ${f.waterAllocated} L allocated and ${nutrients} nutrient units.`;
+    const givenFacts = [
+      { label: "Water allocated", value: `${f.waterAllocated} L` },
+      { label: "Water demand", value: `${f.waterDemand} L` },
+      { label: "Nutrients", value: `${nutrients} / ${f.nutrientNeed} units` },
+      { label: "Full harvest", value: `${f.potentialYield} kg` },
+    ];
+    if (s.status === "planning") {
+      // Before the season runs a field states what is given and what was chosen, never the model's projection:
+      // the learner predicts the outcome first.
+      out.push({ id: f.id, kind: "field", label: f.name, summary: given, status: "inactive", statusText: "○ Waiting", facts: givenFacts });
+      continue;
+    }
     const limit = limitingFactor(f);
     const proj = projectedYield(f);
     const pctPot = Math.floor((proj * 100) / f.potentialYield);
+    const done = s.status === "complete";
     out.push({
       id: f.id,
       kind: "field",
       label: f.name,
       summary:
-        `${f.name} (${f.crop}) needs ${f.waterDemand} L of water and ${f.nutrientNeed} nutrient units; ` +
-        `it has ${f.waterAllocated} L allocated and ${nutrients} nutrient units. ` +
+        `${given} ` +
         (limit === "none" ? "Neither water nor nutrients limit it. " : `Growth is limited by ${limit}. `) +
-        `Projected harvest ${proj} of ${f.potentialYield} kg.` +
-        (f.waterAllocated > f.waterDemand ? ` ${f.waterAllocated - f.waterDemand} L would run off unused.` : ""),
+        (done ? `Harvest ${f.progress} of ${f.potentialYield} kg.` : `${f.progress} kg grown so far, heading for ${proj} of ${f.potentialYield} kg.`) +
+        (f.waterAllocated > f.waterDemand ? ` ${f.waterAllocated - f.waterDemand} L ${done ? "ran" : "runs"} off unused.` : ""),
       status: pctPot >= 90 ? "ok" : pctPot >= 50 ? "warning" : "critical",
       statusText: pctPot >= 90 ? "● Thriving" : pctPot >= 50 ? "◆ Stressed" : "▲ Failing",
       facts: [
-        { label: "Water allocated", value: `${f.waterAllocated} L` },
-        { label: "Water demand", value: `${f.waterDemand} L` },
-        { label: "Nutrients", value: `${nutrients} / ${f.nutrientNeed} units` },
+        ...givenFacts,
         { label: "Limiting factor", value: limit },
-        { label: "Harvest", value: `${s.status === "planning" ? proj : f.progress} kg` },
+        { label: "Harvest", value: `${f.progress} kg` },
         { label: "Runoff", value: `${f.runoff} L` },
       ],
     });
