@@ -2,7 +2,8 @@
 // Everything here is ordinary DOM and works by keyboard. The district's drawing shows the same state as the text.
 import type { Scenario } from "@aftermath/contracts";
 import { moduleFor, type BaseState } from "@aftermath/simulation";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { webglAvailable } from "../three/support.js";
 import { currentPlay, mainOf, type Play } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Button, Callout, DataTable, Disclosure, Icon, Meter, NumberField, SelectField, StatusTag, Toolbar } from "../ui/kit/index.js";
@@ -10,6 +11,9 @@ import { BOARDS } from "./boards/index.js";
 import "./crisis.css";
 import { Thing, type Act } from "./Thing.js";
 import { announce, useFocusWhen } from "./ui.js";
+
+// three.js loads only when the 3D view is chosen and the browser can draw it; otherwise the drawing stays.
+const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
 import { objectiveResult } from "./words.js";
 
 type Sure = "" | "low" | "medium" | "high";
@@ -242,6 +246,8 @@ export function Crisis() {
   const outcome = useRef<HTMLHeadingElement>(null);
   const invalid = useRef(new Set<string>());
   const [blocked, setBlocked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const in3d = session.prefs.renderer === "3d" && webglAvailable();
   const help = useFocusWhen<HTMLDivElement>(play?.attempt.hinted === true);
   const status = play?.state.status;
   const before = useRef(status);
@@ -298,8 +304,16 @@ export function Crisis() {
       {planning && <p className="crisis__how">{scenario.accessibleDescriptions.controls}</p>}
       <div className="crisis__workbench">
         {Board?.Scene && (
-          <figure className="crisis__schematic">
-            <Board.Scene scenario={scenario} state={state} />
+          <figure className="crisis__schematic" data-view={in3d ? "3d" : "drawing"}>
+            {in3d ? (
+              <div className="crisis__scene">
+                <Suspense fallback={<Board.Scene scenario={scenario} state={state} />}>
+                  <CrisisScene scenario={scenario} state={state} selected={picked} onSelect={(id) => setPicked((was) => (was === id ? null : id))} reducedMotion={session.prefs.reducedMotion} />
+                </Suspense>
+              </div>
+            ) : (
+              <Board.Scene scenario={scenario} state={state} />
+            )}
             <figcaption className="crisis__caption">{planning ? "The district as you have planned it. Every number in the drawing is also written in the plan." : "The district as the season stands. Every number in the drawing is also written beside it."}</figcaption>
           </figure>
         )}

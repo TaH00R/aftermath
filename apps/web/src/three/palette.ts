@@ -1,0 +1,69 @@
+import { Color } from "three";
+
+/** The DESIGN.md palette. Every colour in the scenes is one of these or a mix of two of them. */
+export const HEX = {
+  obsidian: "#101719",
+  ruins: "#25322F",
+  moss: "#607C6B",
+  recovery: "#A8D5BA",
+  warning: "#D8A65D",
+  critical: "#CB6262",
+  scientific: "#739FBD",
+  text: "#E0ECE7",
+} as const;
+
+export const mix = (a: Color, b: Color, t: number): Color => a.clone().lerp(b, t);
+
+export const P = {
+  obsidian: new Color(HEX.obsidian),
+  ruins: new Color(HEX.ruins),
+  moss: new Color(HEX.moss),
+  recovery: new Color(HEX.recovery),
+  warning: new Color(HEX.warning),
+  critical: new Color(HEX.critical),
+  scientific: new Color(HEX.scientific),
+  text: new Color(HEX.text),
+};
+
+const soil = mix(P.ruins, P.warning, 0.4);
+const ground = mix(mix(P.ruins, P.warning, 0.22), P.moss, 0.35);
+
+/** Material tones, each a named mix of two palette colours. */
+export const TONE = {
+  concrete: mix(P.ruins, P.text, 0.4),
+  concreteLight: mix(P.ruins, P.text, 0.62),
+  concreteDark: mix(P.ruins, P.text, 0.16),
+  /** Recesses: gauge slots, drains, the inside of dark things. */
+  pit: mix(P.obsidian, P.ruins, 0.5),
+  rock: mix(P.ruins, P.text, 0.26),
+  /** Open land: a dull olive earth. Moss and dry patches are mixes of it, so the land never breaks into two colours. */
+  ground,
+  groundDry: mix(ground, P.warning, 0.2),
+  mossy: mix(ground, P.moss, 0.62),
+  earthDark: mix(P.obsidian, P.warning, 0.14),
+  gravel: mix(soil, P.text, 0.3),
+  soil,
+  soilPale: mix(soil, P.text, 0.6),
+  soilDamp: mix(soil, P.obsidian, 0.45),
+  compost: mix(P.obsidian, P.warning, 0.2),
+  crack: mix(soil, P.obsidian, 0.7),
+  stone: mix(P.ruins, P.text, 0.8),
+  rust: mix(P.critical, P.ruins, 0.5),
+  timber: mix(P.warning, P.ruins, 0.55),
+  straw: mix(P.warning, P.moss, 0.45),
+  moss: P.moss,
+  leaf: mix(P.moss, P.recovery, 0.6),
+  leafLight: P.recovery,
+  sprout: mix(P.recovery, P.warning, 0.3),
+  water: P.scientific,
+  waterDeep: mix(P.scientific, P.obsidian, 0.5),
+  panel: mix(P.scientific, P.obsidian, 0.55),
+  mark: P.text,
+  lamp: mix(P.warning, P.text, 0.25),
+  fog: mix(P.obsidian, P.scientific, 0.3),
+  mist: mix(P.obsidian, P.text, 0.3),
+  sky: mix(P.scientific, P.text, 0.35),
+  /** Light that comes back up from the ground, onto faces turned away from the sky. */
+  bounce: mix(P.ruins, P.moss, 0.5),
+  sun: mix(P.warning, P.text, 0.55),
+};

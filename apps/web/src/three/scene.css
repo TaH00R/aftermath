@@ -1,0 +1,68 @@
+/* The frame both 3D scenes sit in. Colours are the DESIGN.md palette. */
+.am3-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+  overflow: hidden;
+  background: #1b2830;
+  color: #e0ece7;
+}
+.am3-scene canvas {
+  display: block;
+  touch-action: pan-y; /* a sideways drag turns the view; an up or down swipe still scrolls the page */
+}
+/* Darker edges, drawn in CSS so the picture needs no post-processing pass. */
+.am3-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 58%, rgb(16 23 25 / 0.5) 100%);
+}
+.am3-turn {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  margin: 0;
+  width: auto;
+  white-space: nowrap;
+  font: 500 0.75rem/1.2 var(--k-font-body, "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif);
+  color: var(--k-text, #e0ece7);
+  background: rgb(16 23 25 / 0.82);
+  border: 1px solid var(--k-edge, #80988a);
+  border-radius: 2px;
+}
+.am3-turn input {
+  flex: none;
+  width: 6.5rem;
+  height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--k-accent, #a8d5ba);
+}
+.am3-turn input:focus-visible {
+  outline: 2px solid var(--k-text, #e0ece7);
+  outline-offset: 3px;
+}
+.am3-note {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 1.5rem;
+  overflow: auto;
+  font: 400 1rem/1.5 "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #e0ece7;
+  background: #101719;
+}
+.am3-note strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}

@@ -1,0 +1,205 @@
+/* Review page for the 3D scenes. A plain panel of settings beside the scene; DESIGN.md palette and faces. */
+body:has(.demo) {
+  margin: 0;
+  background: #101719;
+}
+.demo {
+  --ink: #e0ece7;
+  --dim: #a9bab3;
+  --line: #33443f;
+  display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  max-width: none; /* the app's own rule for main does not apply to this page */
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  color: var(--ink);
+  background: #101719;
+  font: 400 0.9375rem/1.5 "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.demo-bare {
+  display: block;
+}
+.demo-stage {
+  min-height: 0;
+}
+.demo-panel {
+  overflow: auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+  border-right: 1px solid var(--line);
+}
+.demo h1 {
+  margin: 0;
+  font: 600 1.75rem/1.1 "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, sans-serif;
+  letter-spacing: -0.01em;
+}
+.demo h2,
+.demo legend {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font: 600 1rem/1.3 "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, sans-serif;
+}
+.demo h2 {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.demo-lede,
+.demo-note {
+  margin: 0.5rem 0 0;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.demo-note:empty {
+  display: none;
+}
+.demo fieldset {
+  margin: 1.25rem 0 0;
+  padding: 1.25rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.demo-seg {
+  display: flex;
+  border: 1px solid #607c6b;
+  border-radius: 2px;
+}
+.demo-seg label {
+  flex: 1;
+  position: relative;
+}
+.demo-seg label + label {
+  border-left: 1px solid #607c6b;
+}
+.demo-seg input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.demo-seg span {
+  display: block;
+  padding: 0.4rem 0.25rem;
+  text-align: center;
+}
+.demo-seg input:checked + span {
+  color: #101719;
+  background: var(--ink);
+  font-weight: 600;
+}
+.demo-seg input:focus-visible + span {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.demo-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.demo select,
+.demo button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  color: var(--ink);
+  background: #18232480;
+  border: 1px solid #607c6b;
+  border-radius: 2px;
+  font: 400 0.8125rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
+}
+.demo select {
+  width: 100%;
+  text-transform: none;
+}
+.demo button {
+  cursor: pointer;
+}
+.demo button:hover {
+  background: #25322f;
+}
+.demo input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: #a8d5ba;
+}
+.demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.demo-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+.demo-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: #a8d5ba;
+}
+.demo :is(select, button, input):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.demo-words {
+  margin: 0;
+  max-width: 62ch;
+}
+.demo-facts,
+.demo-legend {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-facts li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.demo-facts span {
+  color: var(--dim);
+}
+.demo-facts small {
+  display: block;
+  color: var(--dim);
+  font: 400 0.75rem/1.5 "IBM Plex Mono", ui-monospace, monospace;
+}
+.demo-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 1.75rem;
+}
+.demo-legend canvas {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.demo-empty {
+  margin: 0;
+  padding: 2rem;
+  color: var(--dim);
+}
+@media (max-width: 760px) {
+  .demo {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .demo-stage {
+    order: -1;
+    height: 60dvh;
+    min-height: 20rem;
+  }
+  .demo-bare .demo-stage,
+  .demo-bare {
+    height: 100dvh;
+  }
+  .demo-panel {
+    border-right: 0;
+    border-top: 1px solid var(--line);
+  }
+}

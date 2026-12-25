@@ -12,7 +12,7 @@
 //   --lab      leave the design lab's bar on the page (default: off, so it does not cover the screen)
 //   --open X   open an overlay after the screen loads: mirror, settings or about
 //   --view     capture the first viewport only, not the whole page
-//   --contrast high, --text 2: add an accessibility setting on top of the saved ones
+//   --contrast high, --text 2, --renderer 3d|structured: add a setting on top of the saved ones
 //   --axe      run axe on each capture and print what it finds
 //   --out DIR  where the PNGs go (default: apps/web/shots/states)
 //
@@ -61,6 +61,7 @@ try {
         if (session) {
           if (arg("contrast", "") === "high") session.prefs.highContrast = true;
           if (arg("text", "")) session.prefs.textScale = Number(arg("text"));
+          if (arg("renderer", "")) session.prefs.renderer = arg("renderer");
           await context.addInitScript((s) => localStorage.setItem("aftermath.session.v1", s), JSON.stringify(session));
         }
         const query = new URLSearchParams({ design, lab: flag("lab") ? "open" : "off", ...(vs ? { vs } : {}) });
@@ -71,7 +72,7 @@ try {
         // Every screen has a heading; a page that is loaded on demand has it a moment later.
         await page.waitForSelector("h1", { timeout: 10000 });
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(150);
+        await page.waitForTimeout(arg("renderer", "") === "3d" ? 4000 : 150); // a 3D scene needs a moment for its first frames
         const name = `${state}${overlay ? `+${overlay}` : ""}--${design}${vs ? `-vs-${vs}` : ""}--${width}`;
         await page.screenshot({ path: resolve(out, `${name}.png`), fullPage: !flag("view") });
         const notes = [];

@@ -432,3 +432,12 @@
     border-block-start-color: CanvasText;
   }
 }
+
+/* The 3D view in the schematic's place. The canvas fills this box; the scene keeps its own framing. */
+.crisis__scene {
+  aspect-ratio: 4 / 3;
+  min-block-size: 16rem;
+  max-block-size: 80vh;
+  overflow: hidden;
+  border-radius: var(--k-radius-1);
+}

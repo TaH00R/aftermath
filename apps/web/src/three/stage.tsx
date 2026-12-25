@@ -1,0 +1,306 @@
+// The frame both scenes share: one canvas, one sky and sun, one camera rig, and the rules for when a frame is drawn.
+// Nothing here knows about terraces or districts.
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Component, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import * as THREE from "three";
+import { fitCamera, type Box, type V3 } from "./frame.js";
+import { TONE } from "./palette.js";
+import "./scene.css";
+
+/** Vertical field of view. Narrow, so the view is close to isometric but keeps some depth. */
+export const FOV = 30;
+
+export interface Angle {
+  azimuth: number;
+  elevation: number;
+}
+export interface Framing {
+  /** The points of the world to keep in view. */
+  points: readonly V3[];
+  /** The view angle on a wide canvas and on a tall one, in degrees. */
+  wide: Angle;
+  tall: Angle;
+  /** How far the view can be turned either way, in degrees. */
+  turn: number;
+}
+
+interface StageState {
+  reducedMotion: boolean;
+  onScreen: { current: boolean };
+}
+const StageContext = createContext<StageState>({ reducedMotion: true, onScreen: { current: true } });
+export const useReducedMotion = (): boolean => useContext(StageContext).reducedMotion;
+
+class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true };
+  }
+  override render(): ReactNode {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+export interface StageProps {
+  /** The scene in words. It becomes the canvas's accessible name, and the text shown if WebGL fails. */
+  description: string;
+  reducedMotion: boolean;
+  framing: Framing;
+  /** The whole world, for the sun and its shadow. */
+  extent: Box;
+  /** Let the camera sway slowly while idle. Never happens with reduced motion. */
+  drift?: boolean;
+  children: ReactNode;
+}
+
+export function Stage({ description, reducedMotion, framing, extent, drift = false, children }: StageProps) {
+  const [turn, setTurn] = useState(0);
+  const [lost, setLost] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  const onScreen = useRef(true);
+  useEffect(() => {
+    if (!host.current || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => void (onScreen.current = e?.isIntersecting ?? true));
+    io.observe(host.current);
+    return () => io.disconnect();
+  }, []);
+  const stage = useMemo(() => ({ reducedMotion, onScreen }), [reducedMotion]);
+  const inWords = (why: string) => (
+    <p className="am3-note">
+      <strong>{why}</strong>
+      {description}
+    </p>
+  );
+  return (
+    <div className="am3-scene" ref={host}>
+      <Boundary fallback={inWords("The 3D view could not start in this browser. In words, it shows this.")}>
+        <Canvas
+          role="img"
+          aria-label={description}
+          frameloop="demand"
+          flat
+          shadows="percentage"
+          dpr={[1, 1.75]}
+          gl={{ antialias: true }}
+          camera={{ fov: FOV, near: 1, far: 900, position: [20, 30, 40] }}
+          onCreated={({ gl }) => {
+            gl.shadowMap.autoUpdate = false; // the shadow map is redrawn only when something that casts one changes
+            gl.shadowMap.needsUpdate = true;
+            gl.domElement.addEventListener("webglcontextlost", (e) => {
+              e.preventDefault();
+              setLost(true);
+            });
+            gl.domElement.addEventListener("webglcontextrestored", () => {
+              gl.shadowMap.needsUpdate = true;
+              setLost(false);
+            });
+          }}
+        >
+          <StageContext.Provider value={stage}>
+            <Atmosphere box={extent} />
+            <Rig framing={framing} turn={turn} onTurn={setTurn} drift={drift} />
+            <Budget />
+            {children}
+          </StageContext.Provider>
+        </Canvas>
+      </Boundary>
+      {lost && inWords("The 3D view stopped. In words, it showed this.")}
+      {framing.turn > 0 && (
+        <label className="am3-turn">
+          Turn view
+          <input type="range" min={-framing.turn} max={framing.turn} step={5} value={turn} onChange={(e) => setTurn(Number(e.target.value))} />
+        </label>
+      )}
+    </div>
+  );
+}
+
+/** A low sun in the west: tops and west faces are warm and bright, south faces are half lit, and shadows run long to the east. */
+const SUN = new THREE.Vector3(-0.8, 0.52, 0.22).normalize();
+
+/** Sky, fog and the one light that casts shadows. The same in both scenes, so they read as one place. */
+function Atmosphere({ box }: { box: Box }) {
+  const sun = useRef<THREE.DirectionalLight>(null);
+  const gl = useThree((s) => s.gl);
+  const [cx, cy, cz, r] = useMemo(() => {
+    const [a, b] = [box.min, box.max];
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2];
+  }, [box]);
+  useLayoutEffect(() => {
+    sun.current?.target.position.set(cx, cy, cz);
+    sun.current?.target.updateMatrixWorld();
+    gl.shadowMap.needsUpdate = true;
+  }, [cx, cy, cz, r, gl]);
+  return (
+    <>
+      <color attach="background" args={[TONE.fog]} />
+      <fog attach="fog" args={[TONE.fog, 40, 200]} />
+      {/* Cool light from the whole sky, so a face in shadow is blue and dim but never black. */}
+      <hemisphereLight args={[TONE.sky, TONE.bounce, 2.2]} />
+      <directionalLight
+        ref={sun}
+        color={TONE.sun}
+        intensity={4.5}
+        position={[cx + SUN.x * r * 2.2, cy + SUN.y * r * 2.2, cz + SUN.z * r * 2.2]}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0006}
+        shadow-normalBias={0.05}
+      >
+        <orthographicCamera attach="shadow-camera" args={[-r, r, r, -r, 0.5, r * 4.4]} />
+      </directionalLight>
+    </>
+  );
+}
+
+/** Places the camera, eases it when the view changes, and turns the view on a sideways drag. */
+function Rig({ framing, turn, onTurn, drift }: { framing: Framing; turn: number; onTurn: (degrees: number) => void; drift: boolean }) {
+  const { reducedMotion } = useContext(StageContext);
+  const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
+  const aspect = size.width / Math.max(1, size.height);
+  const goal = useMemo(() => {
+    const angle = aspect < 0.9 ? framing.tall : framing.wide;
+    return fitCamera(framing.points, angle.azimuth + turn, angle.elevation, FOV, aspect);
+  }, [framing, turn, aspect]);
+  // Half the size of what is framed: the fog begins in front of it and closes behind it.
+  const radius = useMemo(() => {
+    const span = [0, 1, 2].map((i) => Math.max(...framing.points.map((p) => p[i]!)) - Math.min(...framing.points.map((p) => p[i]!)));
+    return Math.hypot(...span) / 2;
+  }, [framing.points]);
+  const now = useRef<{ p: THREE.Vector3; t: THREE.Vector3; d: number } | null>(null);
+  const snap = useRef(true);
+  const lastAspect = useRef(aspect);
+  useLayoutEffect(() => {
+    if (reducedMotion || lastAspect.current !== aspect) snap.current = true; // no easing: reduced motion, or a resize
+    lastAspect.current = aspect;
+    invalidate();
+  }, [goal, reducedMotion, aspect, invalidate]);
+
+  useFrame((_, dt) => {
+    const c = (now.current ??= { p: goal.position.clone(), t: goal.target.clone(), d: goal.distance });
+    const k = snap.current ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * 7);
+    snap.current = false;
+    c.p.lerp(goal.position, k);
+    c.t.lerp(goal.target, k);
+    c.d += (goal.distance - c.d) * k;
+    camera.position.copy(c.p);
+    if (drift && !reducedMotion) {
+      const a = Math.sin(performance.now() / 6400) * 0.028; // about 1.6 degrees either way, over 40 seconds
+      const x = c.p.x - c.t.x;
+      const z = c.p.z - c.t.z;
+      camera.position.set(c.t.x + x * Math.cos(a) + z * Math.sin(a), c.p.y, c.t.z - x * Math.sin(a) + z * Math.cos(a));
+    }
+    camera.lookAt(c.t);
+    const fog = scene.fog as THREE.Fog | null;
+    if (fog) {
+      fog.near = c.d + radius * 0.2;
+      fog.far = c.d + radius * 3.8;
+    }
+    if (c.p.distanceToSquared(goal.position) > 1e-5) invalidate();
+  });
+
+  const turnNow = useRef(turn);
+  turnNow.current = turn;
+  useEffect(() => {
+    if (framing.turn <= 0) return;
+    const el = gl.domElement;
+    let from: { x: number; turn: number } | null = null;
+    const down = (e: PointerEvent): void => {
+      if (e.isPrimary && e.button === 0) from = { x: e.clientX, turn: turnNow.current };
+    };
+    const move = (e: PointerEvent): void => {
+      if (!from || !(e.buttons & 1)) return;
+      const dx = e.clientX - from.x;
+      if (Math.abs(dx) > 6) onTurn(Math.max(-framing.turn, Math.min(framing.turn, Math.round(from.turn - dx * 0.2))));
+    };
+    const up = (): void => void (from = null);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointercancel", up);
+    window.addEventListener("pointerup", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointerup", up);
+    };
+  }, [gl, framing.turn, onTurn]);
+  return null;
+}
+
+/** Adaptive pixel ratio: if a run of frames is slow, stop drawing extra pixels. */
+function Budget() {
+  const slow = useRef(0);
+  useFrame((state, dt) => {
+    if (dt > 0.25) return; // a lone frame, not a run
+    slow.current = dt > 0.045 ? slow.current + 1 : Math.max(0, slow.current - 1);
+    if (slow.current > 20 && state.viewport.dpr > 1) {
+      state.setDpr(1);
+      slow.current = 0;
+    }
+  });
+  return null;
+}
+
+/**
+ * Moves a list of numbers towards `target` and hands every step to `apply`: a short run of frames, then silence.
+ * With reduced motion, and on first use, the target is applied at once.
+ */
+export function useEased(target: readonly number[], apply: (values: Float32Array) => void, ms: number, deps: readonly unknown[]): void {
+  const { reducedMotion } = useContext(StageContext);
+  const invalidate = useThree((s) => s.invalidate);
+  const gl = useThree((s) => s.gl);
+  const run = useRef<{ from: Float32Array; to: Float32Array; now: Float32Array; start: number; busy: boolean } | null>(null);
+  const applyNow = useRef(apply);
+  applyNow.current = apply;
+  const key = target.join(",");
+  useLayoutEffect(() => {
+    const to = Float32Array.from(target);
+    const r = run.current;
+    run.current = !r || reducedMotion || r.now.length !== to.length ? { from: to, to, now: to.slice(), start: 0, busy: false } : { from: r.now.slice(), to, now: r.now, start: performance.now(), busy: true };
+    applyNow.current(run.current.now);
+    gl.shadowMap.needsUpdate = true;
+    invalidate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for `target`
+  }, [key, reducedMotion, gl, invalidate, ...deps]);
+  useFrame(() => {
+    const r = run.current;
+    if (!r?.busy) return;
+    const t = Math.min(1, (performance.now() - r.start) / ms);
+    const e = t * t * (3 - 2 * t);
+    for (let i = 0; i < r.now.length; i++) r.now[i] = r.from[i]! + (r.to[i]! - r.from[i]!) * e;
+    r.busy = t < 1;
+    applyNow.current(r.now);
+    gl.shadowMap.needsUpdate = true;
+    if (r.busy) invalidate();
+  });
+}
+
+/** Calls `step` about `fps` times a second while `active`. Stops with reduced motion, a hidden tab, or the canvas off screen. */
+export function useIdle(active: boolean, step: (seconds: number) => void, fps = 30): void {
+  const { reducedMotion, onScreen } = useContext(StageContext);
+  const invalidate = useThree((s) => s.invalidate);
+  const on = active && !reducedMotion;
+  useEffect(() => {
+    if (!on) return;
+    const id = window.setInterval(() => {
+      if (!document.hidden && onScreen.current) invalidate();
+    }, 1000 / fps);
+    return () => window.clearInterval(id);
+  }, [on, fps, invalidate, onScreen]);
+  const stepNow = useRef(step);
+  stepNow.current = step;
+  useFrame(() => {
+    if (on) stepNow.current(performance.now() / 1000);
+  });
+}
+
+/** Sets the pointer cursor over things that can be clicked. A hint only: nothing depends on hover. */
+export function useCursor(): { onPointerOver: () => void; onPointerOut: () => void } {
+  const el = useThree((s) => s.gl.domElement);
+  return useMemo(() => ({ onPointerOver: () => void (el.style.cursor = "pointer"), onPointerOut: () => void (el.style.cursor = "") }), [el]);
+}
