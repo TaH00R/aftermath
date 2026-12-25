@@ -1,3 +1,330 @@
-/* blueprint: see README.md in this folder for the rules. */
+/*
+ * Blueprint: the reconstruction as a drawing set. A cyanotype sheet with a drafting grid, white line
+ * work, framed drawing areas with corner marks, and the top bar drawn as the sheet's title block.
+ * The one bold move is the title block; the rest is quiet line work. See README.md for the rules.
+ *
+ * Type: Archivo (width axis, drawn wide) for lettering, B612 for text, Geist Mono for readings
+ * (B612 Mono sets a comma as wide as a digit, so 1,000 read as "1, 000").
+ * Contrast (WCAG ratios, computed): text on sheet 11.6, on drawing area 12.8; muted 8.1 / 8.9;
+ * edge 5.7 / 6.3; accent ink on accent 10.5; ok 8.0, warning 6.9, critical 6.3, model 7.1 on the sheet;
+ * focus 10.1 on the sheet and 8.4 on a raised plate. Hover plate is the lowest surface: text 8.1, edge 3.9.
+ * Text over the grid, checked by hand (axe cannot see gradients): on a heavy line at full recovery,
+ * text 8.4, muted 5.9, critical 4.6; where two lines cross, muted 5.2 and critical 4.1 for one pixel.
+ */
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/b612/400.css";
+@import "@fontsource/b612/700.css";
+@import "@fontsource-variable/geist-mono/index.css";
+
 [data-design="blueprint"] {
+  color-scheme: dark;
+
+  /* The sheet: cyanotype blue. Drawing areas are a shade deeper and carry no grid, so text sits on flat colour. */
+  --k-surface-well: #0b2647;
+  --k-surface-ground: #103563;
+  --k-surface-plate: #0e2e57;
+  --k-surface-raised: #174174;
+  --k-surface-hover: #1f4d85;
+  --k-backdrop: rgb(6 20 38 / 0.82);
+
+  --k-text: #f5f9fc;
+  --k-text-muted: #bed4ea;
+  --k-text-disabled: #87a5c6;
+  --k-link: #b9e3ff;
+
+  --k-line: #3a6496;
+  --k-edge: #8db4dc;
+
+  /* Recovery stays green: a pale mint that reads as the met need and the primary action on blue. */
+  --k-accent: #9ee6bb;
+  --k-accent-hover: #c4f2d6;
+  --k-accent-ink: #0b2647;
+
+  --k-fill: #7fa8d6;
+  --k-fill-met: #9ee6bb;
+
+  --k-status-ok: #8ee3b0;
+  --k-status-warning: #ffb347;
+  --k-status-critical: #ffa294;
+  --k-status-inactive: #bed4ea;
+  --k-danger: #ffa294;
+  --k-danger-ink: #0b2647;
+  --k-danger-text: #ffa294;
+
+  /* The model is a brighter, greener cyan than the line work, so it never reads as the drawing itself. */
+  --k-model: #6fd0ff;
+  --k-model-text: #a6e1ff;
+
+  /* The keyboard mark is a highlighter yellow: the one colour that is never line work, wider than any line. */
+  --k-focus: #ffeb3b;
+  --k-focus-width: 3px;
+  --k-focus-offset: 2px;
+
+  --k-font-heading: "Archivo Variable", "B612", system-ui, sans-serif;
+  --k-font-body: "B612", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* B612 has two weights: medium falls on regular, strong on bold. */
+  --k-weight-medium: 400;
+  --k-weight-strong: 700;
+  --k-weight-heading: 560;
+  --k-tracking-heading: 0.005em;
+  --k-size-3xl: 2.25rem;
+
+  --k-radius-1: 0px;
+  --k-radius-2: 0px;
+
+  /* Flat: a drawing has no depth. Only a dialog casts a shadow. */
+  --k-shadow-plate: none;
+  --k-shadow-well: none;
+  --k-shadow-overlay: 0 0 0 1px #0b2647, 0 24px 56px -12px rgb(3 12 24 / 0.75);
+
+  /* Line work. Everything below is drawn from these, so the contrast modes can re-point them. */
+  --bp-ink: var(--k-text);
+  --bp-dim: var(--k-edge);
+  /* The drafting grid. The heavy lines darken in as the city's milestones are done. */
+  --bp-grid-minor: rgb(190 212 234 / 0.06);
+  --bp-grid-major: rgb(190 212 234 / calc(0.08 + 0.06 * var(--recovery, 0)));
+  --bp-cell: 16px;
+  --bp-mark: 14px;
+}
+
+/* In the contrast modes the sheet is plain: no grid, and the line work is the mode's own edge colour. */
+:root[data-contrast="high"] [data-design="blueprint"] {
+  --bp-grid-minor: transparent;
+  --bp-grid-major: transparent;
+}
+@media (forced-colors: active) {
+  [data-design="blueprint"] {
+    --bp-grid-minor: transparent;
+    --bp-grid-major: transparent;
+    --bp-ink: CanvasText;
+    --bp-dim: CanvasText;
+  }
+}
+
+/* ---- The sheet ---- */
+/* The grid, and a border line inset from the sheet's edge. */
+[data-design="blueprint"] .frame {
+  --edge-gap: var(--k-space-2);
+  background-color: var(--k-surface-ground);
+  background-image:
+    linear-gradient(var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px);
+  background-size:
+    calc(5 * var(--bp-cell)) calc(5 * var(--bp-cell)),
+    calc(5 * var(--bp-cell)) calc(5 * var(--bp-cell)),
+    var(--bp-cell) var(--bp-cell),
+    var(--bp-cell) var(--bp-cell);
+  background-position: -1px -1px;
+  box-shadow:
+    inset 0 0 0 var(--edge-gap) var(--k-surface-ground),
+    inset 0 0 0 calc(var(--edge-gap) + var(--k-border)) var(--bp-ink);
+}
+/* Zone ticks in the margin above and below the border line, one every tenth of the sheet. */
+[data-design="blueprint"] .frame {
+  position: relative;
+}
+[data-design="blueprint"] .frame::before,
+[data-design="blueprint"] .frame::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--edge-gap);
+  background: repeating-linear-gradient(90deg, var(--bp-dim) 0 1px, transparent 1px 10%);
+  pointer-events: none;
+}
+[data-design="blueprint"] .frame::before {
+  inset-block-start: 0;
+}
+[data-design="blueprint"] .frame::after {
+  inset-block-end: 0;
+}
+
+/* ---- The title block ---- */
+/*
+ * Cells on an ink ground with a hairline gap, so the rules between cells are drawn wherever the
+ * cells wrap. The loop asks for a width in rem, so at a larger text size it takes a row of its own.
+ */
+[data-design="blueprint"] .frame__bar {
+  gap: var(--k-border);
+  margin: calc(var(--k-space-2) + var(--k-space-3)) calc(var(--k-space-2) + var(--k-space-3)) 0;
+  padding: 0;
+  border: var(--k-border-strong) solid var(--bp-ink);
+  background: var(--bp-ink);
+  /* The outer hairline of the double rule. */
+  outline: var(--k-border) solid var(--k-edge);
+  outline-offset: var(--k-space-1);
+}
+[data-design="blueprint"] .frame__bar > * {
+  align-self: stretch;
+  min-inline-size: 0;
+  padding: var(--k-space-3) var(--k-space-5);
+  background: var(--k-surface-plate);
+}
+[data-design="blueprint"] .frame__brand {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  align-content: center;
+  gap: var(--k-space-2) var(--k-space-3);
+  font-size: var(--k-size-lg);
+  font-weight: 640;
+  font-stretch: 125%;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+/* A scale bar under the name: alternate filled and open divisions, the mark of a drawing to scale. */
+[data-design="blueprint"] .frame__brand::after {
+  content: "";
+  grid-column: 1 / -1;
+  block-size: 6px;
+  inline-size: min(9.5rem, 100%);
+  border: var(--k-border) solid var(--bp-ink);
+  background: repeating-linear-gradient(90deg, var(--bp-ink) 0 1.1875rem, transparent 1.1875rem 2.375rem);
+}
+[data-design="blueprint"] .frame__mark {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
+[data-design="blueprint"] .frame__loop {
+  flex: 999 1 30rem;
+  max-inline-size: none;
+  margin: 0;
+}
+[data-design="blueprint"] .frame__nav {
+  flex: 1 1 auto;
+  align-content: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding-inline: var(--k-space-4);
+}
+/* In the block the controls are cells of the drawing, not plates. */
+[data-design="blueprint"] .frame__nav .k-button {
+  background: transparent;
+}
+@media (max-width: 40rem) {
+  [data-design="blueprint"] .frame__bar {
+    margin-inline: calc(var(--k-space-2) + var(--k-space-2));
+  }
+  [data-design="blueprint"] .frame__bar > * {
+    padding-inline: var(--k-space-3);
+  }
+  [data-design="blueprint"] .frame__nav {
+    justify-content: flex-start;
+    gap: var(--k-space-2);
+  }
+  [data-design="blueprint"] .frame__nav .k-button {
+    padding-inline: var(--k-space-3);
+  }
+  [data-design="blueprint"] .frame__main {
+    padding-inline: calc(var(--k-space-2) + var(--k-space-3));
+  }
+}
+
+/* ---- Lettering ---- */
+[data-design="blueprint"] :is(h1, h2, h3, h4, .k-heading) {
+  font-stretch: 112%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+[data-design="blueprint"] .frame__brand {
+  overflow-wrap: anywhere;
+}
+/* Large text on a narrow screen: the lettering is drawn at normal width so a long word still fits. */
+@media (max-width: 30rem) {
+  :root:is([data-text-scale="1.5"], [data-text-scale="2"]) [data-design="blueprint"] :is(h1, h2, h3, .k-heading, .frame__brand),
+  :root:is([data-text-scale="1.5"], [data-text-scale="2"]) [data-design="blueprint"] .frame__main h1 {
+    font-stretch: 100%;
+    letter-spacing: 0.02em;
+  }
+}
+[data-design="blueprint"] .frame__main h1 {
+  font-stretch: 118%;
+  font-weight: 600;
+}
+/* A dimension line under the title: a rule between two slashed ticks, as long as the title. */
+[data-design="blueprint"] .frame__main h1::after {
+  --tick: linear-gradient(45deg, transparent calc(50% - 0.75px), var(--bp-dim) 0 calc(50% + 0.75px), transparent 0);
+  content: "";
+  display: block;
+  block-size: 11px;
+  margin-block-start: var(--k-space-2);
+  background:
+    var(--tick) left center / 11px 11px no-repeat,
+    var(--tick) right center / 11px 11px no-repeat,
+    linear-gradient(var(--bp-dim), var(--bp-dim)) left center / 1px 100% no-repeat,
+    linear-gradient(var(--bp-dim), var(--bp-dim)) right center / 1px 100% no-repeat,
+    linear-gradient(var(--bp-dim), var(--bp-dim)) center / 100% 1px no-repeat;
+}
+[data-design="blueprint"] .screen__lede {
+  color: var(--k-text-muted);
+}
+
+/* ---- Drawing areas ---- */
+/* A panel is a framed area of the sheet, with crop marks standing off each corner. */
+[data-design="blueprint"] .k-panel {
+  position: relative;
+  border-color: var(--k-edge);
+  background: var(--k-surface-plate);
+}
+[data-design="blueprint"] .k-panel::before {
+  --m: var(--bp-mark);
+  --c: var(--bp-ink);
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--k-space-1) - var(--k-border));
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--m) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--m) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--m) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--m) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--m) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--m) no-repeat;
+  pointer-events: none;
+}
+[data-design="blueprint"] .k-panel__head {
+  border-block-end-color: var(--k-edge);
+}
+/* The detail bubble: the circle a drawing uses to name a view. */
+[data-design="blueprint"] .k-panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  font-stretch: 118%;
+}
+[data-design="blueprint"] .k-panel__title::before {
+  content: "";
+  flex: none;
+  inline-size: 0.75em;
+  block-size: 0.75em;
+  border: var(--k-border-strong) solid var(--bp-ink);
+  border-radius: 50%;
+  background: linear-gradient(var(--bp-ink), var(--bp-ink)) center / 100% 1px no-repeat;
+}
+[data-design="blueprint"] .k-section__title {
+  font-family: var(--k-font-heading);
+  font-stretch: 112%;
+  font-weight: 600;
+}
+
+/* ---- Controls ---- */
+/* Square stations on the step line, like grid bubbles along a drawing's edge. */
+[data-design="blueprint"] .k-step:not([data-state="todo"]) .k-step__mark {
+  border-width: var(--k-border-strong);
+}
+[data-design="blueprint"] .k-button {
+  border-color: var(--k-edge);
+}
+[data-design="blueprint"] .k-readout__window {
+  border-color: var(--k-edge);
+}
+[data-design="blueprint"] .k-key {
+  background: var(--k-surface-well);
 }
