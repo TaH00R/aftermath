@@ -203,3 +203,17 @@ export interface ContentBundle {
   interventions: Intervention[];
   assessments: Assessment[];
 }
+
+/**
+ * Something a learner can claim is holding an object back. It is about the simulated world, and is kept apart from
+ * the barrier hypotheses, which are about the learner's own reasoning. A cause does not say whether it is true.
+ */
+export interface Cause {
+  id: Id;
+  kind: ScenarioKind;
+  /** The kind of object it can be claimed for, as the engine names it. */
+  objectKind: string;
+  label: string;
+  /** The measurements that bear on it, whichever way they point. */
+  readings: { objectKind: string; label: string }[];
+}

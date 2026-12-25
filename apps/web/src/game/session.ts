@@ -3,6 +3,7 @@
 import { DEFAULT_PREFS, type AccessibilityPrefs, type Assessment, type DistrictId, type Intervention, type LearnerState, type Observation, type Scenario } from "@aftermath/contracts";
 import {
   answerObservation,
+  causesFor,
   checkpoints,
   evaluateObjectives,
   fork,
@@ -10,6 +11,7 @@ import {
   labObservation,
   learnerFromLog,
   moduleFor,
+  objectsOf,
   rankInterventions,
   replay,
   rootBranch,
@@ -20,13 +22,14 @@ import {
   type BaseState,
   type Branch,
   type Checkpoint,
+  type Confidence,
   type DirectorResult,
   type ObjectiveStatus,
   type RejectCode,
 } from "@aftermath/simulation";
-import { content, scenarioById } from "../content.js";
+import { causes, content, scenarioById } from "../content.js";
 
-export const SESSION_VERSION = 1;
+export const SESSION_VERSION = 2;
 
 /** Where the learner is in the loop. Settings, Mirror and About open over any phase and are not phases. */
 export type Phase = "landing" | "access" | "awakening" | "world" | "crisis" | "review" | "intervention" | "echo" | "transfer" | "restored";
@@ -41,6 +44,8 @@ export interface Attempt {
   activeBranchId: string;
   /** Hash of the main line's state, checked when a saved session is loaded. */
   hash: string;
+  /** The same check for each Echo fork, by branch id. */
+  forkHashes: Record<string, string>;
   /** Help was asked for during this attempt, so its evidence is marked as assisted. */
   hinted: boolean;
   /** The main line's evidence has been recorded. */
@@ -54,6 +59,38 @@ export interface AnswerRecord {
   assisted: boolean;
   /** Only the first answer to an item is evidence. Later tries are practice. */
   tries: number;
+}
+
+/**
+ * One measurement the learner took from an object, as it stood at that moment. Readings and claims are the
+ * learner's notes about the simulated world. They are not Observations, which are evidence about reasoning.
+ */
+export interface Reading {
+  /** `${attemptId}/r${n}` */
+  id: string;
+  attemptId: string;
+  branchId: string;
+  objectId: string;
+  label: string;
+  /** The engine's own words, with the unit. */
+  value: string;
+  tick: number;
+}
+
+export interface ClaimVersion {
+  causeId: string;
+  readingIds: string[];
+  confidence: Confidence | null;
+  /** The step of the learner's timeline at which it was made. */
+  tick: number;
+}
+
+/** What the learner thinks holds one object back. Changing it adds a version, so the reasoning can be looked back on. */
+export interface Claim {
+  attemptId: string;
+  objectId: string;
+  /** Oldest first. The last one is the current claim. */
+  versions: ClaimVersion[];
 }
 
 export interface Session {
@@ -75,11 +112,15 @@ export interface Session {
   answers: Record<string, AnswerRecord>;
   /** Append-only evidence log. The learner model is always recomputed from it. */
   observations: Observation[];
+  /** The object in focus, in either view. */
+  selectedId: string | null;
+  readings: Reading[];
+  claims: Claim[];
 }
 
 export const newSession = (id: string, prefs: AccessibilityPrefs = DEFAULT_PREFS): Session => ({
   version: SESSION_VERSION, id, phase: "landing", prefs, consent: null, district: null, attempts: [], activeAttemptId: null,
-  interventionId: null, skipped: [], labs: {}, hints: [], answers: {}, observations: [],
+  interventionId: null, skipped: [], labs: {}, hints: [], answers: {}, observations: [], selectedId: null, readings: [], claims: [],
 });
 
 // ---------------------------------------------------------------- content lookups
@@ -216,9 +257,9 @@ export function startAttempt(s: Session, scenarioId: string): Session {
   const main = rootBranch();
   const attempt: Attempt = {
     id: `${scenarioId}#${n}`, scenarioId, n, branches: [main], activeBranchId: main.id,
-    hash: hashState(branchState(scenario, main)), hinted: false, recorded: false,
+    hash: hashState(branchState(scenario, main)), forkHashes: {}, hinted: false, recorded: false,
   };
-  return { ...s, district: scenario.district, attempts: [...s.attempts, attempt], activeAttemptId: attempt.id, phase: "crisis" };
+  return { ...s, district: scenario.district, attempts: [...s.attempts, attempt], activeAttemptId: attempt.id, selectedId: null, phase: "crisis" };
 }
 
 /** Enter a district: continue its crisis where it was left, or begin it. */
@@ -226,7 +267,7 @@ export function enterDistrict(s: Session, district: DistrictId): Session {
   const plan = planFor(district);
   if (!plan) return s;
   const latest = [...s.attempts].reverse().find((a) => a.scenarioId === plan.main.id || a.scenarioId === plan.retry?.id);
-  return latest ? { ...s, district, activeAttemptId: latest.id, phase: "crisis" } : startAttempt(s, plan.main.id);
+  return latest ? { ...s, district, activeAttemptId: latest.id, selectedId: null, phase: "crisis" } : startAttempt(s, plan.main.id);
 }
 
 export interface ActResult {
@@ -249,7 +290,8 @@ export function act(s: Session, action: unknown): ActResult {
   stateCache.set(actions, r.state);
   let next: Attempt = { ...attempt, branches: attempt.branches.map((b) => (b.id === branch.id ? { ...b, actions } : b)) };
   let out = s;
-  if (!whatIf) {
+  if (whatIf) next = { ...next, forkHashes: { ...next.forkHashes, [branch.id]: hashState(r.state) } };
+  else {
     // Starting over after part of the run was seen: the next plan is made knowing some of the outcome.
     const sawRun = (action as { type?: unknown }).type === "reset" && state.tick > 0;
     next = { ...next, hash: hashState(r.state), hinted: next.hinted || sawRun };
@@ -259,6 +301,54 @@ export function act(s: Session, action: unknown): ActResult {
     }
   }
   return { session: withAttempt(out, next), error: null };
+}
+
+/** Put an object in focus, or none. An object the crisis does not have changes nothing. */
+export function select(s: Session, objectId: string | null): Session {
+  if (objectId === s.selectedId) return s;
+  const play = currentPlay(s);
+  if (objectId !== null && !(play && objectsOf(play.scenario, play.state).some((o) => o.id === objectId))) return s;
+  return { ...s, selectedId: objectId };
+}
+
+/** The readings and claims of the attempt in play. */
+export const readingsOf = (s: Session): Reading[] => s.readings.filter((r) => r.attemptId === s.activeAttemptId);
+export const claimFor = (s: Session, objectId: string): Claim | null => s.claims.find((c) => c.attemptId === s.activeAttemptId && c.objectId === objectId) ?? null;
+
+/**
+ * Write down what an object shows now. A measurement that has not changed since it was last noted on this
+ * timeline is not noted twice. The simulation is not touched, so taking notes never changes a state hash.
+ */
+export function takeReadings(s: Session, objectId: string): Session {
+  const play = currentPlay(s);
+  const object = play && objectsOf(play.scenario, play.state).find((o) => o.id === objectId);
+  if (!play || !object) return s;
+  const { attempt, branch, state } = play;
+  const own = readingsOf(s);
+  const last = new Map(own.filter((r) => r.branchId === branch.id && r.objectId === objectId).map((r) => [r.label, r.value]));
+  const from = own.reduce((m, r) => Math.max(m, Number(r.id.split("/r")[1])), 0);
+  const fresh = object.facts
+    .filter((f) => last.get(f.label) !== f.value)
+    .map((f, i): Reading => ({ id: `${attempt.id}/r${from + i + 1}`, attemptId: attempt.id, branchId: branch.id, objectId, label: f.label, value: f.value, tick: state.tick }));
+  return fresh.length ? { ...s, readings: [...s.readings, ...fresh] } : s;
+}
+
+/**
+ * Say what holds an object back, and which readings say so. A claim without readings is allowed: it is a guess, and is
+ * kept as one. A cause that does not apply to the object, or a reading from another attempt, is refused.
+ */
+export function claim(s: Session, objectId: string, c: { causeId: string; readingIds: readonly string[]; confidence?: Confidence | null }): Session {
+  const play = currentPlay(s);
+  const object = play && objectsOf(play.scenario, play.state).find((o) => o.id === objectId);
+  if (!play || !object || !causesFor(causes, play.scenario, object.kind).some((x) => x.id === c.causeId)) return s;
+  const known = new Set(readingsOf(s).map((r) => r.id));
+  if (!c.readingIds.every((id) => known.has(id))) return s;
+  const version: ClaimVersion = { causeId: c.causeId, readingIds: [...new Set(c.readingIds)], confidence: c.confidence ?? null, tick: play.state.tick };
+  const old = claimFor(s, objectId);
+  if (!old) return { ...s, claims: [...s.claims, { attemptId: play.attempt.id, objectId, versions: [version] }] };
+  const now = old.versions[old.versions.length - 1];
+  if (JSON.stringify({ ...now, tick: 0 }) === JSON.stringify({ ...version, tick: 0 })) return s;
+  return { ...s, claims: s.claims.map((x) => (x === old ? { ...old, versions: [...old.versions, version] } : x)) };
 }
 
 /** Ask for help during a crisis. Honest bookkeeping: what follows in this attempt is assisted evidence. */
@@ -352,8 +442,8 @@ export function forkAt(s: Session, index: number, label: string): Session {
   if (!a) return s;
   const main = mainBranch(a);
   if (!Number.isInteger(index) || index < 0 || index > main.actions.length) return s;
-  const branch = fork(main, index, `echo-${a.branches.length}`, label);
-  return { ...withAttempt(s, { ...a, branches: [...a.branches, branch], activeBranchId: branch.id }), phase: "crisis" };
+  const branch = fork(main, index, `echo-${1 + a.branches.slice(1).reduce((m, b) => Math.max(m, Number(b.id.slice(5))), 0)}`, label);
+  return { ...withAttempt(s, { ...a, branches: [...a.branches, branch], activeBranchId: branch.id, forkHashes: { ...a.forkHashes, [branch.id]: hashState(branchState(scenarioById(a.scenarioId), branch)) } }), phase: "crisis" };
 }
 
 export function selectBranch(s: Session, branchId: string): Session {
@@ -372,24 +462,50 @@ export function closeEcho(s: Session): Session {
 
 // ---------------------------------------------------------------- loading a saved session
 
+const isRecord = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === "object" && !Array.isArray(x);
+
+/** Bring a save from an older version up to this one. Version 1 had no notes, no focus and no hashes for forks. */
+function migrate(raw: Record<string, unknown>): Record<string, unknown> {
+  if (raw.version !== 1 || !Array.isArray(raw.attempts)) return raw;
+  const attempts = (raw.attempts as Omit<Attempt, "forkHashes">[]).map((a) => ({
+    ...a,
+    forkHashes: Object.fromEntries(a.branches.slice(1).map((b) => [b.id, hashState(branchState(scenarioById(a.scenarioId), b))])),
+  }));
+  return { ...raw, version: 2, attempts, selectedId: null, readings: [], claims: [] };
+}
+
 /**
- * Check a saved session before trusting it: the version, and that replaying each attempt's own line
- * gives the hash that was stored. Returns null when it cannot be restored.
+ * Check a saved session before trusting it: the version, and that replaying each attempt's own line gives the hash
+ * that was stored. Returns null when it cannot be restored. An Echo fork that fails the same check is dropped on
+ * its own, with the readings taken in it: it was never evidence, and the rest of the session is still sound.
  */
 export function restore(raw: unknown): Session | null {
-  const s = raw as Session | null;
-  if (!s || typeof s !== "object" || s.version !== SESSION_VERSION) return null;
-  const lists = [s.attempts, s.observations, s.skipped, s.hints];
-  const maps = [s.labs, s.answers, s.prefs];
-  if (!lists.every(Array.isArray) || !maps.every((m) => m !== null && typeof m === "object" && !Array.isArray(m))) return null;
+  if (!isRecord(raw)) return null;
   try {
-    for (const a of s.attempts) {
+    const s = migrate(raw) as unknown as Session;
+    if (s.version !== SESSION_VERSION) return null;
+    const lists = [s.attempts, s.observations, s.skipped, s.hints, s.readings, s.claims];
+    if (!lists.every(Array.isArray) || ![s.labs, s.answers, s.prefs].every(isRecord)) return null;
+    if (!s.claims.every((c) => Array.isArray(c.versions) && c.versions.length > 0 && c.versions.every((v) => Array.isArray(v.readingIds)))) return null;
+    const dropped = new Set<string>();
+    const attempts = s.attempts.map((a) => {
       const scenario = scenarioById(a.scenarioId);
-      if (hashState(branchState(scenario, mainBranch(a))) !== a.hash) return null;
+      const main = mainBranch(a);
+      if (hashState(branchState(scenario, main)) !== a.hash) throw new Error("the saved line does not replay");
+      const branches = a.branches.filter((b) => b === main || hashState(branchState(scenario, b)) === a.forkHashes[b.id]);
+      if (branches.length === a.branches.length) return a;
+      for (const b of a.branches) if (!branches.includes(b)) dropped.add(`${a.id}/${b.id}`);
+      return { ...a, branches, activeBranchId: branches.some((b) => b.id === a.activeBranchId) ? a.activeBranchId : main.id };
+    });
+    const out: Session = { ...s, attempts, prefs: { ...DEFAULT_PREFS, ...s.prefs } };
+    if (dropped.size) {
+      const gone = new Set(s.readings.filter((r) => dropped.has(`${r.attemptId}/${r.branchId}`)).map((r) => r.id));
+      out.readings = s.readings.filter((r) => !gone.has(r.id));
+      out.claims = s.claims.map((c) => ({ ...c, versions: c.versions.map((v) => ({ ...v, readingIds: v.readingIds.filter((id) => !gone.has(id)) })) }));
     }
-    learnerOf(s);
+    learnerOf(out);
+    return out;
   } catch {
     return null;
   }
-  return { ...s, prefs: { ...DEFAULT_PREFS, ...s.prefs } };
 }

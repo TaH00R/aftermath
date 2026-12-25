@@ -55,13 +55,14 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** all three districts are walked from start to restored by keyboard, and the working tree is clean after a run.
 
-### Step 1. Shared session, version 2 (phase 1)
-- Add evidence records (object, measurement, unit, tick), hypotheses (cause, evidence, confidence, revisions) and the selected object to `game/session.ts`.
-- Migrate version 1 saves. Store and check a hash for every Echo branch.
-- Give each scenario object a binding: accessible name, focus anchor, observations, valid actions. Validate the bindings in `validate:content`.
-- Decide on `copy/`: move the screens onto it as each is rebuilt, or delete it. Recommended: move.
+### Step 1. Shared session, version 2 (phase 1): done, 26 December
+- `game/session.ts` holds the object in focus, **readings** (what an object showed, and when) and **claims** (cause, readings, confidence, every version kept). The names keep them apart from the learner's evidence and the barrier hypotheses.
+- Version 1 saves are migrated. Every Echo branch has its own hash; a damaged branch is dropped alone.
+- `packages/simulation/src/objects.ts` gives both views each object's name, measurements and valid commands, taken from the engine. The scene owns the focus anchors, because terrace positions are computed from the state.
+- `content/causes/` lists what a player can claim. `validate:content` checks it against the engine.
+- `copy/`: screens move onto it as each is rebuilt, from step 2 on.
 
-**Gate:** a full crisis with evidence, hypothesis and branch runs in Node, survives save and reload, and the Harvest hashes are unchanged.
+**Gate:** a full crisis with evidence, hypothesis and branch runs in Node, survives save and reload, and the Harvest hashes are unchanged. Passed for all three districts.
 
 ### Step 2. Game shell (phase 2)
 - New crisis layout for the 3D view: full-window scene; district and objective top left; step and status top right; a bottom strip with Inspect, Archive, Experiment, Basin and Echo.

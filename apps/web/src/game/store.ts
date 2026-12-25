@@ -1,10 +1,11 @@
 // The one store the screens read and write. It holds the session, saves it locally after every change,
 // and exposes the session functions as actions. All game rules live in session.ts and the engine.
 import type { AccessibilityPrefs, DistrictId } from "@aftermath/contracts";
-import type { AnswerResult, RejectCode } from "@aftermath/simulation";
+import type { AnswerResult, Confidence, RejectCode } from "@aftermath/simulation";
 import { create } from "zustand";
 import * as S from "./session.js";
 
+/** The name is from the first version and stays, so older saves are found. The version is inside the save. */
 const KEY = "aftermath.session.v1";
 const storage = (): Storage | null => {
   try {
@@ -55,6 +56,12 @@ export interface Game {
   startAttempt(scenarioId: string): void;
   /** Send a command to the simulation. Returns the engine's rejection, or null when it was accepted. */
   act(action: unknown): RejectCode | null;
+  /** Put an object in focus, or none. Both views share it. */
+  select(objectId: string | null): void;
+  /** Write down what an object shows now. */
+  takeReadings(objectId: string): void;
+  /** Say what holds an object back, and which readings say so. */
+  claim(objectId: string, claim: { causeId: string; readingIds: readonly string[]; confidence?: Confidence | null }): void;
   askForHelp(): void;
   leaveOutcome(): void;
   tryAgain(): void;
@@ -99,6 +106,9 @@ export const useGame = create<Game>()((set, get) => {
       set({ session: r.session, rejection: r.error });
       return r.error;
     },
+    select: (objectId) => apply((s) => S.select(s, objectId)),
+    takeReadings: (objectId) => apply((s) => S.takeReadings(s, objectId)),
+    claim: (objectId, c) => apply((s) => S.claim(s, objectId, c)),
     askForHelp: () => apply(S.askForHelp),
     leaveOutcome: () => apply(S.leaveOutcome),
     tryAgain: () => apply(S.tryAgain),

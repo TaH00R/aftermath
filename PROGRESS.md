@@ -251,3 +251,18 @@ Commands and results (working tree, Linux, Node 26.15.0):
 Known, not fixed: Foundry and Exchange still say "season" in shared headings; their 3D views are stand-in blocks until steps 6 and 8.
 
 Next: step 1, the shared session version 2.
+
+### Step 1: the shared session, version 2
+
+- The session holds the object in focus, readings and claims (`apps/web/src/game/session.ts`), with store actions `select`, `takeReadings` and `claim`. No screen uses them yet; that is steps 2 and 4.
+- Taking a reading does not send a command to the engine, so notes never change a state hash or the learner evidence.
+- Saves: version 1 is migrated, each Echo fork is checked by hash, and a fork that fails is dropped without losing the session. The storage key keeps its old name.
+- `packages/simulation/src/objects.ts`: one list of objects with their measurements and valid commands. A test sends every offered command to the engine.
+- `content/causes/`: 12 causes (4 for a terrace, 4 for a load, 4 for a good), written by hand. They are loaded beside the content bundle, so the Python port and its fixtures are unchanged. Nothing judges a claim yet.
+
+Commands and results (working tree, Node 26.15.0):
+- `pnpm check` exit 0 (simulation 169, sites/shared 12, web 265, research 31, site 5 9); content valid with 12 causes. `check:parity`, web build and `pytest` exit 0.
+- `node apps/web/e2e/play.mjs --strict`: PASSED 11 runs, 0 page errors, 0 axe findings, all hashes as in step 0.
+- `shots.mjs --states echo-compare,mirror`: the version 1 saves in `e2e/states/` open in the browser.
+
+Next: step 2, the game shell.

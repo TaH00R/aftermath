@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hashState } from "@aftermath/simulation";
 import { scenarioById } from "../content.js";
 import { SCRIPTED_LEARNERS } from "./scripts.js";
+import v1 from "./fixtures/session-v1.json";
 import * as S from "./session.js";
 
 const fresh = () => S.goTo(S.newSession("test"), "world");
@@ -219,5 +220,95 @@ describe("saved sessions", () => {
     expect(S.restore({ ...JSON.parse(JSON.stringify(s)), hints: undefined })).toBeNull();
     expect(S.restore({ ...JSON.parse(JSON.stringify(s)), answers: [] })).toBeNull();
     expect(S.restore(null)).toBeNull();
+  });
+});
+
+describe("readings and claims", () => {
+  const RUN = { type: "run" };
+  const value = (s: S.Session, label: string) => S.readingsOf(s).filter((r) => r.label === label).map((r) => r.value);
+
+  it("notes what an object shows, once per change, and never touches the simulation", () => {
+    const start = S.enterDistrict(fresh(), "fields");
+    let s = S.takeReadings(start, "B");
+    expect(value(s, "Nutrients")).toEqual(["15 / 30 units"]);
+    expect(S.readingsOf(s).some((r) => r.label === "Limiting factor")).toBe(false); // no outcome while planning
+    expect(S.takeReadings(s, "B")).toBe(s);
+    expect(S.takeReadings(s, "nowhere")).toBe(s);
+    s = S.takeReadings(playAll(s, [{ type: "compost", fieldId: "B", units: 15 }]), "B");
+    expect(value(s, "Nutrients")).toEqual(["15 / 30 units", "30 / 30 units"]);
+    expect(new Set(s.readings.map((r) => r.id)).size).toBe(s.readings.length);
+    expect(S.takeReadings(start, "A").attempts).toBe(start.attempts);
+    expect(s.observations).toEqual([]);
+  });
+
+  it("keeps every version of a claim and refuses one that cannot be made", () => {
+    let s = S.takeReadings(S.enterDistrict(fresh(), "fields"), "B");
+    const ids = s.readings.map((r) => r.id);
+    const guess = { causeId: "harvest.water-short", readingIds: [] };
+    s = S.claim(s, "B", guess);
+    expect(S.claim(s, "B", guess)).toBe(s);
+    s = S.claim(s, "B", { causeId: "harvest.nutrients-short", readingIds: ids, confidence: "high" });
+    expect(S.claimFor(s, "B")!.versions.map((v) => [v.causeId, v.readingIds.length, v.confidence])).toEqual([["harvest.water-short", 0, null], ["harvest.nutrients-short", 4, "high"]]);
+    expect(S.claim(s, "reservoir", guess)).toBe(s); // not a thing that can be held back
+    expect(S.claim(s, "B", { causeId: "blackout.cut-off", readingIds: [] })).toBe(s);
+    expect(S.claim(s, "A", { ...guess, readingIds: ["harvest#9/r1"] })).toBe(s);
+  });
+
+  it("the object in focus is one the crisis has, and is cleared by a new attempt", () => {
+    const s = S.select(S.enterDistrict(fresh(), "foundry"), "L2");
+    expect(s.selectedId).toBe("L2");
+    expect(S.select(s, "Terrace")).toBe(s);
+    expect(S.select(s, null).selectedId).toBeNull();
+    expect(S.tryAgain(s).selectedId).toBeNull();
+  });
+
+  // The gate of step 1: a whole crisis with notes, a claim and a fork, saved, loaded and continued.
+  const PLANS = {
+    fields: { first: script("equal-shares").firstSeason.slice(0, -1), fix: [{ type: "allocate", fieldId: "A", liters: 200 }], object: "C", causeId: "harvest.water-short" },
+    foundry: { first: [{ type: "bridge", lineId: "L3" }], fix: [{ type: "bridge", lineId: "L2" }], object: "clinic", causeId: "blackout.cut-off" },
+    exchange: { first: [{ type: "produce", goodId: "bread", units: 20 }], fix: [{ type: "produce", goodId: "bread", units: 60 }], object: "bread", causeId: "exchange.too-few" },
+  } as const;
+  for (const [district, p] of Object.entries(PLANS) as [keyof typeof PLANS, (typeof PLANS)[keyof typeof PLANS]][]) {
+    it(`${district}: a crisis with readings, a claim and a fork survives a save and goes on the same`, () => {
+      const plain = playAll(S.enterDistrict(fresh(), district), [...p.first, RUN]);
+      let s = S.takeReadings(S.enterDistrict(fresh(), district), p.object);
+      s = S.takeReadings(playAll(s, [...p.first, RUN]), p.object);
+      s = S.claim(s, p.object, { causeId: p.causeId, readingIds: S.readingsOf(s).map((r) => r.id), confidence: "medium" });
+      expect(S.activeAttempt(s)!.hash).toBe(S.activeAttempt(plain)!.hash);
+      expect(s.observations).toEqual(plain.observations);
+      const own = S.activeAttempt(s)!.hash;
+      s = S.takeReadings(playAll(S.forkAt(s, p.first.length, "what if"), [...p.fix]), p.object);
+      const back = S.restore(JSON.parse(JSON.stringify(s)))!;
+      expect(back).toEqual(s);
+      const [a, b] = [s, back].map((x) => S.activeAttempt(playAll(x, [RUN]))!);
+      expect(b).toEqual(a);
+      expect(a!.hash).toBe(own);
+      expect(a!.forkHashes["echo-1"]).not.toBe(own);
+    });
+  }
+});
+
+describe("older and damaged saves", () => {
+  it("a version 1 save is brought up to date with nothing lost", () => {
+    const s = S.restore(v1)!;
+    expect(s.version).toBe(2);
+    expect([s.readings, s.claims, s.selectedId]).toEqual([[], [], null]);
+    expect(s.observations).toEqual(v1.observations);
+    expect(s.attempts[0]!.hash).toBe("8a24c0092baee20d");
+    expect(Object.keys(s.attempts[0]!.forkHashes)).toEqual(["echo-1"]);
+    expect(S.restore(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+
+  it("a fork that does not replay is dropped alone, and a new fork does not take its id's place wrongly", () => {
+    let s = S.takeReadings(S.restore(v1)!, "A");
+    s = S.takeReadings(S.forkAt(s, 0, "second"), "A");
+    const main = s.readings.filter((r) => r.branchId !== "echo-2").length;
+    const bad = JSON.parse(JSON.stringify(s)) as S.Session;
+    bad.attempts[0]!.forkHashes["echo-2"] = "0000000000000000";
+    const back = S.restore(bad)!;
+    expect(back.attempts[0]!.branches.map((b) => b.id)).toEqual(["main", "echo-1"]);
+    expect(back.attempts[0]!.activeBranchId).toBe("main");
+    expect(back.readings).toHaveLength(main);
+    expect(S.activeAttempt(S.forkAt(back, 0, "again"))!.branches.map((b) => b.id)).toEqual(["main", "echo-1", "echo-2"]);
   });
 });

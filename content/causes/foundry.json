@@ -1,0 +1,6 @@
+[
+  {"id": "blackout.cut-off", "kind": "blackout", "objectKind": "load", "label": "A line on the way to it has failed or is open", "readings": [{"objectKind": "line", "label": "Condition"}, {"objectKind": "line", "label": "Switch"}, {"objectKind": "substation", "label": "Fed by"}, {"objectKind": "substation", "label": "State"}]},
+  {"id": "blackout.narrow-line", "kind": "blackout", "objectKind": "load", "label": "A line on the way to it is too small", "readings": [{"objectKind": "line", "label": "Built for"}, {"objectKind": "line", "label": "Can carry"}, {"objectKind": "load", "label": "Demand"}]},
+  {"id": "blackout.store-empty", "kind": "blackout", "objectKind": "load", "label": "A store of energy runs out before the end", "readings": [{"objectKind": "generator", "label": "Store"}, {"objectKind": "generator", "label": "Dispatch"}]},
+  {"id": "blackout.short-supply", "kind": "blackout", "objectKind": "load", "label": "Too little power is generated for the loads that are on", "readings": [{"objectKind": "generator", "label": "Dispatch"}, {"objectKind": "generator", "label": "Capacity"}, {"objectKind": "load", "label": "Demand"}, {"objectKind": "load", "label": "Switch"}]}
+]
