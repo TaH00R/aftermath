@@ -176,6 +176,14 @@ Commands and results (clean `git archive HEAD` on the build machine):
 
 Work stopped at 16:25 at the owner's request. The parallel workers (3D city, the five sites, mascots, Python service, Blackout and Exchange, interface copy, kit README) are stopped; their unfinished files are uncommitted on disk.
 
+### Seventh slice, same day: Exchange is playable
+
+- The Blackout and Exchange engines are in the registry (`96b0161`). Simulation tests: 154 passed.
+- Exchange content moved from `content-staging/` into `content/`. It has a planning board, an SVG drawing and three lab benches (`2d5592b`).
+- Synthetic evaluation rerun with `pnpm --filter @aftermath/research eval`: 75 authored cases, 20000 simulated learners, 1000 seeded plans; top-1 55/60, top-2 59/60. The fingerprint changed from d28cf7bf922a16f2 to 7c4690e12275fa2b because the content changed.
+- Clean export of HEAD on the build machine: `pnpm check` exit 0 (154, 12, 126 + 1 skipped, 31), web build exit 0, `node e2e/play.mjs` PASSED 5 runs, 0 page errors, 0 axe findings, Harvest hashes unchanged.
+- Not checked: the keyboard walk covers Harvest only, so no walk or axe run covers Exchange yet. The Exchange 3D view and its benches were not looked at in a browser.
+
 ### Not done yet
 
 - The 3D view of the city and the crisis in the game.
@@ -189,4 +197,4 @@ Work stopped at 16:25 at the owner's request. The parallel workers (3D city, the
 1. Build the 3D city (`three/WorldScene.tsx`) and wire it into the city screen as the crisis is.
 2. Review and integrate the parallel work as it lands, rerunning every check.
 3. Pick a default design with the owner.
-4. Blackout and Exchange into the game, then the Python parity tests and saving to the service.
+4. Blackout (Foundry) into the game as Exchange is, an Exchange walk in `e2e/play.mjs`, then the Python parity tests and saving to the service.
