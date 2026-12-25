@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Copse</title>
+<desc>A cut tree stump printed like a one-colour stamp. The growth rings, the rim, the bark and the leaf ribs are cut out of the solid. Three new shoots with leaves grow from the edge of the cut.</desc>
+<mask id="m16" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/>
+<g fill="none" stroke="#000" stroke-linecap="round">
+<path stroke-width="10" d="M168 292A120 40 0 0 0 376 292"/>
+<path stroke-width="8" d="M347 281A80 26 0 1 1 333 255M232 272A40 13 0 1 1 307 279"/>
+<path stroke-width="5" d="M264 93L292 55M216 148L178 124M116 172L86 150M386 154L426 135M333 182L317 144"/>
+</g>
+<path fill="#000" d="M166 340L176 336L164 402ZM198 322L210 326L198 406ZM266 332L278 328L274 418ZM328 324L340 330L342 402ZM366 340L374 346L384 406Z"/>
+</mask>
+<g fill="#607C6B" mask="url(#m16)">
+<path d="M152 272A120 40 0 0 1 392 272C392 336 404 392 444 436C404 432 372 416 340 420C316 424 296 444 272 452C248 444 228 424 204 420C172 416 140 432 100 436C140 392 152 336 152 272Z"/>
+<path d="M256 104Q304 93 300 44Q252 55 256 104ZM228 155Q213 109 164 116Q179 163 228 155ZM128 180Q117 136 72 140Q83 184 128 180ZM372 160Q420 173 440 128Q392 115 372 160ZM338 194Q351 152 312 132Q299 174 338 194Z"/>
+</g>
+<path fill="none" stroke="#607C6B" stroke-width="16" stroke-linecap="round" d="M224 244C216 184 228 132 256 104M180 256C168 220 152 196 128 180M320 238C328 204 344 180 372 160"/>
+</svg>

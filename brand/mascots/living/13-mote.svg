@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Mote</title>
+<desc>A peppered moth at rest, seen from above, built from layers of cut paper: small hindwings, wide forewings with wavy cuts and specks, a pale body, and two feathered feelers, the right one lifted.</desc>
+<defs>
+<path id="f13" d="M256 140C192 120 100 180 40 268C32 284 36 304 52 312C100 332 152 356 200 384C224 396 248 372 256 340Z"/>
+<path id="h13" d="M256 320C216 328 160 372 152 404C148 428 172 444 200 436C228 428 248 408 256 388Z"/>
+<path id="b13" d="M256 156C276 156 288 184 288 212C288 236 282 250 280 262C280 320 270 376 256 396C242 376 232 320 232 262C230 250 224 236 224 212C224 184 236 156 256 156Z"/>
+<g id="s13" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M84 240C108 248 112 276 128 288S152 312 168 336M172 172C188 192 176 220 188 240S204 276 200 304"/>
+<path stroke-width="14" d="M64 284h0"/>
+<path stroke-width="12" d="M136 232h0M112 316h0"/>
+<path stroke-width="9" d="M156 342h0M208 236h0"/>
+</g>
+<mask id="k13" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/>
+<use href="#s13"/><use href="#s13" transform="matrix(-1 0 0 1 512 0)"/>
+</mask>
+<clipPath id="ch13"><use href="#h13"/><use href="#h13" transform="matrix(-1 0 0 1 512 0)"/></clipPath>
+<clipPath id="cw13"><use href="#f13"/><use href="#f13" transform="matrix(-1 0 0 1 512 0)"/><use href="#h13"/><use href="#h13" transform="matrix(-1 0 0 1 512 0)"/></clipPath>
+</defs>
+<g mask="url(#k13)">
+<g fill="#739FBD"><use href="#h13"/><use href="#h13" transform="matrix(-1 0 0 1 512 0)"/></g>
+<g clip-path="url(#ch13)"><g transform="translate(0 12)" fill="#101719" opacity=".35"><use href="#f13"/><use href="#f13" transform="matrix(-1 0 0 1 512 0)"/></g></g>
+<g fill="#607C6B"><use href="#f13"/><use href="#f13" transform="matrix(-1 0 0 1 512 0)"/></g>
+</g>
+<circle cx="256" cy="140" r="24" fill="#607C6B"/>
+<g clip-path="url(#cw13)"><use href="#b13" transform="translate(0 10)" fill="#101719" opacity=".35"/></g>
+<use href="#b13" fill="#A8D5BA"/>
+<path fill="none" stroke="#607C6B" stroke-width="5" d="M236 292H276M238 320H274M243 348H269"/>
+<g fill="none" stroke="#607C6B">
+<path stroke-width="22" stroke-dasharray="4 8" d="M240 112C224 88 196 68 160 72M270 110C282 84 312 60 352 56"/>
+<path stroke-width="8" stroke-linecap="round" d="M246 124C228 92 196 68 160 72M266 124C280 88 312 60 352 56"/>
+</g>
+</svg>

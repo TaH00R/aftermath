@@ -1,0 +1,157 @@
+{
+  "family": "living",
+  "numbers": "11 to 20",
+  "grounds": { "dark": "#101719", "light": "#E0ECE7" },
+  "candidates": [
+    {
+      "n": 11,
+      "file": "11-cheslip.svg",
+      "name": "Cheslip",
+      "subject": "pill woodlouse",
+      "style": "flat geometric shapes",
+      "idea": "A pill woodlouse. It eats dead matter, holds heavy metals in its body, and rolls into a ball when it is not sure. The name is an old dialect word for a woodlouse.",
+      "belongs": "Woodlice turn the litter of a ruin into soil, and that is the first repair.",
+      "can": {
+        "unsure": "It curls half way into a ball and lowers its feelers.",
+        "look": "It lifts its head and points the two feelers at the thing.",
+        "worked": "It opens out flat and the plates move apart a little, one after the other."
+      },
+      "resembles": "Tuck and Roll, the two pill bugs in the film A Bug's Life, have faces, arms and rounded cartoon bodies. Cheslip has no face and is a flat striped dome. A striped half disc can also bring a sea shell or an armadillo to mind."
+    },
+    {
+      "n": 12,
+      "file": "12-loam.svg",
+      "name": "Loam",
+      "subject": "earthworm",
+      "style": "single-weight line",
+      "idea": "An earthworm, the animal that makes soil. Its body is a line of one weight. It crosses the ground line like a running stitch, or like a curve that crosses its axis.",
+      "belongs": "Nothing grows back in the city until worms have made soil again, and a line that goes in and out of the ground is a mend.",
+      "can": {
+        "unsure": "It bends into a tilde, the sign for approximately.",
+        "look": "It lifts its head and points it at the thing.",
+        "worked": "It bends into a tick, then goes back to work."
+      },
+      "resembles": "Humps above a line with a lifted head can bring the Loch Ness monster to mind. The parts below the line stay visible and the head stays low to prevent this. It has no face, so it is far from Earthworm Jim, Lowly Worm and the worms of the Worms games. A wave on an axis is also a common chart icon."
+    },
+    {
+      "n": 13,
+      "file": "13-mote.svg",
+      "name": "Mote",
+      "subject": "peppered moth",
+      "style": "layered paper cut-out",
+      "idea": "A peppered moth at rest, cut from layers of paper. Its dark form spread in sooty cities and its pale form came back when the air became clean.",
+      "belongs": "It is the textbook example of a living thing that recorded the damage to a city and then its recovery.",
+      "can": {
+        "unsure": "It folds its wings shut and lowers both feelers.",
+        "look": "It lands next to the thing and points one feeler at it.",
+        "worked": "It opens its forewings and shows the brighter hindwings for a moment."
+      },
+      "resembles": "A symmetrical winged insect from above is near the butterfly marks of Bluesky and MSN. Mote is a wide triangle with feathered feelers, in two colours, with no upright butterfly wings. A dark triangle can also read as a delta-wing aircraft."
+    },
+    {
+      "n": 14,
+      "file": "14-runnel.svg",
+      "name": "Runnel",
+      "subject": "slime mould",
+      "style": "dot matrix",
+      "idea": "A slime mould on a matrix of dots. It joins the dots it finds, keeps a second route for a time, pulls back from dead ends and makes the best route thick. A runnel is a small channel.",
+      "belongs": "It is the first thing to spread across damp concrete, and it solves problems the way the game asks the learner to: try, compare, keep what works.",
+      "can": {
+        "unsure": "It keeps two routes open, both thin, and the front stops.",
+        "look": "One arm becomes long and stops just before the dot it points at.",
+        "worked": "The routes that failed pull back and the route that worked becomes thick."
+      },
+      "resembles": "Dots joined by lines are the most common mark of network and software companies, so this is the least original shape of the ten even with its uneven veins. It is a system more than a character. No single known mascot is near it."
+    },
+    {
+      "n": 15,
+      "file": "15-sedge.svg",
+      "name": "Sedge",
+      "subject": "caddisfly larva",
+      "style": "faceted low-poly",
+      "idea": "A caddisfly larva in the case it has built from chips of concrete, glass, brick and wire. Anglers call caddisflies sedges.",
+      "belongs": "It builds a home from the debris of the city, and most kinds live only where the water is clean again.",
+      "can": {
+        "unsure": "It pulls its head and legs back into the case.",
+        "look": "It leans out of the case and points with its front leg.",
+        "worked": "It picks up one more chip and adds it to the case."
+      },
+      "resembles": "A creature in a carried shelter is near a hermit crab. The tapered case can read as an ice-cream cone or a carrot. No known mascot was found in memory that it copies."
+    },
+    {
+      "n": 16,
+      "file": "16-copse.svg",
+      "name": "Copse",
+      "subject": "coppice stump",
+      "style": "stamp with negative space",
+      "idea": "A cut stump that grows again with more stems than before. The rings on the cut are a record of every year. A copse is a small wood that grows from cut stumps.",
+      "belongs": "It is the word aftermath as a plant: the growth that comes after the cut.",
+      "can": {
+        "unsure": "The shoots hang down and one leaf turns over.",
+        "look": "The shoots all lean toward the thing.",
+        "worked": "A new leaf opens at the top of the longest shoot."
+      },
+      "resembles": "A stump with roots can read as a tooth. A stump with rings and a sprout is a common picture for forestry and renewal, so it is not unusual, but no single known mascot was found in memory."
+    },
+    {
+      "n": 17,
+      "file": "17-hark.svg",
+      "name": "Hark",
+      "subject": "horseshoe bat",
+      "style": "soft rounded form",
+      "idea": "A horseshoe bat that hangs from an old cable, wrapped in its wings. It has no eyes drawn. It finds things by a call and the echo that comes back. Hark is an old word for listen.",
+      "belongs": "Bats are among the first animals to roost in an empty building, and a companion that listens does not watch the learner.",
+      "can": {
+        "unsure": "It pulls its wings tight and turns its two ears in different directions.",
+        "look": "It turns both ears toward the thing and opens one wing to point.",
+        "worked": "It opens both wings for a moment, then wraps up again."
+      },
+      "resembles": "The Batman emblem and the Bacardi bat are both bats with open wings seen from the front. Hark is wrapped, hangs head down and has no face. A hanging bat is also a common Halloween picture, and a round body that hangs from a bar can read as a light bulb."
+    },
+    {
+      "n": 18,
+      "file": "18-whorl.svg",
+      "name": "Whorl",
+      "subject": "snail",
+      "style": "instrument diagram with tick marks",
+      "idea": "A snail drawn like a diagram of an instrument. The shell is a spiral made from half circles with a scale cut into it. A whorl is one turn of a shell.",
+      "belongs": "Snails take lime from old mortar to build their shells, so the snail carries a piece of the ruin made into a home.",
+      "can": {
+        "unsure": "It pulls its eye stalks in and goes half way into the shell.",
+        "look": "It stretches both stalks toward the thing.",
+        "worked": "It moves one mark forward along the ruled line."
+      },
+      "resembles": "Gary from SpongeBob SquarePants and Turbo are known snail characters with large eyes. Whorl has no eyes, only round stalk tips. Ticks around a disc can read as a gear, so the ticks are on one arc only."
+    },
+    {
+      "n": 19,
+      "file": "19-eddish.svg",
+      "name": "Eddish",
+      "subject": "second-growth grass",
+      "style": "coarse pixel grid",
+      "idea": "A tuft of mown grass that grows again. The stubs are equal, the new blades are not, and together they read as a bar chart. Eddish is an old word for aftermath.",
+      "belongs": "It is the literal aftermath: the second growth after a mowing, with the math of the name in its shape.",
+      "can": {
+        "unsure": "The blades move up and down and do not settle.",
+        "look": "The seed head nods toward the thing.",
+        "worked": "Each blade grows one square, from left to right."
+      },
+      "resembles": "It reads as a bar chart, an audio level meter or a city skyline as much as grass. That is intended, but it makes it more a sign than a character."
+    },
+    {
+      "n": 20,
+      "file": "20-hern.svg",
+      "name": "Hern",
+      "subject": "grey heron",
+      "style": "two-tone silhouette",
+      "idea": "A grey heron that stands in the water on one leg with its neck folded, and waits. Hern is an old word for a heron.",
+      "belongs": "Herons come back to a city river when the fish come back, and no animal is more patient.",
+      "can": {
+        "unsure": "It tilts its head to one side and lifts the plume.",
+        "look": "It unfolds its neck and points the bill at the thing.",
+        "worked": "It shakes its feathers once and settles again."
+      },
+      "resembles": "Tall birds on one leg are common marks: the Lufthansa crane, storks, flamingos. Hern has a folded neck and a heavy body, which those do not. The old name is near Herne the Hunter of English folklore, a different figure."
+    }
+  ]
+}

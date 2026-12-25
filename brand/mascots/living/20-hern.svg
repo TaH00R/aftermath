@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Hern</title>
+<desc>A grey heron that stands on one long leg with its neck folded down, in two flat tones. The wing, the long bill, the leg and a stripe that runs back from the head into a plume are the darker tone.</desc>
+<path fill="#739FBD" d="M204 76C220 56 256 56 272 80L268 110C258 122 256 134 264 146C280 168 282 198 268 224C258 246 246 266 228 284C204 308 164 324 108 344C112 284 128 200 164 140C176 116 188 94 204 76Z"/>
+<g fill="#607C6B">
+<path d="M162 142C214 180 226 252 192 296C168 324 136 338 106 346C110 284 126 200 162 142Z"/>
+<path d="M260 82C242 68 218 66 204 76C188 88 170 108 150 136C172 118 192 102 210 90C226 88 244 88 260 92Z"/>
+<path d="M264 84L404 116L262 108Z"/>
+</g>
+<path fill="none" stroke="#607C6B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M216 296L208 376L216 448M260 456L216 448L188 456"/>
+</svg>

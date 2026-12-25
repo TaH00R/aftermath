@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Whorl</title>
+<desc>A snail drawn like an instrument diagram. The shell is a spiral built from half circles, with a scale of tick marks cut into its outer turn. The snail moves along a ruled line.</desc>
+<defs>
+<path id="s18" d="M216 340A144 144 0 0 1 216 52A120 120 0 0 1 216 292Z"/>
+<path id="t18" d="M64 196h24"/>
+<path id="u18" d="M64 196h36"/>
+<mask id="k18" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/>
+<g fill="none" stroke="#000">
+<path stroke-width="16" stroke-linecap="round" d="M216 292A96 96 0 0 1 216 100A72 72 0 0 1 216 244A48 48 0 0 1 216 148A24 24 0 0 1 216 196"/>
+<g stroke-width="8">
+<use href="#t18" transform="rotate(-75 216 196)"/><use href="#t18" transform="rotate(-60 216 196)"/><use href="#u18" transform="rotate(-45 216 196)"/><use href="#t18" transform="rotate(-30 216 196)"/><use href="#t18" transform="rotate(-15 216 196)"/><use href="#u18"/><use href="#t18" transform="rotate(15 216 196)"/><use href="#t18" transform="rotate(30 216 196)"/><use href="#u18" transform="rotate(45 216 196)"/><use href="#t18" transform="rotate(60 216 196)"/><use href="#t18" transform="rotate(75 216 196)"/>
+</g>
+</g>
+</mask>
+<mask id="b18" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/>
+<use href="#s18" fill="#000" stroke="#000" stroke-width="16"/>
+</mask>
+</defs>
+<path mask="url(#b18)" fill="#607C6B" d="M36 384C72 356 124 340 176 340L216 324L296 268C328 280 356 276 380 256C396 242 420 238 436 250C452 262 458 284 450 306C442 336 436 364 420 388L52 388C44 388 38 386 36 384Z"/>
+<use href="#s18" fill="#739FBD" mask="url(#k18)"/>
+<g fill="none" stroke="#607C6B">
+<path stroke-width="14" stroke-linecap="round" d="M434 250C440 216 452 190 472 168M412 244C410 212 416 186 428 162"/>
+<path stroke-width="12" stroke-linecap="round" d="M450 300L478 310"/>
+<path stroke-width="8" d="M28 420H484M32 416v32M64 416v20M96 416v20M128 416v20M160 416v32M192 416v20M224 416v20M256 416v20M288 416v32M320 416v20M352 416v20M384 416v20M416 416v32M448 416v20M480 416v20"/>
+</g>
+<circle cx="472" cy="168" r="13" fill="#607C6B"/>
+<circle cx="428" cy="162" r="13" fill="#607C6B"/>
+</svg>

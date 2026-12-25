@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Runnel</title>
+<desc>A slime mould as one soft rounded body. It sends out arms of different lengths from a round base. The longest arm reaches up to the right toward a small drop.</desc>
+<defs>
+<g id="r17" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="144" d="M152 372h0"/>
+<path stroke-width="96" d="M152 372L240 296"/>
+<path stroke-width="64" d="M240 296C288 248 312 184 368 124"/>
+<path stroke-width="88" d="M368 124h0"/>
+<path stroke-width="48" d="M240 296C296 312 352 304 412 292"/>
+<path stroke-width="64" d="M416 292h0"/>
+<path stroke-width="40" d="M140 340C132 300 128 268 120 232"/>
+<path stroke-width="52" d="M120 228h0"/>
+<path stroke-width="28" d="M300 220C284 200 268 184 248 168"/>
+<path stroke-width="36" d="M248 166h0"/>
+<path stroke-width="28" d="M176 412C232 436 284 424 332 428"/>
+<path stroke-width="34" d="M334 428h0"/>
+</g>
+</defs>
+<use href="#r17" stroke="#607C6B" transform="translate(10 14)"/>
+<use href="#r17" stroke="#D8A65D"/>
+<circle cx="452" cy="72" r="18" fill="#739FBD"/>
+</svg>

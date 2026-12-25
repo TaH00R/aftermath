@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aftermath mascot candidates 11 to 20: the living family</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --obsidian: #101719; --ruins: #25322F; --moss: #607C6B; --recovery: #A8D5BA; --text: #E0ECE7; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px; background: var(--obsidian); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; line-height: 1.15; margin: 0; }
+h1 { font-size: 34px; }
+h2 { font-size: 26px; }
+h3 { font-size: 16px; }
+p { margin: 8px 0 0; max-width: 78ch; }
+a { color: var(--recovery); }
+.mono, figcaption, dt, .no, .style { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .04em; }
+section, article { margin-top: 40px; }
+.card { border-top: 1px solid var(--ruins); padding-top: 20px; }
+.card > header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.no, .style, dt { color: var(--recovery); text-transform: uppercase; }
+.grounds { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+.ground { display: flex; align-items: flex-end; gap: 16px; padding: 20px; border-radius: 4px; background: var(--obsidian); color: var(--text); border: 1px solid var(--ruins); }
+.ground.light { background: var(--text); color: var(--obsidian); border-color: var(--text); }
+.ground.col { flex-direction: column; align-items: center; }
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+img, .sil { display: block; flex: none; }
+.sil { background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.split { width: 1px; align-self: stretch; background: currentColor; opacity: .25; }
+dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; margin: 16px 0 0; max-width: 1100px; }
+dd { margin: 0; }
+#lineup .strip { display: flex; gap: 8px; margin-top: 12px; }
+#lineup .ground { width: 144px; padding: 12px 8px; }
+.motion { margin: 8px 0 0; padding-left: 20px; max-width: 78ch; }
+</style>
+</head>
+<body>
+<header>
+<p class="mono">AFTERMATH / BRAND / MASCOTS / LIVING</p>
+<h1>Mascot candidates 11 to 20: things that came back</h1>
+<p>Ten candidates for the body of Archive, the research companion. Each one is shown at 256, 96, 48 and 24 px on obsidian and on a light ground, then as a flat one-colour silhouette at 96, 48 and 24 px. The data comes from <a href="mascots.json">mascots.json</a>. None of these marks is tested with users or cleared for trademark use.</p>
+</header>
+<main id="app"><p>Loading mascots.json. This page needs a web server, because it reads a file.</p></main>
+<script>
+const SIZES = [256, 96, 48, 24], SIL = [96, 48, 24];
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  n.append(...kids.flat());
+  return n;
+};
+const fig = (node, label) => el("figure", {}, node, el("figcaption", {}, label));
+const img = (file, size, alt = "") => el("img", { src: file, width: size, height: size, alt });
+const sil = (file, size) => {
+  const s = el("span", { class: "sil", role: "img", "aria-label": "one-colour silhouette" });
+  s.style.cssText = `width:${size}px;height:${size}px;-webkit-mask-image:url("${file}");mask-image:url("${file}")`;
+  return s;
+};
+// One row per ground: the sizes in colour, a divider, then the one-colour silhouettes.
+const ground = (m, tone, sizes = SIZES, sils = SIL, file = m.file) =>
+  el("div", { class: `ground ${tone}` },
+    sizes.map((s, i) => fig(img(file, s, i ? "" : `${m.name}, on ${tone === "dark" ? "obsidian" : "a light ground"}`), `${s}`)),
+    sils.length ? el("span", { class: "split" }) : [],
+    sils.map((s) => fig(sil(file, s), `${s} flat`)));
+const row = (k, v) => [el("dt", {}, k), el("dd", {}, v)];
+
+function card(m) {
+  return el("article", { class: "card", id: `m${m.n}` },
+    el("header", {}, el("span", { class: "no" }, String(m.n)), el("h2", {}, el("a", { href: `?big=${m.n}` }, m.name)), el("span", { class: "style" }, m.style)),
+    el("div", { class: "grounds" }, ground(m, "dark"), ground(m, "light")),
+    el("dl", {},
+      row("Idea", m.idea), row("Why it belongs", m.belongs),
+      row("Not sure yet", m.can.unsure), row("Look here", m.can.look), row("That worked", m.can.worked),
+      row("Could be mistaken for", m.resembles)));
+}
+
+function lineup(list) {
+  const strip = (tone) => el("div", { class: "strip" }, list.map((m) =>
+    el("div", { class: `ground col ${tone}` }, img(m.file, 96, `${m.n} ${m.name}`), img(m.file, 48), img(m.file, 24), sil(m.file, 48), sil(m.file, 24), el("figcaption", {}, `${m.n} ${m.name}`))));
+  return el("section", { id: "lineup" }, el("h2", {}, "Line-up"),
+    el("p", {}, "All ten together at 96, 48 and 24 px in colour, then at 48 and 24 px in one flat colour."), strip("dark"), strip("light"));
+}
+
+function further(m) {
+  const f = m.further;
+  const poses = (tone, size) => el("div", { class: `ground ${tone}` }, f.poses.map((p) => fig(img(p.file, size, `${m.name}: ${p.label}`), p.label)));
+  const glyph = (tone) => el("div", { class: `ground ${tone}` }, [96, 48, 24].map((s) => fig(sil(f.glyph, s), `glyph ${s}`)));
+  return el("article", { class: "card", id: `top${m.n}` },
+    el("header", {}, el("span", { class: "no" }, `Top three / ${m.n}`), el("h2", {}, m.name), el("span", { class: "style" }, "poses, glyph, movement")),
+    el("p", {}, f.why),
+    el("div", { class: "grounds" }, poses("dark", 192), poses("light", 96), glyph("dark"), glyph("light")),
+    el("h3", { style: "margin-top:16px" }, "How it moves"),
+    el("ul", { class: "motion" }, f.motion.map((t) => el("li", {}, t))));
+}
+
+function big(m) {
+  return el("section", { id: "big" }, el("p", {}, el("a", { href: "./" }, "Back to all ten")), el("h2", {}, `${m.n} ${m.name}`),
+    el("div", { class: "grounds" }, ground(m, "dark", [512], []), ground(m, "light", [512], []),
+      el("div", {}, ground(m, "dark", [], [224]), ground(m, "light", [], [224]))));
+}
+
+fetch("mascots.json").then((r) => r.json()).then((data) => {
+  const app = document.getElementById("app"), list = data.candidates;
+  const one = list.find((m) => String(m.n) === new URLSearchParams(location.search).get("big"));
+  if (one) return app.replaceChildren(big(one));
+  const tops = list.filter((m) => m.further);
+  app.replaceChildren(lineup(list), ...list.map(card),
+    ...(tops.length ? [el("section", { id: "top" }, el("h2", {}, "The three taken further"), el("p", {}, data.topNote || ""))] : []), ...tops.map(further));
+}).catch((e) => { document.getElementById("app").textContent = `Could not read mascots.json: ${e.message}`; });
+</script>
+</body>
+</html>

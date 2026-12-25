@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Loam</title>
+<desc>An earthworm drawn as one line of one weight. It crosses a ground line three times, like a running stitch or a curve that crosses its axis. At the right it lifts its head and bends it forward to look.</desc>
+<mask id="m12" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/>
+<path fill="none" stroke="#000" stroke-width="60" stroke-linecap="round" d="M48 340C92 340 124 232 168 232S244 344 288 344C332 344 344 220 400 212C424 208 444 216 452 236"/>
+</mask>
+<g fill="none" stroke-width="32">
+<path mask="url(#m12)" stroke="#607C6B" stroke-linecap="round" d="M40 288H472"/>
+<path stroke="#607C6B" stroke-linecap="round" d="M48 340C92 340 124 232 168 232S244 344 288 344C332 344 344 220 400 212C424 208 444 216 452 236"/>
+<path stroke="#A8D5BA" stroke-dasharray="10 26" stroke-dashoffset="-18" d="M48 340C92 340 124 232 168 232S244 344 288 344C332 344 344 220 400 212C424 208 444 216 452 236"/>
+<path stroke="#D8A65D" pathLength="100" stroke-dasharray="0 75 9 100" d="M48 340C92 340 124 232 168 232S244 344 288 344C332 344 344 220 400 212C424 208 444 216 452 236"/>
+</g>
+</svg>

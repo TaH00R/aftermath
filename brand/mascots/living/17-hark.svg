@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Hark</title>
+<desc>A horseshoe bat that hangs from a slack cable, wrapped in its wings like a closed umbrella, all in soft rounded forms. Its head is at the bottom, tilted, with two large ears and no eyes drawn.</desc>
+<defs>
+<path id="d17" d="M256 72C224 112 156 196 156 280C156 332 196 368 256 368C316 368 356 332 356 280C356 196 288 112 256 72Z"/>
+<mask id="m17" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/>
+<g fill="none" stroke="#000" stroke-linecap="round">
+<path stroke-width="10" d="M264 66C246 150 300 236 324 362"/>
+<path stroke-width="6" d="M180 322C188 250 216 160 250 96M230 362C230 300 240 220 258 140"/>
+</g>
+<circle cx="256" cy="368" r="64" fill="#000"/>
+</mask>
+<clipPath id="c17"><path d="M264 66C246 150 300 236 324 362L324 400L100 400L100 60Z"/></clipPath>
+</defs>
+<path fill="none" stroke="#607C6B" stroke-width="16" stroke-linecap="round" d="M88 44C176 64 336 64 424 44"/>
+<path fill="none" stroke="#607C6B" stroke-width="12" stroke-linecap="round" d="M240 40V78M272 40V78"/>
+<g mask="url(#m17)">
+<use href="#d17" fill="#607C6B"/>
+<use href="#d17" fill="#739FBD" clip-path="url(#c17)"/>
+</g>
+<path fill="none" stroke-width="10" stroke-linecap="round" stroke="#739FBD" d="M174 332L158 346"/>
+<path fill="none" stroke-width="10" stroke-linecap="round" stroke="#607C6B" d="M338 332L354 346"/>
+<g transform="rotate(-8 256 368)">
+<path fill="#607C6B" d="M212 384C176 396 156 440 168 480C200 472 232 444 244 408ZM300 384C336 396 356 440 344 480C312 472 280 444 268 408Z"/>
+<circle cx="256" cy="368" r="56" fill="#607C6B"/>
+<path fill="#A8D5BA" d="M206 406C186 420 176 446 182 464C202 456 222 436 230 414ZM306 406C326 420 336 446 330 464C310 456 290 436 282 414Z"/>
+<ellipse cx="256" cy="408" rx="16" ry="12" fill="#A8D5BA"/>
+</g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Runnel</title>
+<desc>A slime mould on a matrix of six by six dots. Its body joins the dots it has reached. One thick vein runs from the round start to the front. A thin second route makes a loop, and a thin arm stops just before the next dot.</desc>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#607C6B" stroke-width="12" d="M56 56h0M136 56h0M216 56h0M296 56h0M376 56h0M456 56h0M56 136h0M136 136h0M376 136h0M56 216h0M136 216h0M56 296h0M136 296h0M376 296h0M456 296h0M56 376h0M216 376h0M296 376h0M456 376h0M56 456h0M136 456h0M216 456h0M296 456h0M376 456h0M456 456h0"/>
+<path stroke="#607C6B" stroke-width="18" d="M456 136h0M456 216h0"/>
+<path stroke="#739FBD" stroke-width="22" d="M376 376h0"/>
+<g stroke="#607C6B">
+<path stroke-width="96" d="M136 376h0"/>
+<path stroke-width="56" d="M136 376L216 296L296 216L376 216"/>
+<path stroke-width="34" d="M216 296L216 216L216 136L296 136L376 216M216 296L296 296L344 344"/>
+<path stroke-width="72" d="M376 216h0"/>
+<path stroke-width="40" d="M376 216L412 180"/>
+</g>
+<g stroke="#D8A65D">
+<path stroke-width="84" d="M136 376h0"/>
+<path stroke-width="44" d="M136 376L216 296L296 216L376 216"/>
+<path stroke-width="22" d="M216 296L216 216L216 136L296 136L376 216M216 296L296 296L344 344"/>
+<path stroke-width="60" d="M376 216h0"/>
+<path stroke-width="28" d="M376 216L412 180"/>
+</g>
+<path stroke="#A8D5BA" stroke-width="14" d="M136 376h0M216 296h0M296 216h0M376 216h0M216 216h0M216 136h0M296 136h0M296 296h0"/>
+</g>
+</svg>

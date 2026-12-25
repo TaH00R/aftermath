@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="crispEdges">
+<title>Eddish</title>
+<desc>A tuft of second-growth grass on a coarse grid of sixteen by sixteen squares. Five mown stubs of equal height each carry a new blade of a different height, like the bars of a chart. The tallest blade leans to the right and its seed head hangs from the tip.</desc>
+<path fill="#607C6B" d="M64 448h352v32H64zM96 320h32v64H96zM64 288h32v32H64zM160 256h32v128h-32zM128 224h32v32h-32zM224 256h32v128h-32zM288 256h32v128h-32zM320 160h32v96h-32zM352 96h32v64h-32zM384 64h32v32h-32zM352 320h32v64h-32zM384 288h32v32h-32z"/>
+<path fill="#A8D5BA" d="M64 256h32v32H64zM32 224h32v32H32zM128 160h32v64h-32zM96 128h32v32H96zM224 160h32v96h-32zM384 256h32v32h-32z"/>
+<path fill="#D8A65D" d="M96 384h32v64H96zM160 384h32v64h-32zM224 384h32v64h-32zM288 384h32v64h-32zM352 384h32v64h-32zM416 64h32v64h-32zM448 96h32v64h-32z"/>
+</svg>

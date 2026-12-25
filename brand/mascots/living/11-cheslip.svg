@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Cheslip</title>
+<desc>A pill woodlouse seen from the side, climbing a little: a low dome cut into five leaning plates with a darker lower edge, a small head with two elbowed feelers, and six short legs.</desc>
+<defs>
+<mask id="m11" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<rect width="512" height="512" fill="#fff"/>
+<g fill="none" stroke="#000" stroke-width="20">
+<circle cx="536" cy="344" r="440"/>
+<circle cx="612" cy="344" r="440"/>
+<circle cx="688" cy="344" r="440"/>
+<circle cx="764" cy="344" r="440"/>
+</g>
+</mask>
+<clipPath id="c11"><path d="M36 344A184 184 0 0 1 404 344Z"/></clipPath>
+</defs>
+<g transform="rotate(-8 256 300)">
+<g mask="url(#m11)" clip-path="url(#c11)">
+<rect x="36" y="160" width="368" height="184" fill="#739FBD"/>
+<rect x="36" y="308" width="368" height="36" fill="#607C6B"/>
+</g>
+<path fill="#607C6B" fill-rule="evenodd" d="M424 344A204 204 0 0 0 409 268C440 260 488 288 488 344ZM461 314a9 9 0 1 0-18 0a9 9 0 1 0 18 0Z"/>
+<g fill="none" stroke="#607C6B" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="12" d="M438 272L458 220L490 206M458 282L486 258L498 284"/>
+<path stroke-width="14" d="M76 360L68 384M136 360L132 384M204 360L204 384M272 360L276 384M336 360L344 384M388 360L400 384"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Sedge</title>
+<desc>A caddisfly larva in the case it has built: a tapered tube laid in three courses of flat chips in different materials, like masonry. A small faceted head and jointed legs come out of the wide end.</desc>
+<defs>
+<path id="a" d="M56 212L124 204L132 239L56 242Z"/>
+<path id="b" d="M124 204L204 194L132 239Z"/>
+<path id="c" d="M204 194L196 236L132 239Z"/>
+<path id="d" d="M204 194L268 186L276 233L196 236Z"/>
+<path id="e" d="M268 186L344 176L344 230L276 233Z"/>
+<path id="f" d="M56 242L168 238L160 275L56 270Z"/>
+<path id="g" d="M168 238L232 235L240 277L160 275Z"/>
+<path id="h" d="M232 235L312 231L240 277Z"/>
+<path id="i" d="M312 231L304 281L240 277Z"/>
+<path id="j" d="M312 231L344 230L344 282L304 281Z"/>
+<path id="k" d="M56 270L116 272L108 307L56 300Z"/>
+<path id="l" d="M116 272L188 276L108 307Z"/>
+<path id="m" d="M188 276L196 318L108 307Z"/>
+<path id="n" d="M188 276L268 279L260 326L196 318Z"/>
+<path id="o" d="M268 279L344 282L344 336L260 326Z"/>
+<path id="p" d="M344 176L356 182L356 330L344 336Z"/>
+<path id="q" d="M356 220L388 224L388 290L356 296Z"/>
+<path id="r" d="M396 222L440 214L428 250L396 256Z"/>
+<path id="s" d="M440 214L472 240L464 272L428 250Z"/>
+<path id="t" d="M396 256L428 250L464 272L436 292L396 290Z"/>
+<g id="all"><use href="#a"/><use href="#b"/><use href="#c"/><use href="#d"/><use href="#e"/><use href="#f"/><use href="#g"/><use href="#h"/><use href="#i"/><use href="#j"/><use href="#k"/><use href="#l"/><use href="#m"/><use href="#n"/><use href="#o"/><use href="#p"/><use href="#q"/><use href="#r"/><use href="#s"/><use href="#t"/></g>
+<mask id="m15" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<use href="#all" fill="#fff"/>
+<use href="#all" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+</mask>
+</defs>
+<g transform="rotate(-18 256 256)">
+<g mask="url(#m15)">
+<use href="#a" fill="#607C6B"/><use href="#b" fill="#739FBD"/><use href="#c" fill="#D8A65D"/><use href="#d" fill="#CB6262"/><use href="#e" fill="#739FBD"/>
+<use href="#f" fill="#739FBD"/><use href="#g" fill="#A8D5BA"/><use href="#h" fill="#607C6B"/><use href="#i" fill="#25322F"/><use href="#j" fill="#D8A65D"/>
+<use href="#k" fill="#D8A65D"/><use href="#l" fill="#607C6B"/><use href="#m" fill="#739FBD"/><use href="#n" fill="#607C6B"/><use href="#o" fill="#CB6262"/>
+<use href="#p" fill="#25322F"/><use href="#q" fill="#607C6B"/><use href="#r" fill="#607C6B"/><use href="#s" fill="#739FBD"/><use href="#t" fill="#607C6B"/>
+</g>
+<path fill="#101719" d="M448 237L455 244L448 251L441 244Z"/>
+<path fill="#607C6B" d="M376 294L392 290L418 316L442 332L434 346L404 330ZM356 300L372 296L390 330L408 356L396 366L374 340ZM344 304L358 302L364 336L352 340Z"/>
+</g>
+</svg>
