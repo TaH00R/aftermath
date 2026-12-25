@@ -1,0 +1,1000 @@
+{
+  "generatedBy": "packages/simulation/scripts/export-parity.ts",
+  "description": "Content validation: the semantic checks' exact messages for defective bundles, and which items the JSON Schemas refuse.",
+  "counts": { "concepts": 18, "scenarios": 6, "misconceptions": 9, "interventions": 22, "assessments": 28 },
+  "semantic": [
+    { "name": "nothing changed", "patch": [], "errors": [] },
+    {
+      "name": "prerequisite cycle",
+      "patch": [{ "op": "set", "path": ["concepts", { "id": "c.ratio" }, "prerequisites"], "value": ["c.equity-equality"] }],
+      "errors": ["concept prerequisite cycle: c.ratio -> c.equity-equality -> c.proportional-allocation -> c.ratio"]
+    },
+    {
+      "name": "a concept that requires itself",
+      "patch": [{ "op": "set", "path": ["concepts", { "id": "c.ratio" }, "prerequisites"], "value": ["c.ratio"] }],
+      "errors": ["concept prerequisite cycle: c.ratio -> c.ratio"]
+    },
+    {
+      "name": "unknown prerequisite",
+      "patch": [{ "op": "push", "path": ["concepts", { "id": "c.ratio" }, "prerequisites"], "value": "c.nope" }],
+      "errors": ["concept c.ratio: unknown prerequisite c.nope"]
+    },
+    {
+      "name": "guess plus slip too high",
+      "patch": [{ "op": "set", "path": ["concepts", 0, "bkt"], "value": { "prior": 0.3, "slip": 0.5, "guess": 0.5, "transit": 0.1 } }],
+      "errors": ["concept c.percent-change: guess + slip must be below 1 (otherwise evidence is uninformative)"]
+    },
+    {
+      "name": "duplicate ids",
+      "patch": [
+        {
+          "op": "push",
+          "path": ["concepts"],
+          "value": {
+            "id": "c.percent-change",
+            "version": 1,
+            "title": "Percentage change",
+            "district": "exchange",
+            "summary": "A percentage change is a share of the value it is applied to. A 20% cut takes away 20 of every 100 units of the value at that moment.",
+            "prerequisites": [],
+            "objectives": ["Compute a value after a percentage cut or rise", "Name the value that a percentage is taken of"],
+            "bkt": { "prior": 0.4, "slip": 0.1, "guess": 0.15, "transit": 0.15 }
+          }
+        },
+        {
+          "op": "push",
+          "path": ["assessments"],
+          "value": {
+            "id": "a.exchange.baseline-percent",
+            "version": 1,
+            "role": "baseline",
+            "form": "exchange-percent:A",
+            "independent": true,
+            "conceptIds": ["c.percent-change", "c.percent-reversal"],
+            "context": "A clothes stall",
+            "prompt": "A coat costs 200 credits. The stall cuts the price by 10%. A week later it raises the new price by 10%. How many credits does the coat cost now?",
+            "rubric": [
+              "Takes 10% of 200 credits for the cut (20 credits, leaving 180 credits)",
+              "Takes 10% of the new price for the rise (18 credits)",
+              "Gives 198 credits, not 200 credits"
+            ],
+            "answerValidator": { "type": "numeric", "target": 198, "tolerance": 0, "unit": "credits" },
+            "hint": "The second 10% is taken of the lower price.",
+            "explanation": "10% of 200 credits is 20 credits, so the cut price is 180 credits. 10% of 180 credits is 18 credits, so the price after the rise is 198 credits. The rise is taken of a smaller price than the cut was, so it adds less than the cut took away."
+          }
+        }
+      ],
+      "errors": ["duplicate id c.percent-change", "duplicate id a.exchange.baseline-percent"]
+    },
+    {
+      "name": "unknown intervention in a scenario",
+      "patch": [{ "op": "push", "path": ["scenarios", { "id": "harvest" }, "interventionIds"], "value": "lab.nope" }],
+      "errors": ["scenario harvest: unknown intervention lab.nope", "scenario harvest-retry: unknown intervention lab.nope"]
+    },
+    {
+      "name": "unknown concept in an assessment",
+      "patch": [{ "op": "push", "path": ["assessments", 0, "conceptIds"], "value": "c.nope" }],
+      "errors": [
+        "assessment a.exchange.baseline-percent: unknown concept c.nope",
+        "parallel form group exchange-percent: a.exchange.post-percent and a.exchange.baseline-percent must share concepts and answer type"
+      ]
+    },
+    {
+      "name": "misconception evidence that matches nothing",
+      "patch": [
+        { "op": "push", "path": ["misconceptions", 0, "evidence"], "value": "harvest.allocation:sideways" },
+        { "op": "push", "path": ["misconceptions", 0, "evidence"], "value": "nocolon" },
+        { "op": "push", "path": ["misconceptions", 0, "evidence"], "value": "harvest.allocation:equal:extra" }
+      ],
+      "errors": [
+        "misconception m.percent-cancel: evidence harvest.allocation:sideways matches no signal outcome",
+        "misconception m.percent-cancel: evidence nocolon matches no signal outcome"
+      ]
+    },
+    {
+      "name": "misconception with unknown references",
+      "patch": [
+        { "op": "set", "path": ["misconceptions", 0, "conceptId"], "value": "c.nope" },
+        { "op": "push", "path": ["misconceptions", 0, "competingHypotheses"], "value": "h.nope" },
+        { "op": "push", "path": ["misconceptions", 0, "probes"], "value": "lab.nope" }
+      ],
+      "errors": [
+        "misconception m.percent-cancel: unknown concept c.nope",
+        "misconception m.percent-cancel: unknown competing hypothesis h.nope",
+        "misconception m.percent-cancel: unknown probe lab.nope"
+      ]
+    },
+    {
+      "name": "likelihood row that does not sum to one",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "likelihoods", "h.sound"],
+          "value": [0.7, 0.05, 0.05, 0.05, 0.2]
+        }
+      ],
+      "errors": [
+        "scenario harvest signal harvest.allocation: row h.sound sums to 1.050000, expected 1",
+        "scenario harvest-retry signal harvest.allocation: row h.sound sums to 1.050000, expected 1"
+      ]
+    },
+    {
+      "name": "likelihood row sum at a rounding tie",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "likelihoods", "h.sound"],
+          "value": [0.5, 0.25, 0.125, 0.125, 0.0078125]
+        }
+      ],
+      "errors": [
+        "scenario harvest signal harvest.allocation: row h.sound sums to 1.007813, expected 1",
+        "scenario harvest-retry signal harvest.allocation: row h.sound sums to 1.007813, expected 1"
+      ]
+    },
+    {
+      "name": "likelihood row of the wrong length, with a bound value",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "likelihoods", "h.sound"],
+          "value": [0.5, 0.5, 0, 1]
+        }
+      ],
+      "errors": [
+        "scenario harvest signal harvest.allocation: row h.sound has 4 entries for 5 outcomes",
+        "scenario harvest signal harvest.allocation: row h.sound has a probability outside (0, 1)",
+        "scenario harvest signal harvest.allocation: row h.sound sums to 2.000000, expected 1",
+        "scenario harvest-retry signal harvest.allocation: row h.sound has 4 entries for 5 outcomes",
+        "scenario harvest-retry signal harvest.allocation: row h.sound has a probability outside (0, 1)",
+        "scenario harvest-retry signal harvest.allocation: row h.sound sums to 2.000000, expected 1"
+      ]
+    },
+    {
+      "name": "missing likelihood row",
+      "patch": [{ "op": "delete", "path": ["interventions", { "id": "lab.ratio-blocks" }, "expectedObservations", "likelihoods", "h.friction"] }],
+      "errors": [
+        "scenario harvest intervention lab.ratio-blocks: no likelihood row for hypothesis h.friction",
+        "scenario harvest-retry intervention lab.ratio-blocks: no likelihood row for hypothesis h.friction"
+      ]
+    },
+    {
+      "name": "likelihood row for an unknown hypothesis",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "likelihoods", "h.ghost"],
+          "value": [0.2, 0.2, 0.2, 0.2, 0.2]
+        }
+      ],
+      "errors": [
+        "scenario harvest signal harvest.allocation: likelihood row for unknown hypothesis h.ghost",
+        "scenario harvest-retry signal harvest.allocation: likelihood row for unknown hypothesis h.ghost"
+      ]
+    },
+    {
+      "name": "duplicate outcomes",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "outcomes"],
+          "value": ["proportional", "equal", "equal", "under-total", "other"]
+        }
+      ],
+      "errors": [
+        "scenario harvest signal harvest.allocation: mastery evidence for unknown outcome over-demand",
+        "scenario harvest signal harvest.allocation: duplicate outcomes",
+        "scenario harvest: signal harvest.allocation outcomes [proportional, equal, equal, under-total, other] differ from the reducer's [proportional, equal, over-demand, under-total, other]",
+        "scenario harvest-retry signal harvest.allocation: mastery evidence for unknown outcome over-demand",
+        "scenario harvest-retry signal harvest.allocation: duplicate outcomes",
+        "scenario harvest-retry: signal harvest.allocation outcomes [proportional, equal, equal, under-total, other] differ from the reducer's [proportional, equal, over-demand, under-total, other]",
+        "misconception m.more-water: evidence harvest.allocation:over-demand matches no signal outcome",
+        "misconception m.additive: evidence harvest.allocation:over-demand matches no signal outcome"
+      ]
+    },
+    {
+      "name": "mastery evidence for an unknown outcome and concept",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "mastery"],
+          "value": { "sideways": { "conceptIds": ["c.ratio"], "correct": true }, "equal": { "conceptIds": ["c.nope"], "correct": false } }
+        }
+      ],
+      "errors": [
+        "scenario harvest signal harvest.allocation: mastery evidence for unknown outcome sideways",
+        "scenario harvest signal harvest.allocation: mastery evidence names unknown concept c.nope",
+        "scenario harvest-retry signal harvest.allocation: mastery evidence for unknown outcome sideways",
+        "scenario harvest-retry signal harvest.allocation: mastery evidence names unknown concept c.nope"
+      ]
+    },
+    {
+      "name": "priors that do not sum to one",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "diagnostics", "hypotheses", 0, "prior"], "value": 0.5 }],
+      "errors": ["scenario harvest: hypothesis priors sum to 1.250000, expected 1", "scenario harvest-retry: hypothesis priors sum to 1.250000, expected 1"]
+    },
+    {
+      "name": "hypothesis kinds",
+      "patch": [
+        { "op": "set", "path": ["scenarios", { "id": "harvest" }, "diagnostics", "hypotheses", { "id": "h.unclear" }, "kind"], "value": "sound" },
+        { "op": "set", "path": ["scenarios", { "id": "harvest" }, "diagnostics", "hypotheses", { "id": "h.friction" }, "kind"], "value": "uncertain" }
+      ],
+      "errors": [
+        "scenario harvest: needs exactly one \"sound\" hypothesis",
+        "scenario harvest: needs exactly one \"uncertain\" hypothesis",
+        "scenario harvest: needs at least one non-conceptual barrier hypothesis",
+        "scenario harvest-retry: needs exactly one \"sound\" hypothesis",
+        "scenario harvest-retry: needs exactly one \"uncertain\" hypothesis",
+        "scenario harvest-retry: needs at least one non-conceptual barrier hypothesis"
+      ]
+    },
+    {
+      "name": "misconception links",
+      "patch": [
+        { "op": "delete", "path": ["scenarios", { "id": "harvest" }, "diagnostics", "hypotheses", { "id": "h.additive" }, "misconceptionId"] },
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "hypotheses", { "id": "h.sound" }, "misconceptionId"],
+          "value": "m.additive"
+        },
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "hypotheses", { "id": "h.more-water" }, "misconceptionId"],
+          "value": "m.nope"
+        }
+      ],
+      "errors": [
+        "scenario harvest: hypothesis h.sound is not a misconception but has a misconceptionId",
+        "scenario harvest: hypothesis h.more-water needs a valid misconceptionId",
+        "scenario harvest: hypothesis h.additive needs a valid misconceptionId",
+        "scenario harvest-retry: hypothesis h.sound is not a misconception but has a misconceptionId",
+        "scenario harvest-retry: hypothesis h.more-water needs a valid misconceptionId",
+        "scenario harvest-retry: hypothesis h.additive needs a valid misconceptionId",
+        "misconception m.more-water: no hypothesis refers to it"
+      ]
+    },
+    {
+      "name": "duplicate hypothesis and signal ids",
+      "patch": [
+        {
+          "op": "push",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "hypotheses"],
+          "value": {
+            "id": "h.sound",
+            "kind": "sound",
+            "label": "Sound reasoning",
+            "plain": "Your choices fit the model's rules; any shortfall looks like a slip rather than a misunderstanding.",
+            "prior": 0.25
+          }
+        },
+        {
+          "op": "push",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals"],
+          "value": {
+            "id": "harvest.allocation",
+            "description": "Pattern of the committed water allocation.",
+            "outcomes": ["proportional", "equal", "over-demand", "under-total", "other"],
+            "likelihoods": {
+              "h.sound": [0.7, 0.05, 0.05, 0.05, 0.15],
+              "h.equal-fair": [0.05, 0.75, 0.05, 0.05, 0.1],
+              "h.more-water": [0.1, 0.25, 0.45, 0.05, 0.15],
+              "h.additive": [0.25, 0.1, 0.45, 0.05, 0.15],
+              "h.unclear": [0.15, 0.2, 0.15, 0.25, 0.25],
+              "h.friction": [0.15, 0.15, 0.1, 0.35, 0.25],
+              "h.uncertain": [0.2, 0.2, 0.2, 0.2, 0.2]
+            },
+            "mastery": {
+              "proportional": { "conceptIds": ["c.proportional-allocation", "c.equity-equality"], "correct": true },
+              "equal": { "conceptIds": ["c.proportional-allocation", "c.equity-equality"], "correct": false },
+              "over-demand": { "conceptIds": ["c.proportional-allocation", "c.saturation"], "correct": false }
+            }
+          }
+        }
+      ],
+      "errors": [
+        "scenario harvest: duplicate hypothesis ids",
+        "scenario harvest: hypothesis priors sum to 1.250000, expected 1",
+        "scenario harvest: needs exactly one \"sound\" hypothesis",
+        "scenario harvest: duplicate signal ids",
+        "scenario harvest-retry: duplicate hypothesis ids",
+        "scenario harvest-retry: hypothesis priors sum to 1.250000, expected 1",
+        "scenario harvest-retry: needs exactly one \"sound\" hypothesis",
+        "scenario harvest-retry: duplicate signal ids"
+      ]
+    },
+    {
+      "name": "orphaned intervention",
+      "patch": [
+        { "op": "remove", "path": ["scenarios", { "id": "exchange" }, "interventionIds"], "value": "lab.depletion" },
+        { "op": "remove", "path": ["scenarios", { "id": "exchange-retry" }, "interventionIds"], "value": "lab.depletion" },
+        { "op": "remove", "path": ["scenarios", { "id": "blackout" }, "interventionIds"], "value": "lab.depletion" },
+        { "op": "remove", "path": ["scenarios", { "id": "blackout-retry" }, "interventionIds"], "value": "lab.depletion" },
+        { "op": "remove", "path": ["scenarios", { "id": "harvest" }, "interventionIds"], "value": "lab.depletion" },
+        { "op": "remove", "path": ["scenarios", { "id": "harvest-retry" }, "interventionIds"], "value": "lab.depletion" }
+      ],
+      "errors": ["intervention lab.depletion: not referenced by any scenario"]
+    },
+    {
+      "name": "no transfer assessment",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "transferAssessmentIds"], "value": [] }],
+      "errors": ["scenario harvest: every crisis needs at least one transfer assessment"]
+    },
+    {
+      "name": "transfer list with the wrong role and an unknown id",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "transferAssessmentIds"], "value": ["a.harvest.baseline-ratio", "a.nope"] }],
+      "errors": [
+        "scenario harvest: a.harvest.baseline-ratio is listed as transfer but has role baseline",
+        "scenario harvest: unknown transfer assessment a.nope"
+      ]
+    },
+    {
+      "name": "unknown assessment and concept in a scenario",
+      "patch": [
+        { "op": "push", "path": ["scenarios", { "id": "harvest" }, "assessmentIds"], "value": "a.nope" },
+        { "op": "push", "path": ["scenarios", { "id": "harvest" }, "conceptIds"], "value": "c.nope" }
+      ],
+      "errors": [
+        "scenario harvest: unknown concept c.nope",
+        "scenario harvest: unknown assessment a.nope",
+        "scenario harvest-retry: unknown concept c.nope",
+        "scenario harvest-retry: unknown assessment a.nope"
+      ]
+    },
+    {
+      "name": "objective and prediction with unknown metrics",
+      "patch": [
+        { "op": "set", "path": ["scenarios", { "id": "harvest" }, "objectives", 0, "metric"], "value": "happiness" },
+        { "op": "set", "path": ["scenarios", { "id": "harvest" }, "predictionTargets", 1, "metric"], "value": "sunshine" }
+      ],
+      "errors": [
+        "scenario harvest: objective o.feed uses unknown metric happiness",
+        "scenario harvest: prediction target uses unknown metric sunshine",
+        "scenario harvest-retry: prediction target uses unknown metric sunshine"
+      ]
+    },
+    {
+      "name": "objective outside the scenario's concepts, duplicate objective ids",
+      "patch": [
+        { "op": "push", "path": ["scenarios", { "id": "harvest" }, "objectives", 0, "conceptIds"], "value": "c.nope" },
+        { "op": "set", "path": ["scenarios", { "id": "harvest" }, "objectives", 1, "id"], "value": "o.feed" }
+      ],
+      "errors": ["scenario harvest: o.feed references concept c.nope outside the scenario", "scenario harvest: duplicate objective ids"]
+    },
+    {
+      "name": "signal outcomes that drift from the reducer",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.compost" }, "outcomes"],
+          "value": ["limiting-field", "spread", "none", "elsewhere"]
+        }
+      ],
+      "errors": [
+        "scenario harvest: signal harvest.compost outcomes [limiting-field, spread, none, elsewhere] differ from the reducer's [limiting-field, spread, none, other]",
+        "scenario harvest-retry: signal harvest.compost outcomes [limiting-field, spread, none, elsewhere] differ from the reducer's [limiting-field, spread, none, other]"
+      ]
+    },
+    {
+      "name": "a reducer signal with no table",
+      "patch": [{ "op": "delete", "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.prediction" }] }],
+      "errors": [
+        "scenario harvest: reducer emits signal harvest.prediction but the diagnostics define no likelihood table for it",
+        "scenario harvest-retry: reducer emits signal harvest.prediction but the diagnostics define no likelihood table for it",
+        "misconception m.more-water: evidence harvest.prediction:over matches no signal outcome",
+        "misconception m.additive: evidence harvest.prediction:over matches no signal outcome"
+      ]
+    },
+    {
+      "name": "no text representation",
+      "patch": [{ "op": "set", "path": ["interventions", { "id": "lab.ratio-blocks" }, "representations"], "value": ["visual3d"] }],
+      "errors": ["intervention lab.ratio-blocks: must offer a \"text\" representation (equivalent access)"]
+    },
+    {
+      "name": "lab without a spec",
+      "patch": [{ "op": "delete", "path": ["interventions", { "id": "lab.ratio-blocks" }, "lab"] }],
+      "errors": ["intervention lab.ratio-blocks: lab interventions need a lab spec"]
+    },
+    {
+      "name": "lab prediction that is not an option, options that differ from the outcomes",
+      "patch": [
+        { "op": "set", "path": ["interventions", { "id": "lab.ratio-blocks" }, "lab", "prediction", "correct"], "value": "nope" },
+        { "op": "set", "path": ["interventions", { "id": "lab.ratio-blocks" }, "lab", "prediction", "options", 0, "id"], "value": "same" }
+      ],
+      "errors": [
+        "intervention lab.ratio-blocks: correct prediction is not an option",
+        "intervention lab.ratio-blocks: prediction option ids must equal expectedObservations outcomes"
+      ]
+    },
+    {
+      "name": "probe without an assessment, clarification without a body",
+      "patch": [
+        { "op": "delete", "path": ["interventions", { "id": "probe.saturation" }, "assessmentId"] },
+        { "op": "delete", "path": ["interventions", { "id": "clarify.controls" }, "body"] }
+      ],
+      "errors": [
+        "intervention probe.saturation: probe needs an assessmentId",
+        "intervention clarify.controls: clarification needs body text",
+        "assessment a.harvest.saturation-probe: not referenced by any scenario or intervention"
+      ]
+    },
+    {
+      "name": "intervention pointing at the wrong assessment",
+      "patch": [
+        { "op": "set", "path": ["interventions", { "id": "probe.saturation" }, "assessmentId"], "value": "a.harvest.table-check" },
+        { "op": "set", "path": ["interventions", { "id": "clarify.table-view" }, "assessmentId"], "value": "a.harvest.baseline-ratio" },
+        { "op": "set", "path": ["interventions", { "id": "worked.proportional" }, "assessmentId"], "value": "a.nope" }
+      ],
+      "errors": [
+        "intervention probe.saturation: assessment a.harvest.table-check reports signal probe.table, expected probe.saturation",
+        "intervention probe.saturation: assessment a.harvest.table-check maps to unknown outcome correct",
+        "intervention probe.saturation: assessment a.harvest.table-check maps to unknown outcome incorrect",
+        "intervention clarify.table-view: assessment a.harvest.baseline-ratio has no diagnostic mapping",
+        "intervention worked.proportional: unknown assessment a.nope",
+        "assessment a.harvest.saturation-probe: not referenced by any scenario or intervention",
+        "assessment a.harvest.worked-check: not referenced by any scenario or intervention"
+      ]
+    },
+    {
+      "name": "intervention with unknown concepts and hypothesis",
+      "patch": [
+        { "op": "push", "path": ["interventions", { "id": "lab.ratio-blocks" }, "targetConcepts"], "value": "c.nope" },
+        { "op": "push", "path": ["interventions", { "id": "lab.ratio-blocks" }, "prerequisites"], "value": "c.nope2" },
+        { "op": "push", "path": ["interventions", { "id": "lab.ratio-blocks" }, "hypothesisIds"], "value": "h.nope" }
+      ],
+      "errors": [
+        "intervention lab.ratio-blocks: unknown concept c.nope",
+        "intervention lab.ratio-blocks: unknown concept c.nope2",
+        "scenario harvest: intervention lab.ratio-blocks addresses unknown hypothesis h.nope",
+        "scenario harvest-retry: intervention lab.ratio-blocks addresses unknown hypothesis h.nope"
+      ]
+    },
+    {
+      "name": "a hypothesis no intervention addresses",
+      "patch": [{ "op": "set", "path": ["interventions", { "id": "clarify.controls" }, "hypothesisIds"], "value": [] }],
+      "errors": ["scenario harvest: no intervention addresses hypothesis h.friction", "scenario harvest-retry: no intervention addresses hypothesis h.friction"]
+    },
+    {
+      "name": "choice answers",
+      "patch": [
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.saturation-probe" }, "answerValidator", "correct"], "value": "nope" },
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.saturation-probe" }, "answerValidator", "options", 0, "id"], "value": "cap" }
+      ],
+      "errors": [
+        "assessment a.harvest.saturation-probe: duplicate option ids",
+        "assessment a.harvest.saturation-probe: correct option nope is not an option",
+        "assessment a.harvest.saturation-probe: diagnostic key more is not an option, \"correct\" or \"incorrect\""
+      ]
+    },
+    {
+      "name": "diagnostic mapping",
+      "patch": [
+        { "op": "delete", "path": ["assessments", { "id": "a.harvest.saturation-probe" }, "diagnostic", "outcomes", "less"] },
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.saturation-probe" }, "diagnostic", "outcomes", "sideways"], "value": "more" }
+      ],
+      "errors": [
+        "assessment a.harvest.saturation-probe: diagnostic key sideways is not an option, \"correct\" or \"incorrect\"",
+        "assessment a.harvest.saturation-probe: option less maps to no diagnostic outcome"
+      ]
+    },
+    {
+      "name": "numeric diagnostic without an incorrect outcome",
+      "patch": [{ "op": "delete", "path": ["assessments", { "id": "a.harvest.worked-check" }, "diagnostic", "outcomes", "incorrect"] }],
+      "errors": ["assessment a.harvest.worked-check: diagnostic needs both \"correct\" and \"incorrect\" outcomes"]
+    },
+    {
+      "name": "vector answers",
+      "patch": [
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.transfer-power" }, "answerValidator", "labels"], "value": ["One", "Two"] },
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.transfer-power" }, "answerValidator", "total"], "value": 79 },
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.transfer-power" }, "independent"], "value": false }
+      ],
+      "errors": [
+        "assessment a.harvest.transfer-power: 2 labels for 3 targets",
+        "assessment a.harvest.transfer-power: target sums above the stated total",
+        "assessment a.harvest.transfer-power: transfer assessments must be independent"
+      ]
+    },
+    {
+      "name": "unpaired parallel form",
+      "patch": [{ "op": "delete", "path": ["assessments", { "id": "a.harvest.post-ratio" }] }],
+      "errors": [
+        "scenario harvest: unknown assessment a.harvest.post-ratio",
+        "scenario harvest-retry: unknown assessment a.harvest.post-ratio",
+        "parallel form group harvest-ratio: needs at least two forms"
+      ]
+    },
+    {
+      "name": "parallel forms that differ",
+      "patch": [
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.post-ratio" }, "conceptIds"], "value": ["c.ratio"] },
+        { "op": "set", "path": ["assessments", { "id": "a.harvest.post-limiting" }, "form"], "value": "harvest-ratio:C" }
+      ],
+      "errors": [
+        "parallel form group harvest-ratio: a.harvest.post-ratio and a.harvest.baseline-ratio must share concepts and answer type",
+        "parallel form group harvest-ratio: a.harvest.post-limiting and a.harvest.baseline-ratio must share concepts and answer type",
+        "parallel form group harvest-limiting: needs at least two forms"
+      ]
+    },
+    {
+      "name": "an assessment nothing refers to",
+      "patch": [
+        {
+          "op": "push",
+          "path": ["assessments"],
+          "value": {
+            "id": "a.orphan",
+            "version": 1,
+            "role": "baseline",
+            "independent": true,
+            "conceptIds": ["c.percent-change", "c.percent-reversal"],
+            "context": "A clothes stall",
+            "prompt": "A coat costs 200 credits. The stall cuts the price by 10%. A week later it raises the new price by 10%. How many credits does the coat cost now?",
+            "rubric": [
+              "Takes 10% of 200 credits for the cut (20 credits, leaving 180 credits)",
+              "Takes 10% of the new price for the rise (18 credits)",
+              "Gives 198 credits, not 200 credits"
+            ],
+            "answerValidator": { "type": "numeric", "target": 198, "tolerance": 0, "unit": "credits" },
+            "hint": "The second 10% is taken of the lower price.",
+            "explanation": "10% of 200 credits is 20 credits, so the cut price is 180 credits. 10% of 180 credits is 18 credits, so the price after the rise is 198 credits. The rise is taken of a smaller price than the cut was, so it adds less than the cut took away."
+          }
+        }
+      ],
+      "errors": ["assessment a.orphan: not referenced by any scenario or intervention"]
+    },
+    {
+      "name": "a concept and a misconception nothing uses",
+      "patch": [
+        {
+          "op": "push",
+          "path": ["concepts"],
+          "value": {
+            "id": "c.orphan",
+            "version": 1,
+            "title": "Percentage change",
+            "district": "exchange",
+            "summary": "A percentage change is a share of the value it is applied to. A 20% cut takes away 20 of every 100 units of the value at that moment.",
+            "prerequisites": [],
+            "objectives": ["Compute a value after a percentage cut or rise", "Name the value that a percentage is taken of"],
+            "bkt": { "prior": 0.4, "slip": 0.1, "guess": 0.15, "transit": 0.15 }
+          }
+        },
+        {
+          "op": "push",
+          "path": ["misconceptions"],
+          "value": {
+            "id": "m.orphan",
+            "conceptId": "c.percent-reversal",
+            "title": "Equal percentage up and down cancel",
+            "description": "Believing that a cut of some percent followed by a rise of the same percent returns to the starting value. In Exchange a 20% cut takes a 100-credit blanket to 80 credits, and a 20% rise then takes it to 96 credits, not back to 100 credits.",
+            "evidence": ["exchange.pricing:same-percent", "lab.percent:cancel"],
+            "competingHypotheses": ["h.unclear", "h.friction"],
+            "probes": ["lab.percent-change"]
+          }
+        }
+      ],
+      "errors": [
+        "concept c.orphan: not used by any scenario",
+        "concept c.orphan: no assessment or lab gives evidence about it",
+        "misconception m.orphan: no hypothesis refers to it"
+      ]
+    },
+    {
+      "name": "initial state: zero demand",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "initialState", "fields", 0, "waterDemand"], "value": 0 }],
+      "errors": ["scenario harvest: initial state rejected by the harvest reducer: harvest: field A demand and need must be > 0"]
+    },
+    {
+      "name": "initial state: negative need",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "initialState", "fields", 1, "nutrientNeed"], "value": -5 }],
+      "errors": ["scenario harvest: initial state rejected by the harvest reducer: harvest: field B.nutrientNeed must be a non-negative integer"]
+    },
+    {
+      "name": "initial state: fractional yield",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "initialState", "fields", 2, "potentialYield"], "value": 1.5 }],
+      "errors": ["scenario harvest: initial state rejected by the harvest reducer: harvest: field C.potentialYield must be a non-negative integer"]
+    },
+    {
+      "name": "rules: zero ticks",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "rules", "ticksPerSeason"], "value": 0 }],
+      "errors": ["scenario harvest: initial state rejected by the harvest reducer: harvest: rules.ticksPerSeason must be a positive integer"]
+    },
+    {
+      "name": "rules: ticks missing",
+      "patch": [{ "op": "delete", "path": ["scenarios", { "id": "harvest" }, "rules", "ticksPerSeason"] }],
+      "errors": ["scenario harvest: initial state rejected by the harvest reducer: harvest: rules.ticksPerSeason must be a positive integer"]
+    },
+    {
+      "name": "rules: ticks as text are accepted",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "rules", "ticksPerSeason"], "value": " 10 " }],
+      "errors": []
+    },
+    {
+      "name": "rules: ticks as text that is not a number",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "rules", "ticksPerSeason"], "value": "ten" }],
+      "errors": ["scenario harvest: initial state rejected by the harvest reducer: harvest: rules.ticksPerSeason must be a positive integer"]
+    },
+    {
+      "name": "a kind with no simulation module",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "kind"], "value": "nexus" }],
+      "errors": ["scenario harvest: no simulation module for kind nexus"]
+    },
+    {
+      "name": "executable markup",
+      "patch": [
+        { "op": "set", "path": ["concepts", 0, "summary"], "value": "<script>alert(\"x\")</script>" },
+        { "op": "set", "path": ["scenarios", { "id": "harvest" }, "accessibleDescriptions", "onload ="], "value": "x" },
+        {
+          "op": "set",
+          "path": ["interventions", { "id": "lab.ratio-blocks" }, "lab", "prediction", "options", 1, "label"],
+          "value": "JAVASCRIPT:alert(1)"
+        },
+        { "op": "set", "path": ["misconceptions", 0, "title"], "value": "< IFRAME src=x>" }
+      ],
+      "errors": [
+        "content.concepts[0].summary: content must not contain executable markup",
+        "content.scenarios[4].accessibleDescriptions.<key>: content must not contain executable markup",
+        "content.misconceptions[0].title: content must not contain executable markup",
+        "content.interventions[7].lab.prediction.options[1].label: content must not contain executable markup"
+      ]
+    },
+    {
+      "name": "text that only looks like markup",
+      "patch": [
+        { "op": "set", "path": ["concepts", 0, "summary"], "value": "Scripts and iframes are fine as words; so is on = off and 2 < 3." },
+        { "op": "set", "path": ["concepts", 1, "summary"], "value": "onſ=1 and on\u212a=1 and on\u0085x =1 and Konly = 1" }
+      ],
+      "errors": []
+    },
+    {
+      "name": "an event handler after a letter that is not ASCII",
+      "patch": [{ "op": "set", "path": ["concepts", 1, "summary"], "value": "éonclick=1" }],
+      "errors": ["content.concepts[1].summary: content must not contain executable markup"]
+    },
+    {
+      "name": "an event handler followed by a zero-width no-break space",
+      "patch": [{ "op": "set", "path": ["concepts", 2, "summary"], "value": "onward\ufeff=" }],
+      "errors": ["content.concepts[2].summary: content must not contain executable markup"]
+    },
+    {
+      "name": "markup with other blank characters inside",
+      "patch": [
+        { "op": "set", "path": ["concepts", 3, "summary"], "value": "<\u00a0\u2028SCRIPT>" },
+        { "op": "set", "path": ["concepts", 4, "summary"], "value": "ONLOAD\u3000\t=x" }
+      ],
+      "errors": [
+        "content.concepts[3].summary: content must not contain executable markup",
+        "content.concepts[4].summary: content must not contain executable markup"
+      ]
+    }
+  ],
+  "schema": [
+    { "name": "nothing changed", "patch": [], "refused": [] },
+    {
+      "name": "id that starts with a capital",
+      "patch": [{ "op": "set", "path": ["concepts", 0, "id"], "value": "C.ratio" }],
+      "refused": ["concepts[0]"]
+    },
+    {
+      "name": "id that ends with a line break",
+      "patch": [{ "op": "set", "path": ["concepts", 0, "id"], "value": "c.ratio\n" }],
+      "refused": ["concepts[0]"]
+    },
+    {
+      "name": "id longer than 64 characters",
+      "patch": [{ "op": "set", "path": ["concepts", 1, "id"], "value": "c.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }],
+      "refused": ["concepts[1]"]
+    },
+    { "name": "missing required field", "patch": [{ "op": "delete", "path": ["assessments", 0, "prompt"] }], "refused": ["assessments[0]"] },
+    { "name": "unknown field", "patch": [{ "op": "set", "path": ["interventions", 0, "surprise"], "value": true }], "refused": ["interventions[0]"] },
+    { "name": "probability of one", "patch": [{ "op": "set", "path": ["concepts", 2, "bkt", "slip"], "value": 1 }], "refused": ["concepts[2]"] },
+    {
+      "name": "probability above one in a likelihood row",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "likelihoods", "h.sound"],
+          "value": [1.5, 0.05, 0.05, 0.05, 0.15]
+        }
+      ],
+      "refused": ["scenarios[4]", "scenarios[5]"]
+    },
+    {
+      "name": "seed above the 32-bit range",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "seed"], "value": 4294967296 }],
+      "refused": ["scenarios[4]"]
+    },
+    {
+      "name": "fractional version",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "version"], "value": 1.5 }],
+      "refused": ["scenarios[4]"]
+    },
+    { "name": "unknown district", "patch": [{ "op": "set", "path": ["concepts", 3, "district"], "value": "harbour" }], "refused": ["concepts[3]"] },
+    {
+      "name": "form that does not match the pattern",
+      "patch": [{ "op": "set", "path": ["assessments", 0, "form"], "value": "harvest-ratio:a" }],
+      "refused": ["assessments[0]"]
+    },
+    {
+      "name": "text longer than 1200 characters",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["concepts", 4, "summary"],
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "refused": ["concepts[4]"]
+    },
+    {
+      "name": "text of exactly 1200 characters",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["concepts", 4, "summary"],
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "refused": []
+    },
+    {
+      "name": "unit longer than 16 characters",
+      "patch": [{ "op": "set", "path": ["assessments", 0, "answerValidator", "unit"], "value": "xxxxxxxxxxxxxxxxx" }],
+      "refused": ["assessments[0]"]
+    },
+    {
+      "name": "answer validator of two kinds at once",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["assessments", 0, "answerValidator"],
+          "value": { "type": "numeric", "target": 1, "tolerance": 0, "unit": "L", "options": [] }
+        }
+      ],
+      "refused": ["assessments[0]"]
+    },
+    {
+      "name": "rule with a fractional value",
+      "patch": [{ "op": "set", "path": ["scenarios", { "id": "harvest" }, "rules", "harvestTarget"], "value": 1800.5 }],
+      "refused": ["scenarios[4]"]
+    },
+    {
+      "name": "mastery evidence without concepts",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "mastery"],
+          "value": { "equal": { "conceptIds": [], "correct": false } }
+        }
+      ],
+      "refused": ["scenarios[4]", "scenarios[5]"]
+    },
+    {
+      "name": "likelihood key that is not a hypothesis id",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "likelihoods", "sound"],
+          "value": [0.2, 0.2, 0.2, 0.2, 0.2]
+        }
+      ],
+      "refused": ["scenarios[4]", "scenarios[5]"]
+    },
+    {
+      "name": "repeated concept id in a scenario",
+      "patch": [{ "op": "push", "path": ["scenarios", { "id": "harvest" }, "conceptIds"], "value": "c.ratio" }],
+      "refused": ["scenarios[4]", "scenarios[5]"]
+    },
+    {
+      "name": "lab parameter of a mixed type",
+      "patch": [{ "op": "set", "path": ["interventions", { "id": "lab.ratio-blocks" }, "lab", "params", "mixed"], "value": [1, "two"] }],
+      "refused": ["interventions[7]"]
+    },
+    {
+      "name": "only one outcome",
+      "patch": [
+        {
+          "op": "set",
+          "path": ["scenarios", { "id": "harvest" }, "diagnostics", "signals", { "id": "harvest.allocation" }, "outcomes"],
+          "value": ["proportional"]
+        }
+      ],
+      "refused": ["scenarios[4]", "scenarios[5]"]
+    }
+  ],
+  "variants": {
+    "resolved": {
+      "exchange": {
+        "variantOf": null,
+        "independent": null,
+        "keys": [
+          "id",
+          "version",
+          "seed",
+          "kind",
+          "district",
+          "title",
+          "briefing",
+          "initialState",
+          "rules",
+          "actionSchema",
+          "conceptIds",
+          "objectives",
+          "predictionTargets",
+          "assessmentIds",
+          "transferAssessmentIds",
+          "interventionIds",
+          "accessibleDescriptions",
+          "simplifications",
+          "diagnostics"
+        ],
+        "initialHash": null
+      },
+      "exchange-retry": {
+        "variantOf": "exchange",
+        "independent": true,
+        "keys": [
+          "id",
+          "version",
+          "seed",
+          "kind",
+          "district",
+          "title",
+          "briefing",
+          "initialState",
+          "rules",
+          "actionSchema",
+          "conceptIds",
+          "objectives",
+          "predictionTargets",
+          "assessmentIds",
+          "transferAssessmentIds",
+          "interventionIds",
+          "accessibleDescriptions",
+          "simplifications",
+          "diagnostics",
+          "variantOf",
+          "independent"
+        ],
+        "initialHash": null
+      },
+      "blackout": {
+        "variantOf": null,
+        "independent": null,
+        "keys": [
+          "id",
+          "version",
+          "seed",
+          "kind",
+          "district",
+          "title",
+          "briefing",
+          "initialState",
+          "rules",
+          "actionSchema",
+          "conceptIds",
+          "objectives",
+          "predictionTargets",
+          "assessmentIds",
+          "transferAssessmentIds",
+          "interventionIds",
+          "accessibleDescriptions",
+          "simplifications",
+          "diagnostics"
+        ],
+        "initialHash": null
+      },
+      "blackout-retry": {
+        "variantOf": "blackout",
+        "independent": true,
+        "keys": [
+          "id",
+          "version",
+          "seed",
+          "kind",
+          "district",
+          "title",
+          "briefing",
+          "initialState",
+          "rules",
+          "actionSchema",
+          "conceptIds",
+          "objectives",
+          "predictionTargets",
+          "assessmentIds",
+          "transferAssessmentIds",
+          "interventionIds",
+          "accessibleDescriptions",
+          "simplifications",
+          "diagnostics",
+          "variantOf",
+          "independent"
+        ],
+        "initialHash": null
+      },
+      "harvest": {
+        "variantOf": null,
+        "independent": null,
+        "keys": [
+          "id",
+          "version",
+          "seed",
+          "kind",
+          "district",
+          "title",
+          "briefing",
+          "initialState",
+          "rules",
+          "actionSchema",
+          "conceptIds",
+          "objectives",
+          "predictionTargets",
+          "assessmentIds",
+          "transferAssessmentIds",
+          "interventionIds",
+          "accessibleDescriptions",
+          "simplifications",
+          "diagnostics"
+        ],
+        "initialHash": "8b17a28c22ba38aa"
+      },
+      "harvest-retry": {
+        "variantOf": "harvest",
+        "independent": true,
+        "keys": [
+          "id",
+          "version",
+          "seed",
+          "kind",
+          "district",
+          "title",
+          "briefing",
+          "initialState",
+          "rules",
+          "actionSchema",
+          "conceptIds",
+          "objectives",
+          "predictionTargets",
+          "assessmentIds",
+          "transferAssessmentIds",
+          "interventionIds",
+          "accessibleDescriptions",
+          "simplifications",
+          "diagnostics",
+          "variantOf",
+          "independent"
+        ],
+        "initialHash": "ee80688d9cc9fad2"
+      }
+    },
+    "cases": [
+      {
+        "name": "a variant overrides top-level fields only",
+        "raw": [
+          { "id": "base", "seed": 1, "title": "Base", "rules": { "a": 1, "b": 2 } },
+          { "id": "v", "variantOf": "base", "seed": 2, "rules": { "b": 3 } }
+        ],
+        "resolved": [
+          { "id": "base", "seed": 1, "title": "Base", "rules": { "a": 1, "b": 2 } },
+          { "id": "v", "seed": 2, "title": "Base", "rules": { "b": 3 }, "variantOf": "base" }
+        ]
+      },
+      {
+        "name": "a variant of a variant, listed before its base",
+        "raw": [
+          { "id": "v2", "variantOf": "v1", "title": "Second" },
+          { "id": "v1", "variantOf": "base", "seed": 5 },
+          { "id": "base", "seed": 1, "title": "Base", "version": 1 }
+        ],
+        "resolved": [
+          { "id": "v2", "seed": 5, "title": "Second", "version": 1, "variantOf": "v1" },
+          { "id": "v1", "seed": 5, "title": "Base", "version": 1, "variantOf": "base" },
+          { "id": "base", "seed": 1, "title": "Base", "version": 1 }
+        ]
+      },
+      { "name": "a missing base", "raw": [{ "id": "v", "variantOf": "nowhere" }], "error": "scenario v: variantOf nowhere not found" },
+      { "name": "a cycle", "raw": [{ "id": "a", "variantOf": "b" }, { "id": "b", "variantOf": "a" }], "error": "variantOf cycle at a" },
+      { "name": "a scenario that is its own variant", "raw": [{ "id": "a", "variantOf": "a" }], "error": "variantOf cycle at a" }
+    ]
+  }
+}

@@ -1,0 +1,306 @@
+{
+  "generatedBy": "packages/simulation/scripts/export-parity.ts",
+  "description": "Canonical JSON strings, FNV-1a 64-bit hashes and mulberry32 outputs.",
+  "canonical": [
+    { "name": "null", "value": null, "canonical": "null", "hash": "5b9bc4ba528108e4" },
+    { "name": "true", "value": true, "canonical": "true", "hash": "5b5c98ef514dbfa5" },
+    { "name": "false", "value": false, "canonical": "false", "hash": "b5fae2c14238b978" },
+    { "name": "zero", "value": 0, "canonical": "0", "hash": "af63ad4c86019caf" },
+    { "name": "negative integer", "value": -17, "canonical": "-17", "hash": "de53da17ddf85294" },
+    { "name": "largest safe integer", "value": 9007199254740991, "canonical": "9007199254740991", "hash": "b28c3ee58db1a18b" },
+    { "name": "smallest safe integer", "value": -9007199254740991, "canonical": "-9007199254740991", "hash": "ca1fc2ffda8a5d0e" },
+    { "name": "empty string", "value": "", "canonical": "\"\"", "hash": "07cc7607b4949e25" },
+    { "name": "plain string", "value": "Terrace A", "canonical": "\"Terrace A\"", "hash": "fb29f9565cf4fea8" },
+    { "name": "quotes and backslash", "value": "say \"hi\" \\ there", "canonical": "\"say \\\"hi\\\" \\\\ there\"", "hash": "b963cd755c33403b" },
+    {
+      "name": "control characters",
+      "value": "tab\tnewline\ncr\rbs\bff\fnul\u0000esc\u001bdel\u007f",
+      "canonical": "\"tab\\tnewline\\ncr\\rbs\\bff\\fnul\\u0000esc\\u001bdel\u007f\"",
+      "hash": "0a73f8c20709fc8d"
+    },
+    { "name": "non-ASCII text", "value": "é ü ₹ 水 ●◆▲○ “quoted”", "canonical": "\"é ü ₹ 水 ●◆▲○ “quoted”\"", "hash": "00e1848d61456fe5" },
+    { "name": "characters outside the basic plane", "value": "😀 𝒳", "canonical": "\"😀 𝒳\"", "hash": "5b17d306d154baaa" },
+    { "name": "line and paragraph separators", "value": "a\u2028b\u2029c", "canonical": "\"a\u2028b\u2029c\"", "hash": "ed11d14b45b39e6c" },
+    { "name": "lone surrogates", "value": "x\ud800y\udc00z", "canonical": "\"x\\ud800y\\udc00z\"", "hash": "9725897e1acf60fd" },
+    { "name": "empty array", "value": [], "canonical": "[]", "hash": "09612b07b5ecb5a5" },
+    { "name": "empty object", "value": {}, "canonical": "{}", "hash": "08f44b07b5901a25" },
+    {
+      "name": "nested empties",
+      "value": { "a": [], "b": {}, "c": [[], {}] },
+      "canonical": "{\"a\":[],\"b\":{},\"c\":[[],{}]}",
+      "hash": "00652f7dd0351115"
+    },
+    {
+      "name": "key order",
+      "value": { "9": 5, "10": 4, "b": 1, "a": [true, null, "x"], "C": 2, "_": 3, "": 6 },
+      "canonical": "{\"\":6,\"10\":4,\"9\":5,\"C\":2,\"_\":3,\"a\":[true,null,\"x\"],\"b\":1}",
+      "hash": "2ef97d7ef741bfdc"
+    },
+    {
+      "name": "key order by UTF-16 code unit",
+      "value": { "\uffff": 1, "😀": 2, "z": 3, "é": 4 },
+      "canonical": "{\"z\":3,\"é\":4,\"😀\":2,\"\uffff\":1}",
+      "hash": "ed7ea9a1ccd1d4bd"
+    },
+    {
+      "name": "keys that need escapes",
+      "value": { "q\"k": 1, "new\nline": 2, "back\\slash": 3 },
+      "canonical": "{\"back\\\\slash\":3,\"new\\nline\":2,\"q\\\"k\":1}",
+      "hash": "415abffa6f89b8c9"
+    },
+    {
+      "name": "deep nesting",
+      "value": { "a": { "b": { "c": { "d": [1, { "e": [2, [3, [4]]] }] } } } },
+      "canonical": "{\"a\":{\"b\":{\"c\":{\"d\":[1,{\"e\":[2,[3,[4]]]}]}}}}",
+      "hash": "8cece11f66af4e78"
+    },
+    {
+      "name": "mixed array",
+      "value": [0, -1, "0", false, null, [1, 2], { "k": "v" }],
+      "canonical": "[0,-1,\"0\",false,null,[1,2],{\"k\":\"v\"}]",
+      "hash": "8707ca04fde13e3d"
+    },
+    {
+      "name": "harvest initial state",
+      "value": {
+        "kind": "harvest",
+        "scenarioId": "harvest",
+        "scenarioVersion": 1,
+        "seed": 1729,
+        "tick": 0,
+        "maxTicks": 10,
+        "status": "planning",
+        "paused": false,
+        "predictions": [],
+        "resolved": [],
+        "inspected": [],
+        "reservoir": { "capacity": 1000, "initial": 1000, "volume": 1000 },
+        "compost": { "initial": 15, "available": 15 },
+        "fields": [
+          {
+            "id": "A",
+            "name": "Terrace A",
+            "crop": "beans",
+            "waterDemand": 200,
+            "nutrientNeed": 20,
+            "nutrientBase": 20,
+            "potentialYield": 400,
+            "waterAllocated": 0,
+            "compostAllocated": 0,
+            "waterDelivered": 0,
+            "waterUsed": 0,
+            "runoff": 0,
+            "progress": 0
+          },
+          {
+            "id": "B",
+            "name": "Terrace B",
+            "crop": "maize",
+            "waterDemand": 300,
+            "nutrientNeed": 30,
+            "nutrientBase": 15,
+            "potentialYield": 600,
+            "waterAllocated": 0,
+            "compostAllocated": 0,
+            "waterDelivered": 0,
+            "waterUsed": 0,
+            "runoff": 0,
+            "progress": 0
+          },
+          {
+            "id": "C",
+            "name": "Lowland C",
+            "crop": "rice",
+            "waterDemand": 500,
+            "nutrientNeed": 50,
+            "nutrientBase": 50,
+            "potentialYield": 1000,
+            "waterAllocated": 0,
+            "compostAllocated": 0,
+            "waterDelivered": 0,
+            "waterUsed": 0,
+            "runoff": 0,
+            "progress": 0
+          }
+        ]
+      },
+      "canonical": "{\"compost\":{\"available\":15,\"initial\":15},\"fields\":[{\"compostAllocated\":0,\"crop\":\"beans\",\"id\":\"A\",\"name\":\"Terrace A\",\"nutrientBase\":20,\"nutrientNeed\":20,\"potentialYield\":400,\"progress\":0,\"runoff\":0,\"waterAllocated\":0,\"waterDelivered\":0,\"waterDemand\":200,\"waterUsed\":0},{\"compostAllocated\":0,\"crop\":\"maize\",\"id\":\"B\",\"name\":\"Terrace B\",\"nutrientBase\":15,\"nutrientNeed\":30,\"potentialYield\":600,\"progress\":0,\"runoff\":0,\"waterAllocated\":0,\"waterDelivered\":0,\"waterDemand\":300,\"waterUsed\":0},{\"compostAllocated\":0,\"crop\":\"rice\",\"id\":\"C\",\"name\":\"Lowland C\",\"nutrientBase\":50,\"nutrientNeed\":50,\"potentialYield\":1000,\"progress\":0,\"runoff\":0,\"waterAllocated\":0,\"waterDelivered\":0,\"waterDemand\":500,\"waterUsed\":0}],\"inspected\":[],\"kind\":\"harvest\",\"maxTicks\":10,\"paused\":false,\"predictions\":[],\"reservoir\":{\"capacity\":1000,\"initial\":1000,\"volume\":1000},\"resolved\":[],\"scenarioId\":\"harvest\",\"scenarioVersion\":1,\"seed\":1729,\"status\":\"planning\",\"tick\":0}",
+      "hash": "8b17a28c22ba38aa"
+    }
+  ],
+  "rejected": [
+    { "name": "one half", "value": 0.5, "error": "non-integer number in canonical state: 0.5" },
+    { "name": "negative fraction", "value": -1.5, "error": "non-integer number in canonical state: -1.5" },
+    { "name": "two to the power 53", "value": 9007199254740992, "error": "non-integer number in canonical state: 9007199254740992" },
+    { "name": "1e21", "value": 1e+21, "error": "non-integer number in canonical state: 1e+21" },
+    { "name": "smallest positive number", "value": 5e-324, "error": "non-integer number in canonical state: 5e-324" },
+    { "name": "fraction inside a structure", "value": { "x": [1, 2.25] }, "error": "non-integer number in canonical state: 2.25" }
+  ],
+  "fnv1a64": [
+    { "text": "", "hash": "cbf29ce484222325" },
+    { "text": "a", "hash": "af63dc4c8601ec8c" },
+    { "text": "foobar", "hash": "85944171f73967e8" },
+    { "text": "é", "hash": "0ac21707b7181e01" },
+    { "text": "水", "hash": "33cfd01b74dd366d" },
+    { "text": "😀", "hash": "feff073875020288" },
+    { "text": "The same plan always gives the same hash.", "hash": "1b36d249d89f40a5" },
+    {
+      "text": "{\"compost\":{\"available\":10,\"initial\":10},\"fields\":[{\"compostAllocated\":0,\"crop\":\"beans\",\"id\":\"A\",\"name\":\"Terrace A\",\"nutrientBase\":20,\"nutrientNeed\":20,\"potentialYield\":400,\"progress\":0,\"runoff\":0,\"waterAllocated\":0,\"waterDelivered\":0,\"waterDemand\":200,\"waterUsed\":0},{\"compostAllocated\":0,\"crop\":\"maize\",\"id\":\"B\",\"name\":\"Terrace B\",\"nutrientBase\":15,\"nutrientNeed\":30,\"potentialYield\":600,\"progress\":0,\"runoff\":0,\"waterAllocated\":0,\"waterDelivered\":0,\"waterDemand\":300,\"waterUsed\":0},{\"compostAllocated\":0,\"crop\":\"rice\",\"id\":\"C\",\"name\":\"Lowland C\",\"nutrientBase\":50,\"nutrientNeed\":50,\"potentialYield\":1000,\"progress\":0,\"runoff\":0,\"waterAllocated\":0,\"waterDelivered\":0,\"waterDemand\":500,\"waterUsed\":0}],\"inspected\":[],\"kind\":\"harvest\",\"maxTicks\":10,\"paused\":false,\"predictions\":[],\"reservoir\":{\"capacity\":1000,\"initial\":800,\"volume\":800},\"resolved\":[],\"scenarioId\":\"harvest-retry\",\"scenarioVersion\":1,\"seed\":2718,\"status\":\"planning\",\"tick\":0}",
+      "hash": "ee80688d9cc9fad2"
+    }
+  ],
+  "mulberry32": [
+    {
+      "seed": 0,
+      "uint32": [1144304738, 1416247, 958946056, 627933444, 2007157716, 2340967985, 2642484575, 2787370982],
+      "floats": [
+        0.26642920868471265,
+        0.0003297457005828619,
+        0.2232720274478197,
+        0.1462021479383111,
+        0.46732782293111086,
+        0.5450490827206522,
+        0.6152513844426721,
+        0.6489853798411787
+      ]
+    },
+    {
+      "seed": 1,
+      "uint32": [2693262067, 11749833, 2265367787, 4213581821, 4159151403, 1207330352, 2632122864, 3095568220],
+      "floats": [
+        0.6270739405881613,
+        0.002735721180215478,
+        0.5274470399599522,
+        0.9810509674716741,
+        0.9683778982143849,
+        0.281103502959013,
+        0.6128388606011868,
+        0.7207431411370635
+      ]
+    },
+    {
+      "seed": 42,
+      "uint32": [2581720956, 1925393290, 3661312704, 2876485805, 750819978, 2261697747, 1173505300, 2683257857],
+      "floats": [
+        0.6011037519201636,
+        0.44829055899754167,
+        0.8524657934904099,
+        0.6697340414393693,
+        0.17481389874592423,
+        0.5265925421845168,
+        0.2732279943302274,
+        0.6247446539346129
+      ]
+    },
+    {
+      "seed": 1729,
+      "uint32": [407404394, 260702121, 2440835833, 4224652862, 3381236756, 3223394153, 2607859908, 1761530389],
+      "floats": [
+        0.0948562272824347,
+        0.060699442634359,
+        0.568301378050819,
+        0.9836286450736225,
+        0.7872555302456021,
+        0.7505049353931099,
+        0.6071897009387612,
+        0.41013825428672135
+      ]
+    },
+    {
+      "seed": 2718,
+      "uint32": [4096722398, 2877357419, 3402521114, 2744810594, 2073103965, 4163593674, 4110411302, 670000241],
+      "floats": [
+        0.9538425127975643,
+        0.669936979888007,
+        0.7922111810185015,
+        0.6390760173089802,
+        0.4826821305323392,
+        0.9694121950305998,
+        0.9570297091268003,
+        0.15599658736027777
+      ]
+    },
+    {
+      "seed": 123456789,
+      "uint32": [1107202814, 4169434471, 3372958138, 885470128, 1301683845, 3208624240, 3344635568, 1221959552],
+      "floats": [
+        0.2577907438389957,
+        0.9707721115555614,
+        0.7853280142880976,
+        0.20616457983851433,
+        0.30307188746519387,
+        0.7470660470426083,
+        0.7787336520850658,
+        0.2845096290111542
+      ]
+    },
+    {
+      "seed": 2147483648,
+      "uint32": [3524353788, 1924613307, 3365584844, 2199219949, 3602660773, 1806097541, 3841765038, 4005884542],
+      "floats": [
+        0.8205775609239936,
+        0.4481089550536126,
+        0.7836112855002284,
+        0.5120457962621003,
+        0.8388098266441375,
+        0.4205148529727012,
+        0.8944806265644729,
+        0.9326926763169467
+      ]
+    },
+    {
+      "seed": 4294967295,
+      "uint32": [3850105811, 813802916, 3073704848, 4054706436, 3630262831, 2315588663, 2922715533, 2042566601],
+      "floats": [
+        0.8964226141106337,
+        0.189478256739676,
+        0.7156526781618595,
+        0.9440599093213677,
+        0.8452364315744489,
+        0.5391399988438934,
+        0.6804977387655526,
+        0.4755720964167267
+      ]
+    },
+    {
+      "seed": 4294967301,
+      "uint32": [2962560684, 3318907087, 943874942, 2676532661, 365661495, 2543329052, 3092815595, 1967542611],
+      "floats": [
+        0.6897749109193683,
+        0.7727432732935995,
+        0.21976301027461886,
+        0.6231788222212344,
+        0.08513720124028623,
+        0.5921649402007461,
+        0.7201022456865758,
+        0.45810421253554523
+      ]
+    },
+    {
+      "seed": -1,
+      "uint32": [3850105811, 813802916, 3073704848, 4054706436, 3630262831, 2315588663, 2922715533, 2042566601],
+      "floats": [
+        0.8964226141106337,
+        0.189478256739676,
+        0.7156526781618595,
+        0.9440599093213677,
+        0.8452364315744489,
+        0.5391399988438934,
+        0.6804977387655526,
+        0.4755720964167267
+      ]
+    }
+  ],
+  "randInt": [
+    {
+      "seed": 1729,
+      "lo": 0,
+      "hi": 1000,
+      "values": [94, 60, 568, 984, 788, 751, 607, 410, 763, 408, 390, 931, 663, 292, 635, 277, 112, 225, 719, 445, 508, 213, 135, 961]
+    },
+    { "seed": 1729, "lo": 3, "hi": 9, "values": [3, 3, 6, 9, 8, 8, 7, 5, 8, 5, 5, 9, 7, 5, 7, 4, 3, 4, 8, 6, 6, 4, 3, 9] },
+    { "seed": 1729, "lo": -5, "hi": 5, "values": [-4, -5, 1, 5, 3, 3, 1, -1, 3, -1, -1, 5, 2, -2, 1, -2, -4, -3, 2, -1, 0, -3, -4, 5] },
+    { "seed": 1729, "lo": 0, "hi": 0, "values": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { "seed": 1729, "lo": 1, "hi": 2, "values": [1, 1, 2, 2, 2, 2, 2, 1, 2, 1, 1, 2, 2, 1, 2, 1, 1, 1, 2, 1, 2, 1, 1, 2] }
+  ]
+}
