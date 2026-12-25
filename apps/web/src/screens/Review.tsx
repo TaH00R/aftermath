@@ -7,6 +7,7 @@ import { useGame } from "../game/store.js";
 import { Button, Callout, Disclosure, EmptyState, Heading, Icon, Panel, Readout, Toolbar } from "../ui/kit/index.js";
 import { EvidenceList, Explanations, Verdict } from "./mirror-parts.js";
 import { countWords, excludedWords, whySuggested } from "./words.js";
+import { RETRY_NAME } from "./places.js";
 import "./review.css";
 
 export function Review() {
@@ -52,6 +53,7 @@ export function Review() {
   const step = suggested ? interventionById(suggested.interventionId) : undefined;
   const others = d.ranked.filter((r) => r.interventionId !== d.recommended);
   const hasRetry = Boolean(planFor(crisis.district)?.retry);
+  const retryName = RETRY_NAME[crisis.district] ?? "retry season";
 
   return (
     <div className="screen review" data-verdict={leading ? "leading" : "abstain"}>
@@ -145,7 +147,7 @@ export function Review() {
         <Toolbar label="Or move on">
           {hasRetry && (
             <Button variant={d.proceed || !suggested ? "primary" : "quiet"} onClick={startRetry}>
-              Go on to the drought season
+              Go on to the {retryName}
             </Button>
           )}
           <Button onClick={openEcho}>Go back and change one decision</Button>
@@ -153,7 +155,7 @@ export function Review() {
           <Button onClick={() => open("mirror")}>Open Mirror</Button>
         </Toolbar>
         <p className="review__onward-note">
-          The drought season is on your own: different numbers, and no help unless you ask. Running this season again counts as assisted, because you have seen its numbers.
+          The {retryName} is on your own: different numbers, and no help unless you ask. Running this season again counts as assisted, because you have seen its numbers.
         </p>
       </Panel>
         </div>

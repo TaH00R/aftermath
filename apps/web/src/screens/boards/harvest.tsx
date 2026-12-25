@@ -1,6 +1,6 @@
 // Fields. The water and compost still to assign, then each terrace: its givens and its two amounts while
 // planning, its state in the engine's words once the season runs. The schematic is in harvest-scene.tsx.
-import { moduleFor, totalAllocated, totalCompost, type Entity, type Field, type HarvestState } from "@aftermath/simulation";
+import { moduleFor, totalAllocated, totalCompost, type BaseState, type Entity, type Field, type HarvestState } from "@aftermath/simulation";
 import { useEffect, useState } from "react";
 import { Button, Disclosure, Meter, Readout, StatusTag, Stepper } from "../../ui/kit/index.js";
 import type { Act } from "../Thing.js";
@@ -17,6 +17,8 @@ interface AmountProps {
   hint: string;
   value: number;
   step: number;
+  /** Lowest amount the box takes. 0 unless said otherwise. */
+  min?: number;
   /** Sends the finished edit to the engine. Returns the engine's reason when it is refused, or null. */
   send(value: number): string | null;
   onInvalid(id: string, invalid: boolean): void;
@@ -26,7 +28,7 @@ interface AmountProps {
  * The kit's Stepper, held to the engine: one action per finished edit, the engine's refusal under the
  * box, and the screen told whenever the box shows an amount the engine does not hold.
  */
-function Amount({ id, label, unit, unitLabel, hint, value, step, send, onInvalid }: AmountProps) {
+export function Amount({ id, label, unit, unitLabel, hint, value, step, min = 0, send, onInvalid }: AmountProps) {
   const [draft, setDraft] = useState<number | null>(value);
   const [error, setError] = useState<string | undefined>();
   useEffect(() => {
@@ -43,7 +45,7 @@ function Amount({ id, label, unit, unitLabel, hint, value, step, send, onInvalid
       hint={hint}
       unit={unit}
       unitLabel={unitLabel}
-      min={0}
+      min={min}
       step={step}
       value={draft}
       error={error}
@@ -53,7 +55,7 @@ function Amount({ id, label, unit, unitLabel, hint, value, step, send, onInvalid
         onInvalid(id, next !== value);
       }}
       onCommit={(next) => {
-        const problem = next === null ? "Enter a whole number, 0 or more." : next === value ? null : send(next);
+        const problem = next === null ? (min === 0 ? "Enter a whole number, 0 or more." : `Enter a whole number, ${min} or more.`) : next === value ? null : send(next);
         setError(problem ?? undefined);
         onInvalid(id, problem !== null);
       }}
@@ -62,7 +64,7 @@ function Amount({ id, label, unit, unitLabel, hint, value, step, send, onInvalid
 }
 
 /** The engine's description of one object, opened on request. Opening it is recorded, as "Describe" was. */
-function InWords({ entity, state, act }: { entity: Entity; state: HarvestState; act: Act }) {
+export function InWords({ entity, state, act }: { entity: Entity; state: BaseState; act: Act }) {
   return (
     <Disclosure
       className="harvest__words"

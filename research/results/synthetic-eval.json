@@ -1,16 +1,24 @@
 {
-  "fingerprint": "d28cf7bf922a16f2",
+  "fingerprint": "7c4690e12275fa2b",
   "meta": {
     "kind": "Synthetic engineering evaluation. No learner took part. The model's parameters are authored, not fitted.",
     "seed": 20261225,
     "node": "v22.24.0",
     "content": {
-      "fingerprint": "a6d853041a9151b4",
+      "fingerprint": "b6c11dafb0cafe61",
       "scenarios": {
+        "exchange": 1,
+        "exchange-retry": 1,
         "harvest": 1,
         "harvest-retry": 1
       },
       "concepts": {
+        "c.percent-change": 1,
+        "c.percent-reversal": 1,
+        "c.demand-response": 1,
+        "c.revenue-cost-profit": 1,
+        "c.budget-constraint": 1,
+        "c.opportunity-cost": 1,
         "c.ratio": 1,
         "c.proportional-allocation": 1,
         "c.equity-equality": 1,
@@ -19,6 +27,13 @@
         "c.stock-flow": 1
       },
       "interventions": {
+        "lab.percent-change": 1,
+        "lab.supply-demand": 1,
+        "lab.budget-tradeoff": 1,
+        "probe.revenue-profit": 1,
+        "clarify.exchange-table": 1,
+        "clarify.exchange-controls": 1,
+        "worked.profit-per-credit": 1,
         "lab.ratio-blocks": 1,
         "lab.limiting-factor": 1,
         "lab.depletion": 1,
@@ -28,6 +43,15 @@
         "worked.proportional": 1
       },
       "assessments": {
+        "a.exchange.baseline-percent": 1,
+        "a.exchange.baseline-profit": 1,
+        "a.exchange.profit-probe": 1,
+        "a.exchange.table-check": 1,
+        "a.exchange.worked-check": 1,
+        "a.exchange.transfer-budgets": 1,
+        "a.exchange.transfer-percent": 1,
+        "a.exchange.post-percent": 1,
+        "a.exchange.post-profit": 1,
         "a.harvest.baseline-ratio": 1,
         "a.harvest.baseline-limiting": 1,
         "a.harvest.saturation-probe": 1,
@@ -7197,24 +7221,24 @@
         "level": 0.1,
         "replicates": 200,
         "leading": {
+          "k": 182,
+          "n": 15000,
+          "rate": 0.012133333333333333
+        },
+        "abstain": {
+          "k": 300,
+          "n": 15000,
+          "rate": 0.02
+        },
+        "recommendation": {
           "k": 193,
           "n": 15000,
           "rate": 0.012866666666666667
         },
-        "abstain": {
-          "k": 276,
-          "n": 15000,
-          "rate": 0.0184
-        },
-        "recommendation": {
-          "k": 175,
-          "n": 15000,
-          "rate": 0.011666666666666667
-        },
         "casesEver": {
-          "leading": 6,
+          "leading": 5,
           "abstain": 9,
-          "recommendation": 5
+          "recommendation": 4
         }
       },
       {
@@ -7222,19 +7246,19 @@
         "level": 0.25,
         "replicates": 200,
         "leading": {
-          "k": 512,
+          "k": 526,
           "n": 15000,
-          "rate": 0.034133333333333335
+          "rate": 0.03506666666666667
         },
         "abstain": {
-          "k": 779,
+          "k": 729,
           "n": 15000,
-          "rate": 0.05193333333333333
+          "rate": 0.0486
         },
         "recommendation": {
-          "k": 615,
+          "k": 569,
           "n": 15000,
-          "rate": 0.041
+          "rate": 0.03793333333333333
         },
         "casesEver": {
           "leading": 17,
@@ -7247,24 +7271,24 @@
         "level": 0.5,
         "replicates": 200,
         "leading": {
-          "k": 1370,
+          "k": 1361,
           "n": 15000,
-          "rate": 0.09133333333333334
+          "rate": 0.09073333333333333
         },
         "abstain": {
-          "k": 1460,
+          "k": 1436,
           "n": 15000,
-          "rate": 0.09733333333333333
+          "rate": 0.09573333333333334
         },
         "recommendation": {
-          "k": 1321,
+          "k": 1305,
           "n": 15000,
-          "rate": 0.08806666666666667
+          "rate": 0.087
         },
         "casesEver": {
           "leading": 34,
-          "abstain": 43,
-          "recommendation": 29
+          "abstain": 42,
+          "recommendation": 28
         }
       },
       {
@@ -7272,24 +7296,24 @@
         "level": 0.1,
         "replicates": 200,
         "leading": {
-          "k": 275,
+          "k": 253,
           "n": 15000,
-          "rate": 0.018333333333333333
+          "rate": 0.016866666666666665
         },
         "abstain": {
-          "k": 394,
+          "k": 425,
           "n": 15000,
-          "rate": 0.026266666666666667
+          "rate": 0.028333333333333332
         },
         "recommendation": {
-          "k": 323,
+          "k": 319,
           "n": 15000,
-          "rate": 0.021533333333333335
+          "rate": 0.021266666666666666
         },
         "casesEver": {
           "leading": 8,
           "abstain": 14,
-          "recommendation": 13
+          "recommendation": 11
         }
       },
       {
@@ -7297,24 +7321,24 @@
         "level": 0.25,
         "replicates": 200,
         "leading": {
-          "k": 724,
+          "k": 717,
           "n": 15000,
-          "rate": 0.048266666666666666
+          "rate": 0.0478
         },
         "abstain": {
-          "k": 962,
+          "k": 999,
           "n": 15000,
-          "rate": 0.06413333333333333
+          "rate": 0.0666
         },
         "recommendation": {
-          "k": 975,
+          "k": 900,
           "n": 15000,
-          "rate": 0.065
+          "rate": 0.06
         },
         "casesEver": {
-          "leading": 24,
-          "abstain": 30,
-          "recommendation": 27
+          "leading": 22,
+          "abstain": 28,
+          "recommendation": 28
         }
       },
       {
@@ -7322,23 +7346,23 @@
         "level": 0.5,
         "replicates": 200,
         "leading": {
-          "k": 1631,
+          "k": 1675,
           "n": 15000,
-          "rate": 0.10873333333333333
+          "rate": 0.11166666666666666
         },
         "abstain": {
-          "k": 1873,
+          "k": 1884,
           "n": 15000,
-          "rate": 0.12486666666666667
+          "rate": 0.1256
         },
         "recommendation": {
-          "k": 1830,
+          "k": 1841,
           "n": 15000,
-          "rate": 0.122
+          "rate": 0.12273333333333333
         },
         "casesEver": {
-          "leading": 44,
-          "abstain": 53,
+          "leading": 45,
+          "abstain": 52,
           "recommendation": 42
         }
       },
@@ -7352,14 +7376,14 @@
           "rate": 0
         },
         "abstain": {
-          "k": 620,
+          "k": 614,
           "n": 15000,
-          "rate": 0.04133333333333333
+          "rate": 0.040933333333333335
         },
         "recommendation": {
-          "k": 34,
+          "k": 32,
           "n": 15000,
-          "rate": 0.002266666666666667
+          "rate": 0.0021333333333333334
         },
         "casesEver": {
           "leading": 0,
@@ -7377,14 +7401,14 @@
           "rate": 0
         },
         "abstain": {
-          "k": 1356,
+          "k": 1299,
           "n": 15000,
-          "rate": 0.0904
+          "rate": 0.0866
         },
         "recommendation": {
-          "k": 88,
+          "k": 90,
           "n": 15000,
-          "rate": 0.005866666666666667
+          "rate": 0.006
         },
         "casesEver": {
           "leading": 0,
@@ -7402,14 +7426,14 @@
           "rate": 0
         },
         "abstain": {
-          "k": 2154,
+          "k": 2186,
           "n": 15000,
-          "rate": 0.1436
+          "rate": 0.14573333333333333
         },
         "recommendation": {
-          "k": 115,
+          "k": 125,
           "n": 15000,
-          "rate": 0.007666666666666666
+          "rate": 0.008333333333333333
         },
         "casesEver": {
           "leading": 0,
@@ -7507,14 +7531,14 @@
           "rate": 0
         },
         "recommendation": {
-          "k": 3,
+          "k": 4,
           "n": 15000,
-          "rate": 0.0002
+          "rate": 0.0002666666666666667
         },
         "casesEver": {
           "leading": 0,
           "abstain": 0,
-          "recommendation": 2
+          "recommendation": 1
         }
       },
       {
@@ -7557,9 +7581,9 @@
           "rate": 0
         },
         "recommendation": {
-          "k": 343,
+          "k": 348,
           "n": 15000,
-          "rate": 0.022866666666666667
+          "rate": 0.0232
         },
         "casesEver": {
           "leading": 0,
@@ -8552,18 +8576,18 @@
     "results": {
       "reducerOneAction": {
         "what": "transition(): one allocate action on a planned state",
-        "medianNs": 88,
-        "p95Ns": 112
+        "medianNs": 77,
+        "p95Ns": 95
       },
       "reducerFullSeason": {
         "what": "transition(): run, all 10 ticks of a season from a planned state",
-        "medianNs": 4281,
-        "p95Ns": 5018
+        "medianNs": 3956,
+        "p95Ns": 4417
       },
       "director": {
         "what": "rankInterventions(): 7 candidates, learner with 3 pieces of evidence",
-        "medianNs": 30521,
-        "p95Ns": 31443
+        "medianNs": 28080,
+        "p95Ns": 28517
       }
     }
   }

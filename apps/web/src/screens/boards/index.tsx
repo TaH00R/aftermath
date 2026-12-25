@@ -5,6 +5,7 @@ import type { Scenario, ScenarioKind } from "@aftermath/contracts";
 import type { BaseState } from "@aftermath/simulation";
 import type { ComponentType } from "react";
 import type { Act } from "../Thing.js";
+import { exchangeBoard } from "./exchange.js";
 import { harvestBoard } from "./harvest.js";
 
 export interface BoardProps {
@@ -38,4 +39,5 @@ export interface Board {
 
 export const BOARDS: Partial<Record<ScenarioKind, Board>> = {
   harvest: harvestBoard,
+  exchange: exchangeBoard,
 };

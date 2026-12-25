@@ -1,0 +1,78 @@
+/* The Exchange schematic. It shares the base drawing and key styles (.hs, .hs-key) with Harvest.
+   Every colour is a role token: stock on the shelf is an amount present (fill), sold is the met fill, the
+   budget committed is the accent, an order not yet delivered is an outline, demand not met is hatched. */
+.xs-track {
+  fill: var(--k-surface-well);
+  stroke: var(--k-edge);
+  stroke-width: 1;
+}
+.xs-committed {
+  fill: var(--k-accent);
+}
+.xs-reserve {
+  stroke: var(--k-text);
+  stroke-width: 2;
+}
+.xs-awning {
+  fill: var(--k-surface-hover);
+  stroke: var(--k-edge);
+  stroke-width: 1.5;
+}
+.xs-post,
+.xs-counter {
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: 2;
+}
+.xs-pip--shelf {
+  fill: var(--k-fill);
+}
+.xs-pip--sold {
+  fill: var(--k-fill-met);
+}
+.xs-pip--order {
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+.xs-pip--unmet {
+  stroke: var(--k-fill-met);
+  stroke-width: 1;
+}
+.xs-hatch__ground {
+  fill: var(--k-surface-well);
+}
+.xs-hatch__line {
+  stroke: var(--k-fill-met);
+  stroke-width: 2.5;
+}
+.xs-swatch {
+  flex: none;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: var(--k-border) solid var(--k-edge);
+  background: var(--k-fill);
+}
+.xs-swatch[data-kind="sold"] {
+  background: var(--k-fill-met);
+}
+.xs-swatch[data-kind="order"] {
+  border-style: dashed;
+  background: transparent;
+}
+.xs-swatch[data-kind="unmet"] {
+  background: repeating-linear-gradient(-45deg, var(--k-fill-met) 0 2px, var(--k-surface-well) 2px 5px);
+}
+.xs-swatch[data-kind="committed"] {
+  inline-size: 1.5rem;
+  block-size: 0.625rem;
+  background: var(--k-accent);
+}
+.xs-swatch[data-kind="reserve"] {
+  inline-size: var(--k-border-strong);
+  block-size: 1rem;
+  margin-inline: calc(0.4375rem - 1px);
+  border: 0;
+  background: var(--k-text);
+}

@@ -395,7 +395,7 @@ export function Crisis() {
                 {planning ? "Run the season" : "Run to the end"}
               </Button>
               <Button icon="step" onClick={() => season("step")}>
-                Step one tenth of the season
+                {state.kind === "exchange" ? "Run one market day" : "Step one tenth of the season"}
               </Button>
               <Button
                 icon="reset"

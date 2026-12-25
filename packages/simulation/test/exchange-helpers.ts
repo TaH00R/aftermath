@@ -1,26 +1,12 @@
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { ContentBundle, Scenario } from "@aftermath/contracts";
 import { loadContent } from "../src/content/node-loader.js";
 import { transition } from "../src/engine.js";
 import { exchange, type ExchangeState } from "../src/exchange.js";
-import { registerModule } from "../src/registry.js";
-import type { BaseState, ScenarioModule } from "../src/types.js";
-
-// The registry is not edited by this pack: the module is registered here, before any content is validated.
-registerModule(exchange as unknown as ScenarioModule<BaseState>);
 
 const ROOT = resolve(import.meta.dirname, "../../..");
-export const STAGED_DIR = join(ROOT, "content-staging/exchange");
 
-/** Live content plus the staged Exchange pack, merged in a temporary folder. content/ itself is never touched. */
-export const MERGED_DIR = mkdtempSync(join(tmpdir(), "aftermath-exchange-"));
-cpSync(join(ROOT, "content"), MERGED_DIR, { recursive: true });
-cpSync(STAGED_DIR, MERGED_DIR, { recursive: true });
-process.on("exit", () => rmSync(MERGED_DIR, { recursive: true, force: true }));
-
-const loaded = loadContent(MERGED_DIR);
+const loaded = loadContent(join(ROOT, "content"));
 export const contentErrors = loaded.errors;
 export const content: ContentBundle = loaded.bundle;
 

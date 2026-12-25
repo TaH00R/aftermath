@@ -2,10 +2,12 @@
 // spreads its benches into BENCHES; the intervention screen does not change.
 import type { LabSpec, LabType } from "@aftermath/contracts";
 import type { ComponentType } from "react";
+import { exchangeBenches } from "./exchange.js";
 import { fieldsBenches } from "./fields.js";
 
 export type Bench = ComponentType<{ params: LabSpec["params"] }>;
 
 export const BENCHES: Partial<Record<LabType, Bench>> = {
   ...fieldsBenches,
+  ...exchangeBenches,
 };

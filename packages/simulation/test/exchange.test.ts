@@ -11,7 +11,7 @@ import { answerObservation, labObservation, runObservations, selfReportObservati
 import { applyObservation, checkAnswer, emptyLearner, learnerFromLog } from "../src/intelligence/learner.js";
 import { supportedKinds } from "../src/registry.js";
 import { mulberry32, randInt } from "../src/rng.js";
-import { content, contentErrors, deepFreeze, plan, play, scenario, STAGED_DIR } from "./exchange-helpers.js";
+import { content, contentErrors, deepFreeze, plan, play, scenario } from "./exchange-helpers.js";
 
 const S = scenario("exchange");
 const R = scenario("exchange-retry");

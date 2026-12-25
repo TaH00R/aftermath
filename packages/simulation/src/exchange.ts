@@ -365,7 +365,7 @@ function entities(s: ExchangeState): Entity[] {
 /** True when a credit spent on `a` gains more at list price than a credit spent on `b` (exact, no division). */
 export const betterReturn = (a: Good, b: Good) => (a.listPrice - a.unitCost) * b.unitCost > (b.listPrice - b.unitCost) * a.unitCost;
 
-/** Classify the committed plan into diagnostic signal outcomes (see content-staging/exchange/scenarios/exchange.json). */
+/** Classify the committed plan into diagnostic signal outcomes (see content/scenarios/exchange.json). */
 export function exchangeSignals(s: ExchangeState): GameplaySignal[] {
   const m = s.market;
   const gaps = s.goods.map((g) => regularPrice(g, m) - g.listPrice);
