@@ -1,0 +1,694 @@
+/* Page layout and type. The scene is fixed behind; reading columns scroll over it on a ground of their own. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+  background: var(--obsidian);
+  color: var(--text);
+  font: 400 106.25%/1.6 var(--font-body); /* 17 px body */
+  scroll-padding-top: calc(var(--bar) + 1.25rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(2.2rem, 1.1rem + 3.9vw, 3.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.5rem);
+  line-height: 1.1;
+}
+h3 {
+  font-size: 1.3125rem;
+  line-height: 1.25;
+  margin-top: 2.75rem;
+}
+h4 {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin-top: 1.5rem;
+}
+p,
+ul,
+ol,
+dl {
+  margin: 1rem 0 0;
+}
+strong,
+b {
+  font-weight: 600;
+}
+a {
+  color: var(--text);
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  left: 0.75rem;
+  top: -5rem;
+  z-index: 40;
+  padding: 0.6rem 0.9rem;
+  background: var(--text);
+  color: var(--obsidian);
+  font-weight: 600;
+  border-radius: 2px;
+}
+.skip:focus {
+  top: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text);
+  font: 500 0.9375rem/1.2 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover,
+.button:hover {
+  background: var(--ruins);
+}
+.primary {
+  background: var(--recovery);
+  border-color: var(--recovery);
+  color: var(--obsidian);
+  font-weight: 600;
+}
+.primary:hover {
+  background: #c1e4cf;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* A switch shows its state as a hollow or a filled box as well as through aria-pressed. */
+[aria-pressed]::before {
+  content: "";
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.55em;
+  border: 1.5px solid currentColor;
+  border-radius: 1px;
+}
+[aria-pressed="true"]::before {
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px var(--obsidian);
+}
+
+/* ---------------------------------------------------------------- the scene and its labels */
+
+#scene,
+#labels {
+  position: fixed;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* does not resize when a phone's address bar slides away */
+}
+#scene {
+  z-index: 0;
+  display: block;
+}
+#labels {
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  display: grid;
+  padding: 0.3rem 0.5rem 0.35rem;
+  background: var(--obsidian);
+  border: 1px solid var(--moss);
+  border-radius: 2px;
+  font: 400 0.75rem/1.4 var(--font-mono);
+  white-space: nowrap;
+}
+.tag b {
+  font: 600 0.8125rem/1.35 var(--font-body);
+}
+.tag i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--quiet);
+}
+/* What limits a field: the symbol and the words carry it, the colour only repeats it. */
+.limit {
+  color: var(--warning);
+}
+.limit[data-limit="none"] {
+  color: var(--recovery);
+}
+/* A stem from the label down to the thing it names. */
+.tag::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--stem, 0px));
+  top: 100%;
+  width: 1px;
+  height: 17px;
+  background: var(--text);
+}
+.tag::before {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--stem, 0px) - 2px);
+  top: calc(100% + 15px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.tag.below::after {
+  top: auto;
+  bottom: 100%;
+}
+.tag.below::before {
+  top: auto;
+  bottom: calc(100% + 15px);
+}
+.caption {
+  position: absolute;
+  left: 0;
+  bottom: 1.25rem;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  background: var(--obsidian);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font: 400 0.75rem/1.4 var(--font-mono);
+  color: var(--quiet);
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 var(--gutter);
+  background: var(--obsidian);
+  border-bottom: 1px solid var(--line);
+}
+/* The name, set in type. To use a mark instead, put an <img> or inline <svg> inside the link in index.html
+   and credits.html, keep the word as its alt text, and drop the three type rules below. */
+.brand {
+  font: 600 0.9375rem/1 var(--font-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.6rem 0;
+}
+.display {
+  display: flex;
+  gap: 0.5rem;
+}
+.display button {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.875rem;
+}
+
+/* ---------------------------------------------------------------- chapters */
+
+main {
+  position: relative;
+  z-index: 2;
+  padding-top: var(--bar);
+}
+.block {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(3rem, 9vh, 5.5rem) var(--gutter);
+}
+/* The column's ground: obsidian under the text, fading out towards the scene and at the block's top and bottom. */
+.block::before {
+  content: "";
+  position: absolute;
+  inset: -14vh 0;
+  z-index: -1;
+  pointer-events: none;
+  --cover: calc(var(--gutter) + var(--measure) + 2.5rem);
+  --to: right;
+  background: linear-gradient(
+    to var(--to),
+    var(--scrim) var(--cover),
+    rgb(var(--obsidian-rgb) / 0.86) calc(var(--cover) + 3vw),
+    rgb(var(--obsidian-rgb) / 0.6) calc(var(--cover) + 7vw),
+    rgb(var(--obsidian-rgb) / 0.3) calc(var(--cover) + 11vw),
+    rgb(var(--obsidian-rgb) / 0.1) calc(var(--cover) + 15vw),
+    transparent calc(var(--cover) + 19vw)
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14vh, #000 calc(100% - 14vh), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14vh, #000 calc(100% - 14vh), transparent 100%);
+}
+.chapter[data-side="right"] .block::before {
+  --to: left;
+}
+/* On wide screens the Harvest result follows its controls directly; stacked, the valley's window sits between them. */
+.window + .block {
+  padding-top: 0;
+}
+.block:has(.wide)::before {
+  --cover: calc(var(--gutter) + var(--measure-wide) + 2.5rem);
+}
+.column {
+  max-width: var(--measure);
+}
+.column.wide {
+  max-width: var(--measure-wide);
+}
+.chapter[data-side="right"] .column {
+  margin-left: auto;
+}
+.column > :first-child {
+  margin-top: 0;
+}
+#opening .block {
+  min-height: calc(100vh - var(--bar));
+  min-height: calc(100svh - var(--bar));
+  display: grid;
+  align-content: center;
+}
+/* Open stretches between chapters, where the scene is alone and the camera moves on. */
+.passage {
+  height: 72vh;
+}
+.passage.closing {
+  height: 44vh;
+}
+.window {
+  display: none;
+}
+
+.lede {
+  font-size: 1.3125rem;
+  line-height: 1.45;
+  margin-top: 1.5rem;
+}
+.status-line {
+  font: 400 0.875rem/1.55 var(--font-mono);
+  color: var(--warning);
+  margin-top: 1.5rem;
+}
+.actions {
+  margin-top: 1.5rem;
+}
+.prompt {
+  font-weight: 600;
+}
+.quiet {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.note {
+  margin-top: 1.25rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--moss);
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.webgl-note {
+  max-width: 38rem;
+  margin: 1.5rem auto 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warning);
+  background: var(--ruins);
+}
+
+/* A written view of the scene. Read by screen readers in every mode; shown to everyone in the text view. */
+.scene-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- lists */
+
+.ledger > div {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.ledger > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.ledger dt {
+  font: 500 1.125rem/1.3 var(--font-display);
+}
+.ledger dd {
+  margin: 0.2rem 0 0;
+}
+.standing {
+  display: block;
+  margin-top: 0.25rem;
+  font: 400 0.8125rem/1.5 var(--font-mono);
+  color: var(--quiet);
+}
+.switches > div {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  gap: 1rem;
+  align-items: start;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.switches > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.switches dd {
+  margin: 0;
+}
+.switches button {
+  width: 100%;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+.status,
+.plain {
+  padding: 0;
+  list-style: none;
+}
+.status li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+}
+.status li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.status .state {
+  font: 400 0.8125rem/1.5 var(--font-mono);
+}
+.state[data-state="built"] {
+  color: var(--recovery);
+}
+.state[data-state="in-progress"] {
+  color: var(--warning);
+}
+.state[data-state="planned"] {
+  color: var(--quiet);
+}
+.status .why {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.plain li {
+  padding: 0.6rem 0 0.6rem 1rem;
+  border-left: 2px solid var(--moss);
+}
+.plain li + li {
+  margin-top: 0.6rem;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.foot {
+  position: relative;
+  z-index: 2;
+  padding: 2.5rem var(--gutter) 3rem;
+  background: var(--obsidian);
+  border-top: 1px solid var(--line);
+}
+.motto {
+  margin: 0;
+  font: 500 1.3125rem/1.3 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 2rem;
+  padding: 0;
+  list-style: none;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.foot a {
+  display: inline-block;
+  min-height: 1.6rem;
+}
+
+/* ---------------------------------------------------------------- narrow screens: columns stack, the scene shows through gaps */
+
+@media (max-width: 60rem) {
+  .column,
+  .column.wide,
+  .chapter[data-side="right"] .column {
+    max-width: 38rem;
+    margin-inline: auto;
+  }
+  .block {
+    --fade-top: 9vh;
+    --fade-bottom: 9vh;
+  }
+  /* The valley's window is the Harvest display: its edges stay crisp, so no label sits under a fade. */
+  .block:has(+ .window) {
+    --fade-bottom: 2.5vh;
+  }
+  .window + .block {
+    --fade-top: 2.5vh;
+  }
+  .block::before,
+  .chapter[data-side="right"] .block::before {
+    inset: calc(-1 * var(--fade-top)) 0 calc(-1 * var(--fade-bottom));
+    background: var(--scrim);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent 100%);
+  }
+  .passage {
+    height: 70vh;
+    height: 70svh;
+  }
+  .passage.closing {
+    height: 62vh;
+    height: 62svh;
+  }
+  .window {
+    display: block;
+    height: 64vh;
+    height: 64svh;
+  }
+  .window + .block {
+    padding-top: clamp(3rem, 9vh, 5.5rem);
+  }
+  /* The bottom of the screen is usually under text here, so the caption sits at the top of the valley's window. */
+  .caption {
+    top: calc(var(--bar) + 0.6rem);
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    white-space: normal;
+    text-align: center;
+  }
+  /* Where the field labels are up they carry the run, and the caption would sit on the reservoir's label. */
+  .caption.labelled {
+    display: none;
+  }
+  /* The opening keeps the top half of the first screen for the valley. */
+  #opening .block {
+    align-content: end;
+    padding-top: 46vh;
+    padding-top: 46svh;
+    padding-bottom: 2.5rem;
+  }
+  #opening .block::before {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent calc(9vh + 27vh), #000 calc(9vh + 43vh), #000 calc(100% - 9vh), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, transparent calc(9vh + 27vh), #000 calc(9vh + 43vh), #000 calc(100% - 9vh), transparent 100%);
+  }
+  .tag {
+    font-size: 0.6875rem;
+    padding: 0.2rem 0.4rem 0.25rem;
+  }
+  .tag b {
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 27rem) {
+  .bar {
+    padding: 0 0.75rem;
+  }
+  .brand {
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+  }
+  .display {
+    gap: 0.35rem;
+  }
+  .display button {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+  .switches > div {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
+/* At the narrowest widths the bar takes two rows and scrolls away with the page. */
+@media (max-width: 21.5rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+  .bar {
+    position: relative;
+    height: auto;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.75rem;
+  }
+  main {
+    padding-top: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- the page without the scene: text view, no WebGL, or no scripts */
+
+:root:is(:not(.js), [data-view="text"], [data-world="unavailable"]) {
+  & :is(#scene, #labels, .window, .scene-only) {
+    display: none;
+  }
+  & .block::before {
+    display: none;
+  }
+  & .block {
+    padding-block: 2.5rem;
+  }
+  & :is(.column, .column.wide),
+  & .chapter[data-side="right"] .column {
+    max-width: 38rem;
+    margin-inline: auto;
+  }
+  & #opening .block {
+    min-height: 0;
+    padding-top: 4rem;
+  }
+  & .passage {
+    height: 1.5rem;
+  }
+  & .scene-note:not(:empty) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 1.25rem 0 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--scientific);
+    background: var(--ruins);
+    font-size: 0.9375rem;
+  }
+}
+:root:not(.js) .display {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- reduced motion: nothing eases */
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- credits page */
+
+.credits main {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: calc(var(--bar) + 3rem) var(--gutter) 4rem;
+}
+.credits h1 {
+  font-size: clamp(1.9rem, 1.2rem + 2.4vw, 2.75rem);
+}
+.credits h2 {
+  margin-top: 2.5rem;
+  font-size: 1.3125rem;
+  line-height: 1.25;
+}
+.notice {
+  margin: 1.5rem 0 0;
+  padding: 1.25rem;
+  background: var(--ruins);
+  border: 1px solid var(--line);
+  font: 400 0.8125rem/1.65 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

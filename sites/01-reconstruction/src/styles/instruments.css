@@ -1,0 +1,563 @@
+/* The three live instruments: controls and readouts. Rules and type on the column's ground; no cards. */
+
+.instrument,
+.instrument-out {
+  margin-top: 1.75rem;
+}
+.instrument {
+  border-top: 2px solid var(--moss);
+}
+.instrument-out > .instrument {
+  margin-top: 1rem;
+}
+.needs-scripts,
+.empty {
+  margin: 0;
+  padding: 1rem 0;
+  color: var(--quiet);
+}
+.empty {
+  border-top: 2px solid var(--moss);
+}
+
+.icon-wrap {
+  display: inline-flex;
+  margin-right: 0.4em;
+  vertical-align: -0.1em;
+}
+.icon {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* ---------------------------------------------------------------- native controls */
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Floated so the legend sits inside the fieldset's box like a heading, not on its border. */
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font: 500 1.125rem/1.3 var(--font-display);
+}
+legend + * {
+  clear: both;
+}
+input[type="number"],
+select {
+  height: 2.6rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  background: var(--obsidian);
+  color: var(--text);
+  font: 400 0.9375rem/1 var(--font-mono);
+}
+select {
+  font-family: var(--font-body);
+}
+input[type="radio"],
+input[type="checkbox"] {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--recovery);
+}
+.run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+details {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  padding: 0.7rem 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+details[open] {
+  padding-bottom: 0.9rem;
+}
+
+/* ---------------------------------------------------------------- shared readouts */
+
+.meter {
+  height: 6px;
+  margin-top: 0.55rem;
+  background: var(--ruins);
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--recovery);
+  transition: width 0.5s ease;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1rem;
+  padding: 0.12rem 0;
+}
+.facts dt {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.facts dd {
+  margin: 0;
+  font: 400 0.875rem/1.7 var(--font-mono);
+}
+
+/* ---------------------------------------------------------------- Harvest: the plan */
+
+.field {
+  padding: 1.1rem 0 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+.crop {
+  margin-left: 0.35em;
+  color: var(--quiet);
+  font: 400 0.875rem/1.3 var(--font-body);
+  letter-spacing: 0;
+}
+.needs {
+  margin: 0.15rem 0 0.35rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+.ctl {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr) 8.6rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.ctl label {
+  font-size: 0.9375rem;
+}
+.exact {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.exact input {
+  width: 5.4rem;
+  text-align: right;
+}
+.unit {
+  color: var(--quiet);
+  font: 400 0.8125rem/1 var(--font-mono);
+}
+
+/* The range: a thin track that fills to the thumb, with a notch where the field's need is. */
+.gauge {
+  --thumb: 1.125rem;
+  --ink: var(--scientific);
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+}
+.compost .gauge {
+  --ink: var(--recovery);
+}
+.gauge input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.gauge input::-webkit-slider-runnable-track {
+  height: 6px;
+  background: linear-gradient(to right, var(--ink) calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--fill, 0)), var(--obsidian) 0);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.gauge input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: 1.5rem;
+  margin-top: calc(3px - 0.75rem);
+  border: 0;
+  border-radius: 2px;
+  background: var(--text);
+}
+.gauge input::-moz-range-track {
+  height: 6px;
+  background: var(--obsidian);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.gauge input::-moz-range-progress {
+  height: 6px;
+  background: var(--ink);
+}
+.gauge input::-moz-range-thumb {
+  width: var(--thumb);
+  height: 1.5rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--text);
+}
+.gauge.marked::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--need) - 1px);
+  top: calc(50% - 13px);
+  width: 2px;
+  height: 8px;
+  background: var(--text);
+  pointer-events: none;
+}
+.gauge.marked::after {
+  content: "need";
+  position: absolute;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--need));
+  top: -0.15rem;
+  transform: translateX(-50%);
+  color: var(--quiet);
+  font: 400 0.6875rem/1 var(--font-mono);
+  pointer-events: none;
+}
+
+.plan-foot {
+  padding-top: 1rem;
+}
+.tally {
+  margin: 0;
+  color: var(--quiet);
+  font: 400 0.875rem/1.6 var(--font-mono);
+}
+.tally output {
+  color: var(--text);
+  font-weight: 500;
+}
+.guess {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+.guess label {
+  font-size: 0.9375rem;
+}
+.guess input {
+  width: 9rem;
+}
+.plan-foot .run {
+  margin-top: 1.1rem;
+}
+.error {
+  margin: 0.9rem 0 0;
+  color: var(--critical);
+  font-weight: 500;
+}
+.examples {
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.examples p {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+/* ---------------------------------------------------------------- Harvest: the result */
+
+.result {
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--moss);
+}
+.result > h3,
+.explanations > h3,
+.estimate > h3 {
+  margin-top: 0;
+}
+.stale {
+  margin-top: 0.4rem;
+  color: var(--warning);
+  font-size: 0.9375rem;
+}
+.total {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+.big {
+  font: 500 clamp(2.5rem, 1.7rem + 3vw, 3.5rem) / 1 var(--font-mono);
+  letter-spacing: -0.04em;
+}
+.objectives {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.objectives [data-met="true"] :is(strong, .icon-wrap) {
+  color: var(--recovery);
+}
+.objectives [data-met="false"] :is(strong, .icon-wrap) {
+  color: var(--warning);
+}
+.field-results {
+  margin-top: 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+.field-results > li {
+  padding: 0.9rem 0 1rem;
+  border-top: 1px solid var(--line);
+}
+.field-results > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.fr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+}
+.fr-head h4 {
+  margin: 0;
+}
+.fr-status {
+  color: var(--quiet);
+  font: 400 0.8125rem/1.4 var(--font-mono);
+}
+.field-results .facts {
+  margin-top: 0.6rem;
+}
+.explanation {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.1rem;
+}
+.fingerprint {
+  color: var(--quiet);
+  font: 400 0.8125rem/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.fingerprint code {
+  color: var(--text);
+  font: inherit;
+}
+
+/* ---------------------------------------------------------------- diagnosis */
+
+.observe {
+  padding: 0.9rem 0 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.observe legend {
+  padding-bottom: 0.25rem;
+  font: 600 1rem/1.4 var(--font-body);
+}
+.radio,
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.3rem 0;
+  cursor: pointer;
+}
+.radio input,
+.check input {
+  margin-top: 0.2rem;
+}
+.form-foot {
+  margin-top: 1rem;
+}
+.explanations {
+  margin-top: 2rem;
+}
+.hyps {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.hyp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.75rem;
+}
+.hyp-head .value {
+  margin-left: auto;
+  font: 500 0.9375rem/1.4 var(--font-mono);
+}
+.named {
+  color: var(--recovery);
+  font: 400 0.8125rem/1.4 var(--font-mono);
+  white-space: nowrap;
+}
+.hyps .meter {
+  margin-top: 0.35rem;
+}
+.hyps .meter span {
+  background: var(--scientific);
+}
+.hyps .plain {
+  margin-top: 0.4rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+.verdict {
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.basis,
+.about {
+  margin-top: 0.5rem;
+  color: var(--quiet);
+  font: 400 0.8125rem/1.5 var(--font-mono);
+}
+.offer {
+  margin: 0;
+  padding-top: 1.1rem;
+}
+.offer .lead {
+  color: var(--quiet);
+}
+.offer strong {
+  display: block;
+  font: 500 1.3125rem/1.3 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.offer .summary {
+  display: block;
+  margin-top: 0.3rem;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+th,
+td {
+  padding: 0.45rem 0 0.45rem 0.9rem;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  font-weight: 400;
+}
+th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+thead th {
+  border-top: 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+td {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- mastery */
+
+.mastery {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 1.1rem;
+}
+.pick {
+  display: grid;
+  gap: 0.35rem;
+}
+.pick label {
+  font-weight: 600;
+}
+.pick select {
+  width: 100%;
+  max-width: 24rem;
+}
+.estimate {
+  margin-top: 1.75rem;
+}
+.band {
+  margin-top: 0.5rem;
+  font: 500 1.75rem/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.track {
+  position: relative;
+  height: 6px;
+  margin-top: 1.1rem;
+  background: var(--ruins);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.track span {
+  position: absolute;
+  top: -8px;
+  width: 4px;
+  height: 22px;
+  margin-left: -2px;
+  background: var(--text);
+  transition: left 0.4s ease;
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  color: var(--quiet);
+  font: 400 0.75rem/1 var(--font-mono);
+}
+.answers {
+  display: grid;
+  gap: 0.25rem;
+  padding-left: 1.6rem;
+  font-size: 0.9375rem;
+}
+.answers [data-correct="true"] .icon-wrap {
+  color: var(--recovery);
+}
+.answers [data-correct="false"] .icon-wrap {
+  color: var(--warning);
+}
+.estimate .facts {
+  margin: 0;
+}
+.estimate .facts > div {
+  grid-template-columns: 1fr auto;
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 27rem) {
+  .ctl {
+    grid-template-columns: 1fr auto;
+    gap: 0 0.75rem;
+  }
+  .ctl .gauge {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .exact input {
+    width: 4.6rem;
+  }
+}

@@ -3,6 +3,7 @@
   "compilerOptions": {
     "types": ["vite/client"],
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "paths": {
       "@aftermath/contracts": ["../../packages/contracts/src/index.ts"],
       "@aftermath/simulation": ["../../packages/simulation/src/index.ts"],
