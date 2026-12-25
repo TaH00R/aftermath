@@ -169,6 +169,9 @@ This is a work in progress, built with AI assistance.
 - Frame rate has not been measured on a real graphics card or a real phone.
 - The Nexus district has no crisis. It is shown as closed, and it does not count towards the city's recovery.
 
+**What comes next:** [AFTERMATH_UPGRADE_PLAN.md](AFTERMATH_UPGRADE_PLAN.md) is the plan for the next phase. It is a direction, not
+a list of finished features.
+
 [PROGRESS.md](PROGRESS.md) records what is done, what was checked and what comes next.
 [PLAN.md](PLAN.md) and [ARCHITECTURE.md](ARCHITECTURE.md) describe the intended design, including parts
 that are not built.
