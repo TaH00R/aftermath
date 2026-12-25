@@ -1,0 +1,310 @@
+/*
+ * The city plan (cityMap.tsx) and the city screen (World.tsx). Role tokens only.
+ *
+ * Hooks a design may restyle:
+ *   .city-map                    the drawn plan (svg, aria-hidden)
+ *     .city-map__ticks .city-map__north .city-map__reservoir .city-map__water .city-map__level
+ *     .city-map__link[data-state]                       a conduit into the Nexus, on when its source is restored
+ *     .city-map__district[data-district][data-state]    damaged | stabilizing | restored | closed
+ *       .city-map__part[data-lit]  .city-map__crack  .city-map__name  .city-map__growth .city-map__leaf (restored)  .city-map__state
+ *   .screen.city
+ *     .city__top  .city__head  .entry__kicker (entry.css)  .city__readouts
+ *     .city__body
+ *       .city__map  .city__caption                      the plan in its well, and its words
+ *       .city__districts                                the list that does everything the plan shows
+ *         .city__district[data-district][data-state]
+ *           .city__district-head .city__district-name .city__district-about .city__district-crisis
+ *           .city__district-label .city__district-restored .city__district-closed
+ *           .city__milestones .city__milestone[data-done]  .city__enter
+ */
+
+/* ---------------------------------------------------------------- the plan */
+.city-map {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  font-family: var(--k-font-mono);
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: square;
+}
+.city-map text {
+  stroke: none;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.city-map__ticks {
+  stroke: var(--k-edge);
+  stroke-width: 1.5;
+}
+.city-map__north path {
+  fill: var(--k-text-muted);
+}
+.city-map__north text {
+  fill: var(--k-text-muted);
+  font-size: 12px;
+}
+.city-map__water {
+  stroke: var(--k-model);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.city-map__level {
+  stroke: var(--k-model);
+  stroke-width: 1.5;
+}
+.city-map__reservoir text {
+  fill: var(--k-model-text);
+  font-size: 12px;
+}
+.city-map__link {
+  stroke: var(--k-line);
+  stroke-width: 3;
+  stroke-dasharray: 10 8;
+}
+.city-map__link[data-state="restored"] {
+  stroke: var(--k-status-ok);
+  stroke-dasharray: none;
+}
+
+.city-map__part {
+  stroke: var(--k-edge);
+  stroke-width: 1.25;
+  stroke-dasharray: 14 5 3 5;
+  transition: fill var(--k-dur-state) var(--k-ease-out), stroke var(--k-dur-state) var(--k-ease-out);
+}
+.city-map__part[data-lit] {
+  fill: color-mix(in srgb, var(--k-status-ok) 22%, transparent);
+  stroke: var(--k-status-ok);
+  stroke-width: 1.5;
+  stroke-dasharray: none;
+}
+.city-map__district[data-state="closed"] .city-map__part {
+  stroke: var(--k-line);
+  stroke-dasharray: 3 6;
+}
+.city-map__crack {
+  stroke: var(--k-status-critical);
+  stroke-width: 1.5;
+}
+.city-map__growth {
+  fill: var(--k-status-ok);
+  stroke: var(--k-status-ok);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.city-map__leaf {
+  fill: var(--k-status-ok);
+}
+.city-map__name {
+  fill: var(--k-text);
+  font-weight: var(--k-weight-medium);
+}
+.city-map__state {
+  fill: var(--k-text-muted);
+  font-size: 11px;
+}
+.city-map__district[data-state="damaged"] .city-map__state {
+  fill: var(--k-status-critical);
+}
+.city-map__district[data-state="stabilizing"] .city-map__state {
+  fill: var(--k-status-warning);
+}
+.city-map__district[data-state="restored"] .city-map__state {
+  fill: var(--k-status-ok);
+}
+.city-map__district[data-state="closed"] .city-map__growth {
+  fill: var(--k-status-ok);
+  stroke: var(--k-status-ok);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.city-map__leaf {
+  fill: var(--k-status-ok);
+}
+.city-map__name {
+  fill: var(--k-text-muted);
+}
+
+/* Drawn small, the labels are set larger so they stay legible; the state line moves down to make room. */
+@media (max-width: 40rem) {
+  .city-map .city-map__name {
+    font-size: 22px;
+  }
+  .city-map .city-map__state {
+    font-size: 18px;
+    transform: translateY(8px);
+  }
+  .city-map__reservoir text {
+    font-size: 18px;
+  }
+  .city-map__leaf {
+    transform: translateX(60px);
+  }
+}
+
+/* ---------------------------------------------------------------- the screen */
+.city__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--k-space-5) var(--k-space-7);
+}
+.city__head {
+  flex: 1 1 28rem;
+  min-inline-size: 0;
+}
+.city__readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-3) var(--k-space-5);
+}
+.city__body {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(min(22rem, 100%), 5fr);
+  gap: var(--k-space-5);
+  align-items: start;
+}
+@media (max-width: 60rem) {
+  .city__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .city__map {
+    position: static;
+  }
+}
+
+.city__map {
+  position: sticky;
+  inset-block-start: var(--k-space-5);
+  --grid: color-mix(in srgb, var(--k-line) 45%, transparent);
+  margin: 0;
+  padding: var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.city__caption {
+  margin-block-start: var(--k-space-3);
+  padding-block-start: var(--k-space-3);
+  border-block-start: var(--k-border) solid var(--k-line);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+  max-inline-size: var(--k-measure);
+}
+
+.city__districts {
+  display: grid;
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.city__district {
+  display: grid;
+  gap: var(--k-space-2);
+  padding: var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-inline-start: var(--k-border-heavy) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-plate);
+}
+.city__district[data-state="damaged"] {
+  border-inline-start-color: var(--k-status-critical);
+}
+.city__district[data-state="stabilizing"] {
+  border-inline-start-color: var(--k-status-warning);
+}
+.city__district[data-state="restored"] {
+  border-inline-start-color: var(--k-status-ok);
+}
+/* Not open: a dashed outline, like everything not in service yet, and no plate. */
+.city__district[data-state="closed"] {
+  border-style: dashed;
+  border-inline-start: var(--k-border) dashed var(--k-edge);
+  background: transparent;
+  box-shadow: none;
+}
+.city__district-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--k-space-1) var(--k-space-3);
+}
+.city__district-name {
+  font-size: var(--k-size-xl);
+}
+.city__district-head .k-status {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  white-space: normal;
+}
+.city__district-about,
+.city__district-crisis,
+.city__district-restored,
+.city__district-closed {
+  margin: 0;
+  max-inline-size: var(--k-measure);
+}
+.city__district-about,
+.city__district-closed {
+  color: var(--k-text-muted);
+}
+.city__district-closed {
+  font-size: var(--k-size-sm);
+}
+.city__district-label {
+  margin-inline-end: var(--k-space-2);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.city__district-restored {
+  color: var(--k-status-ok);
+  font-weight: var(--k-weight-medium);
+}
+.city__milestones {
+  display: grid;
+  margin: 0;
+  padding: var(--k-space-1) var(--k-space-3);
+  list-style: none;
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.city__milestone {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--k-space-3);
+  padding-block: var(--k-space-2);
+  font-size: var(--k-size-sm);
+}
+.city__milestone + .city__milestone {
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.city__milestone .k-status {
+  font-family: var(--k-font-mono);
+}
+@media (max-width: 30rem) {
+  .city__milestone {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+.city__enter {
+  justify-self: start;
+  margin-block-start: var(--k-space-1);
+}
+.city__districts,
+.city__district {
+  grid-template-columns: minmax(0, 1fr);
+}

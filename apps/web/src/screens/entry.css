@@ -1,0 +1,582 @@
+/*
+ * The way in: the landing screen, "How do you want to work" (and its settings form, also used by the
+ * Settings overlay), the opening sequence and the research terminal. Role tokens only.
+ *
+ * Hooks a design may restyle:
+ *   .entry__kicker                         the small mono line above a title
+ *   .screen.landing
+ *     .landing__intro .landing__kicker .landing__title .landing__mark .landing__line .landing__about
+ *     .landing__save .landing__save-title .landing__save-list .landing__save-name
+ *     .landing__actions .landing__confirm .landing__confirm-text .landing__confirm-actions .landing__more
+ *     .landing__plate .landing__plate-caption   the city plan (see city.css) and its caption
+ *     .landing__facts                      three plain facts along the foot
+ *   .screen.access
+ *     .access__head .access__promises .access__form .access__go .access__later
+ *   .prefs                                 the settings form
+ *     .prefs__view (a kit ChoiceList) .prefs__group .prefs__legend .prefs__switches .prefs__switch .prefs__type
+ *   .screen.awakening
+ *     .awakening__console .awakening__bar .awakening__title .awakening__count .awakening__ticks > i[data-on]
+ *     .awakening__log .awakening__line[data-past | data-now][data-voice="archive"] .awakening__now .awakening__actions
+ *   .screen.terminal
+ *     .terminal__head .terminal__panels .terminal__consent .terminal__baseline .terminal__text .terminal__items .terminal__go
+ */
+
+.entry__kicker,
+.landing__kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+  margin: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.entry__kicker::before,
+.landing__kicker::before {
+  content: "";
+  flex: none;
+  inline-size: var(--k-space-6);
+  border-block-start: var(--k-border-strong) solid var(--k-accent);
+}
+
+/* Reveals by clipping and moving, never by fading, so text has its full contrast in every frame. */
+@keyframes entry-rise {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(6px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes entry-power {
+  from {
+    clip-path: inset(48% 0 48% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------------------------------------------------------------- landing */
+.landing {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas: "intro plate" "facts facts";
+  align-items: center;
+  gap: var(--k-space-7) var(--k-space-7);
+  min-block-size: calc(100dvh - var(--k-space-6) - var(--k-space-8));
+}
+.landing__intro {
+  grid-area: intro;
+  display: grid;
+  justify-items: start;
+  gap: var(--k-space-4);
+  min-inline-size: 0;
+}
+.landing__title {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  margin-block: var(--k-space-2) 0;
+  font-size: min(clamp(3rem, 1.5rem + 4.6vw, 6.25rem), 14vw);
+  font-weight: var(--k-weight-heading);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.landing__mark {
+  flex: none;
+  inline-size: 0.78em;
+  block-size: 0.78em;
+  color: var(--k-accent);
+}
+.landing__line {
+  max-inline-size: 22ch;
+  margin: 0;
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-2xl);
+  line-height: var(--k-leading-tight);
+  text-wrap: balance;
+}
+.landing__about {
+  max-inline-size: 52ch;
+  margin: 0;
+  color: var(--k-text-muted);
+}
+.landing__save {
+  display: grid;
+  gap: var(--k-space-2);
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  padding: var(--k-space-3) var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.landing__save-title {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.landing__save-list {
+  display: grid;
+  gap: var(--k-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landing__save-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--k-space-1) var(--k-space-3);
+}
+.landing__save-name {
+  font-weight: var(--k-weight-medium);
+}
+.landing__save .k-status {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.landing__actions,
+.landing__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+}
+.landing__actions {
+  margin-block-start: var(--k-space-3);
+}
+.landing__actions .k-button[data-variant="primary"] {
+  min-inline-size: min(9rem, 100%);
+  font-size: var(--k-size-lg);
+}
+.landing__confirm {
+  display: grid;
+  gap: var(--k-space-3);
+  max-inline-size: 34rem;
+  padding: var(--k-space-4);
+  border: var(--k-border) solid var(--k-status-warning);
+  border-inline-start-width: var(--k-border-heavy);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+}
+.landing__confirm-text {
+  margin: 0;
+  color: var(--k-text);
+}
+.landing__confirm-text::before {
+  content: "◆ ";
+  color: var(--k-status-warning);
+}
+.landing__confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+}
+.landing__more {
+  padding-block-start: var(--k-space-4);
+  border-block-start: var(--k-border) solid var(--k-line);
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+.landing__plate {
+  grid-area: plate;
+  margin: 0;
+  min-inline-size: 0;
+  padding: var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background:
+    linear-gradient(color-mix(in srgb, var(--k-line) 45%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, color-mix(in srgb, var(--k-line) 45%, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.landing__plate-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--k-space-1) var(--k-space-4);
+  margin: var(--k-space-3) 0 0;
+  padding-block-start: var(--k-space-3);
+  border-block-start: var(--k-border) solid var(--k-line);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.landing__facts {
+  grid-area: facts;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-2) var(--k-space-6);
+  margin: 0;
+  padding: var(--k-space-4) 0 0;
+  border-block-start: var(--k-border) solid var(--k-line);
+  list-style: none;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.landing__facts li {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+}
+.landing__facts li::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--k-edge);
+}
+@media (max-width: 60rem) {
+  .landing {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "plate" "facts";
+    gap: var(--k-space-6);
+    min-block-size: 0;
+  }
+  .landing__facts {
+    flex-direction: column;
+  }
+}
+
+/* ---------------------------------------------------------------- how do you want to work */
+.access {
+  grid-template-columns: minmax(16rem, 4fr) minmax(0, 7fr);
+  align-items: start;
+  gap: var(--k-space-7);
+}
+.access__head {
+  position: sticky;
+  inset-block-start: var(--k-space-6);
+}
+.access__promises {
+  display: grid;
+  margin: var(--k-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.access__promises li {
+  display: flex;
+  gap: var(--k-space-3);
+  padding-block: var(--k-space-2);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.access__promises li::before {
+  content: "";
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: 0.55em;
+  background: var(--k-accent);
+}
+.access__form {
+  display: grid;
+  gap: var(--k-space-6);
+  min-inline-size: 0;
+}
+.access__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-3) var(--k-space-5);
+  padding-block-start: var(--k-space-5);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.access__go .k-button[data-variant="primary"] {
+  min-inline-size: min(10rem, 100%);
+}
+.access__later {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+@media (max-width: 60rem) {
+  .access {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-6);
+  }
+  .access__head {
+    position: static;
+  }
+}
+
+/* ---------------------------------------------------------------- the settings form */
+.prefs {
+  display: grid;
+  gap: var(--k-space-6);
+  min-inline-size: 0;
+}
+.prefs__view {
+  max-inline-size: none;
+}
+.prefs__view .k-choices__list {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  background: var(--k-surface-plate);
+}
+.prefs__view .k-choice {
+  max-inline-size: none;
+  padding: var(--k-space-4);
+}
+.prefs__view .k-choices__list > .k-choice + .k-choice {
+  border-block-start: 0;
+  border-inline-start: var(--k-border) solid var(--k-line);
+}
+/* Stacked, the second row is ruled from the first on its top edge instead. */
+@container (max-width: 31rem) {
+  .prefs__view .k-choices__list > .k-choice + .k-choice {
+    border-inline-start: 0;
+    border-block-start: var(--k-border) solid var(--k-line);
+  }
+}
+.prefs__view {
+  container-type: inline-size;
+}
+.prefs__view > .k-field__label,
+.prefs__legend {
+  margin-block-end: var(--k-space-2);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.prefs__group {
+  display: grid;
+  gap: var(--k-space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.prefs__legend {
+  padding: 0;
+}
+.prefs__switches {
+  display: grid;
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+}
+.prefs__switches > .prefs__switch {
+  max-inline-size: none;
+  padding-inline: var(--k-space-4);
+  border-radius: 0;
+  --k-focus-offset: calc(-1 * var(--k-focus-width));
+}
+.prefs__switches > .prefs__switch + .prefs__switch {
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.prefs__switch .k-choice__state {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.prefs__type {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--k-space-4);
+}
+
+/* ---------------------------------------------------------------- the opening */
+.awakening {
+  align-content: center;
+  min-block-size: 60dvh;
+}
+.awakening__console {
+  position: relative;
+  display: grid;
+  gap: var(--k-space-5);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  padding: var(--k-space-5) var(--k-space-6) var(--k-space-6);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+  animation: entry-power var(--k-dur-enter) var(--k-ease-out) both;
+}
+/* Machined corners: a short bracket at each corner of the console. */
+.awakening__console::before,
+.awakening__console::after {
+  content: "";
+  position: absolute;
+  inline-size: var(--k-space-4);
+  block-size: var(--k-space-4);
+  border: var(--k-border-strong) solid var(--k-edge);
+  pointer-events: none;
+}
+.awakening__console::before {
+  inset: calc(-1 * var(--k-space-1)) auto auto calc(-1 * var(--k-space-1));
+  border-inline-end: 0;
+  border-block-end: 0;
+}
+.awakening__console::after {
+  inset: auto calc(-1 * var(--k-space-1)) calc(-1 * var(--k-space-1)) auto;
+  border-inline-start: 0;
+  border-block-start: 0;
+}
+.awakening__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--k-space-2) var(--k-space-4);
+}
+.awakening__title {
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-medium);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.awakening__count {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.awakening__ticks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--k-space-1);
+}
+.awakening__ticks i {
+  block-size: 4px;
+  background: var(--k-line);
+  transition: background-color var(--k-dur-state) linear;
+}
+.awakening__ticks i[data-on] {
+  background: var(--k-accent);
+}
+.awakening__log {
+  display: grid;
+  gap: var(--k-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.awakening__line {
+  position: relative;
+  max-inline-size: 46ch;
+  padding-inline-start: var(--k-space-5);
+}
+.awakening__line::before {
+  content: "›";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--k-text-disabled);
+  font-family: var(--k-font-mono);
+}
+.awakening__line[data-past] {
+  color: var(--k-text-muted);
+}
+.awakening__line[data-now] {
+  margin-block-start: var(--k-space-2);
+}
+.awakening__line[data-now]::before {
+  color: var(--k-accent);
+  font-size: var(--k-size-2xl);
+  line-height: var(--k-leading-tight);
+}
+.awakening__now {
+  margin: 0;
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-2xl);
+  line-height: var(--k-leading-tight);
+  text-wrap: pretty;
+  animation: entry-rise calc(var(--k-dur-enter) * 1.5) var(--k-ease-out) both;
+}
+/* The cursor stands still: it marks where the console is, and nothing blinks. */
+.awakening__now::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.5em;
+  block-size: 0.9em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.08em;
+  background: var(--k-accent);
+}
+/* Archive speaking: the model's blue. */
+.awakening__line[data-voice="archive"] .awakening__now {
+  color: var(--k-model-text);
+}
+.awakening__line[data-voice="archive"] .awakening__now::after {
+  background: var(--k-model);
+}
+.awakening__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+  padding-block-start: var(--k-space-4);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+@media (max-width: 40rem) {
+  .awakening__console {
+    padding: var(--k-space-4);
+  }
+}
+
+/* ---------------------------------------------------------------- the research terminal */
+.terminal__panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--k-space-5);
+  align-items: start;
+}
+.terminal__text {
+  max-inline-size: var(--k-measure);
+  margin: 0 0 var(--k-space-4);
+  color: var(--k-text-muted);
+}
+.terminal__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+  padding-block-start: var(--k-space-5);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.terminal__go .k-button[data-variant="primary"] {
+  min-inline-size: min(10rem, 100%);
+}
+
+/* ---------------------------------------------------------------- narrow screens with large text */
+/* One flexible column: a long word at 200% text wraps instead of widening the page. */
+.landing__intro,
+.access__form,
+.prefs,
+.prefs__group,
+.prefs__switches,
+.awakening__console,
+.awakening__log {
+  grid-template-columns: minmax(0, 1fr);
+}
+.landing__intro > *,
+.awakening__console > * {
+  max-inline-size: 100%;
+}
+/* Display sizes give way to the width of a phone before they push past it. */
+.awakening__now,
+.landing__line {
+  font-size: min(var(--k-size-2xl), 10vw);
+}
+:is(.access, .terminal, .city) .screen__title {
+  font-size: min(var(--k-size-3xl), 11vw);
+}

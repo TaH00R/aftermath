@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { assessmentById, districtPlans } from "../game/session.js";
 import { useGame } from "../game/store.js";
+import { Button, ChoiceList, Panel } from "../ui/kit/index.js";
 import { Item } from "./Item.js";
-import { Choices, useFocusWhen } from "./ui.js";
+import { useFocusWhen } from "./ui.js";
+import "./entry.css";
 
 const LINES = [
   "Power comes back to one room of the research station. Dust on every bench. One terminal is still lit.",
@@ -24,65 +26,94 @@ export function Awakening() {
   const terminal = useFocusWhen<HTMLHeadingElement>(atTerminal);
 
   if (!atTerminal) {
+    const last = line + 1 === LINES.length;
     return (
-      <>
-        <h1 tabIndex={-1}>Awakening</h1>
-        <p className="lede" role="status">
-          {LINES[line]}
-        </p>
-        <p className="note">
-          {line + 1} of {LINES.length}
-        </p>
-        <div className="actions">
-          <button type="button" className="primary" onClick={() => setLine(line + 1)}>
-            {line + 1 === LINES.length ? "Go to the terminal" : "Next"}
-          </button>
-          <button type="button" onClick={() => setLine(LINES.length)}>
-            Skip the opening
-          </button>
+      <div className="screen awakening">
+        <div className="awakening__console">
+          <div className="awakening__bar">
+            <h1 className="screen__title awakening__title" tabIndex={-1}>
+              Awakening
+            </h1>
+            <p className="awakening__count">
+              {line + 1} of {LINES.length}
+            </p>
+          </div>
+          <div className="awakening__ticks" aria-hidden="true">
+            {LINES.map((_, i) => (
+              <i key={i} data-on={i <= line || undefined} />
+            ))}
+          </div>
+          <ol className="awakening__log">
+            {LINES.slice(0, line).map((l) => (
+              <li key={l} className="awakening__line" data-past="">
+                {l}
+              </li>
+            ))}
+            <li className="awakening__line" data-now="" data-voice={LINES[line]!.startsWith("Archive:") ? "archive" : undefined}>
+              <p key={line} className="awakening__now" role="status">
+                {LINES[line]}
+              </p>
+            </li>
+          </ol>
+          <div className="awakening__actions">
+            <Button variant="primary" onClick={() => setLine(line + 1)}>
+              {last ? "Go to the terminal" : "Next"}
+            </Button>
+            <Button onClick={() => setLine(LINES.length)}>Skip the opening</Button>
+          </div>
         </div>
-      </>
+      </div>
     );
   }
   return (
-    <>
-      <h1 tabIndex={-1} ref={terminal}>
-        Research terminal
-      </h1>
-      <section aria-labelledby="consent-h">
-        <h2 id="consent-h">Research use</h2>
-        <p>Everything you do here is kept on this device. Saying yes allows an anonymous record of this session to be included in research on how people learn. It changes nothing in the game, and you can change it later in Settings.</p>
-        <Choices
-          legend="May an anonymous record of this session be used for research?"
-          options={[
-            { id: "no", label: "No" },
-            { id: "yes", label: "Yes" },
-          ]}
-          value={consent === true ? "yes" : "no"}
-          onChange={(id) => setConsent(id === "yes")}
-        />
-      </section>
-      {baseline.length > 0 && (
-        <section aria-labelledby="start-h">
-          <h2 id="start-h">Before you start</h2>
-          <p>{baseline.length === 2 ? "Two questions" : "A few questions"}, all optional. They tell Archive where you are starting from. Leaving them out is not counted against anything.</p>
-          {baseline.map((id) => (
-            <Item key={id} id={id} />
-          ))}
-        </section>
-      )}
-      <div className="actions">
-        <button
-          type="button"
-          className="primary"
+    <div className="screen terminal">
+      <header className="screen__head terminal__head">
+        <p className="entry__kicker">Archive · records kept on this device</p>
+        <h1 className="screen__title" tabIndex={-1} ref={terminal}>
+          Research terminal
+        </h1>
+        <p className="screen__lede">Two things before you go out into the city. Neither one is required.</p>
+      </header>
+      <div className="terminal__panels">
+        <Panel title="Research use" className="terminal__consent">
+          <p className="terminal__text">
+            Everything you do here is kept on this device. Saying yes allows an anonymous record of this session to be included in research on how people learn. It changes nothing in the game, and you can change it later in Settings.
+          </p>
+          <ChoiceList
+            legend="May an anonymous record of this session be used for research?"
+            options={[
+              { value: "no", label: "No" },
+              { value: "yes", label: "Yes" },
+            ]}
+            value={consent === null ? null : consent ? "yes" : "no"}
+            onChange={(id) => setConsent(id === "yes")}
+            hint="If you choose nothing, the answer is no."
+          />
+        </Panel>
+        {baseline.length > 0 && (
+          <Panel title="Before you start" className="terminal__baseline">
+            <p className="terminal__text">
+              {baseline.length === 2 ? "Two questions" : "A few questions"}, all optional. They tell Archive where you are starting from. Leaving them out is not counted against anything.
+            </p>
+            <div className="terminal__items">
+              {baseline.map((id) => (
+                <Item key={id} id={id} />
+              ))}
+            </div>
+          </Panel>
+        )}
+      </div>
+      <div className="terminal__go">
+        <Button
+          variant="primary"
           onClick={() => {
             if (consent === null) setConsent(false);
             goTo("world");
           }}
         >
           Go to the city
-        </button>
+        </Button>
       </div>
-    </>
+    </div>
   );
 }

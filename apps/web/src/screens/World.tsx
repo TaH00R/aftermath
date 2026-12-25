@@ -1,49 +1,83 @@
-// The city as a list: every district, its state in a symbol and a word, what is done there and what is open.
-// The 3D view shows the same districts; this list is always here and does everything the scene does.
-import { DISTRICTS, MILESTONE_WORDS, RECOVERY_WORDS } from "./places.js";
-import { milestones, planFor, recoveryOf } from "../game/session.js";
+// The city: a drawn plan of the four districts and, beside it, the same districts as a list that does
+// everything. Each district gives its state in a symbol and a word, what is done there and what is open.
+import { MILESTONE_WORDS, RECOVERY_WORDS, DISTRICTS } from "./places.js";
+import { cityRecovery, milestones, planFor } from "../game/session.js";
 import { useGame } from "../game/store.js";
-import { Done, Tag } from "./ui.js";
+import { Button, Readout, StatusTag } from "../ui/kit/index.js";
+import { CityMap, districtStatus } from "./cityMap.js";
+import "./entry.css";
+
+const TONE = { ok: "ok", warning: "warning", critical: "critical" } as const;
 
 export function World() {
   const session = useGame((g) => g.session);
   const enterDistrict = useGame((g) => g.enterDistrict);
+  const { restored } = cityRecovery(session);
+  const open = DISTRICTS.filter((d) => planFor(d.id));
+  const playable = open.map((d) => d.name).join(" and ");
+  const marks = open.flatMap((d) => milestones(session, d.id));
   return (
-    <>
-      <h1 tabIndex={-1}>The city</h1>
-      <p className="lede">Four districts stopped working. Each one comes back when you understand what went wrong in it.</p>
-      <div className="things">
-        {DISTRICTS.map((d) => {
-          const plan = planFor(d.id);
-          const recovery = RECOVERY_WORDS[recoveryOf(session, d.id)];
-          const started = session.attempts.some((a) => a.scenarioId === plan?.main.id || a.scenarioId === plan?.retry?.id);
-          return (
-            <section className="thing" key={d.id} aria-labelledby={`district-${d.id}`}>
-              <h2 id={`district-${d.id}`}>
-                {d.name} {plan ? <Tag tone={recovery.tone}>{recovery.text}</Tag> : <Tag tone="inactive">○ Not built yet</Tag>}
-              </h2>
-              <p>{d.about}</p>
-              {plan ? (
-                <>
-                  <p>{plan.main.title}</p>
-                  <ul className="objectives">
-                    {milestones(session, d.id).map((m) => (
-                      <li key={m.id}>
-                        <Done done={m.done} /> {MILESTONE_WORDS[m.id]}
-                      </li>
-                    ))}
-                  </ul>
-                  <button type="button" className="primary" onClick={() => enterDistrict(d.id)}>
-                    {started ? `Return to ${d.name}` : `Enter ${d.name}`}
-                  </button>
-                </>
-              ) : (
-                <p className="note">This district is not part of this version. Nothing here is hidden behind progress.</p>
-              )}
-            </section>
-          );
-        })}
+    <div className="screen city">
+      <div className="city__top">
+      <header className="screen__head city__head">
+        <p className="entry__kicker">Survey of the city</p>
+        <h1 className="screen__title" tabIndex={-1}>
+          The city
+        </h1>
+        <p className="screen__lede">Four districts stopped working. Each one comes back when you understand what went wrong in it.</p>
+      </header>
+      <div className="city__readouts">
+        <Readout label="Districts restored" value={`${restored} of ${DISTRICTS.length}`} />
+        <Readout label="Milestones done" value={`${marks.filter((m) => m.done).length} of ${marks.length}`} />
       </div>
-    </>
+      </div>
+      <div className="city__body">
+        <figure className="city__map">
+          <CityMap session={session} />
+          <figcaption className="city__caption">Plan of the city: the reservoir, the four districts and the conduits that meet at the Nexus. The list gives each district's state in words.</figcaption>
+        </figure>
+        <ul className="city__districts" aria-label="Districts">
+          {DISTRICTS.map((d) => {
+            const plan = planFor(d.id);
+            const status = districtStatus(session, d.id);
+            const started = session.attempts.some((a) => a.scenarioId === plan?.main.id || a.scenarioId === plan?.retry?.id);
+            return (
+              <li key={d.id} className="city__district" data-district={d.id} data-state={status.state}>
+                <div className="city__district-head">
+                  <h2 className="city__district-name">{d.name}</h2>
+                  {status.state === "closed" ? (
+                    <StatusTag status="inactive">Not open yet</StatusTag>
+                  ) : (
+                    <StatusTag status={TONE[RECOVERY_WORDS[status.state].tone]}>{RECOVERY_WORDS[status.state].text}</StatusTag>
+                  )}
+                </div>
+                <p className="city__district-about">{d.about}</p>
+                {plan ? (
+                  <>
+                    <p className="city__district-crisis">
+                      <span className="city__district-label">Crisis</span> {plan.main.title}
+                    </p>
+                    {status.state === "restored" && <p className="city__district-restored">Restored. Every milestone here is done, and it stays open to play again.</p>}
+                    <ul className="city__milestones" aria-label={`Milestones in ${d.name}`}>
+                      {milestones(session, d.id).map((m) => (
+                        <li key={m.id} className="city__milestone" data-done={m.done || undefined}>
+                          <StatusTag status={m.done ? "ok" : "inactive"}>{m.done ? "Done" : "Not yet"}</StatusTag>
+                          <span>{MILESTONE_WORDS[m.id]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <Button variant={status.state === "restored" ? "quiet" : "primary"} className="city__enter" onClick={() => enterDistrict(d.id)}>
+                      {started ? `Return to ${d.name}` : `Enter ${d.name}`}
+                    </Button>
+                  </>
+                ) : (
+                  <p className="city__district-closed">No crisis here yet. Nothing is locked behind progress: only {playable} can be played in this version.</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
   );
 }

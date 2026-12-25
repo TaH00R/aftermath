@@ -35,7 +35,7 @@ const stateDir = resolve(here, "states");
 const saved = existsSync(stateDir) ? readdirSync(stateDir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)) : [];
 const allDesigns = [...readFileSync(resolve(here, "../src/designs/index.ts"), "utf8").matchAll(/\{ id: "([a-z-]+)"/g)].map((m) => m[1]);
 const states = arg("states", "all") === "all" ? ["landing", ...saved.filter((s) => s !== "landing")] : list("states");
-const designs = arg("designs", "instrument") === "all" ? allDesigns : list("designs");
+const designs = arg("designs", "instrument") === "all" ? allDesigns : list("designs", "instrument");
 const widths = list("widths", "1280").map(Number);
 const out = resolve(arg("out", resolve(here, "../shots/states")));
 const vs = arg("vs", "");
