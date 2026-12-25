@@ -1,0 +1,208 @@
+/*
+ * The readings Archive's review and Mirror share. Role tokens only. Hooks a design may restyle:
+ *
+ *   .evidence                    the evidence, an ordered list in a well
+ *     .evidence__item[data-source="gameplay-signal|prediction|lab|assessment|self-report"]
+ *       .evidence__source  .evidence__what  .evidence__reading
+ *   .verdict[data-verdict="leading|abstain"]   the model's own call about one season
+ *     .verdict__label  .verdict__name  .verdict__reading  .verdict__reason
+ *   .explanations                every explanation weighed, most plausible first
+ *     .explanations__list  .explanations__more (the very unlikely ones, folded)
+ *       .explanations__item[data-kind="sound|misconception|barrier|uncertain"][data-leading]
+ *         .explanations__kind   then a kit ProbabilityBar
+ *   .pips  .pips__pip[data-kind="own|guided|assisted"]   a picture of an evidence count
+ *
+ * Blue (--k-model, --k-model-text) is the model speaking. A call and a held-back call have the same
+ * weight; the held-back one is drawn with a dashed edge, and says so in words.
+ */
+
+/* A small mono label above a reading, the voice of the instrument's engraving. */
+.evidence__source,
+.verdict__label,
+.explanations__kind {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+  letter-spacing: 0.06em;
+  line-height: var(--k-leading-tight);
+  text-transform: uppercase;
+}
+
+/* Evidence */
+.evidence {
+  container-type: inline-size;
+  counter-reset: evidence;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.evidence__item {
+  counter-increment: evidence;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "n source" "n what" "n reading";
+  gap: var(--k-space-1) var(--k-space-3);
+  padding: var(--k-space-3) var(--k-space-4);
+}
+.evidence__item + .evidence__item {
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.evidence__item::before {
+  content: counter(evidence, decimal-leading-zero) / "";
+  grid-area: n;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  line-height: inherit;
+}
+.evidence__source {
+  grid-area: source;
+  color: var(--k-text-muted);
+}
+.evidence__what {
+  grid-area: what;
+  min-inline-size: 0;
+}
+.evidence__reading {
+  grid-area: reading;
+  color: var(--k-text);
+  font-family: var(--k-font-mono);
+  font-weight: var(--k-weight-medium);
+}
+.evidence__reading::before {
+  content: "→ " / "";
+  color: var(--k-text-muted);
+}
+@container (min-width: 34rem) {
+  .evidence__item {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content);
+    grid-template-areas: "n source source" "n what reading";
+    align-items: baseline;
+  }
+  .evidence__reading {
+    max-inline-size: 16rem;
+    text-align: end;
+  }
+}
+
+/* The model's call */
+.verdict {
+  display: grid;
+  gap: var(--k-space-1);
+  padding: var(--k-space-4) var(--k-space-4) var(--k-space-4) var(--k-space-5);
+  border: var(--k-border) solid var(--k-model);
+  border-inline-start-width: var(--k-border-heavy);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.verdict[data-verdict="abstain"] {
+  border-style: dashed;
+  border-inline-start-width: var(--k-border-strong);
+}
+.verdict__label {
+  color: var(--k-model-text);
+}
+.verdict__name {
+  margin: 0;
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  font-weight: var(--k-weight-heading);
+  line-height: var(--k-leading-heading);
+  letter-spacing: var(--k-tracking-heading);
+}
+.verdict__reading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--k-space-3);
+  margin: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.verdict__reading b {
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+}
+.verdict__reason {
+  margin: var(--k-space-1) 0 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+
+/* Explanations */
+.explanations {
+  container-type: inline-size;
+}
+/* The kit's band word keeps 8em; in a narrow column (a dialog at 320 px and 200% text) that is wider than the column. */
+@container (max-width: 24em) {
+  .explanations .k-meter__band {
+    min-inline-size: 0;
+    margin-inline-start: 0;
+  }
+}
+.explanations__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.explanations__item {
+  display: grid;
+  gap: var(--k-space-1);
+  padding: var(--k-space-3) 0 var(--k-space-3) var(--k-space-3);
+  border-inline-start: var(--k-border-strong) solid transparent;
+}
+.explanations__item + .explanations__item {
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+/* The one the call names. The call above says so in words. */
+.explanations__item[data-leading] {
+  border-inline-start-color: var(--k-model);
+}
+.explanations__kind {
+  margin: 0;
+  color: var(--k-text-muted);
+}
+.explanations__more {
+  margin-block-start: var(--k-space-2);
+}
+.explanations__more .k-disclosure__body {
+  padding-inline-start: 0;
+}
+
+/* Pips: one per piece of evidence. Filled, half and open, so the kinds differ by shape. */
+.pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1);
+  vertical-align: middle;
+}
+.pips__pip {
+  display: inline-block;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border: var(--k-border) solid var(--k-text);
+  border-radius: var(--k-radius-1);
+  vertical-align: middle;
+}
+.pips__pip[data-kind="own"] {
+  background: var(--k-text);
+}
+.pips__pip[data-kind="guided"] {
+  background: linear-gradient(to top, var(--k-text) 50%, transparent 50%);
+}
+@media (forced-colors: active) {
+  .pips__pip[data-kind="own"],
+  .pips__pip[data-kind="guided"] {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+  .pips__pip[data-kind="guided"] {
+    background: linear-gradient(to top, CanvasText 50%, Canvas 50%);
+  }
+}

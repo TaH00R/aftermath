@@ -80,6 +80,8 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
   const look = async (name) => {
+    // A dialog fades in; axe measuring mid-fade reports contrast that the finished screen does not have.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     for (const v of r.violations) axe.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, first: v.nodes[0]?.target?.join(" ") });
     // Reflow: a screen must fit its width. Data tables scroll inside themselves and are not counted.

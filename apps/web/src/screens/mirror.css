@@ -1,0 +1,176 @@
+/*
+ * The overlays: Settings, Mirror and About, each the body of the kit's Dialog. Role tokens only.
+ * Hooks a design may restyle:
+ *
+ *   .screen.overlays             wraps the dialog so the first stylesheet stops before it; draws no box
+ *   .screen.overlay[.settings|.mirror|.about]   the dialog's content   .overlay__lede
+ *     .settings__prefs  .settings__stored  .settings__confirm
+ *     .mirror__ideas  .ideas  .idea[data-evidence="none|little|some"]
+ *       .idea__title  .idea__summary  .idea__reading  .idea__band  .idea__count  .idea__evidence  .pips-key
+ *     .mirror__explanations  .season  .season__title     (then .verdict and .explanations, see mirror-parts.css)
+ *     .mirror__open  .milestones
+ *     .about__limits  .about__ai  .about__licences
+ *
+ * Mirror shows evidence and how little of it there is. Nothing here is a score: no figure for an
+ * idea, no bar for an idea, and no order but the authored one.
+ */
+.frame .screen.overlays {
+  display: contents;
+}
+
+.screen.overlay {
+  display: block;
+}
+.overlay__lede {
+  margin-block-end: var(--k-space-5);
+  color: var(--k-text-muted);
+}
+.overlay .k-section > .k-section__title {
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--k-text-muted);
+}
+
+/* Settings */
+.settings__prefs {
+  margin-block-end: var(--k-space-5);
+}
+.settings__prefs > .k-button {
+  margin-block-start: var(--k-space-4);
+}
+.settings__stored {
+  display: grid;
+  gap: var(--k-space-3);
+  justify-items: start;
+}
+.settings__confirm .k-toolbar {
+  margin-block-start: var(--k-space-3);
+}
+
+/* Mirror: the ideas */
+.ideas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.idea {
+  display: grid;
+  gap: var(--k-space-2);
+  padding-block: var(--k-space-4);
+}
+.idea:first-child {
+  padding-block-start: 0;
+}
+.idea + .idea {
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.idea__title {
+  font-size: var(--k-size-lg);
+}
+.idea__summary {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+/* The reading: the band in words, then a pip per piece of evidence and the count in words. */
+.idea__reading {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--k-space-1) var(--k-space-3);
+  padding: var(--k-space-2) var(--k-space-3);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.idea__reading p {
+  margin: 0;
+}
+.idea__band {
+  font-weight: var(--k-weight-strong);
+}
+.idea[data-evidence="none"] .idea__band {
+  color: var(--k-text-muted);
+  font-weight: var(--k-weight-medium);
+}
+.idea__count {
+  grid-column: 1 / -1;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.idea[data-evidence="none"] .idea__count {
+  font-family: inherit;
+}
+.idea__evidence {
+  margin-block-start: var(--k-space-1);
+}
+.pips-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-1) var(--k-space-2);
+  margin-block-start: var(--k-space-2);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.pips-key .pips__pip:not(:first-child) {
+  margin-inline-start: var(--k-space-3);
+}
+
+/* Mirror: the explanations of each season */
+.season {
+  display: grid;
+  gap: var(--k-space-3);
+}
+.season + .season {
+  margin-block-start: var(--k-space-5);
+}
+.season__title {
+  font-size: var(--k-size-lg);
+}
+
+.milestones {
+  display: grid;
+  gap: var(--k-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.milestones li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--k-space-1) var(--k-space-3);
+}
+
+/* About */
+.about__limits {
+  display: grid;
+  gap: var(--k-space-2);
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+.about__limits li {
+  max-inline-size: var(--k-measure);
+}
+.about__licences {
+  display: grid;
+  gap: var(--k-space-3);
+  margin: 0;
+}
+.about__licences div {
+  display: grid;
+  gap: var(--k-space-1);
+}
+.about__licences dt {
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.about__licences dd {
+  margin: 0;
+}

@@ -106,9 +106,10 @@ export function evidenceWords(o: Observation): string {
 }
 
 /** Why a step is suggested, from the three numbers the director used. */
-export function whySuggested(r: RankedIntervention): string {
+/** `named`: Archive named a leading explanation. When it abstained, no reason may lean on "the one that fits best". */
+export function whySuggested(r: RankedIntervention, named = true): string {
   const tells = r.expectedInfoGainBits >= 0.15;
-  const fits = r.relevance >= 0.15;
+  const fits = r.relevance >= 0.15 && named;
   const reason =
     tells && fits
       ? "It should help tell the explanations above apart, and it works on the one that fits best so far."

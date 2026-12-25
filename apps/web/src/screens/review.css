@@ -1,0 +1,175 @@
+/*
+ * Archive's review, as a reading taken off an instrument: the evidence it saw, how it weighs each
+ * explanation, its call (or that it cannot make one), and one suggested step with its reason.
+ * Role tokens only. Hooks a design may restyle:
+ *
+ *   .screen.review[data-verdict="leading|abstain"]
+ *     .review__head  .review__source  .review__readouts        title, who is speaking, three readouts
+ *     .review__body                                            two columns when there is room
+ *       .review__reading   .review__saw  .review__explain  .review__model  .review__empty
+ *       .review__actions   the right-hand column: the suggestion, then the ways on
+ *       .review__next      the suggestion panel
+ *         .suggestion  .suggestion__kicker  .suggestion__title  .suggestion__summary
+ *         .suggestion__why  .suggestion__why-label  .suggestion__actions  .suggestion__aside
+ *         .review__none  .review__none-title                   nothing to suggest, or nothing to add
+ *         .review__others  .steps-list  .steps-list__item[data-excluded]
+ *           .steps-list__title  .steps-list__summary  .steps-list__note
+ *     .review__onward  .review__onward-note                    the ways on
+ *
+ * The evidence, the call and the bars are shared with Mirror: see mirror-parts.css.
+ */
+.review {
+  container-type: inline-size;
+  gap: var(--k-space-5);
+}
+
+.review__head {
+  gap: var(--k-space-3);
+}
+.review__source {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  margin: 0;
+  color: var(--k-model-text);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.review__readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-3) var(--k-space-5);
+  margin-block-start: var(--k-space-2);
+}
+
+.review__body {
+  display: grid;
+  gap: var(--k-space-5);
+  align-items: start;
+}
+.review__reading,
+.review__actions {
+  display: grid;
+  gap: var(--k-space-5);
+  min-inline-size: 0;
+}
+@container (min-width: 60rem) {
+  .review__body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.review__explain .k-panel__body {
+  display: grid;
+  gap: var(--k-space-4);
+}
+.review__empty {
+  color: var(--k-text-muted);
+}
+
+/* The suggestion: the model speaking, so its rules are blue. */
+.review__next {
+  border-block-start: var(--k-border-strong) solid var(--k-model);
+}
+.review__next .k-panel__body {
+  display: grid;
+  gap: var(--k-space-4);
+}
+.suggestion {
+  display: grid;
+  gap: var(--k-space-3);
+}
+.suggestion__kicker,
+.suggestion__why-label {
+  margin: 0;
+  color: var(--k-model-text);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.suggestion__title {
+  font-size: var(--k-size-xl);
+}
+.suggestion__summary {
+  margin: 0;
+}
+.suggestion__why {
+  display: grid;
+  gap: var(--k-space-1);
+  padding: var(--k-space-3) var(--k-space-4);
+  border-inline-start: var(--k-border-heavy) solid var(--k-model);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.suggestion__why p + p {
+  margin: 0;
+}
+.suggestion__actions {
+  margin-block-start: var(--k-space-1);
+}
+.suggestion__aside,
+.review__onward-note {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.review__none {
+  display: grid;
+  gap: var(--k-space-2);
+}
+.review__none-title {
+  font-size: var(--k-size-lg);
+}
+
+/* The other steps */
+.steps-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps-list__item {
+  display: grid;
+  gap: var(--k-space-1);
+  justify-items: start;
+  padding-block: var(--k-space-3);
+}
+.steps-list__item + .steps-list__item {
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.steps-list__title {
+  font-weight: var(--k-weight-strong);
+}
+.steps-list__summary {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.steps-list__note {
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.steps-list__item .k-button {
+  margin-block-start: var(--k-space-2);
+}
+
+.review__onward .k-panel__body {
+  display: grid;
+  gap: var(--k-space-3);
+}
+/* In the narrow column the ways on read as a list of choices, one per row. */
+@container (min-width: 60rem) {
+  .review__onward .k-toolbar {
+    display: grid;
+  }
+  .review__onward .k-button {
+    justify-content: flex-start;
+  }
+}
+.steps-list__item p {
+  margin: 0;
+}
