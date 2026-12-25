@@ -9,15 +9,16 @@ import { useQuality } from "../three/quality.js";
 import { Button, Callout, Icon, IconButton, StatusTag, Toolbar, VisuallyHidden } from "../ui/kit/index.js";
 import { BOARDS } from "./boards/index.js";
 import { Goals, Help, Outcome, Predicted, Predictions, useOutcomeFocus, useSeason } from "./crisis-parts.js";
+import { BasinTable, hasJournal, Labs, labsOf, ObjectJournal, useFlows } from "./journal.js";
 import { announce } from "./ui.js";
 import "./shell.css";
 
 const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
 
-type PanelId = "brief" | "objects" | "predict" | "archive" | "results";
+type PanelId = "brief" | "objects" | "predict" | "archive" | "basin" | "labs" | "results";
 /** Milliseconds between the steps of a season that is playing. */
 const PACE = { normal: 900, fast: 300 } as const;
-const TITLE: Record<PanelId, string> = { brief: "Briefing", objects: "Objects", predict: "Your prediction", archive: "Archive", results: "Results" };
+const TITLE: Record<PanelId, string> = { brief: "Briefing", objects: "Objects", predict: "Your prediction", archive: "Archive", basin: "Basin", labs: "Labs", results: "Results" };
 
 /** How much of the scene the title and the open panel cover, so that the camera frames what is left. */
 function useInsets(host: RefObject<HTMLElement | null>, brief: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, open: boolean): Insets {
@@ -90,7 +91,7 @@ export function CrisisShell({ play }: { play: Play }) {
   };
 
   // The results open when the season ends, before the heading takes focus, and go when it is started over.
-  const shown = complete && panel !== null && (panel === "predict" || panel === "archive") ? "results" : !complete && panel === "results" ? "objects" : panel;
+  const shown = complete && panel !== null && (panel === "predict" || panel === "archive") ? "results" : !complete && (panel === "results" || panel === "labs") ? "objects" : panel;
   const [over, setOver] = useState(complete);
   if (over !== complete) {
     setOver(complete);
@@ -123,6 +124,8 @@ export function CrisisShell({ play }: { play: Play }) {
   };
 
   const objects = objectsOf(scenario, state);
+  const flows = useFlows(play);
+  const journal = !whatIf && hasJournal(scenario);
   const canAsk = !whatIf && !attempt.recorded;
   const tools: { id: PanelId; label: string }[] = [
     ...(complete ? [{ id: "results" as const, label: "Results" }] : []),
@@ -130,6 +133,8 @@ export function CrisisShell({ play }: { play: Play }) {
     { id: "objects", label: "Objects" },
     ...(!complete && (planning || state.predictions.length > 0) ? [{ id: "predict" as const, label: "Predict" }] : []),
     ...(!complete && canAsk ? [{ id: "archive" as const, label: "Archive" }] : []),
+    ...(journal ? [{ id: "basin" as const, label: "Basin" }] : []),
+    ...(complete && !whatIf && !scenario.independent && labsOf(scenario).length > 0 ? [{ id: "labs" as const, label: "Labs" }] : []),
   ];
 
   return (
@@ -152,7 +157,7 @@ export function CrisisShell({ play }: { play: Play }) {
 
       <div className="shell__scene" ref={host}>
         <Suspense fallback={Drawing ? <Drawing scenario={scenario} state={state} /> : null}>
-          <CrisisScene scenario={scenario} state={state} selected={selected} onSelect={pick} reducedMotion={reducedMotion} insets={insets} quality={quality} playing={playing} wheel />
+          <CrisisScene scenario={scenario} state={state} selected={selected} onSelect={pick} reducedMotion={reducedMotion} insets={insets} quality={quality} playing={playing} flows={shown === "basin" ? flows : undefined} wheel />
         </Suspense>
       </div>
 
@@ -210,6 +215,7 @@ export function CrisisShell({ play }: { play: Play }) {
               ) : (
                 <p className="crisis__note">Choose one to see what it shows{planning ? " and what you can change" : ""}.</p>
               )}
+              {selected && journal && <ObjectJournal play={play} id={selected} />}
               {planning && board.canClear && (
                 <Button className="shell__clear" icon="reset" onClick={() => act({ type: "clear" })}>
                   Clear the plan
@@ -226,6 +232,18 @@ export function CrisisShell({ play }: { play: Play }) {
             ) : (
               <Predicted scenario={scenario} state={state} />
             ))}
+          {shown === "basin" && (
+            <>
+              <p className="crisis__note">In the scene a full line is observed, a dashed line is inferred and a dotted line is uncertain. Take readings under Objects to find out more.</p>
+              <BasinTable play={play} />
+            </>
+          )}
+          {shown === "labs" && (
+            <>
+              <p className="crisis__note">Small experiments on the ideas behind this crisis. Closing a lab takes you to Archive's review.</p>
+              <Labs scenario={scenario} />
+            </>
+          )}
           {shown === "archive" && <Help play={play} />}
           {shown === "results" && <Outcome play={play} headingRef={outcome} />}
         </section>

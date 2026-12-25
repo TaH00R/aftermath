@@ -1,6 +1,6 @@
 [
-  {"id": "harvest.water-short", "kind": "harvest", "objectKind": "field", "label": "It gets less water than it needs", "readings": [{"objectKind": "field", "label": "Water allocated"}, {"objectKind": "field", "label": "Water demand"}]},
-  {"id": "harvest.nutrients-short", "kind": "harvest", "objectKind": "field", "label": "Its soil is short of nutrients", "readings": [{"objectKind": "field", "label": "Nutrients"}]},
-  {"id": "harvest.too-much-water", "kind": "harvest", "objectKind": "field", "label": "It gets more water than it can use", "readings": [{"objectKind": "field", "label": "Water allocated"}, {"objectKind": "field", "label": "Water demand"}, {"objectKind": "field", "label": "Runoff"}]},
-  {"id": "harvest.smaller-share", "kind": "harvest", "objectKind": "field", "label": "It gets a smaller share of the water than the others", "readings": [{"objectKind": "field", "label": "Water allocated"}]}
+  {"id": "harvest.water-short", "kind": "harvest", "objectKind": "field", "label": "It gets less water than it needs", "readings": [{"objectKind": "field", "label": "Water allocated"}, {"objectKind": "field", "label": "Water demand"}], "test": {"type": "compare", "left": "Water allocated", "op": "<", "right": "Water demand"}},
+  {"id": "harvest.nutrients-short", "kind": "harvest", "objectKind": "field", "label": "Its soil is short of nutrients", "readings": [{"objectKind": "field", "label": "Nutrients"}], "test": {"type": "parts", "label": "Nutrients"}},
+  {"id": "harvest.too-much-water", "kind": "harvest", "objectKind": "field", "label": "It gets more water than it can use", "readings": [{"objectKind": "field", "label": "Water allocated"}, {"objectKind": "field", "label": "Water demand"}, {"objectKind": "field", "label": "Runoff"}], "test": {"type": "compare", "left": "Water allocated", "op": ">", "right": "Water demand"}},
+  {"id": "harvest.smaller-share", "kind": "harvest", "objectKind": "field", "label": "It gets a smaller share of the water than the others", "readings": [{"objectKind": "field", "label": "Water allocated"}], "test": {"type": "lowest", "label": "Water allocated"}}
 ]

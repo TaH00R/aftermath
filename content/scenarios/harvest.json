@@ -122,6 +122,20 @@
           }
         },
         {
+          "id": "harvest.claim",
+          "description": "Your claims before the season, by the readings behind them.",
+          "outcomes": ["guess", "unsupported", "ambiguous", "supported"],
+          "likelihoods": {
+            "h.sound": [0.15, 0.05, 0.2, 0.6],
+            "h.equal-fair": [0.25, 0.25, 0.15, 0.35],
+            "h.more-water": [0.2, 0.35, 0.15, 0.3],
+            "h.additive": [0.2, 0.25, 0.25, 0.3],
+            "h.unclear": [0.4, 0.35, 0.1, 0.15],
+            "h.friction": [0.5, 0.2, 0.1, 0.2],
+            "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          }
+        },
+        {
           "id": "self.clarity",
           "description": "Optional self-report after the season: what, if anything, made it hard.",
           "outcomes": ["clear", "instructions-unclear", "controls-hard", "unsure"],

@@ -84,6 +84,13 @@ const signalOf = (o: Observation) => {
   return content.interventions.find((i) => i.expectedObservations.id === o.signalId)?.expectedObservations;
 };
 
+const CLAIMED: Record<string, string> = {
+  supported: "the readings you cited support them",
+  ambiguous: "the readings you cited fit more than one cause",
+  unsupported: "the readings you cited do not support at least one of them",
+  guess: "at least one had too few readings behind it to check",
+};
+
 /** One piece of evidence as a sentence the learner can check against what they did. */
 export function evidenceWords(o: Observation): string {
   const help = o.assisted ? ", with help" : "";
@@ -101,6 +108,7 @@ export function evidenceWords(o: Observation): string {
     return `${label}: your prediction was ${o.correct ? "close to" : o.outcome === "over" ? "higher than" : o.outcome === "under" ? "lower than" : "away from"} the result${help}.`;
   }
   if (o.source === "self-report") return `You said: ${(o.outcome ?? "").replaceAll("-", " ")}.`;
+  if (o.signalId?.endsWith(".claim")) return `Your claims before the season: ${CLAIMED[o.outcome ?? ""] ?? "recorded"}${help}.`;
   const s = signalOf(o);
   return `${s?.description.replace(/\.$/, "") ?? "Your plan"}: ${(o.outcome ?? "").replaceAll("-", " ")}${help}.`;
 }

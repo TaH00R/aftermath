@@ -81,14 +81,15 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** equal shares and shares by need look clearly different in screenshots at the start, middle and end, and each difference traces to a state value. Passed: `apps/web/e2e/contact.mjs`.
 
-### Step 4. Archive, hypothesis and Basin (phases 4 and 6)
-- Inspecting an object records its measurements in the Archive journal. The briefing gives the problem; the measurements come from inspection.
-- Hypothesis builder: choose a cause for each struggling object, attach evidence, set confidence, revise later. Feedback says whether the evidence supports the claim, not whether the claim is right.
-- Feed hypotheses to the diagnosis as a new signal. Its likelihood table is authored, so rerun the synthetic evaluation and report the change.
-- Basin: flows and dependencies drawn over the scene and as an edge table in Notebook, marked observed, inferred or uncertain.
-- Open labs from the scene. Lab controls stay DOM.
+### Step 4. Archive, hypothesis and Basin (phases 4 and 6): done for Harvest, 26 December
+- `screens/journal.tsx`, in both views: take readings from an object, claim what holds a terrace back, cite readings, set confidence, revise. Earlier claims are kept.
+- `packages/simulation/src/claims.ts` judges a claim only by the readings cited for it. Each Harvest cause has an authored test in `content/causes/fields.json`.
+- Claims made before the season feed the diagnosis as the optional signal `harvest.claim`. The synthetic evaluation was rerun; the change is in PROGRESS.md.
+- Basin: flows marked observed, inferred or uncertain by the readings taken, as lines in the scene and as a table in both views.
+- Labs open from the scene after the season. Closing one goes to Archive's review.
+- Foundry and Exchange have causes but no tests yet, so they show no journal. Their tests and flows come with their scenes in steps 6 and 8.
 
-**Gate:** supported, unsupported and ambiguous claims each get different, traceable feedback in both views, and the ambiguous case still abstains.
+**Gate:** supported, unsupported and ambiguous claims each get different, traceable feedback in both views, and the ambiguous case still abstains. Passed: `e2e/shell.mjs` and `claims.test.ts`.
 
 ### Step 5. Echo in the world (phase 5)
 - Show either branch in the same scene with a switch, and scrub through its steps.

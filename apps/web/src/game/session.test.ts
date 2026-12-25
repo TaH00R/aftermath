@@ -324,3 +324,24 @@ describe("a season in Echo", () => {
     expect(line([{ type: "step" }, { type: "step" }]).at(-1)).toMatchObject({ status: "running", tick: 2 });
   });
 });
+
+describe("claims as evidence", () => {
+  const plan = [{ type: "allocate", fieldId: "C", liters: 100 }];
+  const cite = (s: S.Session): S.Session => {
+    const r = S.takeReadings(s, "C");
+    const ids = S.latestReadings(r).filter((x) => /^Water (allocated|demand)$/.test(x.label)).map((x) => x.id);
+    return S.claim(r, "C", { causeId: "harvest.water-short", readingIds: ids });
+  };
+  const claimsIn = (s: S.Session) => s.observations.filter((o) => o.signalId === "harvest.claim").map((o) => o.outcome);
+
+  it("a claim made before the season is one piece of evidence, by its readings", () => {
+    const s = cite(playAll(S.enterDistrict(fresh(), "fields"), plan));
+    expect(claimsIn(s)).toEqual([]);
+    expect(claimsIn(playAll(s, [{ type: "run" }]))).toEqual(["supported"]);
+  });
+  it("a claim made after a step was seen is not, and neither is no claim", () => {
+    const seen = cite(playAll(S.enterDistrict(fresh(), "fields"), [...plan, { type: "step" }]));
+    expect(claimsIn(playAll(seen, [{ type: "run" }]))).toEqual([]);
+    expect(claimsIn(playAll(S.enterDistrict(fresh(), "fields"), [...plan, { type: "run" }]))).toEqual([]);
+  });
+});

@@ -17721,8 +17721,8 @@
           "refId": "harvest-retry",
           "scenarioId": "harvest-retry",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "under",
+          "signalId": "harvest.claim",
+          "outcome": "supported",
           "assisted": false,
           "independent": false,
           "seq": 9
@@ -19091,13 +19091,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.015286486745716785,
-                "h.equal-fair": 0.17480547196278487,
-                "h.more-water": 0.23499226683611688,
-                "h.additive": 0.11279628808133613,
-                "h.unclear": 0.22156413730262445,
-                "h.friction": 0.13293848238157469,
-                "h.uncertain": 0.10761686668984621
+                "h.sound": 0.05813025736886498,
+                "h.equal-fair": 0.19388150545968494,
+                "h.more-water": 0.33510383659698634,
+                "h.additive": 0.16084984156655346,
+                "h.unclear": 0.09027287026694325,
+                "h.friction": 0.0842546789158137,
+                "h.uncertain": 0.07750700982515332
               },
               "evidence": 4,
               "probesUsed": 1
@@ -19196,13 +19196,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.015286486745716785,
-                "h.equal-fair": 0.17480547196278487,
-                "h.more-water": 0.23499226683611688,
-                "h.additive": 0.11279628808133613,
-                "h.unclear": 0.22156413730262445,
-                "h.friction": 0.13293848238157469,
-                "h.uncertain": 0.10761686668984621
+                "h.sound": 0.05813025736886498,
+                "h.equal-fair": 0.19388150545968494,
+                "h.more-water": 0.33510383659698634,
+                "h.additive": 0.16084984156655346,
+                "h.unclear": 0.09027287026694325,
+                "h.friction": 0.0842546789158137,
+                "h.uncertain": 0.07750700982515332
               },
               "evidence": 4,
               "probesUsed": 1
@@ -19392,19 +19392,19 @@
           "harvest-retry": {
             "scenarioId": "harvest-retry",
             "posterior": {
-              "h.sound": 0.015286486745716782,
-              "h.equal-fair": 0.17480547196278487,
-              "h.more-water": 0.23499226683611685,
-              "h.additive": 0.1127962880813361,
-              "h.unclear": 0.22156413730262445,
-              "h.friction": 0.13293848238157469,
-              "h.uncertain": 0.10761686668984617
+              "h.sound": 0.058130257368864964,
+              "h.equal-fair": 0.19388150545968494,
+              "h.more-water": 0.3351038365969863,
+              "h.additive": 0.16084984156655344,
+              "h.unclear": 0.09027287026694325,
+              "h.friction": 0.0842546789158137,
+              "h.uncertain": 0.0775070098251533
             },
             "evidence": [
               { "obsId": "lab/lab.ratio-blocks", "signalId": "lab.ratio", "outcome": "proportional" },
               { "obsId": "harvest-retry#2/signal/harvest.allocation", "signalId": "harvest.allocation", "outcome": "equal" },
               { "obsId": "harvest-retry#2/signal/harvest.compost", "signalId": "harvest.compost", "outcome": "none" },
-              { "obsId": "s9", "signalId": "harvest.prediction", "outcome": "under" }
+              { "obsId": "s9", "signalId": "harvest.claim", "outcome": "supported" }
             ],
             "probesUsed": 1
           }
@@ -19511,8 +19511,8 @@
           "refId": "harvest",
           "scenarioId": "harvest",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "over",
+          "signalId": "harvest.claim",
+          "outcome": "ambiguous",
           "assisted": false,
           "independent": false,
           "seq": 6
@@ -20264,13 +20264,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.0933609958506224,
-                "h.equal-fair": 0.11950207468879666,
-                "h.more-water": 0.20912863070539417,
-                "h.additive": 0.20912863070539417,
-                "h.unclear": 0.1597510373443983,
-                "h.friction": 0.0995850622406639,
-                "h.uncertain": 0.1095435684647303
+                "h.sound": 0.2645502645502646,
+                "h.equal-fair": 0.09523809523809525,
+                "h.more-water": 0.11111111111111112,
+                "h.additive": 0.1851851851851852,
+                "h.unclear": 0.09700176366843036,
+                "h.friction": 0.07054673721340389,
+                "h.uncertain": 0.17636684303350977
               },
               "evidence": 2,
               "probesUsed": 0
@@ -20369,13 +20369,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.0933609958506224,
-                "h.equal-fair": 0.11950207468879666,
-                "h.more-water": 0.20912863070539417,
-                "h.additive": 0.20912863070539417,
-                "h.unclear": 0.1597510373443983,
-                "h.friction": 0.0995850622406639,
-                "h.uncertain": 0.1095435684647303
+                "h.sound": 0.2645502645502646,
+                "h.equal-fair": 0.09523809523809525,
+                "h.more-water": 0.11111111111111112,
+                "h.additive": 0.1851851851851852,
+                "h.unclear": 0.09700176366843036,
+                "h.friction": 0.07054673721340389,
+                "h.uncertain": 0.17636684303350977
               },
               "evidence": 2,
               "probesUsed": 0
@@ -20474,13 +20474,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.15768922707248695,
-                "h.equal-fair": 0.15859030837004404,
-                "h.more-water": 0.2775330396475771,
-                "h.additive": 0.2775330396475771,
-                "h.unclear": 0.03854625550660792,
-                "h.friction": 0.02402883460152182,
-                "h.uncertain": 0.06607929515418502
+                "h.sound": 0.4013761467889908,
+                "h.equal-fair": 0.11353211009174312,
+                "h.more-water": 0.13245412844036697,
+                "h.additive": 0.22075688073394498,
+                "h.unclear": 0.021024464831804285,
+                "h.friction": 0.015290519877675842,
+                "h.uncertain": 0.09556574923547403
               },
               "evidence": 3,
               "probesUsed": 0
@@ -20579,13 +20579,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.15768922707248695,
-                "h.equal-fair": 0.15859030837004404,
-                "h.more-water": 0.2775330396475771,
-                "h.additive": 0.2775330396475771,
-                "h.unclear": 0.03854625550660792,
-                "h.friction": 0.02402883460152182,
-                "h.uncertain": 0.06607929515418502
+                "h.sound": 0.4013761467889908,
+                "h.equal-fair": 0.11353211009174312,
+                "h.more-water": 0.13245412844036697,
+                "h.additive": 0.22075688073394498,
+                "h.unclear": 0.021024464831804285,
+                "h.friction": 0.015290519877675842,
+                "h.uncertain": 0.09556574923547403
               },
               "evidence": 3,
               "probesUsed": 0
@@ -20686,17 +20686,17 @@
           "harvest": {
             "scenarioId": "harvest",
             "posterior": {
-              "h.sound": 0.15768922707248695,
-              "h.equal-fair": 0.15859030837004404,
-              "h.more-water": 0.2775330396475771,
-              "h.additive": 0.2775330396475771,
-              "h.unclear": 0.03854625550660792,
-              "h.friction": 0.02402883460152182,
-              "h.uncertain": 0.06607929515418502
+              "h.sound": 0.4013761467889908,
+              "h.equal-fair": 0.11353211009174312,
+              "h.more-water": 0.13245412844036697,
+              "h.additive": 0.22075688073394498,
+              "h.unclear": 0.021024464831804285,
+              "h.friction": 0.015290519877675842,
+              "h.uncertain": 0.09556574923547403
             },
             "evidence": [
               { "obsId": "s5", "signalId": "harvest.allocation", "outcome": "other" },
-              { "obsId": "s6", "signalId": "harvest.prediction", "outcome": "over" },
+              { "obsId": "s6", "signalId": "harvest.claim", "outcome": "ambiguous" },
               { "obsId": "self/harvest/self.clarity", "signalId": "self.clarity", "outcome": "clear" }
             ],
             "probesUsed": 0
@@ -24529,8 +24529,8 @@
           "refId": "harvest",
           "scenarioId": "harvest",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "accurate",
+          "signalId": "harvest.claim",
+          "outcome": "unsupported",
           "assisted": false,
           "independent": false,
           "seq": 0
@@ -24701,13 +24701,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.4557291666666665,
-                "h.equal-fair": 0.14062499999999994,
-                "h.more-water": 0.07291666666666666,
-                "h.additive": 0.07291666666666666,
-                "h.unclear": 0.08593749999999997,
-                "h.friction": 0.08333333333333331,
-                "h.uncertain": 0.08854166666666664
+                "h.sound": 0.05656108597285068,
+                "h.equal-fair": 0.20361990950226244,
+                "h.more-water": 0.22171945701357468,
+                "h.additive": 0.15837104072398192,
+                "h.unclear": 0.17420814479638008,
+                "h.friction": 0.07239819004524888,
+                "h.uncertain": 0.11312217194570136
               },
               "evidence": 1,
               "probesUsed": 0
@@ -24806,13 +24806,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.4557291666666665,
-                "h.equal-fair": 0.14062499999999994,
-                "h.more-water": 0.07291666666666666,
-                "h.additive": 0.07291666666666666,
-                "h.unclear": 0.08593749999999997,
-                "h.friction": 0.08333333333333331,
-                "h.uncertain": 0.08854166666666664
+                "h.sound": 0.05656108597285068,
+                "h.equal-fair": 0.20361990950226244,
+                "h.more-water": 0.22171945701357468,
+                "h.additive": 0.15837104072398192,
+                "h.unclear": 0.17420814479638008,
+                "h.friction": 0.07239819004524888,
+                "h.uncertain": 0.11312217194570136
               },
               "evidence": 1,
               "probesUsed": 0
@@ -24911,13 +24911,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.4557291666666665,
-                "h.equal-fair": 0.14062499999999994,
-                "h.more-water": 0.07291666666666666,
-                "h.additive": 0.07291666666666666,
-                "h.unclear": 0.08593749999999997,
-                "h.friction": 0.08333333333333331,
-                "h.uncertain": 0.08854166666666664
+                "h.sound": 0.05656108597285068,
+                "h.equal-fair": 0.20361990950226244,
+                "h.more-water": 0.22171945701357468,
+                "h.additive": 0.15837104072398192,
+                "h.unclear": 0.17420814479638008,
+                "h.friction": 0.07239819004524888,
+                "h.uncertain": 0.11312217194570136
               },
               "evidence": 1,
               "probesUsed": 0
@@ -25016,13 +25016,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.5681016231474946,
-                "h.equal-fair": 0.09527170077628791,
-                "h.more-water": 0.04940014114326041,
-                "h.additive": 0.04940014114326041,
-                "h.unclear": 0.09315455187014818,
-                "h.friction": 0.08468595624558926,
-                "h.uncertain": 0.05998588567395906
+                "h.sound": 0.08758568164508759,
+                "h.equal-fair": 0.17136329017517135,
+                "h.more-water": 0.1865955826351866,
+                "h.additive": 0.1332825590251333,
+                "h.unclear": 0.2345773038842346,
+                "h.friction": 0.0913937547600914,
+                "h.uncertain": 0.09520182787509521
               },
               "evidence": 2,
               "probesUsed": 1
@@ -25121,13 +25121,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.5681016231474946,
-                "h.equal-fair": 0.09527170077628791,
-                "h.more-water": 0.04940014114326041,
-                "h.additive": 0.04940014114326041,
-                "h.unclear": 0.09315455187014818,
-                "h.friction": 0.08468595624558926,
-                "h.uncertain": 0.05998588567395906
+                "h.sound": 0.08758568164508759,
+                "h.equal-fair": 0.17136329017517135,
+                "h.more-water": 0.1865955826351866,
+                "h.additive": 0.1332825590251333,
+                "h.unclear": 0.2345773038842346,
+                "h.friction": 0.0913937547600914,
+                "h.uncertain": 0.09520182787509521
               },
               "evidence": 2,
               "probesUsed": 1
@@ -25226,13 +25226,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.5681016231474946,
-                "h.equal-fair": 0.09527170077628791,
-                "h.more-water": 0.04940014114326041,
-                "h.additive": 0.04940014114326041,
-                "h.unclear": 0.09315455187014818,
-                "h.friction": 0.08468595624558926,
-                "h.uncertain": 0.05998588567395906
+                "h.sound": 0.08758568164508759,
+                "h.equal-fair": 0.17136329017517135,
+                "h.more-water": 0.1865955826351866,
+                "h.additive": 0.1332825590251333,
+                "h.unclear": 0.2345773038842346,
+                "h.friction": 0.0913937547600914,
+                "h.uncertain": 0.09520182787509521
               },
               "evidence": 2,
               "probesUsed": 1
@@ -25331,13 +25331,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.5681016231474946,
-                "h.equal-fair": 0.09527170077628791,
-                "h.more-water": 0.04940014114326041,
-                "h.additive": 0.04940014114326041,
-                "h.unclear": 0.09315455187014818,
-                "h.friction": 0.08468595624558926,
-                "h.uncertain": 0.05998588567395906
+                "h.sound": 0.08758568164508759,
+                "h.equal-fair": 0.17136329017517135,
+                "h.more-water": 0.1865955826351866,
+                "h.additive": 0.1332825590251333,
+                "h.unclear": 0.2345773038842346,
+                "h.friction": 0.0913937547600914,
+                "h.uncertain": 0.09520182787509521
               },
               "evidence": 2,
               "probesUsed": 1
@@ -25436,13 +25436,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.5681016231474946,
-                "h.equal-fair": 0.09527170077628791,
-                "h.more-water": 0.04940014114326041,
-                "h.additive": 0.04940014114326041,
-                "h.unclear": 0.09315455187014818,
-                "h.friction": 0.08468595624558926,
-                "h.uncertain": 0.05998588567395906
+                "h.sound": 0.08758568164508759,
+                "h.equal-fair": 0.17136329017517135,
+                "h.more-water": 0.1865955826351866,
+                "h.additive": 0.1332825590251333,
+                "h.unclear": 0.2345773038842346,
+                "h.friction": 0.0913937547600914,
+                "h.uncertain": 0.09520182787509521
               },
               "evidence": 2,
               "probesUsed": 1
@@ -25551,16 +25551,16 @@
           "harvest": {
             "scenarioId": "harvest",
             "posterior": {
-              "h.sound": 0.5681016231474946,
-              "h.equal-fair": 0.09527170077628791,
-              "h.more-water": 0.04940014114326041,
-              "h.additive": 0.04940014114326041,
-              "h.unclear": 0.09315455187014818,
-              "h.friction": 0.08468595624558926,
-              "h.uncertain": 0.05998588567395906
+              "h.sound": 0.08758568164508759,
+              "h.equal-fair": 0.17136329017517135,
+              "h.more-water": 0.1865955826351866,
+              "h.additive": 0.1332825590251333,
+              "h.unclear": 0.2345773038842346,
+              "h.friction": 0.0913937547600914,
+              "h.uncertain": 0.09520182787509521
             },
             "evidence": [
-              { "obsId": "s0", "signalId": "harvest.prediction", "outcome": "accurate" },
+              { "obsId": "s0", "signalId": "harvest.claim", "outcome": "unsupported" },
               { "obsId": "answer/a.blackout.worked-check", "signalId": "worked.blackout-check", "outcome": "correct" }
             ],
             "probesUsed": 1
@@ -25690,8 +25690,8 @@
           "refId": "harvest-retry",
           "scenarioId": "harvest-retry",
           "conceptIds": [],
-          "signalId": "self.clarity",
-          "outcome": "unsure",
+          "signalId": "harvest.claim",
+          "outcome": "supported",
           "assisted": false,
           "independent": false,
           "seq": 4
@@ -26619,13 +26619,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -26724,13 +26724,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -26829,13 +26829,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -26934,13 +26934,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -27039,13 +27039,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -27144,13 +27144,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -27249,13 +27249,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -27354,13 +27354,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.006125949522175939,
-                "h.equal-fair": 0.3969615290370008,
-                "h.more-water": 0.24013722126929674,
-                "h.additive": 0.0960548885077187,
-                "h.unclear": 0.09703504043126686,
-                "h.friction": 0.0411663807890223,
-                "h.uncertain": 0.12251899044351877
+                "h.sound": 0.023904382470119525,
+                "h.equal-fair": 0.45179282868525894,
+                "h.more-water": 0.23426294820717133,
+                "h.additive": 0.09370517928286855,
+                "h.unclear": 0.06310756972111554,
+                "h.friction": 0.053545816733067735,
+                "h.uncertain": 0.07968127490039843
               },
               "evidence": 3,
               "probesUsed": 0
@@ -27459,13 +27459,13 @@
             },
             "harvest-retry": {
               "posterior": {
-                "h.sound": 0.0030588523186100584,
-                "h.equal-fair": 0.19821363024593175,
-                "h.more-water": 0.11990701088951425,
-                "h.additive": 0.04796280435580571,
-                "h.unclear": 0.24226110363391656,
-                "h.friction": 0.1438884130674171,
-                "h.uncertain": 0.24470818548880463
+                "h.sound": 0.013186813186813189,
+                "h.equal-fair": 0.24923076923076923,
+                "h.more-water": 0.12923076923076923,
+                "h.additive": 0.051692307692307704,
+                "h.unclear": 0.17406593406593407,
+                "h.friction": 0.2067692307692308,
+                "h.uncertain": 0.1758241758241759
               },
               "evidence": 4,
               "probesUsed": 0
@@ -27614,18 +27614,18 @@
           "harvest-retry": {
             "scenarioId": "harvest-retry",
             "posterior": {
-              "h.sound": 0.0030588523186100584,
-              "h.equal-fair": 0.19821363024593175,
-              "h.more-water": 0.11990701088951425,
-              "h.additive": 0.04796280435580571,
-              "h.unclear": 0.24226110363391656,
-              "h.friction": 0.1438884130674171,
-              "h.uncertain": 0.24470818548880463
+              "h.sound": 0.013186813186813189,
+              "h.equal-fair": 0.24923076923076923,
+              "h.more-water": 0.12923076923076923,
+              "h.additive": 0.051692307692307704,
+              "h.unclear": 0.17406593406593407,
+              "h.friction": 0.2067692307692308,
+              "h.uncertain": 0.1758241758241759
             },
             "evidence": [
               { "obsId": "harvest-retry#1/signal/harvest.allocation", "signalId": "harvest.allocation", "outcome": "equal" },
               { "obsId": "harvest-retry#1/signal/harvest.compost", "signalId": "harvest.compost", "outcome": "none" },
-              { "obsId": "s4", "signalId": "self.clarity", "outcome": "unsure" },
+              { "obsId": "s4", "signalId": "harvest.claim", "outcome": "supported" },
               { "obsId": "s10", "signalId": "harvest.allocation", "outcome": "under-total" }
             ],
             "probesUsed": 0
@@ -29797,8 +29797,8 @@
           "refId": "harvest",
           "scenarioId": "harvest",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "under",
+          "signalId": "harvest.claim",
+          "outcome": "supported",
           "assisted": false,
           "independent": false,
           "seq": 8
@@ -31471,13 +31471,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.23864514495122116,
-                "h.equal-fair": 0.007013245076117519,
-                "h.more-water": 0.020364385702504203,
-                "h.additive": 0.025455482128130254,
-                "h.unclear": 0.03750137992090618,
-                "h.friction": 0.509109642562605,
-                "h.uncertain": 0.1619107196585156
+                "h.sound": 0.6323272654450595,
+                "h.equal-fair": 0.00541994798952908,
+                "h.more-water": 0.0202344724942419,
+                "h.additive": 0.025293090617802376,
+                "h.unclear": 0.01064632640800355,
+                "h.friction": 0.22482747215824334,
+                "h.uncertain": 0.08125142488712028
               },
               "evidence": 7,
               "probesUsed": 0
@@ -31576,13 +31576,13 @@
             },
             "harvest": {
               "posterior": {
-                "h.sound": 0.07637372033969854,
-                "h.equal-fair": 0.007013913092421293,
-                "h.more-water": 0.020366325423919605,
-                "h.additive": 0.04073265084783922,
-                "h.unclear": 0.022502971171518317,
-                "h.friction": 0.5091581355979902,
-                "h.uncertain": 0.3238522835266129
+                "h.sound": 0.30557073288328246,
+                "h.equal-fair": 0.008184930345087922,
+                "h.more-water": 0.030557073288328244,
+                "h.additive": 0.06111414657665649,
+                "h.unclear": 0.009646525049567908,
+                "h.friction": 0.33952303653698046,
+                "h.uncertain": 0.24540355532009653
               },
               "evidence": 8,
               "probesUsed": 1
@@ -31716,13 +31716,13 @@
           "harvest": {
             "scenarioId": "harvest",
             "posterior": {
-              "h.sound": 0.07637372033969854,
-              "h.equal-fair": 0.007013913092421293,
-              "h.more-water": 0.020366325423919605,
-              "h.additive": 0.04073265084783922,
-              "h.unclear": 0.022502971171518317,
-              "h.friction": 0.5091581355979902,
-              "h.uncertain": 0.3238522835266129
+              "h.sound": 0.30557073288328246,
+              "h.equal-fair": 0.008184930345087922,
+              "h.more-water": 0.030557073288328244,
+              "h.additive": 0.06111414657665649,
+              "h.unclear": 0.009646525049567908,
+              "h.friction": 0.33952303653698046,
+              "h.uncertain": 0.24540355532009653
             },
             "evidence": [
               { "obsId": "self/harvest/self.clarity", "signalId": "self.clarity", "outcome": "controls-hard" },
@@ -31731,7 +31731,7 @@
               { "obsId": "harvest#2/signal/harvest.allocation", "signalId": "harvest.allocation", "outcome": "proportional" },
               { "obsId": "harvest#2/signal/harvest.compost", "signalId": "harvest.compost", "outcome": "limiting-field" },
               { "obsId": "harvest#2/prediction/totalYield", "signalId": "harvest.prediction", "outcome": "accurate" },
-              { "obsId": "s8", "signalId": "harvest.prediction", "outcome": "under" },
+              { "obsId": "s8", "signalId": "harvest.claim", "outcome": "supported" },
               { "obsId": "answer/a.harvest.table-check", "signalId": "probe.table", "outcome": "incorrect" }
             ],
             "probesUsed": 1

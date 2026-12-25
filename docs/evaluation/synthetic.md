@@ -38,9 +38,9 @@ The report answers engineering questions. Does the code give the same result eac
 | Log loss of the model, and of the authored priors alone | 0.534 and 1.935 | Authored cases |
 | First offer addresses the case: director, and fixed order | 49 of 58 (84%), and 16 of 58 (28%) | Authored cases |
 | Nothing offered when the authored explanation is sound reasoning: director, and fixed order | 10 of 10 (100%), and 0 of 10 (0%) | Authored cases |
-| True explanation ranked first after all 11 signals | 13,704 of 20,000 (68.5%) | Simulated learners |
-| Another explanation named after all 11 signals | 2,351 of 20,000 (11.8%) | Simulated learners |
-| Leading explanation changed when the likelihood tables moved by up to 50% | 1,718 of 15,000 (11.5%) | Authored cases with perturbed parameters |
+| True explanation ranked first after all 12 signals | 13,865 of 20,000 (69.3%) | Simulated learners |
+| Another explanation named after all 12 signals | 2,338 of 20,000 (11.7%) | Simulated learners |
+| Leading explanation changed when the likelihood tables moved by up to 50% | 1,639 of 15,000 (10.9%) | Authored cases with perturbed parameters |
 | Plans that replayed to the same hashes twice | 1,000 of 1,000 | Seeded random plans |
 | Invalid actions that the engine refused | 43,922 of 43,922 | Seeded random plans |
 | States changed by an invalid action | 0 of 2,902 | Seeded random plans |
@@ -53,8 +53,8 @@ The report answers engineering questions. Does the code give the same result eac
 | --- | --- |
 | Commands | `pnpm eval`, then `pnpm report`, both in `research/` |
 | Seed | 20261225 |
-| Node.js | v22.24.0 |
-| Content fingerprint | `97ebccb106ee7951` |
+| Node.js | v26.15.0 |
+| Content fingerprint | `d728a586a528d401` |
 | Scenario versions | exchange v1, exchange-retry v1, blackout v1, blackout-retry v1, harvest v1, harvest-retry v1 |
 | Concept versions | c.percent-change v1, c.percent-reversal v1, c.demand-response v1, c.revenue-cost-profit v1, c.budget-constraint v1, c.opportunity-cost v1, c.ratio v1, c.proportional-allocation v1, c.equity-equality v1, c.limiting-factor v1, c.saturation v1, c.stock-flow v1, c.power-energy v1, c.energy-budget v1, c.supply-demand-balance v1, c.dependency-trace v1, c.connectivity v1, c.bottleneck v1 |
 | Intervention versions | lab.percent-change v1, lab.supply-demand v1, lab.budget-tradeoff v1, probe.revenue-profit v1, clarify.exchange-table v1, clarify.exchange-controls v1, worked.profit-per-credit v1, lab.ratio-blocks v1, lab.limiting-factor v1, lab.depletion v1, probe.saturation v1, clarify.table-view v1, clarify.controls v1, worked.proportional v1, lab.power-energy v1, lab.dependency-trace v1, lab.bottleneck v1, probe.store-hours v1, probe.reach v1, clarify.blackout-table v1, clarify.blackout-controls v1, worked.energy-budget v1 |
@@ -63,7 +63,7 @@ The report answers engineering questions. Does the code give the same result eac
 | Simulated learners | 20,000 |
 | Perturbed parameter sets | 200 for each parameter group and size |
 | Seeded random plans | 500 for each scenario |
-| Results fingerprint | `5844267d9dae65a9` |
+| Results fingerprint | `7f030635894348f9` |
 
 The evaluation is deterministic. The results fingerprint covers every part of the results file except the timing block. A second run with the same content, cases and seed must give the same fingerprint.
 
@@ -270,51 +270,52 @@ All numbers in this section come from 20,000 simulated learners. They are synthe
 
 A program draws the true explanation of each simulated learner from the authored priors. It then draws each signal from the row of that explanation in the authored likelihood tables. The model infers the explanation from those signals with the same tables. A good score is therefore expected. It cannot show that the tables describe people. The random numbers come from the engine's `mulberry32` generator with seed 20261225.
 
-The crisis itself has 4 signals. The other 7 come from the interventions, one each, in their authored order. No simulated learner is ambiguous, so every abstention in this study is an abstention when one explanation is true. The model never names "Something else", so it can never name the true explanation of a simulated learner in that group.
+The crisis itself has 5 signals. The other 7 come from the interventions, one each, in their authored order. No simulated learner is ambiguous, so every abstention in this study is an abstention when one explanation is true. The model never names "Something else", so it can never name the true explanation of a simulated learner in that group.
 
 **Table 15 (synthetic: simulated learners, self-consistency only).** Results after each added signal. Each row holds every simulated learner.
 
 | Signals seen | Signal added | True explanation ranked first | Ranked first or second | Abstained | Named the true explanation | Named another explanation | Right when it named one | Brier score | Log loss | Mean leading probability | Calibration error |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `harvest.allocation` | 44.0% | 62.9% | 100.0% | 0.0% | 0.0% | none named | 0.706 | 1.562 | 0.439 | 0.001 |
-| 2 | `harvest.compost` | 46.7% | 64.1% | 74.9% | 20.2% | 5.0% | 80.2% | 0.660 | 1.454 | 0.469 | 0.004 |
-| 3 | `harvest.prediction` | 48.6% | 66.9% | 68.2% | 24.6% | 7.3% | 77.1% | 0.639 | 1.396 | 0.488 | 0.004 |
-| 4 | `self.clarity` | 54.1% | 73.9% | 58.5% | 31.0% | 10.4% | 74.9% | 0.588 | 1.245 | 0.544 | 0.007 |
-| 5 | `lab.ratio` | 57.7% | 76.2% | 53.1% | 36.4% | 10.4% | 77.8% | 0.550 | 1.155 | 0.578 | 0.003 |
-| 6 | `lab.limiting` | 62.7% | 79.5% | 42.9% | 44.9% | 12.2% | 78.6% | 0.499 | 1.048 | 0.628 | 0.007 |
-| 7 | `lab.depletion` | 63.2% | 80.2% | 42.7% | 45.3% | 12.0% | 79.0% | 0.491 | 1.026 | 0.635 | 0.008 |
-| 8 | `probe.saturation` | 65.8% | 82.3% | 38.4% | 49.4% | 12.2% | 80.3% | 0.461 | 0.956 | 0.660 | 0.004 |
-| 9 | `probe.table` | 66.8% | 83.2% | 37.5% | 50.5% | 12.0% | 80.8% | 0.450 | 0.931 | 0.669 | 0.002 |
-| 10 | `self.controls` | 68.0% | 84.3% | 36.3% | 51.8% | 11.9% | 81.4% | 0.435 | 0.895 | 0.680 | 0.004 |
-| 11 | `worked.check` | 68.5% | 84.9% | 35.7% | 52.5% | 11.8% | 81.7% | 0.425 | 0.873 | 0.688 | 0.007 |
+| 1 | `harvest.allocation` | 44.0% | 62.7% | 100.0% | 0.0% | 0.0% | none named | 0.707 | 1.565 | 0.438 | 0.006 |
+| 2 | `harvest.compost` | 47.1% | 64.1% | 75.2% | 19.8% | 5.0% | 79.7% | 0.662 | 1.456 | 0.468 | 0.007 |
+| 3 | `harvest.prediction` | 48.4% | 66.9% | 68.6% | 24.2% | 7.2% | 77.1% | 0.642 | 1.401 | 0.486 | 0.006 |
+| 4 | `harvest.claim` | 50.3% | 69.2% | 67.6% | 25.4% | 7.0% | 78.4% | 0.622 | 1.341 | 0.507 | 0.006 |
+| 5 | `self.clarity` | 56.5% | 75.7% | 57.2% | 32.9% | 9.9% | 76.8% | 0.567 | 1.192 | 0.563 | 0.011 |
+| 6 | `lab.ratio` | 59.5% | 77.6% | 50.4% | 39.0% | 10.6% | 78.6% | 0.530 | 1.108 | 0.593 | 0.006 |
+| 7 | `lab.limiting` | 64.2% | 80.7% | 40.9% | 47.2% | 11.9% | 79.9% | 0.481 | 1.006 | 0.639 | 0.009 |
+| 8 | `lab.depletion` | 64.8% | 81.2% | 40.5% | 47.7% | 11.8% | 80.1% | 0.474 | 0.986 | 0.646 | 0.007 |
+| 9 | `probe.saturation` | 66.9% | 83.1% | 36.9% | 51.1% | 12.1% | 80.9% | 0.448 | 0.924 | 0.670 | 0.007 |
+| 10 | `probe.table` | 67.5% | 84.0% | 36.0% | 52.1% | 11.9% | 81.5% | 0.438 | 0.901 | 0.679 | 0.008 |
+| 11 | `self.controls` | 68.8% | 85.2% | 35.2% | 53.0% | 11.8% | 81.8% | 0.425 | 0.868 | 0.690 | 0.005 |
+| 12 | `worked.check` | 69.3% | 85.6% | 34.5% | 53.8% | 11.7% | 82.1% | 0.416 | 0.849 | 0.698 | 0.007 |
 
 The calibration error compares the leading probability with the share of simulated learners for whom the leading explanation is true. It is the mean gap over 10 equal buckets, weighted by bucket size.
 
-**Table 16 (synthetic: simulated learners, self-consistency only).** Results by true explanation after 2, 4, 11 signals. For the rest of each group the model abstained.
+**Table 16 (synthetic: simulated learners, self-consistency only).** Results by true explanation after 2, 5, 12 signals. For the rest of each group the model abstained.
 
-| True explanation | Simulated learners | Named it, after 2 | Named another, after 2 | Named it, after 4 | Named another, after 4 | Named it, after 11 | Named another, after 11 |
+| True explanation | Simulated learners | Named it, after 2 | Named another, after 2 | Named it, after 5 | Named another, after 5 | Named it, after 12 | Named another, after 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sound reasoning | 4,988 | 53.3% | 0.5% | 66.6% | 2.1% | 87.1% | 2.8% |
-| Equal shares seem fair | 3,583 | 38.3% | 1.3% | 50.6% | 4.4% | 65.4% | 7.3% |
-| More water always helps | 2,836 | 0.0% | 7.5% | 0.0% | 18.4% | 42.1% | 15.9% |
-| Inputs add up | 2,808 | 0.0% | 7.6% | 6.1% | 12.0% | 42.0% | 15.6% |
-| Unclear instructions | 2,167 | 0.0% | 8.6% | 22.4% | 10.8% | 34.5% | 15.5% |
-| Interaction friction | 1,597 | 0.0% | 7.0% | 26.2% | 11.6% | 43.8% | 15.2% |
-| Something else | 2,021 | 0.0% | 9.8% | 0.0% | 27.0% | 0.0% | 23.9% |
+| Sound reasoning | 5,038 | 52.4% | 0.6% | 72.4% | 2.6% | 87.6% | 2.8% |
+| Equal shares seem fair | 3,533 | 37.2% | 1.0% | 44.9% | 4.9% | 65.9% | 7.4% |
+| More water always helps | 2,763 | 0.0% | 8.3% | 2.6% | 16.9% | 42.9% | 16.6% |
+| Inputs add up | 2,805 | 0.0% | 7.5% | 4.9% | 13.0% | 42.9% | 15.9% |
+| Unclear instructions | 2,221 | 0.0% | 8.2% | 27.2% | 7.1% | 39.9% | 13.8% |
+| Interaction friction | 1,616 | 0.0% | 6.9% | 32.7% | 12.1% | 45.5% | 13.0% |
+| Something else | 2,024 | 0.0% | 10.3% | 0.0% | 24.6% | 0.0% | 25.6% |
 
 **Table 17 (synthetic: simulated learners, self-consistency only).** Leading probability against how often the leading explanation was the true one, pooled over every row of the first table of this study. Each simulated learner appears once for each number of signals.
 
 | Leading probability | Simulated learner and signal count pairs | Mean leading probability | Leading explanation was the true one |
 | --- | --- | --- | --- |
-| 0.1 to 0.2 | 372 | 0.196 | 21.0% |
-| 0.2 to 0.3 | 20,902 | 0.253 | 25.1% |
-| 0.3 to 0.4 | 36,019 | 0.354 | 34.9% |
-| 0.4 to 0.5 | 33,755 | 0.451 | 44.7% |
-| 0.5 to 0.6 | 30,447 | 0.545 | 54.7% |
-| 0.6 to 0.7 | 27,063 | 0.644 | 64.6% |
-| 0.7 to 0.8 | 20,141 | 0.746 | 74.0% |
-| 0.8 to 0.9 | 19,569 | 0.850 | 85.2% |
-| 0.9 to 1.0 | 31,732 | 0.962 | 96.1% |
+| 0.1 to 0.2 | 339 | 0.190 | 23.6% |
+| 0.2 to 0.3 | 24,081 | 0.253 | 25.6% |
+| 0.3 to 0.4 | 39,693 | 0.353 | 35.8% |
+| 0.4 to 0.5 | 35,973 | 0.451 | 44.6% |
+| 0.5 to 0.6 | 31,947 | 0.545 | 54.4% |
+| 0.6 to 0.7 | 27,959 | 0.648 | 64.9% |
+| 0.7 to 0.8 | 23,138 | 0.746 | 74.7% |
+| 0.8 to 0.9 | 21,405 | 0.849 | 84.4% |
+| 0.9 to 1.0 | 35,465 | 0.964 | 96.2% |
 
 ## Sensitivity (synthetic)
 
@@ -329,9 +330,9 @@ Each parameter in a group is multiplied by 1 + size × u. The value u is drawn e
 | priors | The prior probability of each explanation | up to 10% | 1.1% | 1.8% | 1.3% | 5, 8, 4 |
 | priors | The prior probability of each explanation | up to 25% | 3.4% | 4.7% | 3.8% | 17, 19, 20 |
 | priors | The prior probability of each explanation | up to 50% | 9.5% | 10.1% | 9.1% | 34, 40, 30 |
-| likelihoods | Each row of each likelihood table | up to 10% | 1.8% | 2.6% | 2.1% | 9, 15, 14 |
-| likelihoods | Each row of each likelihood table | up to 25% | 5.0% | 6.5% | 6.5% | 25, 27, 26 |
-| likelihoods | Each row of each likelihood table | up to 50% | 11.5% | 13.0% | 13.1% | 45, 56, 49 |
+| likelihoods | Each row of each likelihood table | up to 10% | 1.8% | 2.8% | 2.3% | 9, 14, 13 |
+| likelihoods | Each row of each likelihood table | up to 25% | 4.8% | 6.3% | 6.4% | 22, 28, 29 |
+| likelihoods | Each row of each likelihood table | up to 50% | 10.9% | 12.3% | 12.5% | 42, 53, 46 |
 | thresholds | The two abstention thresholds | up to 10% | 0.0% | 3.6% | 0.2% | 0, 13, 1 |
 | thresholds | The two abstention thresholds | up to 25% | 0.0% | 8.5% | 0.7% | 0, 20, 2 |
 | thresholds | The two abstention thresholds | up to 50% | 0.0% | 16.4% | 0.7% | 0, 47, 2 |
@@ -355,6 +356,7 @@ The information gain is the expected drop in uncertainty about the explanation, 
 | `harvest.allocation` | 5 | 0.454 | none |
 | `harvest.compost` | 4 | 0.208 | none |
 | `harvest.prediction` | 3 | 0.137 | More water always helps and Inputs add up |
+| `harvest.claim` | 4 | 0.133 | none |
 | `self.clarity` | 4 | 0.263 | Equal shares seem fair and More water always helps; Equal shares seem fair and Inputs add up; More water always helps and Inputs add up |
 | `lab.ratio` | 3 | 0.236 | none |
 | `lab.limiting` | 3 | 0.251 | none |
@@ -448,15 +450,15 @@ This is the only part of the results that changes from run to run. It is kept ap
 - Statistic: time per call in each sample; the median and the 95th percentile over the samples.
 - Plan used: an equal split of the reservoir with one prediction.
 - Note: each result is read with Object.keys so the call cannot be optimised away; that read is inside the measured time.
-- Machine: the build machine. The operating system reports the CPU model as AMD EPYC 9R45, with 64 logical cores. Platform linux x64, Node.js v22.24.0. The measurement uses one thread.
+- Machine: the build machine. The operating system reports the CPU model as 13th Gen Intel(R) Core(TM) i5-13420H, with 12 logical cores. Platform linux x64, Node.js v26.15.0. The measurement uses one thread.
 
 **Table 24 (measured on synthetic input: one fixed plan, no learner).** Time for one call.
 
 | Function | Median | 95th percentile |
 | --- | --- | --- |
-| transition(): one allocate action on a planned state | 83 ns | 99 ns |
-| transition(): run, all 10 ticks of a season from a planned state | 3,871 ns | 4,296 ns |
-| rankInterventions(): 7 candidates, learner with 3 pieces of evidence | 28,151 ns | 28,572 ns |
+| transition(): one allocate action on a planned state | 147 ns | 283 ns |
+| transition(): run, all 10 ticks of a season from a planned state | 5,826 ns | 8,838 ns |
+| rankInterventions(): 7 candidates, learner with 3 pieces of evidence | 30,790 ns | 41,315 ns |
 
 ## What to look at in the model (from synthetic input only)
 
@@ -467,12 +469,12 @@ Each point below repeats numbers from the tables above. None of them is a findin
 - Help and the explanation estimate. In 9 of 9 synthetic cases with assisted evidence, the explanation estimate was the same after the assisted flag was cleared. The explanation estimate does not read the flag. The mastery estimate does.
 - Hints and wrong answers. With the authored parameters, four incorrect answers in a fixed synthetic sequence end at a mastery of 0.169. Four incorrect answers that each followed a hint end at 0.193.
 - One answer moves mastery a long way. With the authored parameters, the first correct answer of a fixed synthetic sequence moves mastery from 0.300 to 0.825.
-- Signals that cannot separate some explanations. 6 of the 11 authored signal tables have identical rows for at least one pair of explanations.
-- Explanations out of reach before any intervention. After the 4 signals of the crisis itself, the model named the true explanation for no simulated learner in these groups: More water always helps, Something else.
+- Signals that cannot separate some explanations. 6 of the 12 authored signal tables have identical rows for at least one pair of explanations.
+- Explanations out of reach before any intervention. After the 5 signals of the crisis itself, the model named the true explanation for no simulated learner in these groups: Something else.
 - No evidence. In the 3 synthetic cases with no evidence at all, the first offer of the director was: `lab.limiting-factor` (3).
 - The director against a constant first offer. The best single intervention to offer first in every synthetic case is `worked.proportional`, which addresses 26 of 58 (45%) of the cases that list a next step. The first offer of the director addresses 49 of 58 (84%), and the first offer of the fixed order addresses 16 of 58 (28%).
 - What the imagined learner said, and the first offer. In 9 synthetic cases the imagined learner said that the instructions were unclear, and the director knew it. Its first offer was: `lab.ratio-blocks` (2), nothing (1), `clarify.table-view` (2), `lab.limiting-factor` (3), `probe.saturation` (1). In 8 synthetic cases the imagined learner said that the controls were hard. The first offer was: `clarify.controls` (8).
-- Largest changes. At the largest perturbation size, up to 50%, the leading explanation changed most under perturbed likelihoods (11.5% of the pairs of a synthetic case and a parameter set). The abstention decision changed most under perturbed thresholds (16.4%), and the first recommendation under perturbed likelihoods (13.1%).
+- Largest changes. At the largest perturbation size, up to 50%, the leading explanation changed most under perturbed likelihoods (10.9% of the pairs of a synthetic case and a parameter set). The abstention decision changed most under perturbed thresholds (16.4%), and the first recommendation under perturbed likelihoods (12.5%).
 
 ## Limitations
 

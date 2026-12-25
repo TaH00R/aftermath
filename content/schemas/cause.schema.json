@@ -15,6 +15,18 @@
         "type": "object", "additionalProperties": false, "required": ["objectKind", "label"],
         "properties": { "objectKind": { "$ref": "common.schema.json#/$defs/text" }, "label": { "$ref": "common.schema.json#/$defs/text" } }
       }
+    },
+    "test": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "left", "op", "right"],
+          "properties": { "type": { "const": "compare" }, "left": { "$ref": "common.schema.json#/$defs/text" }, "op": { "type": "string", "enum": ["<", ">"] }, "right": { "$ref": "common.schema.json#/$defs/text" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["type", "label"],
+          "properties": { "type": { "type": "string", "enum": ["parts", "lowest"] }, "label": { "$ref": "common.schema.json#/$defs/text" } }
+        }
+      ]
     }
   }
 }

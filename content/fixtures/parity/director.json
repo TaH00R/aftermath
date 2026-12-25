@@ -127,7 +127,7 @@
             "h.friction": 0.041994750656167985,
             "h.uncertain": 0.11154855643044621
           },
-          "entropyBits": 2.3138257373991955
+          "entropyBits": 2.313825737399195
         },
         {
           "outcome": "reserve-spent",
@@ -965,7 +965,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -1403,7 +1403,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -3143,7 +3143,7 @@
             "h.friction": 0.041994750656167985,
             "h.uncertain": 0.11154855643044621
           },
-          "entropyBits": 2.3138257373991955
+          "entropyBits": 2.313825737399195
         },
         {
           "outcome": "reserve-spent",
@@ -3981,7 +3981,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -4419,7 +4419,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -6636,7 +6636,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -7016,7 +7016,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -9690,7 +9690,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -10070,7 +10070,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.5627814386763776
+          "entropyBits": 2.562781438676377
         }
       ]
     },
@@ -12333,6 +12333,69 @@
     },
     {
       "scenarioId": "harvest",
+      "signalId": "harvest.claim",
+      "from": "prior",
+      "posterior": { "h.sound": 0.25, "h.equal-fair": 0.18, "h.more-water": 0.14, "h.additive": 0.14, "h.unclear": 0.11, "h.friction": 0.08, "h.uncertain": 0.1 },
+      "entropyBits": 2.713515976356459,
+      "outcomeDistribution": [0.2475, 0.221, 0.17700000000000002, 0.35450000000000004],
+      "expectedInfoGainBits": 0.13316529509697972,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.15151515151515152,
+            "h.equal-fair": 0.18181818181818182,
+            "h.more-water": 0.11313131313131315,
+            "h.additive": 0.11313131313131315,
+            "h.unclear": 0.17777777777777778,
+            "h.friction": 0.16161616161616163,
+            "h.uncertain": 0.10101010101010102
+          },
+          "entropyBits": 2.773044369013193
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.05656108597285068,
+            "h.equal-fair": 0.20361990950226244,
+            "h.more-water": 0.22171945701357468,
+            "h.additive": 0.15837104072398192,
+            "h.unclear": 0.17420814479638008,
+            "h.friction": 0.07239819004524888,
+            "h.uncertain": 0.11312217194570136
+          },
+          "entropyBits": 2.6738981873422905
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.2824858757062147,
+            "h.equal-fair": 0.15254237288135591,
+            "h.more-water": 0.11864406779661016,
+            "h.additive": 0.1977401129943503,
+            "h.unclear": 0.06214689265536723,
+            "h.friction": 0.04519774011299434,
+            "h.uncertain": 0.14124293785310735
+          },
+          "entropyBits": 2.606088623145393
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.42313117066290545,
+            "h.equal-fair": 0.17771509167842028,
+            "h.more-water": 0.11847672778561354,
+            "h.additive": 0.11847672778561354,
+            "h.unclear": 0.0465444287729196,
+            "h.friction": 0.045133991537376586,
+            "h.uncertain": 0.07052186177715092
+          },
+          "entropyBits": 2.374648841267512
+        }
+      ]
+    },
+    {
+      "scenarioId": "harvest",
       "signalId": "self.clarity",
       "from": "prior",
       "posterior": { "h.sound": 0.25, "h.equal-fair": 0.18, "h.more-water": 0.14, "h.additive": 0.14, "h.unclear": 0.11, "h.friction": 0.08, "h.uncertain": 0.1 },
@@ -12627,7 +12690,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.557408200418308
+          "entropyBits": 2.5574082004183074
         }
       ]
     },
@@ -13325,7 +13388,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.557408200418308
+          "entropyBits": 2.5574082004183074
         }
       ]
     },
@@ -13626,6 +13689,77 @@
             "h.uncertain": 0.06085753803596129
           },
           "entropyBits": 1.4137265135254056
+        }
+      ]
+    },
+    {
+      "scenarioId": "harvest",
+      "signalId": "harvest.claim",
+      "from": "after equal shares and spread compost",
+      "posterior": {
+        "h.sound": 0.013361838588989846,
+        "h.equal-fair": 0.7215392838054515,
+        "h.more-water": 0.07482629609834313,
+        "h.additive": 0.052378407268840195,
+        "h.unclear": 0.05879208979155531,
+        "h.friction": 0.025654730090860497,
+        "h.uncertain": 0.05344735435595938
+      },
+      "entropyBits": 1.527447951495025,
+      "outcomeDistribution": [0.25753607696419023, 0.25940673436664885, 0.15702832709780865, 0.3260288615713522],
+      "expectedInfoGainBits": 0.028749640527337528,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.007782504928919789,
+            "h.equal-fair": 0.7004254436027809,
+            "h.more-water": 0.058109370135934424,
+            "h.additive": 0.0406765590951541,
+            "h.unclear": 0.09131472449932553,
+            "h.friction": 0.049808031545086645,
+            "h.uncertain": 0.0518833661927986
+          },
+          "entropyBits": 1.5931048339436773
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.0025754610075203466,
+            "h.equal-fair": 0.6953744720304933,
+            "h.more-water": 0.10095807149479756,
+            "h.additive": 0.05047903574739879,
+            "h.unclear": 0.07932419903162666,
+            "h.friction": 0.019779540537756258,
+            "h.uncertain": 0.051509220150406924
+          },
+          "entropyBits": 1.560457870976168
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.01701837985023826,
+            "h.equal-fair": 0.6892443839346494,
+            "h.more-water": 0.07147719537100068,
+            "h.additive": 0.08339006126616748,
+            "h.unclear": 0.037440435670524165,
+            "h.friction": 0.016337644656228726,
+            "h.uncertain": 0.0850918992511913
+          },
+          "entropyBits": 1.617916317357749
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.02459016393442623,
+            "h.equal-fair": 0.7745901639344261,
+            "h.more-water": 0.06885245901639345,
+            "h.additive": 0.04819672131147541,
+            "h.unclear": 0.027049180327868853,
+            "h.friction": 0.015737704918032787,
+            "h.uncertain": 0.04098360655737705
+          },
+          "entropyBits": 1.3175654653553979
         }
       ]
     },
@@ -15089,6 +15223,69 @@
     },
     {
       "scenarioId": "harvest-retry",
+      "signalId": "harvest.claim",
+      "from": "prior",
+      "posterior": { "h.sound": 0.25, "h.equal-fair": 0.18, "h.more-water": 0.14, "h.additive": 0.14, "h.unclear": 0.11, "h.friction": 0.08, "h.uncertain": 0.1 },
+      "entropyBits": 2.713515976356459,
+      "outcomeDistribution": [0.2475, 0.221, 0.17700000000000002, 0.35450000000000004],
+      "expectedInfoGainBits": 0.13316529509697972,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.15151515151515152,
+            "h.equal-fair": 0.18181818181818182,
+            "h.more-water": 0.11313131313131315,
+            "h.additive": 0.11313131313131315,
+            "h.unclear": 0.17777777777777778,
+            "h.friction": 0.16161616161616163,
+            "h.uncertain": 0.10101010101010102
+          },
+          "entropyBits": 2.773044369013193
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.05656108597285068,
+            "h.equal-fair": 0.20361990950226244,
+            "h.more-water": 0.22171945701357468,
+            "h.additive": 0.15837104072398192,
+            "h.unclear": 0.17420814479638008,
+            "h.friction": 0.07239819004524888,
+            "h.uncertain": 0.11312217194570136
+          },
+          "entropyBits": 2.6738981873422905
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.2824858757062147,
+            "h.equal-fair": 0.15254237288135591,
+            "h.more-water": 0.11864406779661016,
+            "h.additive": 0.1977401129943503,
+            "h.unclear": 0.06214689265536723,
+            "h.friction": 0.04519774011299434,
+            "h.uncertain": 0.14124293785310735
+          },
+          "entropyBits": 2.606088623145393
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.42313117066290545,
+            "h.equal-fair": 0.17771509167842028,
+            "h.more-water": 0.11847672778561354,
+            "h.additive": 0.11847672778561354,
+            "h.unclear": 0.0465444287729196,
+            "h.friction": 0.045133991537376586,
+            "h.uncertain": 0.07052186177715092
+          },
+          "entropyBits": 2.374648841267512
+        }
+      ]
+    },
+    {
+      "scenarioId": "harvest-retry",
       "signalId": "self.clarity",
       "from": "prior",
       "posterior": { "h.sound": 0.25, "h.equal-fair": 0.18, "h.more-water": 0.14, "h.additive": 0.14, "h.unclear": 0.11, "h.friction": 0.08, "h.uncertain": 0.1 },
@@ -15383,7 +15580,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.557408200418308
+          "entropyBits": 2.5574082004183074
         }
       ]
     },
@@ -16081,7 +16278,7 @@
             "h.friction": 0.05943536404160475,
             "h.uncertain": 0.1485884101040119
           },
-          "entropyBits": 2.557408200418308
+          "entropyBits": 2.5574082004183074
         }
       ]
     },
@@ -16382,6 +16579,77 @@
             "h.uncertain": 0.06085753803596129
           },
           "entropyBits": 1.4137265135254056
+        }
+      ]
+    },
+    {
+      "scenarioId": "harvest-retry",
+      "signalId": "harvest.claim",
+      "from": "after equal shares and spread compost",
+      "posterior": {
+        "h.sound": 0.013361838588989846,
+        "h.equal-fair": 0.7215392838054515,
+        "h.more-water": 0.07482629609834313,
+        "h.additive": 0.052378407268840195,
+        "h.unclear": 0.05879208979155531,
+        "h.friction": 0.025654730090860497,
+        "h.uncertain": 0.05344735435595938
+      },
+      "entropyBits": 1.527447951495025,
+      "outcomeDistribution": [0.25753607696419023, 0.25940673436664885, 0.15702832709780865, 0.3260288615713522],
+      "expectedInfoGainBits": 0.028749640527337528,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.007782504928919789,
+            "h.equal-fair": 0.7004254436027809,
+            "h.more-water": 0.058109370135934424,
+            "h.additive": 0.0406765590951541,
+            "h.unclear": 0.09131472449932553,
+            "h.friction": 0.049808031545086645,
+            "h.uncertain": 0.0518833661927986
+          },
+          "entropyBits": 1.5931048339436773
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.0025754610075203466,
+            "h.equal-fair": 0.6953744720304933,
+            "h.more-water": 0.10095807149479756,
+            "h.additive": 0.05047903574739879,
+            "h.unclear": 0.07932419903162666,
+            "h.friction": 0.019779540537756258,
+            "h.uncertain": 0.051509220150406924
+          },
+          "entropyBits": 1.560457870976168
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.01701837985023826,
+            "h.equal-fair": 0.6892443839346494,
+            "h.more-water": 0.07147719537100068,
+            "h.additive": 0.08339006126616748,
+            "h.unclear": 0.037440435670524165,
+            "h.friction": 0.016337644656228726,
+            "h.uncertain": 0.0850918992511913
+          },
+          "entropyBits": 1.617916317357749
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.02459016393442623,
+            "h.equal-fair": 0.7745901639344261,
+            "h.more-water": 0.06885245901639345,
+            "h.additive": 0.04819672131147541,
+            "h.unclear": 0.027049180327868853,
+            "h.friction": 0.015737704918032787,
+            "h.uncertain": 0.04098360655737705
+          },
+          "entropyBits": 1.3175654653553979
         }
       ]
     },
@@ -21591,8 +21859,8 @@
           "refId": "harvest",
           "scenarioId": "harvest",
           "conceptIds": [],
-          "signalId": "harvest.allocation",
-          "outcome": "under-total",
+          "signalId": "harvest.compost",
+          "outcome": "other",
           "assisted": false,
           "independent": false,
           "seq": 7
@@ -21676,75 +21944,75 @@
         "diagnosis": {
           "scenarioId": "harvest",
           "abstain": true,
-          "leading": { "id": "h.additive", "p": 0.4419830258837926 },
-          "runnerUp": { "id": "h.more-water", "p": 0.4419830258837926 },
+          "leading": { "id": "h.additive", "p": 0.4754751037743283 },
+          "runnerUp": { "id": "h.more-water", "p": 0.4754751037743283 },
           "ranked": [
-            { "id": "h.additive", "p": 0.4419830258837926 },
-            { "id": "h.more-water", "p": 0.4419830258837926 },
-            { "id": "h.uncertain", "p": 0.05037357563447935 },
-            { "id": "h.unclear", "p": 0.040069889709244924 },
-            { "id": "h.equal-fair", "p": 0.018040123505460918 },
-            { "id": "h.friction", "p": 0.006593686167030938 },
-            { "id": "h.sound", "p": 0.0009566732161986855 }
+            { "id": "h.additive", "p": 0.4754751037743283 },
+            { "id": "h.more-water", "p": 0.4754751037743283 },
+            { "id": "h.uncertain", "p": 0.022579469213773046 },
+            { "id": "h.equal-fair", "p": 0.012938098061886482 },
+            { "id": "h.unclear", "p": 0.011495002508829915 },
+            { "id": "h.friction", "p": 0.0013511114059965375 },
+            { "id": "h.sound", "p": 0.0006861112608576166 }
           ],
-          "entropyBits": 1.606268800526684,
+          "entropyBits": 1.3187332773251912,
           "reason": "No explanation reaches 55% plausibility yet."
         },
         "ranked": [
           {
             "interventionId": "lab.limiting-factor",
-            "score": 0.717531999607905,
-            "expectedInfoGainBits": 0.20450003856705523,
-            "relevance": 0.6630319610408498,
+            "score": 0.7689854078129098,
+            "expectedInfoGainBits": 0.20571097866213472,
+            "relevance": 0.7132744291507751,
             "burden": 0.3,
             "eligible": true
           },
           {
             "interventionId": "probe.saturation",
-            "score": 0.3858509796606258,
-            "expectedInfoGainBits": 0.11685014975986441,
-            "relevance": 0.3440008299007614,
+            "score": 0.4030858842073895,
+            "expectedInfoGainBits": 0.10801775779358413,
+            "relevance": 0.3700681264138054,
             "burden": 0.15,
             "eligible": true
           },
           {
             "interventionId": "clarify.table-view",
-            "score": -0.044529211750145216,
-            "expectedInfoGainBits": 0.026547636250890738,
-            "relevance": 0.02892315199896405,
+            "score": -0.07009351886456028,
+            "expectedInfoGainBits": 0.021609185904436057,
+            "relevance": 0.008297295231003664,
             "burden": 0.2,
             "eligible": true
           },
           {
             "interventionId": "worked.proportional",
-            "score": -0.13501167105119152,
-            "expectedInfoGainBits": 0.01750681729931225,
-            "relevance": 0.04748151164949623,
+            "score": -0.1711337258249519,
+            "expectedInfoGainBits": 0.008902063444354402,
+            "relevance": 0.01996421073069371,
             "burden": 0.4,
             "eligible": true
           },
           {
             "interventionId": "clarify.controls",
-            "score": -0.07189423215413385,
-            "expectedInfoGainBits": 0.021512081678835226,
-            "relevance": 0.006593686167030938,
+            "score": -0.09017386190482371,
+            "expectedInfoGainBits": 0.008475026689179765,
+            "relevance": 0.0013511114059965375,
             "burden": 0.2,
             "eligible": false,
             "excludedReason": "already completed"
           },
           {
             "interventionId": "lab.ratio-blocks",
-            "score": -0.10472077853267626,
-            "expectedInfoGainBits": 0.03042950560781499,
-            "relevance": 0.014849715859508745,
+            "score": -0.11580129868467579,
+            "expectedInfoGainBits": 0.023548714361337098,
+            "relevance": 0.010649986953987113,
             "burden": 0.3,
             "eligible": false,
             "excludedReason": "already completed"
           },
           {
             "interventionId": "lab.depletion",
-            "score": -0.1608206290356053,
-            "expectedInfoGainBits": 0.0141793709643947,
+            "score": -0.1673465805267464,
+            "expectedInfoGainBits": 0.007653419473253598,
             "relevance": 0,
             "burden": 0.35,
             "eligible": false,
@@ -22425,8 +22693,8 @@
           "refId": "harvest-retry",
           "scenarioId": "harvest-retry",
           "conceptIds": [],
-          "signalId": "harvest.compost",
-          "outcome": "limiting-field",
+          "signalId": "harvest.prediction",
+          "outcome": "accurate",
           "assisted": false,
           "independent": false,
           "seq": 3
@@ -22709,8 +22977,8 @@
           "refId": "harvest-retry",
           "scenarioId": "harvest-retry",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "accurate",
+          "signalId": "harvest.claim",
+          "outcome": "guess",
           "assisted": false,
           "independent": false,
           "seq": 4
@@ -22771,79 +23039,79 @@
         "diagnosis": {
           "scenarioId": "harvest-retry",
           "abstain": true,
-          "leading": { "id": "h.uncertain", "p": 0.23591253153910852 },
-          "runnerUp": { "id": "h.unclear", "p": 0.1665264928511354 },
+          "leading": { "id": "h.unclear", "p": 0.2429820524620341 },
+          "runnerUp": { "id": "h.uncertain", "p": 0.18982972848596413 },
           "ranked": [
-            { "id": "h.uncertain", "p": 0.23591253153910852 },
-            { "id": "h.unclear", "p": 0.1665264928511354 },
-            { "id": "h.equal-fair", "p": 0.15138772077375942 },
-            { "id": "h.additive", "p": 0.11774600504625733 },
-            { "id": "h.more-water", "p": 0.11774600504625733 },
-            { "id": "h.friction", "p": 0.10765349032800672 },
-            { "id": "h.sound", "p": 0.1030277544154752 }
+            { "id": "h.unclear", "p": 0.2429820524620341 },
+            { "id": "h.uncertain", "p": 0.18982972848596413 },
+            { "id": "h.friction", "p": 0.14726184997699035 },
+            { "id": "h.equal-fair", "p": 0.13805798435342842 },
+            { "id": "h.additive", "p": 0.12885411872986655 },
+            { "id": "h.more-water", "p": 0.12885411872986655 },
+            { "id": "h.sound", "p": 0.024160147261849976 }
           ],
-          "entropyBits": 2.7453316222534134,
+          "entropyBits": 2.643961955629478,
           "reason": "No explanation reaches 55% plausibility yet."
         },
         "ranked": [
           {
-            "interventionId": "probe.saturation",
-            "score": 0.15313723650457928,
-            "expectedInfoGainBits": 0.151602333224512,
-            "relevance": 0.07653490328006726,
-            "burden": 0.15,
-            "eligible": true
-          },
-          {
             "interventionId": "clarify.controls",
-            "score": 0.11877533211033792,
-            "expectedInfoGainBits": 0.1111218417823312,
-            "relevance": 0.10765349032800672,
+            "score": 0.16683492795936591,
+            "expectedInfoGainBits": 0.1195730779823756,
+            "relevance": 0.14726184997699035,
             "burden": 0.2,
             "eligible": true
           },
           {
+            "interventionId": "probe.saturation",
+            "score": 0.12961731224530176,
+            "expectedInfoGainBits": 0.1208621350708885,
+            "relevance": 0.08375517717441326,
+            "burden": 0.15,
+            "eligible": true
+          },
+          {
             "interventionId": "lab.limiting-factor",
-            "score": 0.10927587481645504,
-            "expectedInfoGainBits": 0.1744035487779496,
-            "relevance": 0.08487232603850543,
+            "score": 0.08313388710017491,
+            "expectedInfoGainBits": 0.1402547378504897,
+            "relevance": 0.09287914924968523,
             "burden": 0.3,
             "eligible": true
           },
           {
             "interventionId": "lab.ratio-blocks",
-            "score": 0.04396969700462727,
-            "expectedInfoGainBits": 0.1685729875214248,
-            "relevance": 0.025396709483202464,
+            "score": -0.0045645999811965154,
+            "expectedInfoGainBits": 0.12227487879198362,
+            "relevance": 0.023160521226819858,
             "burden": 0.3,
             "eligible": true
           },
           {
             "interventionId": "clarify.table-view",
-            "score": -0.015222030767302247,
-            "expectedInfoGainBits": 0.07298647133147806,
-            "relevance": 0.011791497901219701,
+            "score": -0.025023195709557383,
+            "expectedInfoGainBits": 0.05777159980564406,
+            "relevance": 0.01720520448479856,
             "burden": 0.2,
             "eligible": true
           },
           {
             "interventionId": "worked.proportional",
-            "score": -0.0957468802223938,
-            "expectedInfoGainBits": 0.07201815700135628,
-            "relevance": 0.032234962776249924,
+            "score": -0.10843335783299093,
+            "expectedInfoGainBits": 0.052931026404639425,
+            "relevance": 0.038635615762369645,
             "burden": 0.4,
             "eligible": true
           },
           {
             "interventionId": "lab.depletion",
-            "score": -0.11245243808832245,
-            "expectedInfoGainBits": 0.06254756191167754,
+            "score": -0.13436825452395346,
+            "expectedInfoGainBits": 0.04063174547604653,
             "relevance": 0,
             "burden": 0.35,
             "eligible": true
           }
         ],
-        "recommended": "probe.saturation",
+        "recommended": "clarify.controls",
         "proceed": false,
         "capped": false
       },
@@ -24266,8 +24534,8 @@
           "refId": "harvest-retry",
           "scenarioId": "harvest-retry",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "under",
+          "signalId": "harvest.claim",
+          "outcome": "supported",
           "assisted": false,
           "independent": false,
           "seq": 7
@@ -25687,8 +25955,8 @@
           "refId": "harvest",
           "scenarioId": "harvest",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "under",
+          "signalId": "harvest.claim",
+          "outcome": "supported",
           "assisted": false,
           "independent": false,
           "seq": 0
@@ -25699,8 +25967,8 @@
           "refId": "harvest",
           "scenarioId": "harvest",
           "conceptIds": [],
-          "signalId": "harvest.prediction",
-          "outcome": "under",
+          "signalId": "harvest.claim",
+          "outcome": "supported",
           "assisted": false,
           "independent": false,
           "seq": 0
@@ -25736,8 +26004,8 @@
           "refId": "harvest",
           "scenarioId": "harvest",
           "conceptIds": [],
-          "signalId": "harvest.compost",
-          "outcome": "other",
+          "signalId": "harvest.prediction",
+          "outcome": "under",
           "assisted": false,
           "independent": false,
           "seq": 4
@@ -25748,74 +26016,74 @@
         "diagnosis": {
           "scenarioId": "harvest",
           "abstain": true,
-          "leading": { "id": "h.uncertain", "p": 0.2154046997389034 },
-          "runnerUp": { "id": "h.unclear", "p": 0.20104438642297648 },
+          "leading": { "id": "h.sound", "p": 0.29211295034079837 },
+          "runnerUp": { "id": "h.equal-fair", "p": 0.24537487828627066 },
           "ranked": [
-            { "id": "h.uncertain", "p": 0.2154046997389034 },
-            { "id": "h.unclear", "p": 0.20104438642297648 },
-            { "id": "h.equal-fair", "p": 0.1409921671018277 },
-            { "id": "h.friction", "p": 0.12532637075718017 },
-            { "id": "h.additive", "p": 0.10966057441253263 },
-            { "id": "h.more-water", "p": 0.10966057441253263 },
-            { "id": "h.sound", "p": 0.09791122715404697 }
+            { "id": "h.sound", "p": 0.29211295034079837 },
+            { "id": "h.equal-fair", "p": 0.24537487828627066 },
+            { "id": "h.additive", "p": 0.10905550146056477 },
+            { "id": "h.more-water", "p": 0.10905550146056477 },
+            { "id": "h.uncertain", "p": 0.1071080817916261 },
+            { "id": "h.unclear", "p": 0.07497565725413827 },
+            { "id": "h.friction", "p": 0.062317429406037 }
           ],
-          "entropyBits": 2.744016154073152,
+          "entropyBits": 2.5881934141927165,
           "reason": "No explanation reaches 55% plausibility yet."
         },
         "ranked": [
           {
             "interventionId": "lab.limiting-factor",
-            "score": 0.16304446128869968,
-            "expectedInfoGainBits": 0.16500268583178057,
-            "relevance": 0.14804177545691907,
+            "score": 0.23091192250550688,
+            "expectedInfoGainBits": 0.2336869955337444,
+            "relevance": 0.14722492697176245,
+            "burden": 0.3,
+            "eligible": true
+          },
+          {
+            "interventionId": "lab.ratio-blocks",
+            "score": 0.22872979510868321,
+            "expectedInfoGainBits": 0.29072944103237974,
+            "relevance": 0.08800035407630344,
             "burden": 0.3,
             "eligible": true
           },
           {
             "interventionId": "probe.saturation",
-            "score": 0.14084854126756652,
-            "expectedInfoGainBits": 0.14456916789942031,
-            "relevance": 0.07127937336814621,
+            "score": 0.18684877036820985,
+            "expectedInfoGainBits": 0.19096269441884273,
+            "relevance": 0.0708860759493671,
             "burden": 0.15,
             "eligible": true
           },
           {
             "interventionId": "clarify.controls",
-            "score": 0.14059314840204254,
-            "expectedInfoGainBits": 0.11526677764486237,
-            "relevance": 0.12532637075718017,
+            "score": 0.03666695237970294,
+            "expectedInfoGainBits": 0.07434952297366593,
+            "relevance": 0.062317429406037,
             "burden": 0.2,
             "eligible": true
           },
           {
-            "interventionId": "lab.ratio-blocks",
-            "score": 0.06017140516303923,
-            "expectedInfoGainBits": 0.1596064870524292,
-            "relevance": 0.05056491811061002,
-            "burden": 0.3,
-            "eligible": true
-          },
-          {
             "interventionId": "worked.proportional",
-            "score": -0.06728375388414576,
-            "expectedInfoGainBits": 0.06842892116926036,
-            "relevance": 0.06428732494659388,
+            "score": -0.05465103652473097,
+            "expectedInfoGainBits": 0.08513762418165127,
+            "relevance": 0.06021133929361778,
             "burden": 0.4,
             "eligible": true
           },
           {
             "interventionId": "lab.depletion",
-            "score": -0.11547642215565918,
-            "expectedInfoGainBits": 0.059523577844340814,
+            "score": -0.10509912508002389,
+            "expectedInfoGainBits": 0.0699008749199761,
             "relevance": 0,
             "burden": 0.35,
             "eligible": true
           },
           {
             "interventionId": "clarify.table-view",
-            "score": 0.1120890926391265,
-            "expectedInfoGainBits": 0.07135802214304299,
-            "relevance": 0.14073107049608352,
+            "score": 0.026472659357457767,
+            "expectedInfoGainBits": 0.073989699279561,
+            "relevance": 0.05248296007789678,
             "burden": 0.2,
             "eligible": false,
             "excludedReason": "skipped for now"

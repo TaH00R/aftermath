@@ -306,3 +306,30 @@ Changed outside the scene: Echo shows a season as one entry however many steps i
 Not checked: how smoothly it runs on a real graphics card. In the review page (`?scene`), which is not part of the game, the "Turn view" label is cut off.
 
 Next: step 4, the Archive journal, claims and Basin.
+
+### 26 December: roadmap step 4, the journal, claims and Basin (Harvest)
+
+A learner can take readings from an object, claim what holds a terrace back, cite the readings that show it, and revise. Archive answers only from the cited readings: a guess, not enough to check, not supported, more than one cause fits, or supported. Basin marks each flow as observed, inferred or uncertain. Both are in the scene and in the Notebook.
+
+```
+pnpm check                                          # exit 0; 516 tests (simulation 183, web 281, research 31, sites 12 + 9)
+pnpm --filter @aftermath/simulation check:parity    # exit 0, after the parity data was exported again for the new signal
+uv run --no-sync pytest -q; ruff check .; mypy .    # in apps/api: pass; no Python code changed
+pnpm eval; pnpm report                              # in research/: fingerprint 7f030635894348f9
+node apps/web/e2e/play.mjs --strict                 # PASSED: all 13 runs, in three parts (--only); same hashes, 0 page errors, 0 axe findings
+node apps/web/e2e/shell.mjs                         # PASSED: the three verdicts in both views by mouse and touch, and a lab opened from the scene
+```
+
+**What the new signal does to the synthetic evaluation.** The 75 authored cases make no claims, and their results did not change. For the 20,000 simulated learners, after the crisis signals (four before, five now):
+
+| | Before | Now |
+| --- | --- | --- |
+| Right explanation ranked first | 54.1% | 56.6% |
+| Brier score, lower is better | 0.588 | 0.567 |
+| Calibration error, lower is better | 0.0065 | 0.0112 |
+
+These learners are drawn from the model's own tables, so this shows that the signal is wired in. It is not evidence about people.
+
+Not done: Foundry and Exchange have no journal until their scenes are built (steps 6 and 8). The Foundry and Exchange walks ran before the last three small journal fixes, which those districts do not show.
+
+Next: step 5, Echo in the world.

@@ -14,3 +14,4 @@ export * from "./intelligence/hypotheses.js";
 export * from "./intelligence/learner.js";
 export * from "./intelligence/director.js";
 export * from "./intelligence/evidence.js";
+export * from "./claims.js";

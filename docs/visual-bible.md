@@ -53,6 +53,8 @@ The numbers come from `harvestView` in `crisisModel.ts`.
 | Ripples in the channel | The season is playing |
 | Drop or heap on a name plate | What limits the terrace, shown only after planning |
 
+Basin draws lines over the scene while its panel is open. A full line is a flow the learner has measured, a dashed line one that follows from what was measured, a dotted line one that is not known. The pattern carries the meaning, not a colour, and the same flows are a table in both views.
+
 Scenery, which stands for nothing: the settlement and its lit windows, the road, the water tower, the reeds, the ruins and the soil probes. The probes mark where a reading is taken and show no value.
 
 `node apps/web/e2e/contact.mjs` draws equal shares and shares by need at the start, middle and end in one picture. `crisisModel.test.ts` checks that every difference is a number from the state, and that a plan shows no outcome before it runs.

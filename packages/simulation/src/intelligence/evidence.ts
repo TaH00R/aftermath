@@ -1,5 +1,6 @@
 import type { Assessment, ContentBundle, Intervention, Observation, Scenario } from "@aftermath/contracts";
 import { predictionSignal } from "../engine.js";
+import { claimOutcome, claimSignalId, type Support } from "../claims.js";
 import { moduleFor } from "../registry.js";
 import type { BaseState } from "../types.js";
 import { checkAnswer, findSignal, type AnswerResult } from "./learner.js";
@@ -45,6 +46,20 @@ export function runObservations(content: ContentBundle, scenario: Scenario, stat
     });
   }
   return out.map((o, i) => ({ ...o, seq: ctx.seq + i }));
+}
+
+/**
+ * Evidence from the claims made before a season ran: how well the cited readings supported them. It bears on the
+ * barrier hypotheses only. A claim is optional, so making none is not evidence, and it never moves mastery.
+ */
+export function claimObservation(content: ContentBundle, scenario: Scenario, supports: readonly Support[], attemptId: string, ctx: EvidenceContext): Observation | null {
+  const outcome = claimOutcome(supports);
+  const signalId = claimSignalId(scenario);
+  if (outcome === null || !findSignal(content, scenario, signalId)) return null;
+  return {
+    id: `${attemptId}/signal/${signalId}`, source: "gameplay-signal", refId: scenario.id, scenarioId: scenario.id, conceptIds: [], signalId, outcome,
+    assisted: ctx.assisted === true, independent: scenario.independent === true && ctx.assisted !== true, seq: ctx.seq,
+  };
 }
 
 /** Evidence from an answer, checked against the authored rubric. A hint makes it assisted and not independent. */

@@ -1,0 +1,73 @@
+/* Archive's journal and Basin. Role tokens only. */
+.journal,
+.journal__claim,
+.journal-section {
+  display: grid;
+  gap: var(--k-space-3);
+  justify-items: start;
+}
+.journal {
+  inline-size: 100%;
+}
+.journal__claim {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  padding-block-start: var(--k-space-3);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.journal__none {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.journal__readings {
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin: 0;
+}
+.journal__readings > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--k-space-3);
+  justify-content: space-between;
+  padding-block: var(--k-space-1);
+  border-block-end: var(--k-border) solid var(--k-line);
+}
+.journal__readings dd {
+  margin: 0;
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+}
+.journal__old {
+  color: var(--k-text-muted);
+}
+.journal__cite {
+  display: grid;
+  gap: var(--k-space-1);
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.journal__cite legend {
+  padding: 0;
+  font-weight: 600;
+}
+.journal__feedback p {
+  margin: 0;
+}
+.journal__history {
+  margin: 0;
+  padding-inline-start: var(--k-space-5, 1.5rem);
+}
+.journal__labs {
+  display: grid;
+  gap: var(--k-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journal__labs :is(h3, p) {
+  margin: 0 0 var(--k-space-2);
+}

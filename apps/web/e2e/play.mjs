@@ -101,6 +101,22 @@ const panel = async (page, name) => {
 };
 const inShell = async (page) => (await page.locator(".shell").count()) > 0;
 
+/** Lowland C under equal shares: read it, claim that it is short of water, and cite the two readings that show it. */
+const claimLowland = async (page) => {
+  if (await inShell(page)) await panel(page, "Objects");
+  else {
+    await tabTo(page, /^Object$/);
+    await page.keyboard.type("Lowland C");
+  }
+  if (await inShell(page)) await press(page, /^Lowland C$/);
+  await press(page, /^Take readings from Lowland C$/);
+  await tabTo(page, /^What holds Lowland C back/);
+  await page.keyboard.type("It gets less water");
+  await press(page, /^Water allocated: 334 L$/, "Space");
+  await press(page, /^Water demand: 500 L$/, "Space");
+  await press(page, /^Record claim$/);
+};
+
 const harvestPlan = async (page, water, compost) => {
   await panel(page, "Objects");
   for (const [i, name] of ["Terrace A", "Terrace B", "Lowland C"].entries()) {
@@ -130,6 +146,7 @@ const DISTRICTS = {
     name: "Fields",
     crisis: /Harvest: the dry terraces/,
     first: (page) => harvestPlan(page, [333, 333, 334], [5, 5, 5]),
+    claim: (page) => claimLowland(page),
     predict: [/^Total harvest$/, 1900],
     suggests: /Ratio blocks/,
     lab: [/^4, 4 and 4/, 1],
@@ -240,8 +257,19 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
   // First season: a plan that holds one misconception.
   await screen(d.crisis, "crisis-plan");
   const shell = await inShell(page);
+  let claimed = null;
   await d.first(page);
   if (await inShell(page)) await look("crisis-objects");
+  if (d.claim) {
+    await d.claim(page);
+    claimed = await page.locator('[data-walk="claim"]').innerText();
+    if (!/^Supported\./.test(claimed)) throw new Error(`the claim was not judged as supported: ${claimed}`);
+    await look("crisis-claim");
+  }
+  if (shell) {
+    await panel(page, "Basin");
+    await look("crisis-basin");
+  }
   await panel(page, "Predict");
   await fill(page, ...d.predict);
   await press(page, /^Record prediction$/);
@@ -308,6 +336,7 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
     sideways,
     suggested,
     compared,
+    claimed,
     shell,
     phase: session.phase,
     hashes: session.attempts.map((a) => [a.id, a.hash]),

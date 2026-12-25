@@ -1,7 +1,7 @@
 // What the crisis scene draws, as plain numbers, and the same thing in words. No three.js here, so the app can
 // use the description without loading the 3D code, and the mapping can be tested in Node.
 import type { Scenario } from "@aftermath/contracts";
-import { limitingFactor, moduleFor, projectedYield, totalAllocated, type BaseState, type Entity, type HarvestState } from "@aftermath/simulation";
+import { limitingFactor, moduleFor, projectedYield, totalAllocated, type BaseState, type Entity, type Flow, type HarvestState } from "@aftermath/simulation";
 import type { Insets } from "./insets.js";
 import type { Quality } from "./quality.js";
 
@@ -20,6 +20,8 @@ export interface CrisisSceneProps {
   wheel?: boolean;
   /** The season is playing: water ripples in the channel. When it is not, the picture is still. */
   playing?: boolean;
+  /** Flows to draw as lines over the scene: full, dashed or dotted by how they are known. */
+  flows?: readonly Pick<Flow, "id" | "from" | "to" | "known">[];
 }
 
 /** World length of the terrace with the largest water need. All terraces share its litre scale. */

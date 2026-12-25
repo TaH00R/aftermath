@@ -216,4 +216,12 @@ export interface Cause {
   label: string;
   /** The measurements that bear on it, whichever way they point. */
   readings: { objectKind: string; label: string }[];
+  /** How readings can support it. Without one, claims of this cause are not judged yet. */
+  test?: CauseTest;
 }
+
+/**
+ * compare: one measurement of the object against another. parts: a measurement of the form "15 / 30", which holds
+ * when the first is below the second. lowest: the object has less than every other one whose reading is cited.
+ */
+export type CauseTest = { type: "compare"; left: string; op: "<" | ">"; right: string } | { type: "parts"; label: string } | { type: "lowest"; label: string };

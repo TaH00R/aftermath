@@ -30,6 +30,31 @@ async function visit(browser, origin, { name, width, height, touch }) {
     await page.waitForTimeout(700); // the camera eases
     await page.screenshot({ path: resolve(shots, `${name}-${id}.png`) });
   };
+  /** On an empty Terrace B: a wrong claim, one that fits two causes, and one that the readings support. */
+  const verdicts = async (view) => {
+    if (view === "the scene") await press(button("Terrace B"));
+    else await page.getByLabel("Object", { exact: true }).selectOption("B");
+    await amount("Terrace B").fill("100");
+    await amount("Terrace B").press("Enter");
+    await press(button("Take readings from Terrace B"));
+    const tick = async (label, on) => void ((await page.getByRole("checkbox", { name: label }).isChecked()) === on || (await page.getByRole("checkbox", { name: label }).click()));
+    for (const [cause, nutrients, says] of [
+      ["It gets more water than it can use", false, /^Not supported\./],
+      ["It gets less water than it needs", true, /^More than one cause fits\./],
+      ["It gets less water than it needs", false, /^Supported\./],
+    ]) {
+      await page.getByLabel("What holds Terrace B back?").selectOption({ label: cause });
+      await tick(/^Water allocated: 100 L/, true);
+      await tick(/^Water demand/, true);
+      await tick(/^Nutrients/, nutrients);
+      await press(page.getByRole("button", { name: /^Record (claim|the change)$/ }));
+      const said = page.locator('[data-walk="claim"]');
+      check(says.test(await said.innerText()), `${name}: in ${view}: ${(await said.innerText()).slice(0, 60)}`);
+    }
+    await shot(`verdict-${view === "the scene" ? "scene" : "notebook"}`);
+    await amount("Terrace B").fill("300"); // as it was
+    await amount("Terrace B").press("Enter");
+  };
   const session = () => page.evaluate(() => JSON.parse(localStorage.getItem("aftermath.session.v1")));
   await press(button("Continue"));
   await page.locator(".am3-scene canvas").waitFor();
@@ -67,6 +92,8 @@ async function visit(browser, origin, { name, width, height, touch }) {
   await press(button("Terrace A"));
   check(await page.getByText("That amount was not accepted, so the earlier one stands.").isVisible(), `${name}: leaving a refused amount says so`);
 
+  // The three verdicts, in this view and then in the Notebook: see `verdicts`.
+  await verdicts("the scene");
   if (!touch) {
     await press(button("Terrace B"));
     await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.6);
@@ -87,10 +114,11 @@ async function visit(browser, origin, { name, width, height, touch }) {
   await page.getByRole("heading", { name: "Your plan" }).waitFor();
   check((await page.evaluate(() => document.activeElement?.tagName)) === "H1", `${name}: changing view puts focus on the heading`);
   check((await amount("Terrace B").inputValue()) === "300", `${name}: the Notebook holds the same plan`);
+  await verdicts("the Notebook");
   await press(button("Open the 3D scene"));
   await page.locator(".am3-scene canvas").waitFor();
   const after = await session();
-  check(after.attempts[0].hash === before.attempts[0].hash && after.selectedId === before.selectedId, `${name}: changing view and back changes no state`);
+  check(after.attempts[0].hash === before.attempts[0].hash && after.claims.length === 1 && after.selectedId === before.selectedId, `${name}: changing view and back changes no state`);
 
   await press(button("Run the season"));
   await press(button("Pause"));
@@ -107,6 +135,11 @@ async function visit(browser, origin, { name, width, height, touch }) {
   await page.keyboard.press("Escape");
   check((await page.evaluate(() => document.activeElement?.id)) === "tool-results", `${name}: Escape closes the panel and returns focus to its button`);
   await shot("after");
+  await press(button("Labs"));
+  await shot("labs");
+  await press(page.getByRole("button", { name: /^Open the lab: / }).first());
+  await page.waitForFunction(() => !document.querySelector(".shell"));
+  check((await session()).phase === "intervention", `${name}: a lab opens from the scene: ${await page.locator("#main h1").innerText()}`);
   await context.close();
 }
 

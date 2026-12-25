@@ -229,6 +229,10 @@
     padding-inline: var(--k-space-2);
     font-size: var(--k-size-sm);
   }
+  /* Six names in one row at 390 px. */
+  .shell .shell__tools .k-button {
+    padding-inline: 0.28rem;
+  }
   .shell[data-panel] .am3-view {
     display: none; /* there is no room beside the sheet; closing it brings the controls back */
   }

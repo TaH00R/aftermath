@@ -11,6 +11,7 @@ import { BOARDS } from "./boards/index.js";
 import "./crisis.css";
 import { CrisisShell } from "./CrisisShell.js";
 import { Goals, Help, Outcome, Predicted, Predictions, useOutcomeFocus, useSeason } from "./crisis-parts.js";
+import { hasJournal, JournalSection } from "./journal.js";
 import { Thing } from "./Thing.js";
 
 export function Crisis() {
@@ -120,6 +121,8 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
       {complete && <Outcome play={play} headingRef={outcome} />}
 
       {bench}
+
+      {!whatIf && hasJournal(scenario) && <JournalSection play={play} />}
 
       {planning && scenario.predictionTargets.length > 0 && (
         <section className="crisis__predict" aria-labelledby="predict-h">

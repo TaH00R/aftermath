@@ -46,6 +46,8 @@ export function validateCauses(causes: readonly Cause[], scenarios: readonly Sce
     for (const c of own) {
       if (!kinds.has(c.objectKind)) errors.push(`cause ${c.id}: ${s.id} has no object of kind ${c.objectKind}`);
       for (const r of c.readings) if (!measured.has(`${r.objectKind}/${r.label}`)) errors.push(`cause ${c.id}: ${s.id} has no measurement "${r.label}" on a ${r.objectKind}`);
+      const used = !c.test ? [] : c.test.type === "compare" ? [c.test.left, c.test.right] : [c.test.label];
+      for (const label of used) if (!c.readings.some((r) => r.objectKind === c.objectKind && r.label === label)) errors.push(`cause ${c.id}: its test uses "${label}", which is not among its readings`);
     }
   }
   return errors;

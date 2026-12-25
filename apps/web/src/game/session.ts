@@ -5,9 +5,11 @@ import {
   answerObservation,
   causesFor,
   checkpoints,
+  claimObservation,
   evaluateObjectives,
   fork,
   hashState,
+  judgeClaim,
   labObservation,
   learnerFromLog,
   moduleFor,
@@ -24,6 +26,7 @@ import {
   type Checkpoint,
   type Confidence,
   type DirectorResult,
+  type Judgement,
   type ObjectiveStatus,
   type RejectCode,
 } from "@aftermath/simulation";
@@ -298,6 +301,9 @@ export function act(s: Session, action: unknown): ActResult {
     if (r.state.status === "complete" && !attempt.recorded) {
       next = { ...next, recorded: true };
       out = record(out, runObservations(content, scenario, r.state, attempt.id, { seq: nextSeq(s), assisted: attempt.hinted || attempt.n > 1 }));
+      const claims = s.claims.filter((c) => c.attemptId === attempt.id).flatMap((c) => c.versions.filter((v) => v.tick === 0).slice(-1).map((v) => judgeVersion(s, c.objectId, v).support));
+      const claimed = claimObservation(content, scenario, claims, attempt.id, { seq: nextSeq(out), assisted: attempt.hinted || attempt.n > 1 });
+      if (claimed) out = record(out, [claimed]);
     }
   }
   return { session: withAttempt(out, next), error: null };
@@ -314,6 +320,19 @@ export function select(s: Session, objectId: string | null): Session {
 /** The readings and claims of the attempt in play. */
 export const readingsOf = (s: Session): Reading[] => s.readings.filter((r) => r.attemptId === s.activeAttemptId);
 export const claimFor = (s: Session, objectId: string): Claim | null => s.claims.find((c) => c.attemptId === s.activeAttemptId && c.objectId === objectId) ?? null;
+
+/** What the cited readings say about one version of a claim. */
+export function judgeVersion(s: Session, objectId: string, v: ClaimVersion): Judgement {
+  const kind = causes.find((c) => c.id === v.causeId);
+  const rivals = kind ? causes.filter((c) => c.kind === kind.kind && c.objectKind === kind.objectKind) : [];
+  return judgeClaim(rivals, v.causeId, objectId, v.readingIds.flatMap((id) => s.readings.filter((r) => r.id === id)));
+}
+
+/** The latest reading of each measurement on the learner's current line, oldest first. */
+export function latestReadings(s: Session): Reading[] {
+  const branchId = currentPlay(s)?.branch.id;
+  return [...new Map(readingsOf(s).filter((r) => r.branchId === branchId).map((r) => [`${r.objectId}/${r.label}`, r])).values()];
+}
 
 /**
  * Write down what an object shows now. A measurement that has not changed since it was last noted on this
