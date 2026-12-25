@@ -1,0 +1,314 @@
+/*
+ * The lab (every kind of intervention) and the transfer screen. The block is .experiment, not .lab:
+ * .lab and .lab__* belong to the design lab's bar, which is fixed to the foot of the page.
+ * Role tokens only. Hooks a design may restyle:
+ *
+ *   .screen.experiment[data-kind=lab|probe|clarification|worked-example]
+ *     .experiment__head  .experiment__kicker              the head; the kicker names the kind of step
+ *     .experiment__protocol                         predict, test, idea: .experiment__protocol-step[data-state=done|current|todo] .experiment__protocol-mark
+ *     .experiment__predict  .experiment__predict-form      the prediction panel, before the bench opens
+ *     .experiment__stage                            the protocol, record, bench and idea, laid out together
+ *     .experiment__locked                           the prediction once locked (focus lands here):
+ *       .experiment__locked-label .experiment__locked-choice .experiment__locked-next
+ *     .experiment__bench                            the experiment panel (data-walk="bench"); the bench inside: benches/benches.css
+ *     .experiment__idea  .experiment__hypothesis .experiment__takeaway
+ *     .experiment__body[data-kind]                  the lines of a probe, a clarification, a worked example (numbered)
+ *     .experiment__check  .experiment__try  .experiment__say .experiment__say-prompt
+ *     .experiment__note  .experiment__actions  .experiment__foot
+ *   .screen.transfer
+ *     .transfer__head .transfer__kicker .transfer__tally .transfer__note .transfer__problems .transfer__problem
+ *     .transfer__closing .transfer__closing-list .transfer__foot
+ *
+ * The lab lays out in two columns only when its own box is wide in rem, so at 200% text it stays one column.
+ */
+.screen.experiment,
+.screen.transfer {
+  container: experiment / inline-size;
+  /* One track that never grows past the screen, whatever a long word or a wide control asks for. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.experiment__head,
+.transfer__head {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* At 200% text on a phone one word of the title can be wider than the screen: it breaks rather than scrolls. */
+:is(.experiment__head, .transfer__head) .screen__title {
+  overflow-wrap: break-word;
+}
+
+/* The kicker: a small engraved label over the title, with a hairline running out from it. */
+.experiment__kicker,
+.transfer__kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-3);
+  margin: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.experiment__kicker::after,
+.transfer__kicker::after {
+  content: "";
+  flex: 1 1 auto;
+  max-inline-size: 12rem;
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+
+.experiment__note,
+.transfer__note {
+  max-inline-size: var(--k-measure);
+  margin: 0;
+  color: var(--k-text-muted);
+}
+.experiment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-target-gap) var(--k-space-3);
+}
+.experiment__foot,
+.transfer__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+  padding-block-start: var(--k-space-5);
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+
+/* The protocol: three numbered stations on one ruled line. */
+.experiment__protocol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-2) var(--k-space-6);
+  margin: 0;
+  padding: 0 0 var(--k-space-3);
+  border-block-end: var(--k-border) solid var(--k-line);
+  list-style: none;
+  font-size: var(--k-size-sm);
+}
+.experiment__protocol-step {
+  display: flex;
+  align-items: center;
+  gap: var(--k-space-2);
+  color: var(--k-text-muted);
+}
+.experiment__protocol-step[data-state="current"] {
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+}
+.experiment__protocol-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.6em;
+  block-size: 1.6em;
+  border: var(--k-border) dashed var(--k-edge);
+  border-radius: var(--k-radius-1);
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.experiment__protocol-mark svg {
+  inline-size: 1em;
+  block-size: 1em;
+}
+.experiment__protocol-step[data-state="current"] .experiment__protocol-mark {
+  border-style: solid;
+  border-color: var(--k-accent);
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+}
+.experiment__protocol-step[data-state="done"] .experiment__protocol-mark {
+  border-style: solid;
+  color: var(--k-status-ok);
+}
+
+.experiment__predict {
+  max-inline-size: 48rem;
+}
+.experiment__predict-form {
+  display: grid;
+  gap: var(--k-space-5);
+}
+
+/* The locked prediction: a sealed reading in a recessed well. */
+.experiment__locked {
+  display: grid;
+  gap: var(--k-space-1);
+  align-content: start;
+  padding: var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-inline-start: var(--k-border-heavy) solid var(--k-edge);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.experiment__locked > p {
+  margin: 0;
+}
+.experiment__locked-label {
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.experiment__locked-choice {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-lg);
+  font-weight: var(--k-weight-medium);
+  line-height: var(--k-leading-heading);
+}
+.experiment__locked-next {
+  color: var(--k-text-muted);
+}
+
+/* The bench lies on graph paper: decoration only, faint enough that text on it keeps its contrast. */
+.experiment__bench > .k-panel__body {
+  background-color: var(--k-surface-plate);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--k-line) 40%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--k-line) 40%, transparent) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+.experiment__idea .k-panel__body {
+  display: grid;
+  gap: var(--k-space-3);
+}
+.experiment__hypothesis,
+.experiment__takeaway {
+  max-inline-size: var(--k-measure);
+  margin: 0;
+}
+.experiment__hypothesis {
+  font-size: var(--k-size-lg);
+  line-height: var(--k-leading-body);
+}
+.experiment__takeaway {
+  color: var(--k-text-muted);
+}
+
+/* After the prediction: the record and the idea in a narrow column beside the bench. */
+.experiment__stage {
+  display: grid;
+  gap: var(--k-space-5);
+  min-inline-size: 0;
+}
+@container experiment (min-width: 60rem) {
+  .experiment__stage {
+    grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+  .experiment__protocol {
+    grid-column: 1 / -1;
+  }
+  .experiment__locked {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .experiment__bench {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .experiment__idea {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+/* The lines of a probe or a clarification; a worked example's are numbered steps of a derivation. */
+.experiment__body {
+  display: grid;
+  gap: var(--k-space-2);
+  max-inline-size: var(--k-measure);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.experiment__body > li {
+  position: relative;
+  padding-inline-start: var(--k-space-5);
+}
+.experiment__body > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.2em;
+  inset-block-start: 0.6em;
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  background: var(--k-edge);
+}
+.experiment__body[data-kind="worked-example"] {
+  counter-reset: step;
+  gap: 0;
+}
+.experiment__body[data-kind="worked-example"] > li {
+  counter-increment: step;
+  padding: var(--k-space-3) 0 var(--k-space-3) 3rem;
+  border-block-start: var(--k-border) solid var(--k-line);
+}
+.experiment__body[data-kind="worked-example"] > li::before {
+  content: counter(step);
+  inset-block-start: var(--k-space-3);
+  inline-size: auto;
+  block-size: auto;
+  background: none;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+}
+.experiment__check,
+.experiment__try {
+  max-inline-size: 56rem;
+}
+.experiment__try .k-panel__body {
+  display: grid;
+  gap: var(--k-space-5);
+}
+.experiment__say {
+  display: grid;
+  gap: var(--k-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.experiment__say-prompt {
+  padding: 0;
+  font-weight: var(--k-weight-medium);
+}
+
+/* Transfer: the problems side by side when each one still has room for its words. */
+.transfer__tally {
+  display: flex;
+}
+.transfer__problems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+  gap: var(--k-space-5);
+  align-items: start;
+}
+.transfer__closing .k-panel__body {
+  display: grid;
+  gap: var(--k-space-4);
+}
+.transfer__closing-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  gap: var(--k-space-5) var(--k-space-6);
+  align-items: start;
+}
+
+/* In high contrast the graph paper would compete with the drawings, so the bench is plain. */
+:root[data-contrast="high"] .experiment__bench > .k-panel__body {
+  background-image: none;
+}
+@media (forced-colors: active) {
+  .experiment__bench > .k-panel__body {
+    background-image: none;
+  }
+}

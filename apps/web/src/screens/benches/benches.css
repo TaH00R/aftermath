@@ -1,0 +1,406 @@
+/*
+ * The benches: each a small instrument drawn from its own state. Role tokens only. Every drawing is
+ * aria-hidden and its numbers are in text beside it. Hooks a design may restyle:
+ *
+ *   .bench.bench--ratio | .bench--limit | .bench--depletion
+ *     .bench__supply .bench__count  .bench__controls  .bench__figure-box .bench__caption
+ *     .bench__readings  .bench__result  .bench__tools
+ *     in the drawings: .bench__ground .bench__grid .bench__label .bench__figure .bench__hatch-ground .bench__hatch-line
+ *   ratio blocks   .ratio__tray (i[data-placed])  .ratio__basins  .ratio__basin[data-state=full|spilling|short]
+ *                  .ratio__head .ratio__name .ratio__drawing .ratio__vessel .ratio__block .ratio__slot .ratio__spill
+ *                  .ratio__drip .ratio__reading .ratio__control
+ *   limiting       .limit__layout .barrel__drawing .barrel__stave[data-side=water|nutrients][data-limit] .barrel__wood
+ *                  .barrel__excess .barrel__need .barrel__growth[data-full] .barrel__reading .barrel__limit .barrel__overflow
+ *   depletion      .depletion__readings .depletion__table (tr[data-empty]) .depletion__body .depletion__drawing .depletion__bar[data-start] .depletion__ghost .depletion__empty
+ *
+ * Labels inside a drawing are sized in the drawing's own units, so they scale with it; they repeat
+ * words that are also in the page's text, which follows the text-size setting.
+ */
+.bench {
+  container: bench / inline-size;
+  display: grid;
+  gap: var(--k-space-5);
+  min-inline-size: 0;
+}
+.bench p {
+  margin: 0;
+}
+.bench__count {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--k-text-muted);
+}
+.bench__count b {
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+}
+.bench__result {
+  max-inline-size: var(--k-measure);
+  padding: var(--k-space-3) var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.bench__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
+}
+.bench__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--k-space-4) var(--k-space-6);
+}
+.bench__figure-box {
+  display: grid;
+  gap: var(--k-space-2);
+  min-inline-size: 0;
+  margin: 0;
+}
+.bench__caption {
+  max-inline-size: var(--k-measure);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.bench svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Shared marks inside the drawings. */
+.bench__ground {
+  stroke: var(--k-edge);
+  stroke-width: 1.5;
+}
+.bench__grid {
+  stroke: var(--k-line);
+  stroke-width: 1;
+}
+.bench__label {
+  fill: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: 11px;
+}
+.bench__figure {
+  fill: var(--k-text);
+  font-family: var(--k-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+.bench__hatch-ground {
+  fill: var(--k-surface-well);
+}
+.bench__hatch-line {
+  stroke: var(--k-status-warning);
+  stroke-width: 2.5;
+}
+
+/* Ratio blocks: a tray of loose blocks, then one vessel per basin, each as deep as its need. */
+.bench__supply {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-4);
+}
+.ratio__tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.ratio__tray i {
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  border: var(--k-border) solid var(--k-edge);
+  border-radius: 1px;
+  background: var(--k-fill);
+}
+.ratio__tray i[data-placed] {
+  border-style: dashed;
+  border-color: var(--k-line);
+  background: none;
+}
+.ratio__basins {
+  display: grid;
+  gap: var(--k-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ratio__basin {
+  display: grid;
+  grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
+  grid-template-areas: "head head" "draw reading" "control control";
+  gap: var(--k-space-2) var(--k-space-4);
+  align-items: start;
+  min-inline-size: 0;
+  padding: var(--k-space-3);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+}
+.ratio__head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-1) var(--k-space-3);
+}
+.ratio__name {
+  margin: 0;
+  font-size: var(--k-size-md);
+}
+.ratio__drawing {
+  grid-area: draw;
+  align-self: end;
+  inline-size: 100%;
+  block-size: auto;
+}
+.ratio__reading {
+  grid-area: reading;
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--k-size-sm);
+  color: var(--k-text-muted);
+}
+.ratio__reading b {
+  color: var(--k-text);
+  font-weight: var(--k-weight-medium);
+}
+.ratio__control {
+  grid-area: control;
+}
+@container bench (min-width: 44rem) {
+  /* The basins share their rows, so their ground lines and controls line up. */
+  .ratio__basins {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+  }
+  .ratio__basin {
+    grid-row: span 4;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-template-areas: "head" "draw" "reading" "control";
+  }
+  .ratio__drawing {
+    justify-self: center;
+    max-inline-size: 8.5rem;
+  }
+}
+.ratio__vessel {
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.ratio__block {
+  fill: var(--k-fill);
+  stroke: var(--k-surface-well);
+  stroke-width: 1;
+}
+.ratio__basin[data-state="full"] .ratio__block {
+  fill: var(--k-fill-met);
+}
+.ratio__slot {
+  fill: none;
+  stroke: var(--k-status-critical);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+.ratio__spill {
+  stroke: var(--k-status-warning);
+  stroke-width: 1.5;
+}
+.ratio__drip {
+  fill: none;
+  stroke: var(--k-status-warning);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 3;
+}
+
+/* The limiting-factor barrel: two staves, and growth held between them up to the lower one. */
+.limit__layout {
+  display: grid;
+  grid-template-areas: "controls" "figure" "readings";
+  gap: var(--k-space-5);
+  min-inline-size: 0;
+}
+.bench--limit .bench__controls {
+  grid-area: controls;
+  display: grid;
+  gap: var(--k-space-5);
+}
+.bench--limit .bench__figure-box {
+  grid-area: figure;
+}
+.bench--limit .bench__readings {
+  grid-area: readings;
+  display: grid;
+  gap: var(--k-space-3);
+  justify-items: start;
+}
+@container bench (min-width: 44rem) {
+  .limit__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "controls figure" "readings figure";
+    align-items: start;
+  }
+}
+.barrel__drawing {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  block-size: auto;
+}
+.barrel__wood {
+  fill: var(--k-surface-raised);
+  stroke: var(--k-edge);
+  stroke-width: 1.5;
+}
+.barrel__stave[data-limit] .barrel__wood {
+  stroke: var(--k-text);
+  stroke-width: 2.5;
+}
+.barrel__excess {
+  stroke: var(--k-status-warning);
+  stroke-width: 1;
+}
+.barrel__need {
+  stroke: var(--k-text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.barrel__growth {
+  fill: var(--k-fill);
+  transition: y var(--k-dur-state) var(--k-ease-out), height var(--k-dur-state) var(--k-ease-out);
+}
+.barrel__growth[data-full] {
+  fill: var(--k-fill-met);
+}
+.barrel__reading {
+  font-size: 13px;
+}
+.barrel__limit {
+  font-size: 11px;
+}
+.barrel__overflow {
+  fill: none;
+  stroke: var(--k-fill-met);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 5;
+}
+
+/* Depletion: the two flows, the readings, a column per day and, beside it, the same numbers as a table. */
+.bench__readings.depletion__readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-3) var(--k-space-5);
+}
+.depletion__body {
+  display: grid;
+  gap: var(--k-space-5);
+  align-items: start;
+}
+@container bench (min-width: 44rem) {
+  .depletion__body {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+  }
+}
+.depletion__table {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  border-collapse: collapse;
+  font-size: var(--k-size-sm);
+}
+.depletion__table caption {
+  padding-block-end: var(--k-space-2);
+  color: var(--k-text-muted);
+  text-align: start;
+}
+.depletion__table th,
+.depletion__table td {
+  padding: var(--k-space-1) var(--k-space-2);
+  border-block-end: var(--k-border) solid var(--k-line);
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--k-weight-regular);
+  text-align: end;
+}
+.depletion__table thead th {
+  color: var(--k-text-muted);
+  font-family: var(--k-font-body);
+}
+.depletion__table th:first-child {
+  text-align: start;
+}
+.depletion__table tbody tr[data-empty] :is(th, td) {
+  color: var(--k-status-critical);
+}
+.depletion__drawing {
+  inline-size: 100%;
+  block-size: auto;
+}
+.depletion__bar {
+  fill: var(--k-fill);
+  transition: y var(--k-dur-state) var(--k-ease-out), height var(--k-dur-state) var(--k-ease-out);
+}
+.depletion__bar[data-start] {
+  fill: var(--k-edge);
+}
+.depletion__ghost {
+  fill: none;
+  stroke: var(--k-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.depletion__empty path {
+  fill: var(--k-status-critical);
+}
+.depletion__empty text {
+  fill: var(--k-status-critical);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barrel__growth,
+  .depletion__bar {
+    transition: none;
+  }
+}
+/* Forced colours: the drawings keep their shapes in system colours. */
+@media (forced-colors: active) {
+  .bench svg {
+    forced-color-adjust: none;
+  }
+  .ratio__block,
+  .barrel__growth,
+  .depletion__bar,
+  .ratio__tray i:not([data-placed]),
+  .depletion__empty path {
+    fill: Highlight;
+    background: Highlight;
+  }
+  .ratio__vessel,
+  .barrel__wood,
+  .bench__ground,
+  .ratio__slot,
+  .ratio__spill,
+  .ratio__drip,
+  .barrel__need,
+  .barrel__excess,
+  .barrel__overflow,
+  .depletion__ghost,
+  .bench__hatch-line {
+    stroke: CanvasText;
+  }
+  .barrel__wood,
+  .bench__hatch-ground {
+    fill: Canvas;
+  }
+  .bench__label,
+  .bench__figure,
+  .depletion__empty text {
+    fill: CanvasText;
+  }
+}

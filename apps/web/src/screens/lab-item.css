@@ -1,0 +1,193 @@
+/*
+ * One question (Item), wherever it is asked: the lab, the transfer screen, the opening. Role tokens only.
+ * Hooks a design may restyle:
+ *
+ *   .item[data-result=matches|differs]       no data-result until it has been checked
+ *     .item__context  .item__prompt
+ *     .item__answer                           the recessed answer area
+ *       .item__fields[data-count]  .item__actions  .item__hint-offer  .item__hint-cost
+ *     .item__hint                             the hint, once asked for (focus lands here)
+ *     .item__feedback                         after a check:
+ *       .item__verdict .item__assisted  .item__sent  .item__parts .item__part[data-ok] .item__part-label .item__part-value
+ *       .item__evidence  .item__label  .item__explanation  .item__rubric
+ */
+.item,
+.item__answer,
+.item__feedback {
+  grid-template-columns: minmax(0, 1fr);
+}
+.item {
+  display: grid;
+  gap: var(--k-space-4);
+  min-inline-size: 0;
+}
+.item > p,
+.item__answer > p {
+  margin: 0;
+}
+.item__context,
+.item__label {
+  margin: 0;
+  color: var(--k-text-muted);
+  font-family: var(--k-font-mono);
+  font-size: var(--k-size-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.item__prompt {
+  max-inline-size: var(--k-measure);
+  font-size: var(--k-size-lg);
+  line-height: var(--k-leading-body);
+}
+
+/* The answer area: a well the answer is entered into, with the check beside it. */
+.item__answer {
+  display: grid;
+  gap: var(--k-space-4);
+  min-inline-size: 0;
+  padding: var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  box-shadow: var(--k-shadow-well);
+}
+.item__answer .k-choices__list {
+  max-inline-size: 46rem;
+}
+.item__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-4) var(--k-space-5);
+}
+.item__fields > * {
+  flex: 0 1 9.5rem;
+  min-inline-size: 0;
+}
+.item__actions,
+.item__hint-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-target-gap) var(--k-space-4);
+}
+.item__hint-cost {
+  max-inline-size: 28rem;
+  margin: 0;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+
+/* The hint: set apart by a dashed edge, because an answer after it is assisted. */
+.item__hint {
+  display: grid;
+  gap: var(--k-space-1);
+  padding: var(--k-space-3) var(--k-space-4);
+  border: var(--k-border) dashed var(--k-edge);
+  border-radius: var(--k-radius-1);
+}
+.item__hint > p {
+  max-inline-size: var(--k-measure);
+  margin: 0;
+}
+
+/* Feedback: a ruled block whose rule is the result's colour; the tag above it says the result in a shape and a word. */
+.item__feedback {
+  display: grid;
+  gap: var(--k-space-2);
+  padding: var(--k-space-1) 0 var(--k-space-1) var(--k-space-4);
+  border-inline-start: var(--k-border-heavy) solid var(--k-status-warning);
+}
+.item[data-result="matches"] .item__feedback {
+  border-inline-start-color: var(--k-status-ok);
+}
+.item__feedback > p {
+  max-inline-size: var(--k-measure);
+  margin: 0;
+}
+.item__feedback > .item__label {
+  margin-block-start: var(--k-space-3);
+}
+.item__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-2) var(--k-space-4);
+  font-size: var(--k-size-lg);
+  font-weight: var(--k-weight-medium);
+}
+.item__assisted {
+  padding: 0 var(--k-space-2);
+  border: var(--k-border) dashed var(--k-edge);
+  border-radius: var(--k-radius-1);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-regular);
+}
+.item__sent b,
+.item__part-value {
+  font-family: var(--k-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--k-weight-medium);
+}
+.item__parts {
+  display: grid;
+  max-inline-size: 34rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item__part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--k-space-1) var(--k-space-4);
+  padding: var(--k-space-2) 0;
+  border-block-end: var(--k-border) solid var(--k-line);
+}
+.item__part-label {
+  flex: 1 1 9rem;
+}
+.item__part-value {
+  min-inline-size: 6ch;
+  text-align: end;
+}
+.item__evidence {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+.item__rubric {
+  display: grid;
+  gap: var(--k-space-1);
+  max-inline-size: var(--k-measure);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item__rubric > li {
+  position: relative;
+  padding-inline-start: var(--k-space-5);
+}
+/* A small square: a criterion to meet, not a tick that says it was met. */
+.item__rubric > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.15em;
+  inset-block-start: 0.55em;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border: var(--k-border) solid var(--k-edge);
+}
+
+/*
+ * The check button turns from primary to quiet once an answer is recorded. The kit's button fades its
+ * background but switches its text colour at once, so for a moment the label is light on light: no fade here.
+ */
+.item__actions .k-button[type="submit"] {
+  transition-property: transform;
+}
+
+/* A verdict or a part's mark wraps its words on a narrow screen with large text. */
+.item .k-status {
+  min-inline-size: 0;
+  white-space: normal;
+}

@@ -1,52 +1,68 @@
 // Transfer: the same ideas in settings that are not the crisis. No hints unless asked for.
 import { assessmentById, planFor } from "../game/session.js";
 import { useGame } from "../game/store.js";
+import { Button, Panel, Readout } from "../ui/kit/index.js";
 import { Item } from "./Item.js";
+import "./lab.css";
 
 export function Transfer() {
   const district = useGame((g) => g.session.district);
+  const answers = useGame((g) => g.session.answers);
   const goTo = useGame((g) => g.goTo);
   const plan = district ? planFor(district) : null;
   if (!plan) {
     return (
-      <>
-        <h1 tabIndex={-1}>No transfer problems are open</h1>
-        <button type="button" className="primary" onClick={() => goTo("world")}>
-          Go to the city
-        </button>
-      </>
+      <div className="screen transfer">
+        <h1 className="screen__title" tabIndex={-1}>
+          No transfer problems are open
+        </h1>
+        <div className="transfer__foot">
+          <Button variant="primary" onClick={() => goTo("world")}>
+            Go to the city
+          </Button>
+        </div>
+      </div>
     );
   }
   const transfer = plan.main.transferAssessmentIds;
   const closing = plan.main.assessmentIds.filter((id) => assessmentById(id)?.role === "post");
+  const answered = transfer.filter((id) => answers[id]).length;
   return (
-    <>
-      <h1 tabIndex={-1}>The same ideas, somewhere else</h1>
-      <p className="lede">
-        {transfer.length === 2 ? "Two problems" : `${transfer.length} problems`} that are not about this district. There are no hints unless you ask for one, and an answer after a hint counts as assisted.
-      </p>
-      {transfer.map((id, n) => (
-        <section key={id} aria-labelledby={`transfer-${n}`}>
-          <h2 id={`transfer-${n}`}>
-            Problem {n + 1} of {transfer.length}
-          </h2>
-          <Item id={id} />
-        </section>
-      ))}
-      {closing.length > 0 && (
-        <section aria-labelledby="closing-h">
-          <h2 id="closing-h">Closing questions</h2>
-          <p>These are optional. They are close to the questions at the start, with different numbers.</p>
-          {closing.map((id) => (
-            <Item key={id} id={id} />
-          ))}
-        </section>
-      )}
-      <div className="actions">
-        <button type="button" className="primary" onClick={() => goTo("restored")}>
-          See the district
-        </button>
+    <div className="screen transfer">
+      <header className="screen__head transfer__head">
+        <p className="transfer__kicker">Transfer</p>
+        <h1 className="screen__title" tabIndex={-1}>
+          The same ideas, somewhere else
+        </h1>
+        <p className="screen__lede">
+          {transfer.length === 2 ? "Two problems" : `${transfer.length} problems`} that are not about this district. There are no hints unless you ask for one, and an answer after a hint counts as assisted.
+        </p>
+        <div className="transfer__tally">
+          <Readout label="Answered" value={`${answered} of ${transfer.length}`} />
+        </div>
+      </header>
+      <div className="transfer__problems">
+        {transfer.map((id, n) => (
+          <Panel key={id} title={`Problem ${n + 1} of ${transfer.length}`} className="transfer__problem">
+            <Item id={id} />
+          </Panel>
+        ))}
       </div>
-    </>
+      {closing.length > 0 && (
+        <Panel title="Closing questions" className="transfer__closing">
+          <p className="transfer__note">These are optional. They are close to the questions at the start, with different numbers.</p>
+          <div className="transfer__closing-list">
+            {closing.map((id) => (
+              <Item key={id} id={id} />
+            ))}
+          </div>
+        </Panel>
+      )}
+      <div className="transfer__foot">
+        <Button variant="primary" onClick={() => goTo("restored")}>
+          See the district
+        </Button>
+      </div>
+    </div>
   );
 }
