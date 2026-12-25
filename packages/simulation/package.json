@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit -p .",
     "lint": "tsc --noEmit -p .",
     "test": "vitest run",
-    "validate:content": "tsx scripts/validate-content.ts"
+    "validate:content": "tsx scripts/validate-content.ts",
+    "check:parity": "tsx scripts/export-parity.ts --check"
   },
   "dependencies": {
     "@aftermath/contracts": "workspace:*"

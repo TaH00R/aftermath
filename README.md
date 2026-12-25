@@ -62,8 +62,8 @@ to the address to hide it.
 pnpm check    # validates the content, then type checks and unit tests every package
 ```
 
-The end-to-end test plays Harvest from start to finish in Chromium, using only the keyboard, and runs
-automated accessibility checks on each screen:
+The end-to-end test plays all three districts from start to finish in Chromium, using only the keyboard,
+in both views and at phone width. It runs automated accessibility checks on each screen:
 
 ```sh
 pnpm exec playwright install chromium    # once
@@ -71,7 +71,8 @@ pnpm --filter @aftermath/web build
 pnpm --filter @aftermath/web e2e
 ```
 
-It rewrites the saved sessions in `apps/web/e2e/states`, so expect changes there in `git status`.
+Add `--districts foundry` to play one district, or `--jobs 2` on a small machine. `--save-states` rewrites
+the saved sessions in `apps/web/e2e/states`, which the screenshot tool opens.
 
 ## Other parts of the repository
 

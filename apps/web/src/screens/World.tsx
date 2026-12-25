@@ -14,7 +14,7 @@ export function World() {
   const enterDistrict = useGame((g) => g.enterDistrict);
   const { restored } = cityRecovery(session);
   const open = DISTRICTS.filter((d) => planFor(d.id));
-  const playable = open.map((d) => d.name).join(" and ");
+  const playable = new Intl.ListFormat("en").format(open.map((d) => d.name));
   const marks = open.flatMap((d) => milestones(session, d.id));
   return (
     <div className="screen city">
@@ -24,10 +24,10 @@ export function World() {
         <h1 className="screen__title" tabIndex={-1}>
           The city
         </h1>
-        <p className="screen__lede">Four districts stopped working. Each one comes back when you understand what went wrong in it.</p>
+        <p className="screen__lede">The city stopped working. Each district comes back when you understand what went wrong in it.</p>
       </header>
       <div className="city__readouts">
-        <Readout label="Districts restored" value={`${restored} of ${DISTRICTS.length}`} />
+        <Readout label="Districts restored" value={`${restored} of ${open.length}`} />
         <Readout label="Milestones done" value={`${marks.filter((m) => m.done).length} of ${marks.length}`} />
       </div>
       </div>
@@ -46,7 +46,7 @@ export function World() {
                 <div className="city__district-head">
                   <h2 className="city__district-name">{d.name}</h2>
                   {status.state === "closed" ? (
-                    <StatusTag status="inactive">Not open yet</StatusTag>
+                    <StatusTag status="inactive">Not in this version</StatusTag>
                   ) : (
                     <StatusTag status={TONE[RECOVERY_WORDS[status.state].tone]}>{RECOVERY_WORDS[status.state].text}</StatusTag>
                   )}
@@ -71,7 +71,7 @@ export function World() {
                     </Button>
                   </>
                 ) : (
-                  <p className="city__district-closed">No crisis here yet. Nothing is locked behind progress: only {playable} can be played in this version.</p>
+                  <p className="city__district-closed">There is no crisis to play here, and it does not count towards the city's recovery. {playable} can be played, in any order.</p>
                 )}
               </li>
             );

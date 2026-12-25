@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // Plays the game from the landing screen to a restored district with the keyboard only, in a real
-// browser: once in each view, once at 320 px wide and once with the text at 200%. On the way it checks
-// that focus lands on each new screen's heading, runs axe on every screen, and checks that no screen
-// needs sideways scrolling. At the end it compares the engine's state hashes between all the runs.
+// browser. Every district is played in both views and at 320 px wide; Fields also with the text at 200%
+// and with the design lab's bar on the page. On the way it checks that focus lands on each new screen's
+// heading, runs axe on every screen, and checks that no screen needs sideways scrolling. At the end it
+// compares the engine's state hashes and the evidence between all the runs of a district.
 //
-//   pnpm --filter @aftermath/web build && node apps/web/e2e/play.mjs [--shots DIR] [--designs all|a,b]
+//   pnpm --filter @aftermath/web build && node apps/web/e2e/play.mjs [--shots DIR] [--districts a,b]
+//     [--designs all|a,b] [--jobs N] [--save-states] [--strict]
 //
-// The four standard runs play the default design with the design lab switched off. A fifth plays with
-// the lab's bar on the page, to prove the bar does not get in the keyboard's way. --designs plays the
-// walk again in each named design (wide and at 320 px), which is how a design's contrast and reflow
-// are checked. The first run also saves the session at every screen to e2e/states, for shots.mjs.
+// --designs plays Fields again in each named design (wide and at 320 px), which is how a design's
+// contrast and reflow are checked. --jobs sets how many runs play at the same time (default 4).
+// --save-states writes the session at every screen to e2e/states, for shots.mjs: use it when the
+// session's shape or the walk changes. Without it the walk leaves no tracked file changed.
 //
 // Exit code 1 when a step cannot be reached by keyboard, a check fails, the page logs an error, or the
 // two views disagree. Axe findings are printed and written to the report; they fail the run with --strict.
@@ -26,9 +28,11 @@ const arg = (name, fallback) => {
 };
 const shots = resolve(arg("shots", resolve(here, "../shots/e2e")));
 const strict = process.argv.includes("--strict");
+const saveStates = process.argv.includes("--save-states");
+const jobs = Math.max(1, Number(arg("jobs", "4")) || 4);
 const states = resolve(here, "states");
 mkdirSync(shots, { recursive: true });
-mkdirSync(states, { recursive: true });
+if (saveStates) mkdirSync(states, { recursive: true });
 // The design ids, read from the registry so this file never falls behind it.
 const allDesigns = [...readFileSync(resolve(here, "../src/designs/index.ts"), "utf8").matchAll(/\{ id: "([a-z-]+)"/g)].map((m) => m[1]);
 const wanted = arg("designs", "");
@@ -65,13 +69,111 @@ const fill = async (page, pattern, value) => {
 };
 const focusIs = (page, tag, pattern) =>
   page
-    .waitForFunction(([t, src]) => document.activeElement?.tagName === t && new RegExp(src).test(document.activeElement.textContent ?? ""), [tag.toUpperCase(), pattern.source], { timeout: 5000 })
+    .waitForFunction(([t, src]) => document.activeElement?.tagName === t && new RegExp(src).test(document.activeElement.textContent ?? ""), [tag.toUpperCase(), pattern.source], { timeout: 20000 })
     .catch(async () => {
       const f = await focused(page);
       throw new Error(`expected focus on <${tag}> ${pattern}, found <${f.tag}> "${f.name}"`);
     });
 
-async function play(browser, origin, { name: run, view, width = 1280, text = null, query = "lab=off", save = false }) {
+/** Pick a radio option: reach the group at its first option, then move down. */
+const choose = async (page, first, down) => {
+  await tabTo(page, first);
+  for (let i = 0; i < down; i++) await page.keyboard.press("ArrowDown");
+};
+/** Pick from a closed select by typing the start of the option. */
+const pick = async (page, label, text) => {
+  await tabTo(page, label);
+  await page.keyboard.type(text);
+};
+
+const harvestPlan = async (page, water, compost) => {
+  for (const [i, name] of ["Terrace A", "Terrace B", "Lowland C"].entries()) {
+    await fill(page, new RegExp(`^Water for ${name}$`), water[i]);
+    if (compost[i]) await fill(page, new RegExp(`^Compost for ${name}$`), compost[i]);
+  }
+};
+/** From the start of a night: connect the stored generator, leave the homes off, and place the spare link. */
+const foundryPlan = async (page, { generator, line, kw, link }) => {
+  await fill(page, new RegExp(`^${generator} dispatch`), kw);
+  await press(page, new RegExp(`^${line} closed`), "Space");
+  await press(page, /^Supply Homes/, "Space");
+  await pick(page, /^Place the spare link on/, link);
+};
+const exchangePlan = async (page, percent, [bread, candles, blankets]) => {
+  await fill(page, /^Bread to make/, bread);
+  await fill(page, /^Candles to make/, candles);
+  if (blankets) await fill(page, /^Blankets to make/, blankets);
+  await fill(page, /^Price change from day/, percent);
+};
+
+// What each district's walk does. The first plan holds one misconception, `suggests` is the lab Archive must
+// offer for it, and the what-if corrects that one decision (Fields starts over from a cleared plan).
+const DISTRICTS = {
+  fields: {
+    name: "Fields",
+    crisis: /Harvest: the dry terraces/,
+    first: (page) => harvestPlan(page, [333, 333, 334], [5, 5, 5]),
+    predict: [/^Total harvest$/, 1900],
+    suggests: /Ratio blocks/,
+    lab: [/^4, 4 and 4/, 1],
+    branch: /^Branch from here: Predicted total harvest/,
+    whatIf: async (page) => {
+      await press(page, /^Clear the plan$/);
+      await harvestPlan(page, [200, 300, 500], [0, 15, 0]);
+    },
+    retry: /Harvest retry: drought season/,
+    second: (page) => harvestPlan(page, [160, 240, 400], [0, 10, 0]),
+    transfer: async (page) => {
+      await fill(page, /^Vaccine fridge$/, 10);
+      await fill(page, /^Lights$/, 20);
+      await fill(page, /^Water pump$/, 50);
+      await press(page, /^Check answer$/);
+      await fill(page, /^Your answer$/, 120);
+      await press(page, /^Check answer$/);
+    },
+  },
+  foundry: {
+    name: "Foundry",
+    crisis: /Blackout: the dark yards/,
+    // The spare link goes beside the dark clinic instead of on the line that failed.
+    first: (page) => foundryPlan(page, { generator: "Diesel set", line: "Diesel line", kw: 20, link: "Mill" }),
+    predict: [/^Energy delivered to the loads$/, 420],
+    suggests: /Trace the dark lamp/,
+    lab: [/^The link from Relay B/, 1],
+    branch: /^Branch from here: Predicted energy delivered/i,
+    whatIf: (page) => pick(page, /^Place the spare link on/, "North"),
+    retry: /^Blackout retry/,
+    second: (page) => foundryPlan(page, { generator: "Battery bank", line: "Battery line", kw: 30, link: "Mill" }),
+    transfer: async (page) => {
+      await choose(page, /^Pipe 2/, 2);
+      await press(page, /^Check answer$/);
+      await fill(page, /^Your answer$/, 150);
+      await press(page, /^Check answer$/);
+    },
+  },
+  exchange: {
+    name: "Exchange",
+    crisis: /Exchange: the empty market/,
+    // A cut of 20% is "undone" with a rise of 20%.
+    first: (page) => exchangePlan(page, 20, [60, 22, 0]),
+    predict: [/^Profit over the season$/, 1100],
+    suggests: /Percent change/,
+    lab: [/^80 credits/, 1],
+    branch: /^Branch from here: Predicted profit/i,
+    whatIf: (page) => fill(page, /^Price change from day/, 25),
+    retry: /^Exchange retry/,
+    second: (page) => exchangePlan(page, 100, [60, 12, 0]),
+    transfer: async (page) => {
+      await choose(page, /^The pump and the footbridge/, 1);
+      await press(page, /^Check answer$/);
+      await fill(page, /^Your answer$/, 90);
+      await press(page, /^Check answer$/);
+    },
+  },
+};
+
+async function play(browser, origin, { name: run, district = "fields", view, width = 1280, text = null, query = "lab=off", save = false }) {
+  const d = DISTRICTS[district];
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -82,7 +184,8 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
   const look = async (name) => {
     // A dialog fades in; axe measuring mid-fade reports contrast that the finished screen does not have.
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
-    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    // Legacy mode skips the extra page axe opens to merge results from iframes. The game has none.
+    const r = await new AxeBuilder({ page }).setLegacyMode().withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     for (const v of r.violations) axe.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, first: v.nodes[0]?.target?.join(" ") });
     // Reflow: a screen must fit its width. Data tables scroll inside themselves and are not counted.
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -94,13 +197,6 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
     await focusIs(page, "h1", heading);
     await look(name);
   };
-  const harvestPlan = async (water, compost) => {
-    for (const [i, name] of ["Terrace A", "Terrace B", "Lowland C"].entries()) {
-      await fill(page, new RegExp(`^Water for ${name}$`), water[i]);
-      if (compost[i]) await fill(page, new RegExp(`^Compost for ${name}$`), compost[i]);
-    }
-  };
-
   await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
   await look("landing");
   await press(page, /^Begin$/);
@@ -120,12 +216,12 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
   await screen(/Research terminal/, "terminal");
   await press(page, /^Go to the city$/);
   await screen(/The city/, "city");
-  await press(page, /^Enter Fields$/);
+  await press(page, new RegExp(`^Enter ${d.name}$`));
 
-  // First season, as the scripted "equal shares" learner plays it: everything split three ways.
-  await screen(/Harvest: the dry terraces/, "crisis-plan");
-  await harvestPlan([333, 333, 334], [5, 5, 5]);
-  await fill(page, /^Total harvest$/, 1900);
+  // First season: a plan that holds one misconception.
+  await screen(d.crisis, "crisis-plan");
+  await d.first(page);
+  await fill(page, ...d.predict);
   await press(page, /^Record prediction$/);
   await press(page, /^Run the season$/);
   await focusIs(page, "h2", /The season is over/);
@@ -136,21 +232,19 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
   const suggested = await page.locator('[data-walk="suggested"]').first().innerText();
   await press(page, /^Start this$/);
   await screen(/./, "lab-predict");
-  await tabTo(page, /^4, 4 and 4/);
-  await page.keyboard.press("ArrowDown");
+  await choose(page, ...d.lab);
   await press(page, /^Lock in my prediction$/);
   await page.waitForSelector('[data-walk="bench"]');
   await look("lab-bench");
   await press(page, /^Back to Archive's review$/);
   await screen(/Archive's review/, "review-after-lab");
 
-  // Echo: branch from the finished plan, share by need with compost on the short terrace, compare.
+  // Echo: branch from the finished plan, correct the decision that went wrong, compare.
   await press(page, /^Go back and change one decision$/);
   await screen(/^Echo$/, "echo");
-  await press(page, /^Branch from here: Predicted total harvest/);
-  await screen(/Harvest: the dry terraces/, "what-if");
-  await press(page, /^Clear the plan$/);
-  await harvestPlan([200, 300, 500], [0, 15, 0]);
+  await press(page, d.branch);
+  await screen(d.crisis, "what-if");
+  await d.whatIf(page);
   await press(page, /^Run the season$/);
   await focusIs(page, "h2", /The season is over/);
   await press(page, /^Back to Echo$/);
@@ -159,25 +253,20 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
   await press(page, /^Return to your own season$/);
   await screen(/Archive's review/, "review-after-echo");
 
-  // The drought season, on your own.
-  await press(page, /^Go on to the drought season$/);
-  await screen(/Harvest retry: drought season/, "retry-plan");
-  await harvestPlan([160, 240, 400], [0, 10, 0]);
+  // The retry season, on your own.
+  await press(page, /^Go on to the /);
+  await screen(d.retry, "retry-plan");
+  await d.second(page);
   await press(page, /^Run the season$/);
   await focusIs(page, "h2", /The season is over/);
   await look("retry-outcome");
   await press(page, /^Go to the transfer problems$/);
 
   await screen(/The same ideas, somewhere else/, "transfer");
-  await fill(page, /^Vaccine fridge$/, 10);
-  await fill(page, /^Lights$/, 20);
-  await fill(page, /^Water pump$/, 50);
-  await press(page, /^Check answer$/);
-  await fill(page, /^Your answer$/, 120);
-  await press(page, /^Check answer$/);
+  await d.transfer(page);
   await look("transfer-answered");
   await press(page, /^See the district$/);
-  await screen(/Fields is restored/, "restored");
+  await screen(new RegExp(`${d.name} is restored`), "restored");
   await press(page, /^Back to the city$/);
   await screen(/The city/, "city-restored");
 
@@ -192,6 +281,7 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
   await context.close();
   return {
     run,
+    district,
     view,
     sideways,
     suggested,
@@ -205,47 +295,72 @@ async function play(browser, origin, { name: run, view, width = 1280, text = nul
 }
 
 const { origin, close } = await serve(resolve(here, "../dist"));
-// Software WebGL, so the 3D view renders on a machine without a GPU.
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const problems = [];
-let runs = [];
+const runs = [];
+const districts = arg("districts", Object.keys(DISTRICTS).join(",")).split(",").filter(Boolean);
+for (const d of districts) if (!DISTRICTS[d]) throw new Error(`unknown district "${d}". Known: ${Object.keys(DISTRICTS).join(", ")}`);
+const planned = [
+  ...districts.flatMap((district) => [
+    { name: `${district}-structured`, district, view: "structured", save: saveStates && district === "fields" },
+    { name: `${district}-3d`, district, view: "3d" },
+    { name: `${district}-narrow`, district, view: "structured", width: 320 },
+  ]),
+  ...(districts.includes("fields")
+    ? [
+        { name: "fields-large-text", view: "structured", text: "200" },
+        { name: "fields-with-lab", view: "structured", query: "lab=open" },
+        ...designs.flatMap((d) => [
+          { name: `design-${d}`, view: "structured", query: `lab=off&design=${d}` },
+          { name: `design-${d}-narrow`, view: "structured", width: 320, query: `lab=off&design=${d}` },
+        ]),
+      ]
+    : []),
+];
+// The runs share nothing, so they play side by side, each worker in its own browser. One that fails does not stop the rest.
+// The 3D runs take longest, so they start first.
+const queue = [...planned.entries()].sort(([, a], [, b]) => Number(b.view === "3d") - Number(a.view === "3d")).values();
+const worker = async () => {
+  // Software WebGL, so the 3D view renders on a machine without a GPU.
+  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  try {
+    for (const [i, run] of queue) {
+      const began = performance.now();
+      try {
+        runs[i] = { ...(await play(browser, origin, run)), seconds: Math.round((performance.now() - began) / 1000) };
+      } catch (e) {
+        problems.push(`${run.name}: ${e.message}`);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+};
 try {
-  for (const run of [
-    { name: "structured", view: "structured", save: true },
-    { name: "3d", view: "3d" },
-    { name: "narrow", view: "structured", width: 320 },
-    { name: "large-text", view: "structured", text: "200" },
-    { name: "with-lab", view: "structured", query: "lab=open" },
-    ...designs.flatMap((d) => [
-      { name: `design-${d}`, view: "structured", query: `lab=off&design=${d}` },
-      { name: `design-${d}-narrow`, view: "structured", width: 320, query: `lab=off&design=${d}` },
-    ]),
-  ])
-    runs.push(await play(browser, origin, run));
-} catch (e) {
-  problems.push(e.message);
+  await Promise.all(Array.from({ length: jobs }, worker));
 } finally {
-  await browser.close();
   close();
 }
 
-for (const r of runs) {
+const finished = runs.filter(Boolean);
+const firstOf = (r) => finished.find((x) => x.district === r.district);
+for (const r of finished) {
   if (r.errors.length) problems.push(`${r.run}: the page logged ${r.errors.length} error(s): ${r.errors[0]}`);
   if (r.phase !== "world") problems.push(`${r.run}: ended in phase ${r.phase}`);
-  if (!/Ratio blocks/.test(r.suggested)) problems.push(`${r.run}: after equal shares Archive suggested "${r.suggested}", expected the ratio blocks lab`);
+  const expected = DISTRICTS[r.district].suggests;
+  if (!expected.test(r.suggested)) problems.push(`${r.run}: Archive suggested "${r.suggested}", expected ${expected}`);
   if (r.compared !== 1) problems.push(`${r.run}: Echo did not show the comparison`);
   if (r.evidence.some(([id]) => /echo/.test(id))) problems.push(`${r.run}: a what-if was recorded as evidence`);
   for (const s of r.sideways) problems.push(`${r.run}: ${s}`);
   if (strict && r.axe.length) problems.push(`${r.run}: axe reported ${r.axe.length} finding(s)`);
-  // Same commands, same state: every run must end with the hashes and the evidence of the first.
-  if (JSON.stringify(r.hashes) !== JSON.stringify(runs[0].hashes)) problems.push(`${r.run}: state hashes differ from ${runs[0].run}: ${JSON.stringify(r.hashes)}`);
-  if (JSON.stringify(r.evidence) !== JSON.stringify(runs[0].evidence)) problems.push(`${r.run}: the evidence recorded differs from ${runs[0].run}`);
+  // Same commands, same state: every run of a district must end with the hashes and the evidence of its first.
+  if (JSON.stringify(r.hashes) !== JSON.stringify(firstOf(r).hashes)) problems.push(`${r.run}: state hashes differ from ${firstOf(r).run}: ${JSON.stringify(r.hashes)}`);
+  if (JSON.stringify(r.evidence) !== JSON.stringify(firstOf(r).evidence)) problems.push(`${r.run}: the evidence recorded differs from ${firstOf(r).run}`);
 }
-const report = { ok: problems.length === 0, problems, runs };
+const report = { ok: problems.length === 0, problems, runs: finished };
 writeFileSync(resolve(shots, "report.json"), JSON.stringify(report, null, 2));
-for (const r of runs) {
-  console.log(`${r.run}: finished in phase ${r.phase}; hashes ${r.hashes.map(([id, h]) => `${id}=${h}`).join(", ")}; ${r.evidence.length} observations; ${r.errors.length} page errors; ${r.axe.length} axe findings`);
+for (const r of finished) {
+  console.log(`${r.run}: finished in phase ${r.phase}; hashes ${r.hashes.map(([id, h]) => `${id}=${h}`).join(", ")}; ${r.evidence.length} observations; ${r.errors.length} page errors; ${r.axe.length} axe findings; ${r.seconds} s`);
   for (const v of r.axe) console.log(`  axe [${v.screen}] ${v.id} (${v.impact}): ${v.help} x${v.nodes} at ${v.first}`);
 }
-console.log(problems.length ? `FAILED\n- ${problems.join("\n- ")}` : `PASSED: ${runs.length} runs completed by keyboard with equal state hashes`);
+console.log(problems.length ? `FAILED\n- ${problems.join("\n- ")}` : `PASSED: ${finished.length} runs in ${districts.length} district(s) completed by keyboard with equal state hashes`);
 process.exit(problems.length ? 1 : 0);

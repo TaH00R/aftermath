@@ -7,7 +7,7 @@ import "./entry.css";
 
 export { applyPrefs } from "../ui/kit/index.js";
 
-type SwitchKey = "highContrast" | "reducedMotion" | "enhancedFocus" | "patient" | "readAloud";
+type SwitchKey = "highContrast" | "reducedMotion" | "enhancedFocus" | "patient";
 
 const GROUPS: readonly { legend: string; switches: readonly { key: SwitchKey; label: string; help: string }[]; type?: true }[] = [
   {
@@ -24,10 +24,6 @@ const GROUPS: readonly { legend: string; switches: readonly { key: SwitchKey; la
       { key: "reducedMotion", label: "Reduce motion", help: "No camera drift and no animated changes. Things appear in their new state at once." },
       { key: "patient", label: "Patient mode", help: "Larger buttons and fields, and nothing moves on by itself." },
     ],
-  },
-  {
-    legend: "Listening",
-    switches: [{ key: "readAloud", label: "Read aloud buttons", help: "Adds a button that reads the briefing and the explanation aloud, where the browser can speak." }],
   },
 ];
 

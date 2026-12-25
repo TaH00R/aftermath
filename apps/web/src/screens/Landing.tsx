@@ -34,7 +34,7 @@ export function Landing() {
   return (
     <div className="screen landing">
       <div className="landing__intro">
-        <p className="landing__kicker">Four districts. One season at a time.</p>
+        <p className="landing__kicker">Three districts. One season at a time.</p>
         <h1 className="screen__title landing__title" tabIndex={-1}>
           <Mark />
           <span>Aftermath</span>

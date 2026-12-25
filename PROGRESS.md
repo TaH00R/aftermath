@@ -224,3 +224,30 @@ Work stopped at 16:25 at the owner's request. The parallel workers (3D city, the
 2. Review and integrate the parallel work as it lands, rerunning every check.
 3. Pick a default design with the owner.
 4. Exchange and Foundry walks in `e2e/play.mjs`, then the Python parity tests and saving to the service.
+
+## 26 Dec 2026
+
+### Audit and roadmap
+
+- Compared `AFTERMATH_COMPLETE_DEVELOPMENT_PLAN.md` with the code and wrote `IMPLEMENTATION_ROADMAP.md`: what works, what is missing, and the steps with gates. No game code changed.
+- Baseline at `c482c47` on Linux, Node 26.15.0: `pnpm check` exit 0 (simulation 161, sites/shared 12, web 257, research 31, site 5 9). Web build passed. `node apps/web/e2e/play.mjs` PASSED 5 runs, 0 page errors, 0 axe findings, Harvest hashes unchanged. In `apps/api`: `pytest` passed, `ruff check` and `mypy src` clean. `export-parity.ts --check` was not run.
+- Found: Foundry and Exchange show labelled stand-in blocks in the 3D view; the Read aloud setting does nothing; Nexus is counted in the restored total but cannot be played; the walk rewrites the tracked files in `e2e/states/` on every run (restored afterwards).
+- The older "Not done yet" and "Next" lists above are out of date: the Harvest crisis is in 3D. The next step is step 0 of the roadmap.
+
+### Step 0: a baseline that is safe to build on
+
+- `apps/web/e2e/play.mjs` now plays Fields, Foundry and Exchange, each in the structured view, the 3D view and at 320 px; Fields also at 200% text and with the lab bar. In each district the first plan holds one misconception, and the walk checks that Archive offers the matching lab.
+- Runs play side by side (`--jobs`, default 4), each worker in its own browser. Tracked files change only with `--save-states`.
+- Axe runs in its single-page mode. A page with three planted faults gave the same three findings in both modes. The game has no iframes, which that mode does not cover.
+- `check:parity` accepts a difference of up to 1e-12 in a fraction, because `Math.log2` differs in its last digit between Node 22 and 26. Integers, strings and hashes must still match exactly. The fixtures did not change.
+- CI: a parity check, a job for the Python tests, ruff and mypy, and `--strict` on the walk. The new CI jobs have not run yet: nothing is pushed.
+- Screens: Nexus is out of the restored count (now "of 3"), the Read aloud switch is removed until it works, and an unfinished Foundry or Exchange no longer offers "the drought season".
+- Docs: `docs/implementation-audit.md`, `docs/visual-bible.md`, README test section.
+
+Commands and results (working tree, Linux, Node 26.15.0):
+- `pnpm check` exit 0 (simulation 161, sites/shared 12, web 257, research 31, site 5 9). `check:parity` exit 0. Web build exit 0. In `apps/api`: `pytest`, `ruff check`, `mypy src` exit 0.
+- `node apps/web/e2e/play.mjs --strict`: PASSED 11 runs in 3 districts, 0 page errors, 0 axe findings, about 77 s. Harvest hashes unchanged.
+
+Known, not fixed: Foundry and Exchange still say "season" in shared headings; their 3D views are stand-in blocks until steps 6 and 8.
+
+Next: step 1, the shared session version 2.

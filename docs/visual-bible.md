@@ -1,0 +1,64 @@
+# Visual bible
+
+The rules for every 3D scene. `DESIGN.md` sets the art direction; this file says how the scenes carry it out. Paths are under `apps/web/src/three/`.
+
+## Look
+
+- Abandoned concrete, moss, weathered instruments, and green infrastructure coming back. A handmade model seen from above, not control software.
+- Faceted, matte shapes. Water is the only surface that catches light (`materials.ts`).
+- One low, warm sun in the west with long shadows, and cool light from the sky. Faces in shadow stay readable (`stage.tsx`).
+- A narrow lens, close to isometric.
+
+## Colour
+
+Every scene colour is a `DESIGN.md` colour or a named mix of two, defined in `palette.ts`. Do not write a new hex value in a scene.
+
+| Name | Hex | Use |
+| --- | --- | --- |
+| Obsidian | `#101719` | Recesses, deep shadow |
+| Ruins | `#25322F` | Base of concrete, rock and soil |
+| Moss | `#607C6B` | Old growth |
+| Recovery | `#A8D5BA` | Healthy crops, restored parts |
+| Warning | `#D8A65D` | Dry soil, lamps, caution |
+| Critical | `#CB6262` | Rust, failure |
+| Scientific | `#739FBD` | Water |
+| Text | `#E0ECE7` | Survey marks, light concrete |
+
+## Meaning
+
+1. A visual that could be read as information must come from the state. Scenery must not look like a reading.
+2. While planning, a scene shows what is given and what was chosen, never the result.
+3. Status is a shape first: disc for fine, diamond for caution, triangle for failing, ring for waiting. Colour repeats it.
+4. Everything the scene shows is also in its text description and in the panels.
+5. Selection is marked by brackets on the ground and by the name plate, not by colour alone.
+
+## Harvest: what each visual stands for
+
+The numbers come from `harvestView` in `crisisModel.ts`.
+
+| Visual | State value |
+| --- | --- |
+| Water height in the reservoir | Volume over capacity |
+| Length of a terrace | Its water need, on one litre scale for all terraces |
+| Flagged line across a terrace | Litres assigned |
+| Wet soil along a terrace | Litres used so far |
+| Water past the end of a terrace | Runoff so far, drawn to scale up to the apron |
+| Pale soil | Share of the soil still short of nutrients |
+| Heaps on a terrace or in the store | Compost units placed or left |
+| Number of plants | Harvest grown so far over full harvest |
+| Ripples in the channel | Water arriving during this step |
+| Drop or heap on a name plate | What limits the terrace, shown only after planning |
+
+Foundry and Exchange have no scene of their own yet; their tables are added with their scenes.
+
+## Motion
+
+- A change of state eases once and stops. Frames are drawn only when something changes.
+- With reduced motion, the new state appears at once and the camera cuts.
+- No flashing, no camera shake, and no motion that must be watched to continue.
+
+## Geometry and assets
+
+- Geometry is made in code. Static parts are merged into one mesh; repeated parts are instanced.
+- Any outside asset needs its source, licence and author recorded before it is used.
+- Dispose of geometry when a scene closes.

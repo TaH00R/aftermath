@@ -1,5 +1,5 @@
 # Everything a fresh clone must pass: content validation, type checks, unit tests, a production build
-# of the game, and the keyboard-only walk through it in a real browser.
+# of the game, the keyboard-only walk through every district in a real browser, and the Python port's tests.
 name: ci
 on:
   push:
@@ -26,15 +26,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Content, types and unit tests
         run: pnpm check
+      - name: Python parity fixtures match the engine
+        run: pnpm --filter @aftermath/simulation check:parity
       - name: Build the game
         run: pnpm --filter @aftermath/web build
       - name: Install the browser for the walk
         run: pnpm exec playwright install --with-deps chromium
-      - name: Play the game by keyboard in four configurations
-        run: pnpm --filter @aftermath/web e2e
+      - name: Play every district by keyboard; accessibility findings fail the run
+        run: pnpm --filter @aftermath/web e2e --strict --jobs 2
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: keyboard-walk
           path: apps/web/shots/e2e
           if-no-files-found: ignore
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv==0.14.0
+      - run: uv sync --frozen
+      - run: uv run --no-sync pytest -q
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync mypy src

@@ -1,0 +1,161 @@
+# Implementation roadmap
+
+How to get from the repository as it is to the release described in `AFTERMATH_COMPLETE_DEVELOPMENT_PLAN.md` ("the plan").
+Written 26 December 2026 against commit `c482c47`. The plan was written without access to the code, so this file starts from an audit.
+Work top to bottom. A step is finished when its gate passes, not when its code exists.
+
+## 1. Where the project stands
+
+Checked on 26 December: `pnpm check` passes (470 tests), the web build passes, the keyboard walk passes 5 runs with 0 page errors and 0 axe findings, and the Python tests, ruff and mypy pass. Screens were looked at in Chromium at 1280 and 390 px.
+
+| Plan area | State | Evidence |
+| --- | --- | --- |
+| Deterministic engine, replay, fork, hashes | Working | `packages/simulation/src/engine.ts` |
+| Diagnosis with abstention, director, BKT | Working | `packages/simulation/src/intelligence/`; known weak points in `docs/evaluation/synthetic.md` |
+| Crisis, review, labs, Echo, retry, transfer | Working as DOM screens for Fields, Foundry and Exchange | `apps/web/src/screens/`; only Fields has a browser walk |
+| Notebook (structured) view | Working, the strongest part | `apps/web/e2e/play.mjs` |
+| Harvest in 3D | Partial: driven by real state, but a small figure inside a long form | `three/CrisisScene.tsx`, `screens/Crisis.tsx` |
+| Game shell (scene fills 75–85% of the view) | Missing | On a 390 px phone the crisis is one very long scrolling form |
+| Foundry and Exchange in 3D | Placeholder: labelled blocks titled "Stand-in view" | `StandIn` in `three/CrisisScene.tsx` |
+| City in 3D | Placeholder: prints a paragraph; the city screen uses a flat drawing | `three/WorldScene.tsx` |
+| Evidence collection | Partial: `inspect` exists, but all measurements are visible from the start | `screens/boards/harvest.tsx` |
+| Building a hypothesis from evidence | Missing: the only claim a player makes is a numeric prediction | |
+| Basin (causal and flow overlay) | Missing | |
+| Echo in the world | Missing: comparison is tables only | `screens/Echo.tsx` |
+| Labs | Working in DOM, no 3D | `screens/benches/` |
+| Opening | Text only | `screens/Awakening.tsx` |
+| Read aloud | Dead control: the setting exists and nothing speaks | `screens/Prefs.tsx` |
+| Save migration | Missing: a save of any other version is discarded. Echo branches are not checked on load | `restore` in `game/session.ts` |
+| Nexus | Not playable, but counted in "0 of 4 districts restored" | `screens/places.ts` |
+| Interface copy module | Written and tested, used by no screen | `apps/web/src/copy/` |
+| Python service | Library and database layer only, no HTTP app | `apps/api/` |
+| Audio, deployment, screen reader test, human study | None | |
+
+## 2. Decisions where the plan and the repository disagree
+
+The plan says existing approved content wins. These are the resulting defaults; change any of them before the step that uses it.
+
+1. **Harvest stays an allocation crisis.** The plan's blocked canal is illustrative. The authored crisis (water by need, plus one terrace short of nutrients) already gives two competing explanations.
+2. **`DESIGN.md` colours stay.** The plan's palette is close, and the current tokens are contrast tested.
+3. **Foundry is the transfer crisis.** It is a new structure, a dependency network, and Fields' own transfer item already leads to electricity. Exchange follows.
+4. **Nexus is not released.** It comes out of the restored count and is shown as outside this version.
+5. **Geometry stays procedural.** The scene kit is already built that way, Blender is not installed, and there is no asset licensing to track.
+6. **Hypotheses and evidence notes live in the session, not the engine.** Existing state hashes and the Python parity fixtures stay valid.
+7. **No server in this release.** The game ships as a static site. This leaves the server items in `ACCEPTANCE.md` (session isolation, health check) open, to be reported as unshipped.
+8. **One design ships** ("instrument"). The design lab stays reachable by address only.
+
+## 3. Steps
+
+### Step 0. Make the baseline safe to build on (plan phase 0): done, 26 December
+- Copy sections 1 and 2 into `docs/implementation-audit.md`; write `docs/visual-bible.md` from `DESIGN.md` plus the scene rules.
+- `play.mjs`: run its configurations at the same time, and write `e2e/states/` only with a flag. Today every run dirties 21 tracked files.
+- Add keyboard walks for Foundry and Exchange, in both views.
+- CI: add the Python tests, and make axe findings fail the walk. Settle the last-digit Node 22/26 difference in `director.json`.
+- Remove dead ends: the Nexus count, and the Read aloud switch until step 8 makes it work.
+
+**Gate:** all three districts are walked from start to restored by keyboard, and the working tree is clean after a run.
+
+### Step 1. Shared session, version 2 (phase 1)
+- Add evidence records (object, measurement, unit, tick), hypotheses (cause, evidence, confidence, revisions) and the selected object to `game/session.ts`.
+- Migrate version 1 saves. Store and check a hash for every Echo branch.
+- Give each scenario object a binding: accessible name, focus anchor, observations, valid actions. Validate the bindings in `validate:content`.
+- Decide on `copy/`: move the screens onto it as each is rebuilt, or delete it. Recommended: move.
+
+**Gate:** a full crisis with evidence, hypothesis and branch runs in Node, survives save and reload, and the Harvest hashes are unchanged.
+
+### Step 2. Game shell (phase 2)
+- New crisis layout for the 3D view: full-window scene; district and objective top left; step and status top right; a bottom strip with Inspect, Archive, Experiment, Basin and Echo.
+- One contextual panel for the selected object, holding the existing board controls. On a phone it becomes a bottom sheet.
+- An object list that selects the same things as clicking. Camera focus, bounded zoom, reset. A quality setting.
+- The current page layout becomes Notebook Mode, unchanged in function. Switching views mid-crisis keeps everything.
+
+**Gate:** Harvest can be planned and run from the shell by mouse, touch and keyboard at 1280 and 390 px, with the same hashes as Notebook.
+
+### Step 3. Finish the Harvest world (phase 3)
+- Add what the scene lacks: settlement, road, water tower, sample points, reeds, a visible channel to each terrace.
+- Tie each visual to a state value: channel flow, soil moisture, crop height and colour, runoff, compost heaps. Record the mapping in `docs/visual-bible.md`.
+- Play the season step by step with pause and speed. Today "Run" jumps straight to the end.
+- No outcome may show while planning; extend the existing no-leak test to the scene's view model.
+
+**Gate:** equal shares and shares by need look clearly different in screenshots at the start, middle and end, and each difference traces to a state value.
+
+### Step 4. Archive, hypothesis and Basin (phases 4 and 6)
+- Inspecting an object records its measurements in the Archive journal. The briefing gives the problem; the measurements come from inspection.
+- Hypothesis builder: choose a cause for each struggling object, attach evidence, set confidence, revise later. Feedback says whether the evidence supports the claim, not whether the claim is right.
+- Feed hypotheses to the diagnosis as a new signal. Its likelihood table is authored, so rerun the synthetic evaluation and report the change.
+- Basin: flows and dependencies drawn over the scene and as an edge table in Notebook, marked observed, inferred or uncertain.
+- Open labs from the scene. Lab controls stay DOM.
+
+**Gate:** supported, unsupported and ambiguous claims each get different, traceable feedback in both views, and the ambiguous case still abstains.
+
+### Step 5. Echo in the world (phase 5)
+- Show either branch in the same scene with a switch, and scrub through its steps.
+- Show the differences on the objects and in the existing text comparison.
+- Use one canvas. Two side by side is optional.
+
+**Gate:** both branches match up to the fork, differ after it, the original is untouched, and both survive a reload.
+
+**Checkpoint A.** Harvest is a complete 3D game. If time runs out from here, release this plus the other two districts in their existing drawn views, with the stand-in blocks removed.
+
+### Step 6. Foundry in 3D, the transfer crisis (phase 8)
+- Build yards, turbine, diesel set, lines, clinic, pump, homes and workshop from the shared kit, replacing the stand-in.
+- Bind power flow, failed line, spare link, fuel store and lit or dark loads to state.
+- Reuse the shell, journal, hypothesis builder, Basin and Echo. Do not hint at the parallel with Harvest before the debrief.
+
+**Gate:** Foundry passes the gates of steps 2 to 5.
+
+### Step 7. City and opening (phase 8)
+- Build `WorldScene.tsx`: three districts around the facility in damaged, stabilizing and restored states, read from `recoveryOf`.
+- Travel to a district by camera move, or by a cut with reduced motion. The district list stays.
+- Opening: a short, skippable, captioned camera path through the same city, after the access settings.
+- Continue, new game, and a confirmed reset from the title.
+
+**Gate:** fresh load, Harvest, Foundry, debrief, a visibly changed city, close, resume.
+
+**Checkpoint B.** This is the plan's minimum release: one primary crisis and one transfer crisis.
+
+### Step 8. Exchange in 3D, and read aloud (phases 7 and 8)
+- Market hall with stalls, stock, deliveries and prices bound to state. If this slips, Exchange ships in its drawn view.
+- Read aloud with the browser's own speech, started by the player only. Restore the setting.
+
+**Gate:** all released districts pass the same walks. No stand-in remains.
+
+### Step 9. Accessibility verification (phase 7)
+- Accessibility is built in every step; this step checks the whole. Same actions in both views must give the same state, evidence and hypotheses.
+- Check 200% text, 320 px, high contrast, forced colours, reduced motion and no WebGL.
+- **Needs a person:** one full crisis with a real screen reader (Orca or NVDA).
+
+**Gate:** both crises can be completed in both views. Results and known limits are written in `ACCESSIBILITY.md`.
+
+### Step 10. Performance and resilience (phase 9)
+- Measure frame time, draw calls and load size; reuse geometry, add detail levels, and load each district separately.
+- Test context loss, a failed scene load, a corrupt save, refresh mid-run and repeated scene changes.
+- **Needs a person:** measurements on a real laptop and phone. Software rendering here says nothing about frame rate.
+
+**Gate:** measured numbers are recorded with the device named. Every failure falls back to Notebook without losing progress.
+
+### Step 11. Release (phase 10)
+- Fresh clone: install, check, build, play. Fill in the plan's 18-row acceptance matrix with evidence for each row.
+- Update README, credits, limitations and AI disclosure. Record a scripted demo with captions. Write the submission text.
+- **Needs approval:** pushing, choosing a host and deploying. Then smoke test the live address.
+
+**Gate:** every row of the matrix is green, or is listed as a limitation with the feature removed from what is advertised.
+
+## 4. Fitting the 28 December deadline
+
+| Day | Target |
+| --- | --- |
+| 26 Dec | Steps 0 to 3 |
+| 27 Dec | Steps 4 to 7: checkpoint A, then checkpoint B |
+| 28 Dec | Step 8 only if B passed by the morning; then steps 9 to 11 and the submission |
+
+Cut in this order: audio, 3D labs, Exchange in 3D, the opening camera path, scenery. Never cut Notebook, the keyboard path, transfer, or scientific correctness.
+
+After the release: Nexus, the Python service and saving to it, a human pilot under `docs/evaluation/protocol.md`, and localization.
+
+## 5. Rules for every step
+
+1. Before: read the files the step names and check `git status`.
+2. During: change the shared session first, then Notebook, then the scene. Neither view gets an action the other lacks.
+3. After: run `pnpm check`, the web build and the walk; look at screenshots at 1280 and 390 px in both views.
+4. Record commands, results and open problems in `PROGRESS.md`. Commit only when authorized.

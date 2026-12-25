@@ -1,5 +1,5 @@
 // The district after the work: what was done, what is still open, and nothing about how clever anyone is.
-import { DISTRICTS, MILESTONE_WORDS, RECOVERY_WORDS } from "./places.js";
+import { DISTRICTS, MILESTONE_WORDS, RECOVERY_WORDS, RETRY_NAME } from "./places.js";
 import { milestones, planFor, recoveryOf, type MilestoneId } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Button, EmptyState, Icon, Section, StatusTag, Toolbar, VisuallyHidden } from "../ui/kit/index.js";
@@ -30,7 +30,7 @@ export function Restored() {
   const done = marks.filter((m) => m.done).length;
   const todo: Record<MilestoneId, { label: string; go(): void }> = {
     solved: { label: "Run the first season again", go: () => startAttempt(plan.main.id) },
-    retry: { label: "Go to the drought season", go: startRetry },
+    retry: { label: `Go to the ${RETRY_NAME[district] ?? "retry season"}`, go: startRetry },
     transfer: { label: "Go to the transfer problems", go: () => goTo("transfer") },
   };
   const whole = recovery === "restored";
