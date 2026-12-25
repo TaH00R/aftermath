@@ -8,7 +8,7 @@ import { activeAttempt, interventionById, mainOf } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Item } from "./Item.js";
 import { LabBench } from "./labs.js";
-import { Choices, Say, useFocusWhen } from "./ui.js";
+import { Choices, Say, Scroll, useFocusWhen } from "./ui.js";
 
 function Lab({ i }: { i: InterventionContent & { lab: NonNullable<InterventionContent["lab"]> } }) {
   const done = useGame((g) => g.session.labs[i.id]);
@@ -62,6 +62,7 @@ function Lab({ i }: { i: InterventionContent & { lab: NonNullable<InterventionCo
 function HarvestTable({ scenario }: { scenario: Scenario }) {
   const s = moduleFor(scenario).init(scenario) as HarvestState;
   return (
+    <Scroll label="What each terrace needs">
     <table>
       <caption>
         What each terrace needs. Supplies: {s.reservoir.initial} L of water and {s.compost.initial} compost units.
@@ -89,6 +90,7 @@ function HarvestTable({ scenario }: { scenario: Scenario }) {
         ))}
       </tbody>
     </table>
+    </Scroll>
   );
 }
 

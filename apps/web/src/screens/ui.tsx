@@ -65,6 +65,15 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
   );
 }
 
+/** A wide table scrolls inside this region, which the keyboard can reach, so the page itself never scrolls sideways. */
+export function Scroll({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="scroll" role="region" aria-label={label} tabIndex={0}>
+      {children}
+    </div>
+  );
+}
+
 /** Symbol and word together, so a state never depends on colour. */
 export function Tag({ tone, children }: { tone: "ok" | "warning" | "critical" | "inactive"; children: ReactNode }) {
   return <span className={`tag tag-${tone}`}>{children}</span>;

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Plays the game from the landing screen to a restored district with the keyboard only, in a real
-// browser, once in each view. On the way it checks that focus lands on each new screen's heading, runs
-// axe on every screen, and at the end compares the engine's state hashes between the two views.
+// browser: once in each view, once at 320 px wide and once with the text at 200%. On the way it checks
+// that focus lands on each new screen's heading, runs axe on every screen, and checks that no screen
+// needs sideways scrolling. At the end it compares the engine's state hashes between all the runs.
 //
 //   pnpm --filter @aftermath/web build && node apps/web/e2e/play.mjs [--shots DIR]
 //
@@ -58,17 +59,21 @@ const focusIs = (page, tag, pattern) =>
       throw new Error(`expected focus on <${tag}> ${pattern}, found <${f.tag}> "${f.name}"`);
     });
 
-async function play(browser, origin, view) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+async function play(browser, origin, { name: run, view, width = 1280, text = null }) {
+  const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await context.newPage();
   const errors = [];
   const axe = [];
+  const sideways = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
   const look = async (name) => {
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     for (const v of r.violations) axe.push({ screen: name, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, first: v.nodes[0]?.target?.join(" ") });
-    await page.screenshot({ path: resolve(shots, `${view}-${name}.png`), fullPage: true });
+    // Reflow: a screen must fit its width. Data tables scroll inside themselves and are not counted.
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (over > 1) sideways.push(`${name} is ${over}px wider than the window`);
+    await page.screenshot({ path: resolve(shots, `${run}-${name}.png`), fullPage: true });
   };
   const screen = async (heading, name) => {
     await focusIs(page, "h1", heading);
@@ -88,6 +93,11 @@ async function play(browser, origin, view) {
   if (view === "structured") {
     await tabTo(page, /^3D scene/);
     await page.keyboard.press("ArrowDown");
+  }
+  if (text) {
+    await tabTo(page, /^Text size/);
+    await page.keyboard.type(text); // typing in a closed select picks the option that starts with it
+    await look("access-large-text");
   }
   await press(page, /^Continue$/);
   await screen(/Awakening/, "awakening");
@@ -166,7 +176,9 @@ async function play(browser, origin, view) {
   const session = await page.evaluate(() => JSON.parse(localStorage.getItem("aftermath.session.v1")));
   await context.close();
   return {
+    run,
     view,
+    sideways,
     suggested,
     compared,
     phase: session.phase,
@@ -183,7 +195,13 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const problems = [];
 let runs = [];
 try {
-  for (const view of ["structured", "3d"]) runs.push(await play(browser, origin, view));
+  for (const run of [
+    { name: "structured", view: "structured" },
+    { name: "3d", view: "3d" },
+    { name: "narrow", view: "structured", width: 320 },
+    { name: "large-text", view: "structured", text: "200" },
+  ])
+    runs.push(await play(browser, origin, run));
 } catch (e) {
   problems.push(e.message);
 } finally {
@@ -191,24 +209,23 @@ try {
   close();
 }
 
-const [a, b] = runs;
 for (const r of runs) {
-  if (r.errors.length) problems.push(`${r.view}: the page logged ${r.errors.length} error(s): ${r.errors[0]}`);
-  if (r.phase !== "world") problems.push(`${r.view}: ended in phase ${r.phase}`);
-  if (!/Ratio blocks/.test(r.suggested)) problems.push(`${r.view}: after equal shares Archive suggested "${r.suggested}", expected the ratio blocks lab`);
-  if (r.compared !== 1) problems.push(`${r.view}: Echo did not show the comparison`);
-  if (r.evidence.some(([id]) => /echo/.test(id))) problems.push(`${r.view}: a what-if was recorded as evidence`);
-  if (strict && r.axe.length) problems.push(`${r.view}: axe reported ${r.axe.length} finding(s)`);
-}
-if (a && b) {
-  if (JSON.stringify(a.hashes) !== JSON.stringify(b.hashes)) problems.push(`state hashes differ between the views: ${JSON.stringify(a.hashes)} and ${JSON.stringify(b.hashes)}`);
-  if (JSON.stringify(a.evidence) !== JSON.stringify(b.evidence)) problems.push("the evidence recorded differs between the views");
+  if (r.errors.length) problems.push(`${r.run}: the page logged ${r.errors.length} error(s): ${r.errors[0]}`);
+  if (r.phase !== "world") problems.push(`${r.run}: ended in phase ${r.phase}`);
+  if (!/Ratio blocks/.test(r.suggested)) problems.push(`${r.run}: after equal shares Archive suggested "${r.suggested}", expected the ratio blocks lab`);
+  if (r.compared !== 1) problems.push(`${r.run}: Echo did not show the comparison`);
+  if (r.evidence.some(([id]) => /echo/.test(id))) problems.push(`${r.run}: a what-if was recorded as evidence`);
+  for (const s of r.sideways) problems.push(`${r.run}: ${s}`);
+  if (strict && r.axe.length) problems.push(`${r.run}: axe reported ${r.axe.length} finding(s)`);
+  // Same commands, same state: every run must end with the hashes and the evidence of the first.
+  if (JSON.stringify(r.hashes) !== JSON.stringify(runs[0].hashes)) problems.push(`${r.run}: state hashes differ from ${runs[0].run}: ${JSON.stringify(r.hashes)}`);
+  if (JSON.stringify(r.evidence) !== JSON.stringify(runs[0].evidence)) problems.push(`${r.run}: the evidence recorded differs from ${runs[0].run}`);
 }
 const report = { ok: problems.length === 0, problems, runs };
 writeFileSync(resolve(shots, "report.json"), JSON.stringify(report, null, 2));
 for (const r of runs) {
-  console.log(`${r.view}: finished in phase ${r.phase}; hashes ${r.hashes.map(([id, h]) => `${id}=${h}`).join(", ")}; ${r.evidence.length} observations; ${r.errors.length} page errors; ${r.axe.length} axe findings`);
+  console.log(`${r.run}: finished in phase ${r.phase}; hashes ${r.hashes.map(([id, h]) => `${id}=${h}`).join(", ")}; ${r.evidence.length} observations; ${r.errors.length} page errors; ${r.axe.length} axe findings`);
   for (const v of r.axe) console.log(`  axe [${v.screen}] ${v.id} (${v.impact}): ${v.help} x${v.nodes} at ${v.first}`);
 }
-console.log(problems.length ? `FAILED\n- ${problems.join("\n- ")}` : "PASSED: both views completed by keyboard with equal state hashes");
+console.log(problems.length ? `FAILED\n- ${problems.join("\n- ")}` : `PASSED: ${runs.length} runs completed by keyboard with equal state hashes`);
 process.exit(problems.length ? 1 : 0);

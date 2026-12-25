@@ -5,7 +5,7 @@ import { useState } from "react";
 import { scenarioById } from "../content.js";
 import { activeAttempt, branchState, echoCheckpoints, mainBranch } from "../game/session.js";
 import { useGame } from "../game/store.js";
-import { Done } from "./ui.js";
+import { Done, Scroll } from "./ui.js";
 import { actionWords, metricWords } from "./words.js";
 
 export function Echo() {
@@ -127,6 +127,7 @@ export function Echo() {
                 </select>
               </label>
             </div>
+            <Scroll label="Goals in each timeline">
             <table>
               <caption>Goals in each timeline</caption>
               <thead>
@@ -150,6 +151,7 @@ export function Echo() {
                 ))}
               </tbody>
             </table>
+            </Scroll>
             <h3>What changed</h3>
             <ul>
               {changes
