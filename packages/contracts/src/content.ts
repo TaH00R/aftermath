@@ -162,6 +162,7 @@ export type LabType =
   | "depletion"
   | "power-energy"
   | "dependency-trace"
+  | "bottleneck"
   | "percent-change"
   | "supply-demand"
   | "budget-tradeoff";
