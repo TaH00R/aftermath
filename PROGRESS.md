@@ -202,12 +202,20 @@ Work stopped at 16:25 at the owner's request. The parallel workers (3D city, the
 - Clean export of HEAD on the build machine: `pnpm check` exit 0 (simulation 161, sites/shared 12, web 257, research 31, site 5 9). All six web builds exit 0. Python: `pytest` all passed, ruff and mypy clean, `export-parity.ts --check` current. `node e2e/play.mjs` PASSED 5 runs, 0 page errors, 0 axe findings.
 - Not reviewed by eye: the Python service's own endpoints, sites 2 to 5 in a browser, and the film page.
 
+### README, same day
+
+- Added `README.md`: how to run the game, the tests, the Python port, the sites and the evaluation.
+- Added six screenshots to it (`docs/screenshots/`), captured from the production build with `apps/web/e2e/shots.mjs --view` and the saved states of the keyboard walk.
+- Its commands were run in a fresh clone on Linux with Node 26.15.0: `pnpm check` exit 0 (simulation 161, sites/shared 12, web 257, research 31, site 5 9), web build and all five site builds exit 0, `e2e` PASSED 5 runs, 0 axe findings. Python: 1576 passed, ruff and mypy clean.
+- `export-parity.ts --check` reports `director.json` as stale on Node 26.15.0. The differences seen are in the last digit of `entropyBits`; it was current on Node 22.24.0. The fixture was left as it is.
+- `apps/api` has no HTTP app or entry point yet, only settings, errors, the database layer and migrations.
+
 ### Not done yet
 
 - The 3D view of the city and the crisis in the game.
 - Saving to the service. Progress is kept in the browser only.
 - Integration of everything listed above.
-- Accessibility audit beyond the automated checks, deployment, README.
+- Accessibility audit beyond the automated checks, deployment.
 - No human study has been run. There are no learner results of any kind.
 
 ### Next
