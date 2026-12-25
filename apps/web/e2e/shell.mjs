@@ -157,6 +157,8 @@ async function openFoundry(browser, origin, { name, width, height, touch }, redu
   const press = (l) => (touch ? l.tap() : l.click());
   const session = () => page.evaluate(() => JSON.parse(localStorage.getItem("aftermath.session.v1")));
   await press(button("Continue"));
+  // In the city picture a click on a name selects the district; its button in the list opens it.
+  await page.locator('.city__map [role="img"]').waitFor();
   await press(button("Enter Foundry"));
   await page.locator(".am3-scene canvas").waitFor();
   await press(button("Close briefing"));
@@ -205,7 +207,6 @@ async function visitFoundry(browser, origin, size) {
   await shot("basin");
   await press(button("Close basin"));
   await press(button("Run the night"));
-  await page.waitForTimeout(1300);
   await press(button("Pause"));
   await shot("paused");
   await press(button("Run to the end"));
@@ -217,18 +218,62 @@ async function visitFoundry(browser, origin, size) {
   await context.close();
 }
 
+/** The city by pointer: a district in the picture is selected by the first press and entered by the second. */
+async function visitCity(browser, origin, { name, width, height, touch }) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(`city-${name}: page error: ${e.message}`));
+  const city = JSON.parse(readFileSync(resolve(here, "states/city.json"), "utf8"));
+  city.prefs = { ...city.prefs, renderer: "3d", reducedMotion: true };
+  await context.addInitScript((x) => localStorage.setItem("aftermath.session.v1", x), JSON.stringify(city));
+  const tap = (p) => (touch ? page.touchscreen.tap(...p) : page.mouse.click(...p));
+  const chosen = async () => ((await page.locator(".city__district[data-selected]").count()) ? page.locator(".city__district[data-selected]").getAttribute("data-district") : null);
+  const open = async () => {
+    await page.goto(`${origin}/?lab=off`);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    const canvas = page.locator(".city__map canvas");
+    await canvas.waitFor();
+    await canvas.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    return canvas.boundingBox();
+  };
+  let box = await open();
+  const found = new Set();
+  let entered = null;
+  for (let y = 0.25; y < 0.9 && (found.size < 4 || !entered); y += 0.06)
+    for (let x = 0.08; x < 0.95 && (found.size < 4 || !entered); x += 0.08) {
+      const p = [box.x + box.width * x, box.y + box.height * y];
+      if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName !== "CANVAS", p)) continue;
+      const before = await chosen();
+      if (before && before !== "nexus" && entered) box = await open(); // seen already: start with nothing selected
+      const had = await chosen();
+      await tap(p);
+      if (await page.locator(".shell").count()) {
+        check(had !== null, `city-${name}: only a second press on a district enters it (${had})`);
+        entered = had;
+        box = await open();
+      } else if (await chosen()) found.add(await chosen());
+    }
+  check(found.size === 4 && entered !== null, `city-${name}: every district can be picked in the picture, and entered (${[...found].join(", ")})`);
+  await page.screenshot({ path: resolve(shots, `city-${name}.png`) });
+  await context.close();
+}
+
 const { origin, close } = await serve(resolve(here, "../dist"));
 const sizes = [
   { name: "desktop", width: 1280, height: 900, touch: false },
   { name: "phone", width: 390, height: 844, touch: true },
 ];
-await Promise.all(
-  sizes.flatMap((size) => [visit, visitFoundry, pickFoundry].map((go) => [size, go])).map(async ([size, go]) => {
+// Six browsers at a time, on a machine that does nothing else: more would starve the software renderer, and steps that play by the clock would be missed.
+const queue = [visit, visitFoundry, pickFoundry, visitCity].flatMap((go) => sizes.map((size) => [size, go])).values();
+const worker = async () => {
+  for (const [size, go] of queue) {
     const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
     await go(browser, origin, size).catch((e) => problems.push(`${size.name} (${go.name}): ${e.message.split("\n").slice(0, 3).join(" ")}`));
     await browser.close();
-  }),
-);
+  }
+};
+await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
 close();
 console.log(problems.length ? `FAILED\n- ${problems.join("\n- ")}` : "PASSED: the shell works with a mouse and with a finger");
 process.exit(problems.length ? 1 : 0);

@@ -371,3 +371,22 @@ In the synthetic evaluation the authored cases and the simulated Harvest learner
 Not checked: a real phone, a real graphics card, a screen reader, CI.
 
 Next: step 7, the city and the opening.
+
+### 26 December: roadmap step 7, the city and the opening. Checkpoint B
+
+The city is in 3D: each district is ruined, partly working or restored, as its milestones say. The opening moves the camera through the same city, one position per caption. Entering a district travels there first. The Notebook view keeps the drawn plan.
+
+```
+pnpm check                                          # exit 0; 537 tests (simulation 189, web 296, research 31, sites 12 + 9)
+pnpm --filter @aftermath/web build                  # exit 0
+node apps/web/e2e/play.mjs --strict --jobs 5        # PASSED: 15 runs (new: foundry-after-fields), same hashes, 0 page errors, 0 axe findings
+node apps/web/e2e/shell.mjs                         # PASSED: also picks and enters districts in the city by mouse and by touch
+```
+
+One combined run with 13 browsers at once failed twice: a 5 s unit test timed out and a "Pause" press came too late. Both passed when repeated without that load. `shell.mjs` now uses a small pool of browsers and should run without other heavy work.
+
+The Harvest half of the gate starts from the saved end of the Harvest walk (`e2e/states/city-restored.json`), not from one browser session that plays both.
+
+Not checked at Checkpoint B: a real phone, a real graphics card, a screen reader, CI.
+
+Next: step 8, Exchange in 3D and read aloud.

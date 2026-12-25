@@ -85,6 +85,21 @@ On a small canvas only generators, loads and failing objects carry a name; the O
 
 Exchange has no scene of its own yet; its table is added with its scene.
 
+## City: what each visual stands for
+
+The city shows milestones, not measurements. `citySite.ts` builds each district for one of four states.
+
+| State | What is built |
+| --- | --- |
+| Dormant (no crisis in this version) | Bare ruin under mist |
+| Damaged | Broken parts and rubble, no light, no water, gaps in the road |
+| Stabilizing (some milestones done) | Part of it works: one planted terrace, one turbine, two stalls. First trees, a few lights |
+| Restored (all milestones done) | Everything works, trees all round, a whole and lit road |
+
+The research station has one lit room from the start: that is where the story begins. The opening uses the same city: each caption has its own camera position, nothing moves on by itself, and with reduced motion the camera cuts.
+
+Pressing a district selects it; pressing it again, or its button in the list, goes there. The camera travels for 0.7 seconds first, or not at all with reduced motion.
+
 ## Motion
 
 - A change of state eases once and stops. Frames are drawn only when something changes.

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { assessmentById, districtPlans } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Button, ChoiceList, Panel } from "../ui/kit/index.js";
+import { CityScene, useCity3d } from "./CityScene.js";
 import { Item } from "./Item.js";
 import { useFocusWhen } from "./ui.js";
 import "./entry.css";
@@ -15,10 +16,14 @@ const LINES = [
   "Archive: I hold what the researchers learned. I can tell you what I see and how sure I am. The decisions are yours.",
 ];
 
+/** Where the camera stands for each line: the lit room, the whole city, the dark Nexus beside the station, and back. */
+const SHOTS = [["station"], [], ["station", "nexus"], ["station"]] as const;
+
 export function Awakening() {
   const consent = useGame((g) => g.session.consent);
   const setConsent = useGame((g) => g.setConsent);
   const goTo = useGame((g) => g.goTo);
+  const in3d = useCity3d();
   const [line, setLine] = useState(0);
   // The starting questions of the first district. Other districts ask theirs when they open.
   const baseline = (districtPlans()[0]?.main.assessmentIds ?? []).filter((id) => assessmentById(id)?.role === "baseline");
@@ -28,7 +33,12 @@ export function Awakening() {
   if (!atTerminal) {
     const last = line + 1 === LINES.length;
     return (
-      <div className="screen awakening">
+      <div className="screen awakening" data-view={in3d ? "3d" : undefined}>
+        {in3d && (
+          <div className="awakening__scene">
+            <CityScene calm near={SHOTS[line]} fallback={null} />
+          </div>
+        )}
         <div className="awakening__console">
           <div className="awakening__bar">
             <h1 className="screen__title awakening__title" tabIndex={-1}>

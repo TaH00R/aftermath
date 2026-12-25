@@ -107,15 +107,15 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** Foundry passes the gates of steps 2 to 5. Passed: see PROGRESS.md.
 
-### Step 7. City and opening (phase 8)
-- Build `WorldScene.tsx`: three districts around the facility in damaged, stabilizing and restored states, read from `recoveryOf`.
-- Travel to a district by camera move, or by a cut with reduced motion. The district list stays.
-- Opening: a short, skippable, captioned camera path through the same city, after the access settings.
-- Continue, new game, and a confirmed reset from the title.
+### Step 7. City and opening (phase 8): done, 26 December
+- `three/WorldScene.tsx` and `citySite.ts`: the station, three playable districts and the dormant Nexus, each drawn from `recoveryOf`.
+- Travel by a short camera move, or by a cut with reduced motion. The district list stays and does everything.
+- The opening is the same city from a camera position per caption, after the access settings. It can be skipped and never moves on by itself.
+- Continue, new game and a confirmed reset were already on the title.
 
-**Gate:** fresh load, Harvest, Foundry, debrief, a visibly changed city, close, resume.
+**Gate:** fresh load, Harvest, Foundry, debrief, a visibly changed city, close, resume. Passed: the walk's `foundry-after-fields` run goes on from the city that the Harvest walk leaves, finishes Foundry, closes the page and resumes.
 
-**Checkpoint B.** This is the plan's minimum release: one primary crisis and one transfer crisis.
+**Checkpoint B: reached.** This is the plan's minimum release: one primary crisis and one transfer crisis.
 
 ### Step 8. Exchange in 3D, and read aloud (phases 7 and 8)
 - Market hall with stalls, stock, deliveries and prices bound to state. If this slips, Exchange ships in its drawn view.

@@ -580,3 +580,22 @@
 :is(.access, .terminal, .city) .screen__title {
   font-size: min(var(--k-size-3xl), 11vw);
 }
+
+/* ---------------------------------------------------------------- the city in 3D */
+.city__map[data-view="3d"] .am3-scene {
+  block-size: clamp(18rem, min(62dvh, 95vw), 42rem);
+}
+.city__district[data-selected] {
+  outline: var(--k-border-strong) solid var(--k-accent);
+  outline-offset: 2px;
+}
+.awakening[data-view="3d"] {
+  align-content: start;
+}
+.awakening__scene {
+  block-size: clamp(14rem, 46dvh, 32rem);
+  border: var(--k-border) solid var(--k-line);
+}
+.awakening[data-view="3d"] .awakening__console {
+  max-inline-size: 100%;
+}

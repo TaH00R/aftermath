@@ -172,6 +172,7 @@ const exchangePlan = async (page, percent, [bread, candles, blankets]) => {
 const DISTRICTS = {
   fields: {
     name: "Fields",
+    kind: "harvest",
     crisis: /Harvest: the dry terraces/,
     first: (page) => harvestPlan(page, [333, 333, 334], [5, 5, 5]),
     claim: (page) => claimLowland(page),
@@ -197,6 +198,7 @@ const DISTRICTS = {
   },
   foundry: {
     name: "Foundry",
+    kind: "blackout",
     crisis: /Blackout: the dark yards/,
     // The spare link goes beside the dark clinic instead of on the line that failed.
     first: (page) => foundryPlan(page, { generator: "Diesel set", line: "Diesel line", kw: 20, link: "Mill" }),
@@ -221,6 +223,7 @@ const DISTRICTS = {
   },
   exchange: {
     name: "Exchange",
+    kind: "exchange",
     crisis: /Exchange: the empty market/,
     // A cut of 20% is "undone" with a rise of 20%.
     first: (page) => exchangePlan(page, 20, [60, 22, 0]),
@@ -240,7 +243,7 @@ const DISTRICTS = {
   },
 };
 
-async function play(browser, origin, { name: run, district = "fields", view, width = 1280, text = null, motion = null, query = "lab=off", save = false }) {
+async function play(browser, origin, { name: run, district = "fields", view, width = 1280, text = null, motion = null, query = "lab=off", save = false, from = null }) {
   const d = DISTRICTS[district];
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await context.newPage();
@@ -265,26 +268,37 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
     await focusIs(page, "h1", heading);
     await look(name);
   };
-  await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
-  await look("landing");
-  await press(page, /^Begin$/);
-  await screen(/How do you want to work/, "access");
-  if (view === "structured") {
-    await tabTo(page, /^3D scene/);
-    await page.keyboard.press("ArrowDown");
+  if (from) {
+    // Go on from a city that another walk left behind.
+    const saved = JSON.parse(readFileSync(resolve(states, `${from}.json`), "utf8"));
+    saved.prefs.renderer = view;
+    await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
+    await page.evaluate((x) => localStorage.setItem("aftermath.session.v1", x), JSON.stringify(saved));
+    await page.reload();
+    await press(page, /^Continue$/);
+    await screen(/The city/, "city");
+  } else {
+    await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
+    await look("landing");
+    await press(page, /^Begin$/);
+    await screen(/How do you want to work/, "access");
+    if (view === "structured") {
+      await tabTo(page, /^3D scene/);
+      await page.keyboard.press("ArrowDown");
+    }
+    if (motion === "reduced") await press(page, /^Reduce motion/, "Space");
+    if (text) {
+      await tabTo(page, /^Text size/);
+      await page.keyboard.type(text); // typing in a closed select picks the option that starts with it
+      await look("access-large-text");
+    }
+    await press(page, /^Continue$/);
+    await screen(/Awakening/, "awakening");
+    await press(page, /^Skip the opening$/);
+    await screen(/Research terminal/, "terminal");
+    await press(page, /^Go to the city$/);
+    await screen(/The city/, "city");
   }
-  if (motion === "reduced") await press(page, /^Reduce motion/, "Space");
-  if (text) {
-    await tabTo(page, /^Text size/);
-    await page.keyboard.type(text); // typing in a closed select picks the option that starts with it
-    await look("access-large-text");
-  }
-  await press(page, /^Continue$/);
-  await screen(/Awakening/, "awakening");
-  await press(page, /^Skip the opening$/);
-  await screen(/Research terminal/, "terminal");
-  await press(page, /^Go to the city$/);
-  await screen(/The city/, "city");
   await press(page, new RegExp(`^Enter ${d.name}$`));
 
   // First season: a plan that holds one misconception.
@@ -361,6 +375,23 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
   await press(page, /^Back to the city$/);
   await screen(/The city/, "city-restored");
 
+  // The city shows it, and still does after the page is closed and opened again.
+  const cityShows = async () => {
+    if (view !== "3d") return;
+    const picture = page.locator('.city__map [role="img"]');
+    await picture.waitFor();
+    const said = await picture.getAttribute("aria-label");
+    for (const name of from ? ["Fields", d.name] : [d.name]) if (!new RegExp(`${name} \\([^)]*\\) is restored`).test(said)) throw new Error(`the city does not show ${name} as restored: ${said}`);
+  };
+  await cityShows();
+  if (from) {
+    await page.goto("about:blank");
+    await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
+    await press(page, /^Continue$/);
+    await screen(/The city/, "city-resumed");
+    await cityShows();
+  }
+
   // An overlay: opens over the screen, traps focus, closes on Escape and gives focus back.
   await press(page, /^Mirror$/);
   await page.waitForFunction(() => document.activeElement?.closest("dialog[open]") !== null);
@@ -380,7 +411,8 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
     claimed,
     shell,
     phase: session.phase,
-    hashes: session.attempts.map((a) => [a.id, a.hash]),
+    from,
+    hashes: session.attempts.filter((a) => a.scenarioId.startsWith(d.kind)).map((a) => [a.id, a.hash]),
     evidence: session.observations.map((o) => [o.id, o.outcome ?? o.correct, o.assisted, o.independent]),
     errors,
     axe,
@@ -399,7 +431,10 @@ const planned = [
     { name: `${district}-3d`, district, view: "3d" },
     { name: `${district}-narrow`, district, view: "structured", width: 320 },
   ]),
-  ...(districts.includes("foundry") ? [{ name: "foundry-3d-phone", district: "foundry", view: "3d", width: 390 }] : []),
+  ...(districts.includes("foundry") ? [
+        { name: "foundry-3d-phone", district: "foundry", view: "3d", width: 390 },
+        { name: "foundry-after-fields", district: "foundry", view: "3d", from: "city-restored" },
+      ] : []),
   ...(districts.includes("fields")
     ? [
         { name: "fields-3d-phone", view: "3d", width: 390 },
@@ -440,7 +475,7 @@ try {
 }
 
 const finished = runs.filter(Boolean);
-const firstOf = (r) => finished.find((x) => x.district === r.district);
+const firstOf = (r) => finished.find((x) => x.district === r.district && !x.from) ?? r;
 for (const r of finished) {
   if (r.errors.length) problems.push(`${r.run}: the page logged ${r.errors.length} error(s): ${r.errors[0]}`);
   if (r.phase !== "world") problems.push(`${r.run}: ended in phase ${r.phase}`);
@@ -453,7 +488,8 @@ for (const r of finished) {
   if (strict && r.axe.length) problems.push(`${r.run}: axe reported ${r.axe.length} finding(s)`);
   // Same commands, same state: every run of a district must end with the hashes and the evidence of its first.
   if (JSON.stringify(r.hashes) !== JSON.stringify(firstOf(r).hashes)) problems.push(`${r.run}: state hashes differ from ${firstOf(r).run}: ${JSON.stringify(r.hashes)}`);
-  if (JSON.stringify(r.evidence) !== JSON.stringify(firstOf(r).evidence)) problems.push(`${r.run}: the evidence recorded differs from ${firstOf(r).run}`);
+  // A run that goes on from an earlier district also holds the evidence of that one.
+  if (!r.from && JSON.stringify(r.evidence) !== JSON.stringify(firstOf(r).evidence)) problems.push(`${r.run}: the evidence recorded differs from ${firstOf(r).run}`);
 }
 const report = { ok: problems.length === 0, problems, runs: finished };
 writeFileSync(resolve(shots, "report.json"), JSON.stringify(report, null, 2));

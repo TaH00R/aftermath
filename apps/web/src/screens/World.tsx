@@ -3,15 +3,31 @@
 import { MILESTONE_WORDS, RECOVERY_WORDS, DISTRICTS } from "./places.js";
 import { cityRecovery, milestones, planFor } from "../game/session.js";
 import { useGame } from "../game/store.js";
+import { useEffect, useState } from "react";
+import type { DistrictId } from "@aftermath/contracts";
 import { Button, Readout, StatusTag } from "../ui/kit/index.js";
+import { CityScene, useCity3d } from "./CityScene.js";
 import { CityMap, districtStatus } from "./cityMap.js";
 import "./entry.css";
+
+/** How long the camera travels before the district opens. */
+const TRAVEL = 700;
 
 const TONE = { ok: "ok", warning: "warning", critical: "critical" } as const;
 
 export function World() {
   const session = useGame((g) => g.session);
   const enterDistrict = useGame((g) => g.enterDistrict);
+  const in3d = useCity3d();
+  const [selected, setSelected] = useState<DistrictId | null>(null);
+  const [going, setGoing] = useState<DistrictId | null>(null);
+  // In the scene the camera travels to the district first. With reduced motion, or without the scene, it opens at once.
+  const enter = (id: DistrictId): void => (in3d && !session.prefs.reducedMotion ? setGoing(id) : enterDistrict(id));
+  useEffect(() => {
+    if (!going) return;
+    const id = window.setTimeout(() => enterDistrict(going), TRAVEL);
+    return () => window.clearTimeout(id);
+  }, [going, enterDistrict]);
   const { restored } = cityRecovery(session);
   const open = DISTRICTS.filter((d) => planFor(d.id));
   const playable = new Intl.ListFormat("en").format(open.map((d) => d.name));
@@ -32,9 +48,11 @@ export function World() {
       </div>
       </div>
       <div className="city__body">
-        <figure className="city__map">
-          <CityMap session={session} />
-          <figcaption className="city__caption">Plan of the city: the reservoir, the four districts and the conduits that meet at the Nexus. The list gives each district's state in words.</figcaption>
+        <figure className="city__map" data-view={in3d ? "3d" : undefined}>
+          {in3d ? <CityScene selected={going ?? selected} onSelect={setSelected} onEnter={enter} near={going ? [going] : undefined} fallback={<CityMap session={session} />} /> : <CityMap session={session} />}
+          <figcaption className="city__caption">
+            {in3d ? "The city as it stands: the station and the four districts. Select a district to look closer, and select it again to enter." : "Plan of the city: the reservoir, the four districts and the conduits that meet at the Nexus."} The list gives each district's state in words.
+          </figcaption>
         </figure>
         <ul className="city__districts" aria-label="Districts">
           {DISTRICTS.map((d) => {
@@ -42,7 +60,7 @@ export function World() {
             const status = districtStatus(session, d.id);
             const started = session.attempts.some((a) => a.scenarioId === plan?.main.id || a.scenarioId === plan?.retry?.id);
             return (
-              <li key={d.id} className="city__district" data-district={d.id} data-state={status.state}>
+              <li key={d.id} className="city__district" data-district={d.id} data-state={status.state} data-selected={selected === d.id || undefined}>
                 <div className="city__district-head">
                   <h2 className="city__district-name">{d.name}</h2>
                   {status.state === "closed" ? (
@@ -66,7 +84,7 @@ export function World() {
                         </li>
                       ))}
                     </ul>
-                    <Button variant={status.state === "restored" ? "quiet" : "primary"} className="city__enter" onClick={() => enterDistrict(d.id)}>
+                    <Button variant={status.state === "restored" ? "quiet" : "primary"} className="city__enter" onClick={() => enter(d.id)}>
                       {started ? `Return to ${d.name}` : `Enter ${d.name}`}
                     </Button>
                   </>
