@@ -125,29 +125,40 @@ What the walk checks on each of the 22 screens it passes: focus lands on the new
 - No screen reader has been run against it. Chromium only. Axe is an automated check and finds a minority of real problems.
 - No person other than the author has used it.
 
+### Fourth slice, same day: the design lab, and what landed from the parallel work
+
+The owner called the interface "super bad" and asked for variations to compare with sliders in a bottom bar.
+
+- **Design lab** (`apps/web/src/lab/`, `apps/web/src/designs/`). The game sits in a design wrapper; a design is one stylesheet that re-declares the interface kit's role tokens. The bar at the foot of the page has a slider over seven designs, a Compare mode that splits the screen between two designs with a draggable seam (the second half is a live, inert copy of the same screen), and density, corner and accent-hue sliders. State is kept in local storage and in the address (`?design=`, `&vs=`, `&split=`, `&lab=off`). Keys: Alt+. and Alt+, step designs, Alt+/ toggles compare. Accessibility modes outrank any design (`styles/modes.css`).
+- **Shell on the kit.** `App.tsx` uses the kit's tokens, buttons, announcer and step marker, and the "Therefore" logo mark. The first stylesheet is fenced inside `.old` (CSS `@scope`) so screens can move to the kit one at a time.
+- **Tools.** `e2e/play.mjs` gains a run with the bar on the page and `--designs` to walk any design. It saves the session at every screen to `e2e/states/`; `e2e/shots.mjs` opens any screen in any design from those states. `?specimen` shows every kit component on one page.
+- **Committed from the parallel work:** the interface kit (`ui/kit`, `styles`), the synthetic evaluation (`research/`, `docs/evaluation/`), the three logo tracks and the instrument mascots (`brand/`).
+- **Fixed in the kit's tests:** a lookahead in the token-only test that flagged every `var()`, a stepping test that disagreed with the documented rule, and a missing helper file that broke CI. The README contrast test is skipped until the kit's README exists.
+
+Commands and results:
+- Keyboard walk after the shell change: `PASSED: 5 runs completed by keyboard with equal state hashes` (structured, 3d, 320 px, 200% text, with the lab bar), each with 0 page errors and 0 axe findings, hashes `harvest#1=8a24c0092baee20d`, `harvest-retry#1=6be8dad289150453` as before.
+- Clean export of HEAD on the build machine: `pnpm check` exit 0 (simulation 87, sites/shared 12, apps/web 126 passed and 1 skipped, research 31).
+- GitHub Actions run 51765114032: passed. The run before it (51764753465) failed on the missing helper file; fixed in the next commit.
+
+Synthetic evaluation, from its own report (`docs/evaluation/synthetic.md`; every number is synthetic, no learner took part, parameters are authored): on 75 authored cases the authored explanation was ranked first in 55 of 60 single-explanation cases; the model abstained in 13 of 15 cases authored as ambiguous and in 18 of 60 that were not; the director's first offer addressed the case in 49 of 58, against 16 of 58 for a fixed order. Weak points it found: "unclear instructions" is rarely named, six of eleven signal tables barely discriminate, the assisted flag does not change the explanation estimate, and abstention thresholds are fragile. These are open issues, not fixed.
+
 ### In progress and not yet verified
 
-Work handed to parallel builders on the afternoon of 25 Dec. None of it is counted as done until it has been reviewed and its checks have been rerun here.
-
-- Five showcase site variations under `sites/`.
-- Mascot candidates (two families of ten) and logo candidates (three tracks) under `brand/`.
-- The Python service and the cross-language parity port under `apps/api`.
-- Blackout and Exchange reducers and curricula, staged in `content-staging/`.
-- The game's interface kit, the screen-by-screen UX and interface copy, and the 3D scenes under `apps/web`.
-- The synthetic evaluation harness and the research protocol under `research/` and `docs/evaluation/`.
+- The screens rebuilt on the kit, one worker per group of screens (crisis with a live schematic; landing, access, awakening and city; review and overlays; labs, items and transfer; Echo and restored).
+- Six design variations for the lab: notebook, blueprint, overgrowth, terminal, signage, studio. Until they land those stops show the default design.
+- Stopped by a usage limit at 15:00 and to be resumed: the five showcase sites, the living-things mascots, the Python service and parity port, Blackout and Exchange, the interface copy, the kit's README, the 3D scenes.
 
 ### Not done yet
 
 - The 3D view of the city and the crisis in the game.
-- The design pass on the game's screens, on the interface kit.
 - Saving to the service. Progress is kept in the browser only.
 - Integration of everything listed above.
-- Accessibility audit beyond the automated checks, CI, deployment, README.
+- Accessibility audit beyond the automated checks, deployment, README.
 - No human study has been run. There are no learner results of any kind.
 
 ### Next
 
 1. Wire the 3D scenes into the city and the crisis, with the structured view as the fallback.
 2. Review and integrate the parallel work as it lands, rerunning every check.
-3. The design pass on every screen once the interface kit and the copy are in.
+3. Review the rebuilt screens and the six designs, run the walk in every design, then pick a default.
 4. Blackout and Exchange into the game, then the Python parity tests and saving to the service.
