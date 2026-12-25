@@ -115,7 +115,11 @@ function domain(state: HarvestState, action: AnyAction): ReturnType<ScenarioModu
   if (action.type === "clear") {
     return {
       ok: true,
-      state: { ...state, fields: state.fields.map((f) => ({ ...f, waterAllocated: 0, compostAllocated: 0 })) },
+      state: {
+        ...state,
+        compost: { ...state.compost, available: state.compost.initial },
+        fields: state.fields.map((f) => ({ ...f, waterAllocated: 0, compostAllocated: 0 })),
+      },
       events: [{ type: "cleared", tick: state.tick, data: {} }],
     };
   }

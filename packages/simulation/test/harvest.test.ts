@@ -229,6 +229,13 @@ describe("Predictions and gameplay signals", () => {
     const r = transition(harvest, S, planned, { type: "step" });
     expect(r.ok && r.events[0]).toMatchObject({ type: "plan-committed", data: { signals: ["harvest.allocation:equal", "harvest.compost:none"] } });
   });
+  it("clearing the plan returns the compost to the store", () => {
+    const s = play(S, [...allocate(333, 333, 334), { type: "compost", fieldId: "A", units: 5 }, { type: "compost", fieldId: "B", units: 10 }, { type: "clear" }]);
+    expect(s.compost).toEqual({ initial: 15, available: 15 });
+    expect(s.fields.map((f) => [f.waterAllocated, f.compostAllocated])).toEqual([[0, 0], [0, 0], [0, 0]]);
+    expect(harvest.invariants(s, S)).toEqual([]);
+    expect(hashState(s)).toBe(hashState(harvest.init(S)));
+  });
   it("describes every entity with quantities and a non-colour status", () => {
     const planned = play(S, allocate(333, 333, 334));
     const s = play(S, [...allocate(333, 333, 334), { type: "step" }]);
