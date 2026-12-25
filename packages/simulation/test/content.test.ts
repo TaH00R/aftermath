@@ -75,7 +75,7 @@ describe("content validator catches defects", () => {
   });
   it("signal tables that drift from what the reducer emits", () => {
     const errs = broken((b) => {
-      const sig = b.scenarios[0]!.diagnostics.signals.find((g) => g.id === "harvest.compost")!;
+      const sig = b.scenarios.find((s) => s.kind === "harvest")!.diagnostics.signals.find((g) => g.id === "harvest.compost")!;
       sig.outcomes = ["limiting-field", "spread", "none", "elsewhere"];
     });
     expect(errs.some((e) => e.includes("differ from the reducer"))).toBe(true);
@@ -85,7 +85,7 @@ describe("content validator catches defects", () => {
   });
   it("invalid initial states and executable markup", () => {
     const init = broken((b) => {
-      (b.scenarios[0]!.initialState as { fields: { waterDemand: number }[] }).fields[0]!.waterDemand = 0;
+      (b.scenarios.find((s) => s.kind === "harvest")!.initialState as { fields: { waterDemand: number }[] }).fields[0]!.waterDemand = 0;
     });
     expect(init.some((e) => e.includes("initial state rejected"))).toBe(true);
     expect(broken((b) => void (b.concepts[0]!.summary = '<script>alert("x")</script>')).some((e) => e.includes("executable"))).toBe(true);
