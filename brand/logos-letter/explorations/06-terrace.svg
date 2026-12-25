@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>Terraces</title>
+  <desc>A capital A made of four level bands, like terraces on a hill. The lowest band divides into two legs.</desc>
+  <path d="M32 4l4 8h-8Z"/>
+  <path d="M26 16h12l6 12h-8l-4-8-4 8h-8Z"/>
+  <path d="M18 32h28l6 12H12Z"/>
+  <path d="M10 48h10l-6 12H4ZM44 48h10l6 12H50Z"/>
+</svg>

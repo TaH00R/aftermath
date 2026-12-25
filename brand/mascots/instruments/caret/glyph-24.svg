@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="t d">
+  <title id="t">Caret glyph</title>
+  <desc id="d">One-colour glyph for 24 px: a ring with a short handle on two legs, with a short arc across the legs.</desc>
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M9 3.5V1.5"/>
+    <circle cx="9" cy="6.5" r="2.5"/>
+    <path d="M8.8 9L7.5 22"/>
+    <path d="M10.2 8.7L17.5 21"/>
+    <path d="M8.3 13.5A7 7 0 0 0 14.2 11.2"/>
+  </g>
+</svg>

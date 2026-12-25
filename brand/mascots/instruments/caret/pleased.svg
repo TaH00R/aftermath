@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Caret is pleased</title>
+  <desc id="d">Caret stands straight with its legs almost together. A full circle goes around its needle point and through its pencil tip. Its wing arc sticks out to the side like a raised arm.</desc>
+  <circle cx="212" cy="428" r="64" fill="none" stroke="#607C6B" stroke-width="12"/>
+  <g fill="none" stroke="#607C6B" stroke-width="32" stroke-linecap="round">
+    <path d="M244 52L244 20"/>
+    <circle cx="244" cy="88" r="36"/>
+    <path d="M241 124L212 427"/>
+    <path d="M247 124L276 427"/>
+    <path d="M230 237A150 150 0 0 0 350 194"/>
+  </g>
+  <path d="M272 384L276 427" stroke="#D8A65D" stroke-width="32" stroke-linecap="round"/>
+</svg>

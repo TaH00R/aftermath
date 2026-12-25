@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Treadle</title>
+  <desc id="d">The head of a treadle sewing machine drawn on a 16 by 16 pixel grid: a flat bed on two feet, a pillar and a hand wheel on the right, an arm across the top, and a head with a short needle on the left that stops above the bed. A spool sits on the arm, and two stitches lie on the bed.</desc>
+  <!-- one cell is 32 units. Arm (two rows), head, needle, pillar, hand wheel, bed, feet. -->
+  <path fill="#607C6B" d="M96 128h288v32H96zM64 160h320v32H64zM64 192h96v64H64zM96 256h32v64H96zM320 192h64v160h-64zM384 160h96v96h-96zM32 352h448v64H32zM64 416h64v32H64zM384 416h64v32h-64z"/>
+  <!-- thread: the spool on the arm and two stitches on the bed -->
+  <path fill="#D8A65D" d="M256 64h64v64h-64zM96 352h32v32H96zM160 352h32v32h-32z"/>
+</svg>

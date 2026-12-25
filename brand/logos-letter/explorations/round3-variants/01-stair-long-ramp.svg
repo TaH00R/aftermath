@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>Ramp and stair, long ramp</title>
+  <desc>A capital A. The left side is a long ramp. The right side is a steep stair with two steps.</desc>
+  <path fill-rule="evenodd" d="M0 56 32 8h8v16h12v16h12v16h-8l-6-8H17.33L12 56Z M32.7 24.94 44 40H22.67Z"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Clino is not sure</title>
+  <desc id="d">Clino tilts the other way. Its washer swings to one side, so the plumb line is not vertical, and two short arcs show the swing. The part of the scale between two ticks is lit in amber.</desc>
+  <path d="M256 168L238.6 266.5M224 349.2L214 406.3" stroke="#607C6B" stroke-width="20"/>
+  <g transform="rotate(10 256 168)">
+    <path d="M106 168A150 150 0 0 0 246 317.7L246 267.5A100 100 0 0 1 156 168ZM406 168A150 150 0 0 1 266 317.7L266 267.5A100 100 0 0 0 356 168Z" fill="#607C6B"/>
+    <path d="M102 168A154 154 0 0 0 410 168" pathLength="180" fill="none" stroke="#607C6B" stroke-width="16" stroke-dasharray="29 2 28 2 25.28 7.45 25.28 2 28 2 29"/>
+    <path d="M84 168A172 172 0 0 0 428 168" pathLength="180" fill="none" stroke="#607C6B" stroke-width="24" stroke-dasharray="9 2 8 2 8 2 8 2 8 2 8 2 8 2 8 2 5.67 6.67 5.67 2 8 2 8 2 8 2 8 2 8 2 8 2 8 2 9"/>
+    <path d="M84 168A172 172 0 0 0 428 168" pathLength="180" fill="none" stroke="#D8A65D" stroke-width="24" stroke-dasharray="0 93.33 5.67 2 8 180"/>
+    <path d="M56 108h24v32h352v-32h24v72H56z" fill="#607C6B"/>
+    <circle cx="256" cy="168" r="10" fill="#D8A65D"/>
+  </g>
+  <circle cx="210.5" cy="426" r="19" fill="none" stroke="#607C6B" stroke-width="18"/>
+  <path d="M251.4 430A262 262 0 0 0 274.3 429.4M292.5 427.5A262 262 0 0 0 306 425.2" fill="none" stroke="#607C6B" stroke-width="10"/>
+</svg>

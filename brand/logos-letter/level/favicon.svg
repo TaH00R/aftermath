@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Aftermath</title>
+  <desc>The A-frame level, drawn again on a 16 px grid. The thread starts at the crossbar, so the top of the A stays open. The weight is a square of 3 px with cut corners: a circle of 3 px reads as a plus sign.</desc>
+  <style>g { fill: #25322F } @media (prefers-color-scheme: dark) { g { fill: #A8D5BA } }</style>
+  <g>
+    <path d="M1 15 8 1h1l7 14h-2L8.5 4 3 15Z"/>
+    <path d="M6.5 7h4l1 2h-6Z"/>
+    <path d="M8 9h1v2.5H8Z"/>
+    <path d="M7.5 11h2l.5.5v2l-.5.5h-2l-.5-.5v-2Z"/>
+  </g>
+</svg>

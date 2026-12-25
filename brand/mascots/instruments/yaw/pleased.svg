@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Yaw is pleased</title>
+  <desc id="d">The sleeve of Yaw flies level and full. Its end makes two small waves and points a little up.</desc>
+  <path d="M82 464A64 64 0 0 1 210 464Z" fill="#607C6B"/>
+  <rect x="132" y="104" width="28" height="360" fill="#607C6B"/>
+  <circle cx="146" cy="88" r="26" fill="#607C6B"/>
+  <path d="M150 128L213 127L221 215L150 224ZM264 125L329 104L332 176L299 197ZM396 123L434 110L460 160L393 187Z" fill="#607C6B"/>
+  <path d="M219 127L261 126L291 201L227 214ZM339 104L393 122L384 186L334 176Z" fill="#D8A65D"/>
+</svg>

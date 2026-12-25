@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Aftermath</title>
+  <desc>The block with a window and a door, drawn again on a 16 px grid with a larger window.</desc>
+  <style>path { fill: #25322F } @media (prefers-color-scheme: dark) { path { fill: #A8D5BA } }</style>
+  <path fill-rule="evenodd" d="M2 1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-1.2l-2-5H5.2l-2 5H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1Z M8 3l2 5H6Z"/>
+</svg>

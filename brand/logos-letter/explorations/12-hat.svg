@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>A-hat</title>
+  <desc>A capital A with a hat above it. In statistics a hat marks an estimate. The hat is also a roof.</desc>
+  <path d="M17 17 32 7l15 10" fill="none" stroke="currentColor" stroke-width="6.5"/>
+  <path d="M11.5 58 32 17l20.5 41h-9L32 35 20.5 58Z"/>
+  <path d="M26 43h12l3.5 7h-19Z"/>
+</svg>

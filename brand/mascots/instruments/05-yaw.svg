@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Yaw</title>
+  <desc id="d">A windsock made of a few flat shapes: a pole with a ball on top that stands in a small mound, and a sock of five bands with thin open slits between them. The sock is full near the pole, curves down, and ends in a blunt open mouth.</desc>
+  <path d="M82 464A64 64 0 0 1 210 464Z" fill="#607C6B"/>
+  <rect x="132" y="104" width="28" height="360" fill="#607C6B"/>
+  <circle cx="146" cy="88" r="26" fill="#607C6B"/>
+  <!-- five bands cut from one curved, tapered sleeve. Each cut is 6 wide and square to the curve. -->
+  <path d="M150 128L224 137L210 224H150ZM295 160L350 193L307 251L267 234ZM401 252L423 311L372 333L348 288Z" fill="#607C6B"/>
+  <path d="M230 138L290 157L261 232L216 225ZM355 197L398 247L345 283L312 254Z" fill="#D8A65D"/>
+</svg>

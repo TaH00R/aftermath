@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Aftermath</title>
+  <desc>The two paths, drawn again on a 16 px grid. Each dot is a square of 2 px with cut corners, so that it stays inside its pixels.</desc>
+  <style>g { fill: #25322F } @media (prefers-color-scheme: dark) { g { fill: #A8D5BA } }</style>
+  <g>
+    <path d="M8.984 2.492 2.984 14.492a1.1 1.1 0 0 1-1.968-.984L7.016 1.508a1.1 1.1 0 0 1 1.968.984Z"/>
+    <path d="M4 9h8a1 1 0 0 1 0 2H4Z"/>
+    <path d="M9.5 5h1l.5.5v1l-.5.5h-1l-.5-.5v-1Z"/>
+    <path d="M13.5 13h1l.5.5v1l-.5.5h-1l-.5-.5v-1Z"/>
+  </g>
+</svg>

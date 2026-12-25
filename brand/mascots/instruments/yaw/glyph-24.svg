@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="t d">
+  <title id="t">Yaw glyph</title>
+  <desc id="d">One-colour glyph for 24 px: a pole with a ball on a small mound, and a sleeve of three bands that curves down.</desc>
+  <g fill="currentColor">
+    <path d="M1 23a4 4 0 0 1 8 0z"/>
+    <path d="M4 4h2v16H4z"/>
+    <circle cx="5" cy="3" r="2"/>
+    <path d="M5 4.9L12 6.8L9.4 12.7L5 12.1ZM13 7.4L17.1 10.7L13.4 14.7L10.2 12.9ZM17.8 11.6L20.7 16.5L16.7 18.4L14 15.2Z"/>
+  </g>
+</svg>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mascot candidates 01 to 10: instruments</title>
+<style>
+:root{--obsidian:#101719;--ruins:#25322F;--moss:#607C6B;--recovery:#A8D5BA;--text:#E0ECE7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ruins);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1264px;margin:0 auto;padding:32px 16px 96px}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.2;margin:0}
+h1{font-size:30px}
+h2{font-size:22px;margin:56px 0 16px}
+h3{font-size:22px}
+h4{font-size:14px;margin:0 0 4px}
+p{margin:8px 0 0;max-width:80ch}
+figure{margin:0}
+img{display:block;flex:none}
+figcaption,dt,.num,.style{font:12px/1.4 "IBM Plex Mono",ui-monospace,Menlo,monospace}
+.dark{background:var(--obsidian);color:var(--text)}
+.light{background:var(--text);color:var(--obsidian)}
+/* one flat colour: the SVG is used as a mask, so every painted pixel takes the text colour */
+.sil{display:inline-block;flex:none;background:currentColor}
+.tile{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px;border-radius:6px;min-height:64px}
+#large{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+#large figure{display:grid;gap:8px;justify-items:center;padding:12px 8px;border-radius:6px}
+#sheet{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:16px}
+#sheet figure{display:grid;gap:8px}
+#sheet figcaption,#large figcaption{text-align:center}
+.card{padding:24px 0;border-top:1px solid var(--moss)}
+.card>header{display:flex;align-items:baseline;gap:12px}
+.num,.style,dt{color:var(--recovery)}
+.style{margin-left:auto}
+.views,.detail{display:flex;gap:12px;margin-top:12px}
+.detail{align-items:flex-start}
+.strip{position:relative;display:flex;align-items:flex-end;gap:16px;padding:32px 16px 16px;border-radius:8px}
+.strip figcaption{position:absolute;top:8px;left:16px}
+.smalls{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.loupe{image-rendering:pixelated}
+dl{margin:0;flex:1;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-content:start}
+dt{padding-top:3px;white-space:nowrap}
+dd{margin:0}
+.crit{margin-top:12px}
+.crit ol,.motion ul{margin:0;padding-left:20px;max-width:100ch}
+.poses{gap:8px;padding:12px}
+.poses figcaption{text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Mascot candidates</h1>
+<p id="note"></p>
+<section aria-labelledby="set-h">
+<h2 id="set-h">The set</h2>
+<p>First, each candidate large on obsidian. Then the comparison rows: on obsidian, on a light ground, one colour at 48 and 24 px on the two grounds, and the 24 px raster enlarged four times on the two grounds.</p>
+<div id="large"></div>
+<div id="sheet"></div>
+</section>
+<section id="cards" aria-labelledby="cards-h">
+<h2 id="cards-h">Each candidate at 256, 96, 48 and 24 px</h2>
+</section>
+<section id="developed" aria-labelledby="dev-h" hidden>
+<h2 id="dev-h">Top three, developed</h2>
+</section>
+</main>
+<script type="module">
+const LIGHT = '#E0ECE7';
+const $ = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  n.append(...kids);
+  return n;
+};
+const pic = (src, s, alt) => $('img', { src, width: s, height: s, alt });
+const flat = (src, s, label) => {
+  const n = $('span', { class: 'sil', role: 'img', 'aria-label': label });
+  n.style.cssText = `width:${s}px;height:${s}px;-webkit-mask:url("${src}") center/contain no-repeat;mask:url("${src}") center/contain no-repeat`;
+  return n;
+};
+// Draws the SVG at its true small size, then the browser enlarges the pixels. This shows what 24 px really keeps.
+const loupe = (src, s, colour, shown = 192) => {
+  const c = $('canvas', { width: s, height: s, class: 'loupe', style: `width:${shown}px;height:${shown}px`, role: 'img', 'aria-label': `${s} px raster, enlarged` });
+  const i = new Image();
+  i.onload = () => {
+    const x = c.getContext('2d');
+    x.drawImage(i, 0, 0, s, s);
+    if (colour) { x.globalCompositeOperation = 'source-in'; x.fillStyle = colour; x.fillRect(0, 0, s, s); }
+  };
+  i.src = src;
+  return c;
+};
+const strip = (cls, label, big, smalls) =>
+  $('figure', { class: `strip ${cls}` }, $('figcaption', {}, label), big, $('div', { class: 'smalls' }, ...smalls));
+const row = (k, v) => (v ? [$('dt', {}, k), $('dd', {}, v)] : []);
+const id = (m) => String(m.number).padStart(2, '0');
+const head = (m) => $('header', {}, $('span', { class: 'num' }, id(m)), $('h3', {}, m.name), $('span', { class: 'style' }, m.style));
+
+let data;
+try {
+  data = await (await fetch('mascots.json')).json();
+} catch (e) {
+  document.querySelector('#note').textContent = 'This page reads mascots.json with fetch. Serve this folder with a static file server and open the page over http.';
+  throw e;
+}
+document.querySelector('#title').textContent = data.title;
+document.querySelector('#note').textContent = data.note;
+
+const sheet = document.querySelector('#sheet');
+for (const m of data.mascots) {
+  document.querySelector('#large').append($('figure', { class: 'dark' },
+    pic(m.file, 216, `${m.name}, large, on obsidian`), $('figcaption', {}, `${id(m)} ${m.name}: ${m.style}`)));
+  const two = (cls) => $('div', { class: `tile ${cls}` }, flat(m.file, 48, `${m.name}, one colour, 48 px`), flat(m.file, 24, `${m.name}, one colour, 24 px`));
+  sheet.append($('figure', {},
+    $('div', { class: 'tile dark' }, pic(m.file, 104, `${m.name} on obsidian`)),
+    $('div', { class: 'tile light' }, pic(m.file, 104, `${m.name} on a light ground`)),
+    two('dark'), two('light'),
+    $('div', { class: 'tile dark' }, loupe(m.file, 24, null, 96)),
+    $('div', { class: 'tile light' }, loupe(m.file, 24, null, 96)),
+    $('figcaption', {}, `${id(m)} ${m.name}`)));
+}
+
+const cards = document.querySelector('#cards');
+for (const m of data.mascots) {
+  const small = [96, 48, 24];
+  cards.append($('article', { class: 'card', id: `m${id(m)}` },
+    head(m),
+    $('div', { class: 'views' },
+      strip('dark', 'on obsidian', pic(m.file, 256, `${m.name}, 256 px`), small.map((s) => pic(m.file, s, `${m.name}, ${s} px`))),
+      strip('light', 'on a light ground', pic(m.file, 256, `${m.name}, 256 px`), small.map((s) => pic(m.file, s, `${m.name}, ${s} px`))),
+      strip('dark', 'one colour', flat(m.file, 256, `${m.name}, one colour, 256 px`), small.map((s) => flat(m.file, s, `${m.name}, one colour, ${s} px`)))),
+    $('div', { class: 'detail' },
+      $('figure', { class: 'strip dark' }, $('figcaption', {}, 'rasters enlarged: 48 px ×4, 24 px ×8, 24 px in one colour ×8'),
+        loupe(m.file, 48), loupe(m.file, 24), loupe(m.file, 24, LIGHT)),
+      $('dl', {}, ...row('Idea', m.idea), ...row('Why it belongs', m.belongs), ...row('Character', m.personality),
+        ...row('Not sure yet', m.product.notSure), ...row('Look here', m.product.lookHere), ...row('That worked', m.product.worked),
+        ...row('Could be mistaken for', m.resemblance), ...row('Name', m.nameNote))),
+    m.critique?.length ? $('div', { class: 'crit' }, $('h4', {}, 'Critique'), $('ol', {}, ...m.critique.map((c) => $('li', {}, c)))) : ''));
+}
+
+const top = data.mascots.filter((m) => m.developed);
+if (top.length) {
+  const sec = document.querySelector('#developed');
+  sec.hidden = false;
+  for (const m of top) {
+    const d = m.developed;
+    const poses = (cls) => $('div', { class: `tile ${cls} poses` },
+      ...d.poses.map((p) => $('figure', {}, pic(p.file, 184, `${m.name}: ${p.label}`), $('figcaption', {}, p.label))));
+    const glyph = (cls) => $('div', { class: `tile ${cls}` }, flat(d.glyph, 24, `${m.name} glyph, 24 px`), flat(d.glyph, 48, `${m.name} glyph, 48 px`));
+    const motion = $('ul', {});
+    fetch(d.motion).then((r) => r.text()).then((t) =>
+      motion.append(...t.split('\n').filter((l) => l.startsWith('- ')).map((l) => $('li', {}, l.slice(2)))));
+    sec.append($('article', { class: 'card', id: `d${id(m)}` },
+      head(m),
+      $('p', {}, d.why ?? ''),
+      $('div', { class: 'views' }, poses('dark'), poses('light')),
+      $('div', { class: 'detail' },
+        $('figure', { class: 'strip dark' }, $('figcaption', {}, 'one-colour glyph: 24 px, 48 px, and the 24 px raster ×8'), glyph('dark'), glyph('light'), loupe(d.glyph, 24, LIGHT)),
+        $('div', { class: 'motion' }, $('h4', {}, 'How it moves'), motion))));
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+[
+  {
+    "id": "stair", "file": "explorations/01-stair.svg", "name": "Ramp and stair",
+    "idea": "One side is a ramp, the other side is a stair. Both reach the same top.",
+    "status": "round 3, runner-up",
+    "history": [
+      { "round": 1, "file": "explorations/round1/01-stair.svg" },
+      { "round": 2, "file": "explorations/round2/01-stair.svg" },
+      { "round": "3 (variant with a long ramp)", "file": "explorations/round3-variants/01-stair-long-ramp.svg" }
+    ],
+    "notes": [
+      "Round 1: three small steps. Reads as an A with steps at 64 px and above. At 16 px the 2 px steps look like a rough edge, not steps. The right foot is thin and the steps hang over it. Redrawn.",
+      "Round 2: three terraces with widths in the ratio 2 to 3 to 5, the three fields of the first crisis. The long bottom terrace reads as a plinth or as a second letter, and the ratio does not show. Redrawn.",
+      "Round 3: a top landing and two equal steps, each 3 px wide and 4 px high at 16 px. This is the cleanest of four tries. The steps still read as a block added to a normal A, and the ramp reads as a plain leg. The idea is the closest to the project of all fourteen. The drawing is not good enough to finish."
+    ],
+    "similar": "A letter with a stepped side can read as a bar chart or as a pixel font. I know of no mark that it copies."
+  },
+  {
+    "id": "level", "file": "explorations/02-level.svg", "name": "A-frame level", "finalist": true, "ink": [6, 6, 58, 58],
+    "idea": "The A is an A-frame level: three poles and a plumb line, the tool that finds level ground.",
+    "status": "finalist, recommended",
+    "history": [
+      { "round": 1, "file": "explorations/round1/02-level.svg" },
+      { "round": 2, "file": "explorations/round2/02-level.svg" }
+    ],
+    "notes": [
+      "Round 1: the weight was a pointed shape on a line. It reads as a download arrow. At 16 px the thread disappears. Redrawn with a round weight.",
+      "Round 2: reads as a plumb line. The weight is heavy and sits close under the bar, so little thread shows. Redrawn.",
+      "Round 3: higher bar, smaller weight, one path. Reads as an A and as an instrument from 32 px. At 16 px the thread and the weight blur, so the favicon is a separate drawing on a 16 px grid.",
+      "Finish: in the favicon the thread starts at the crossbar, so the top of the A stays open. A round weight of 3 px came out as a plus sign. The weight is now a square of 3 px with cut corners."
+    ],
+    "similar": "A triangle with a line and a dot in the middle is the layout of a warning sign. The crossbar, the open base and the thread that starts at the top reduce that risk; they do not remove it. A triangle, a line and a circle are also the parts of a symbol from a well-known series of fantasy novels. The Freemasons use a level as an emblem. A weight in a frame can read as a metronome. An A with a point between its legs can read as a pair of compasses, and firms of architects and engineers often draw their initial that way. I know of no mark that it copies."
+  },
+  {
+    "id": "approx", "file": "explorations/03-approx.svg", "name": "Approximately",
+    "idea": "The crossbar is a tilde, the sign for approximately. It is also a water line.",
+    "status": "round 2, not taken further",
+    "history": [{ "round": 1, "file": "explorations/round1/03-approx.svg" }],
+    "notes": [
+      "Round 1: the wave joins the legs and reads as a bent crossbar. The look is that of a water or pool company. Redrawn with a tilde that floats.",
+      "Round 2: the tilde reads as the sign at 64 px and above. At 16 px it is a smudge. Under the pointed top it can read as a moustache."
+    ],
+    "similar": "Brands for water, pools and boats often put a wave in the crossbar of an A."
+  },
+  {
+    "id": "fork", "file": "explorations/04-fork.svg", "name": "Two paths", "finalist": true, "ink": [6.5, 7.5, 57.5, 58.5],
+    "idea": "Two paths leave one point. One is solid, the path taken. One is dotted, the path to replay.",
+    "status": "finalist",
+    "history": [{ "round": 1, "file": "explorations/round1/04-fork.svg" }],
+    "notes": [
+      "Round 1: distinct and friendly. The short crossbar makes the letter weak. It can read as a slash, a dash and three dots. Redrawn with a full crossbar.",
+      "Round 2: the crossbar runs to the dotted leg and ends in its middle dot. Reads as an A at every size. At 16 px the lower dot can read as a full stop after the letter.",
+      "Round 3: the same drawing as filled shapes, with no strokes, so it scales the same in every tool.",
+      "Finish: beside the name, the lower dot sits just before the first letter and can read as a full stop. A wider space between mark and name (14 units, where the mark is 51 high) reduces this. It does not remove it."
+    ],
+    "similar": "Dots in a row also mean \"loading\" or \"more\". From memory, Asana uses three dots in a triangle; this mark has two dots in a line beside a solid leg. I know of no mark that it copies."
+  },
+  {
+    "id": "shoot", "file": "explorations/05-shoot.svg", "name": "Second growth",
+    "idea": "A seedling stands under the A. Its two leaves are the crossbar.",
+    "status": "round 2, not taken further",
+    "history": [{ "round": 1, "file": "explorations/round1/05-shoot.svg" }],
+    "notes": [
+      "Round 1: the crossbar was one leaf. Below 64 px it reads as a curved crossbar, and it joins the left leg in a blob. Redrawn as a seedling.",
+      "Round 2: the seedling reads at 128 px and above. Below 32 px it is a stem and a blob. A plant under a roof is the look of a garden centre."
+    ],
+    "similar": "A leaf or a seedling on a letter is common for food, farm and climate brands."
+  },
+  {
+    "id": "terrace", "file": "explorations/06-terrace.svg", "name": "Terraces",
+    "idea": "The A is a hill of level terraces.",
+    "status": "round 2, not taken further",
+    "history": [{ "round": 1, "file": "explorations/round1/06-terrace.svg" }],
+    "notes": [
+      "Round 1: crisp at 16 px because each band is 2 px. At 256 px the five bands do not hold together as one letter. Redrawn with four heavier bands.",
+      "Round 2: the four bands hold together better and stay crisp at 16 px. The mark still reads as stripes before it reads as terraces."
+    ],
+    "similar": "Letters cut into level stripes are the known style of IBM. A striped triangle can also read as a traffic cone or a pylon."
+  },
+  {
+    "id": "lean", "file": "explorations/07-lean.svg", "name": "Lean and hold",
+    "idea": "Three loose planks. Two lean on each other and the third ties them.",
+    "status": "dropped after round 1",
+    "notes": ["Round 1: the idea shows only in the cut ends of the planks. At 32 px and below it is a plain A with a long crossbar. A redraw would give a plain A again, so it is dropped."],
+    "similar": "An A with a long crossbar inside a circle is the anarchist sign. There is no circle here."
+  },
+  {
+    "id": "bb", "file": "explorations/08-bb.svg", "name": "Blackboard bold",
+    "idea": "The A as mathematicians write it on a board, with one leg drawn two times.",
+    "status": "round 2, runner-up",
+    "history": [{ "round": 1, "file": "explorations/round1/08-bb.svg" }],
+    "notes": [
+      "Round 1: reads as an A with a doubled leg. The strokes are thin, and the separate shapes leave hairline seams. Redrawn as one heavier path.",
+      "Round 2: reads as an A at every size, and the slit stays open at 16 px. The idea needs a reader who knows the notation. To other readers it is an A with a doubled leg, and any company could use that."
+    ],
+    "similar": "Double-line letters are common in fashion monograms. From memory, the Atlassian mark is an A made of two leaning blades. This mark is one A with a slit and I do not think it is close."
+  },
+  {
+    "id": "am", "file": "explorations/09-am.svg", "name": "A in M",
+    "idea": "One zigzag line is the M. Its first peak has a crossbar and is the A.",
+    "status": "dropped after round 1",
+    "notes": ["Round 1: reads as the initials AM at 64 px and as an M at 16 px. It holds no idea beyond the initials. A second try, an A with a V for a crossbar, was dropped before it was drawn: it has the outline of the Masonic square and compasses."],
+    "similar": "Many firms with the initials AM draw them as a zigzag. Two peaks also read as mountains."
+  },
+  {
+    "id": "forall", "file": "explorations/10-forall.svg", "name": "For all",
+    "idea": "The A turned upside down is the sign for \"for all\".",
+    "status": "round 1, kept as a record",
+    "notes": ["Round 1: clean and easy to remember. It reads as a V, or as a logo placed upside down, before it reads as an A. A browser tab would show a V for a site named Aftermath. A redraw cannot repair that, so it is not taken further."],
+    "similar": "From memory, the turned A is the title mark of an anime series (Turn A Gundam). It also reads as a V."
+  },
+  {
+    "id": "counter", "file": "explorations/11-counter.svg", "name": "What is missing", "contained": true, "finalist": true, "ink": [4, 4, 60, 60],
+    "idea": "A block with two cuts. The cuts are the inside shapes of an A, so the letter reads from what is missing.",
+    "status": "finalist",
+    "history": [{ "round": 1, "file": "explorations/round1/11-counter.svg" }],
+    "notes": [
+      "Round 1: the strongest at 16 px. It reads as an A at every size and it needs no extra container. The round corners make it look like a stock app tile.",
+      "Round 2: no change.",
+      "Round 3: corner radius down from 8 to 5 and a larger triangle. It now reads as a concrete block with a window and a door more than as an app tile.",
+      "Finish: the sides of the door now lie on the same two lines as the sides of the window, as the inside edges of one A. Before, the door was 0.75 units inside those lines."
+    ],
+    "similar": "A capital A in a filled square is common. Adobe is the best-known. From memory, its mark is also a square in which an A shows through cut shapes, in red; I did not look it up. Of the three finalists this is the closest to a known mark. A block with two feet can also read as a tooth."
+  },
+  {
+    "id": "hat", "file": "explorations/12-hat.svg", "name": "A-hat",
+    "idea": "An A under a hat. In statistics a hat marks an estimate. It is also a roof.",
+    "status": "round 2, not taken further",
+    "history": [{ "round": 1, "file": "explorations/round1/12-hat.svg" }],
+    "notes": [
+      "Round 1: reads as the letter of another language. At 16 px the A is 9 px tall and the hat is a blur. Redrawn heavier.",
+      "Round 2: reads at 32 px. At 16 px the hat is two grey rows. It still reads as a letter of another language, and at small sizes the hat above the A can read as a figure in a pointed hat."
+    ],
+    "similar": "Two chevrons, one above the other, are the Citroën mark. The hat above the point of the A makes a similar pair."
+  },
+  {
+    "id": "prime", "file": "explorations/13-prime.svg", "name": "A prime",
+    "idea": "A prime is the name mathematics gives to A after a change.",
+    "status": "dropped: collision",
+    "notes": ["Round 1: clear at every size and the closest of all to the name. Dropped because of the collision below."],
+    "similar": "From memory, an international design award uses the name and the mark A' (an A with a prime). I did not look it up."
+  },
+  {
+    "id": "morse", "file": "explorations/14-morse.svg", "name": "Dot dash",
+    "idea": "The crossbar is a dot and a dash. Dot dash is the letter A in Morse code: a first signal.",
+    "status": "round 3, runner-up",
+    "history": [{ "round": 2, "file": "explorations/round2/14-morse.svg" }],
+    "notes": [
+      "Round 2 (new): reads as an A with a low crossbar in two parts. The dash was only a little longer than the dot.",
+      "Round 3: a wider A and a longer dash. Dot and dash read at 32 px and survive at 16 px. Plain and calm. The link to the project is loose: the game has no radio in it, and few people read Morse."
+    ],
+    "similar": "A dot and a dash side by side can read as a wink or as a broken line."
+  }
+]

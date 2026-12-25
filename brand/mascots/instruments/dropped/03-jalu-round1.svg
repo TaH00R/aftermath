@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Jalu, round 1 (dropped)</title>
+  <desc id="d">A louvered weather screen drawn on a 16 by 16 pixel grid: a box of slats with open gaps between them, a stepped roof with a tuft of moss, and two thin legs with feet. It was dropped because it reads as a four-legged animal.</desc>
+  <path fill="#607C6B" d="M32 64h224v32H32zM32 96h448v32H32zM96 128h32v224H96zM384 128h32v224h-32zM96 128h320v32H96zM96 192h320v32H96zM96 256h320v32H96zM96 320h320v32H96zM128 352h32v96h-32zM352 352h32v96h-32zM96 448h64v32H96zM352 448h64v32h-64z"/>
+  <path fill="#A8D5BA" d="M64 32h64v32H64zM416 448h32v32h-32z"/>
+</svg>

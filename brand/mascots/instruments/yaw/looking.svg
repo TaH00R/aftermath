@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Yaw looks at something</title>
+  <desc id="d">The sleeve of Yaw is full and straight. It points up and to the side at a small dot.</desc>
+  <path d="M82 464A64 64 0 0 1 210 464Z" fill="#607C6B"/>
+  <rect x="132" y="104" width="28" height="360" fill="#607C6B"/>
+  <circle cx="146" cy="88" r="26" fill="#607C6B"/>
+  <path d="M150 128L198 115L229 198L150 224ZM262 97L314 81L339 149L289 171ZM377 63L432 47L451 100L399 123Z" fill="#607C6B"/>
+  <path d="M204 113L256 98L284 174L234 196ZM320 80L372 65L394 125L344 147Z" fill="#D8A65D"/>
+  <circle cx="474" cy="62" r="11" fill="#607C6B"/>
+</svg>

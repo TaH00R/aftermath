@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Caret looks at something</title>
+  <desc id="d">Caret leans forward on its needle leg and stretches its pencil leg toward a small dot on the ground. Its handle tilts toward the dot.</desc>
+  <circle cx="436" cy="468" r="14" fill="#607C6B"/>
+  <g fill="none" stroke="#607C6B" stroke-width="32" stroke-linecap="round">
+    <path d="M214 103L225 73"/>
+    <circle cx="202" cy="137" r="36"/>
+    <path d="M193 172L120 468"/>
+    <path d="M221 168L383 426"/>
+    <path d="M166 283A150 150 0 0 0 291 258"/>
+  </g>
+  <path d="M359 389L383 426" stroke="#D8A65D" stroke-width="32" stroke-linecap="round"/>
+</svg>

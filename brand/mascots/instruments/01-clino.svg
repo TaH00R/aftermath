@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Clino</title>
+  <desc id="d">A school clinometer drawn as an instrument diagram: a half-circle protractor that hangs with its flat edge up and leans to one side, with tick marks cut into its rim. A plumb line hangs straight down from the centre pin through a slit in the scale, and a washer hangs at its end.</desc>
+  <path d="M256 164L256 264M256 348L256 412" stroke="#607C6B" stroke-width="20"/>
+  <g transform="rotate(-20 256 164)">
+    <path d="M106 164A150 150 0 0 0 195.4 301.2L212.6 254.1A100 100 0 0 1 156 164ZM406 164A150 150 0 0 1 214.2 308.1L231.4 260.9A100 100 0 0 0 356 164Z" fill="#607C6B"/>
+    <path d="M102 164A154 154 0 0 0 410 164" pathLength="180" fill="none" stroke="#607C6B" stroke-width="16" stroke-dasharray="29 2 28 2 5.28 7.45 15.28 2 28 2 28 2 29"/>
+    <path d="M84 164A172 172 0 0 0 428 164" pathLength="180" fill="none" stroke="#607C6B" stroke-width="24" stroke-dasharray="9 2 8 2 8 2 8 2 8 2 8 2 5.67 6.67 5.67 2 8 2 8 2 8 2 8 2 8 2 8 2 8 2 8 2 8 2 9"/>
+    <path d="M56 104h24v32h352v-32h24v72H56z" fill="#607C6B"/>
+    <circle cx="256" cy="164" r="10" fill="#D8A65D"/>
+  </g>
+  <circle cx="256" cy="432" r="19" fill="none" stroke="#607C6B" stroke-width="18"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Caret</title>
+  <desc id="d">A pair of wing dividers in mid-step, drawn with one line weight: a ring hinge with a short handle, a needle leg on the ground, a pencil leg in the air, and a curved wing between the legs that sticks out like an elbow.</desc>
+  <g fill="none" stroke="#607C6B" stroke-width="32" stroke-linecap="round">
+    <path d="M194 80V48"/>
+    <circle cx="194" cy="116" r="36"/>
+    <path d="M191 152L168 456"/>
+    <path d="M211 148L356 416"/>
+    <path d="M183 266A150 150 0 0 0 302 220"/>
+  </g>
+  <!-- pencil lead -->
+  <path d="M335 377L356 416" stroke="#D8A65D" stroke-width="32" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Caret is not sure</title>
+  <desc id="d">Caret leans back on its needle leg. Its pencil leg stays in the air above two dots on the ground, and its handle tilts back.</desc>
+  <circle cx="348" cy="468" r="14" fill="#607C6B"/>
+  <circle cx="436" cy="468" r="14" fill="#607C6B"/>
+  <g fill="none" stroke="#607C6B" stroke-width="32" stroke-linecap="round">
+    <path d="M155 96L142 67"/>
+    <circle cx="170" cy="129" r="36"/>
+    <path d="M174 165L206 468"/>
+    <path d="M191 158L370 405"/>
+    <path d="M186 278A150 150 0 0 0 295 212"/>
+  </g>
+  <path d="M345 369L370 405" stroke="#D8A65D" stroke-width="32" stroke-linecap="round"/>
+</svg>

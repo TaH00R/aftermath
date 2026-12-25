@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Neap</title>
+  <desc id="d">A marker buoy that leans a little: a ball on a lattice tower on a round float. The float is in two tones with a level, wavy waterline between them, and a slack chain lies beside it.</desc>
+  <!-- mooring chain, slack on the dry bed: long link, short link -->
+  <path d="M300 450C336 470 368 440 404 452C424 458 442 456 456 442" fill="none" stroke="#739FBD" stroke-width="14" stroke-linecap="round" stroke-dasharray="14 22 0 22"/>
+  <!-- the buoy leans 7 degrees. The waterline is drawn 7 degrees the other way, so it stays level. -->
+  <g transform="rotate(-7 232 456)">
+    <circle cx="232" cy="92" r="32" fill="#607C6B"/>
+    <path d="M224 116h16v32h-16z" fill="#607C6B"/>
+    <path fill-rule="evenodd" d="M160 292L204 144H260L304 292ZM189 268L205 216H259L275 268ZM211 196L220 164H244L253 196Z" fill="#607C6B"/>
+    <path d="M96 326Q130 314 164 334T232 342T300 350T368 358V300Q368 284 352 284H112Q96 284 96 300Z" fill="#607C6B"/>
+    <path d="M96 338Q130 326 164 346T232 354T300 362T368 370V380C368 422 307 456 232 456C157 456 96 422 96 380Z" fill="#739FBD"/>
+  </g>
+</svg>

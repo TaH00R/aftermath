@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Yaw is not sure</title>
+  <desc id="d">The sleeve of Yaw hangs down beside the pole with a slight bend from side to side.</desc>
+  <path d="M82 464A64 64 0 0 1 210 464Z" fill="#607C6B"/>
+  <rect x="132" y="104" width="28" height="360" fill="#607C6B"/>
+  <circle cx="146" cy="88" r="26" fill="#607C6B"/>
+  <path d="M150 128L239 165L183 233L150 224ZM286 242L294 296L225 316L210 265ZM303 370L301 424L246 431L240 372Z" fill="#607C6B"/>
+  <path d="M245 171L284 234L208 261L186 236ZM296 302L303 363L239 366L227 321Z" fill="#D8A65D"/>
+</svg>

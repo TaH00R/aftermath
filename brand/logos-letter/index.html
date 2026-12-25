@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aftermath lettermarks</title>
+<link rel="icon" href="level/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --obsidian:#101719; --ruins:#25322F; --moss:#607C6B; --recovery:#A8D5BA; --text:#E0ECE7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: var(--obsidian); color: var(--text); font: 16px/1.5 Inter, "Helvetica Neue", Arial, sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 0; }
+  h3 { font-size: 14px; margin: 0 0 8px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--recovery); }
+  p { margin: 0 0 8px; max-width: 80ch; }
+  a { color: var(--recovery); }
+  section { margin: 0 0 40px; }
+  .m { display: inline-block; width: var(--s); height: var(--s); flex: none; }
+  .m svg { display: block; width: 100%; height: 100%; }
+  .dark { background: var(--obsidian); color: var(--recovery); }
+  .light { background: var(--text); color: var(--moss); }
+  .dark.flat { background: #000; color: #fff; }
+  .light.flat { background: #fff; color: #000; }
+  .lab { font: 11px/1.2 ui-monospace, "IBM Plex Mono", monospace; width: 100%; color: var(--text); }
+  .light .lab { color: var(--obsidian); }
+
+  #sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  #sheet figure { margin: 0; border: 1px solid var(--ruins); }
+  #sheet figure > div { display: flex; align-items: flex-end; gap: 16px; padding: 12px; }
+  #sheet figcaption { padding: 6px 12px; font-size: 13px; background: var(--ruins); }
+  #sheet canvas { width: 96px; height: 96px; margin-right: 32px; }
+
+  .card, .set { margin: 0 0 24px; padding: 16px; border: 1px solid var(--ruins); }
+  .card { display: grid; grid-template-columns: 288px 1fr; gap: 16px; }
+  .card header, .card footer { grid-column: 1 / -1; }
+  header p { margin: 4px 0 0; }
+  .set header { margin: 0 0 12px; }
+  .card footer ul { margin: 0; padding-left: 20px; }
+  .card footer li { max-width: 110ch; }
+  .tag { font: 12px/1 ui-monospace, monospace; padding: 3px 6px; border: 1px solid var(--moss); border-radius: 3px; margin-left: 8px; vertical-align: 3px; }
+  .bigs { display: grid; gap: 8px; align-content: start; }
+  .big { display: grid; place-items: center; width: 288px; height: 288px; border: 1px solid var(--ruins); }
+  .cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start; }
+  .cell { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding: 10px 12px; border: 1px solid var(--ruins); }
+  .cell.line { grid-column: span 2; flex-wrap: nowrap; align-items: center; gap: 8px; color: inherit; }
+  .cell.line.dark { color: var(--text); } .cell.line.light { color: var(--obsidian); }
+  .cell.line .m { color: var(--recovery); } .cell.line.light .m { color: var(--moss); }
+  .cell.wide { grid-column: span 2; }
+  canvas { width: 128px; height: 128px; image-rendering: pixelated; border: 1px solid var(--ruins); }
+
+  /* The finished sets: every file of a set, as it is on disk. */
+  .fin { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 8px; }
+  .fin > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 28px; padding: 12px 16px 28px; border: 1px solid var(--ruins); }
+  .fin > .two { grid-column: span 2; justify-content: flex-start; padding: 12px 16px; }
+  .lk svg { display: block; height: var(--h); width: auto; }
+  .tabs { display: inline-flex; align-items: flex-end; padding: 6px 8px 0; background: #dee1e6; }
+  .tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 28px 8px 10px; border-radius: 8px 8px 0 0; background: #fff; color: #202124; font: 12px/16px system-ui, sans-serif; }
+  .tabs.night { background: #202124; } .night .tab { background: #35363a; color: #e8eaed; }
+</style>
+</head>
+<body>
+<h1>Aftermath lettermarks</h1>
+<p>Each mark is one hand-written SVG in <code>explorations/</code>. The list, the ideas and the critique are in <code>marks.json</code>. No mark here has had a trademark search or a test with people.</p>
+
+<section>
+  <h3>All marks at 128, 64, 32 and 16 px, and the 16 px rendering enlarged</h3>
+  <div id="sheet"></div>
+</section>
+<section id="finalists"></section>
+<section id="cards"></section>
+
+<script type="module">
+const load = async (file) => {
+  const res = await fetch(file);
+  if (!res.ok) throw new Error(`${file}: ${res.status}`);
+  return res.text();
+};
+const marks = JSON.parse(await load("marks.json"));
+const svgs = await Promise.all(marks.map((m) => load(m.file)));
+const old = await Promise.all(marks.map((m) => Promise.all((m.history ?? []).map((h) => load(h.file)))));
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const uri = (svg) => "data:image/svg+xml," + encodeURIComponent(svg);
+const ink = (svg, colour) => svg.replaceAll("currentColor", colour);
+const at = (svg, s) => `<span class="m" style="--s:${s}px">${svg}</span>`;
+const sizes = (svg) => [64, 32, 16].map((s) => at(svg, s)).join("");
+// The app icon is one more SVG: a rounded square with the mark inside it. A mark that has its own container is used as it is.
+const icon = (m, svg, fg, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` + (m.contained
+  ? `<rect x="5" y="5" width="54" height="54" rx="8" fill="${fg}"/>${ink(svg, bg)}`
+  : `<rect width="64" height="64" rx="14" fill="${bg}"/>${ink(svg.replace("<svg ", '<svg x="11" y="11" width="42" height="42" '), fg)}`) + "</svg>";
+// A canvas that holds the SVG drawn at px by px, shown enlarged with hard pixels.
+const draws = [];
+const zoom = (svg, px, bg) => `<canvas data-i="${draws.push({ svg, px, bg }) - 1}" role="img" aria-label="${px} px rendering, enlarged"></canvas>`;
+
+document.querySelector("#sheet").innerHTML = marks.map((m, i) => `
+  <figure><div class="dark">${at(svgs[i], 128)}${sizes(svgs[i])}</div><div class="light flat">${zoom(ink(svgs[i], "#000"), 16, "#fff")}${sizes(svgs[i])}</div>
+  <figcaption>${String(i + 1).padStart(2, "0")} ${esc(m.name)}</figcaption></figure>`).join("");
+
+// The finished sets. Every file is fetched, so a missing file stops the page with an error.
+const TONES = ["", "-on-light", "-mono"];
+const FILES = ["lockup-horizontal", "lockup-stacked", "mark"].flatMap((name) => TONES.map((tone) => name + tone));
+const sets = await Promise.all(marks.filter((m) => m.finalist).map(async (m) => {
+  const texts = await Promise.all([...FILES, "favicon"].map((name) => load(`${m.id}/${name}.svg`)));
+  return { m, fav: texts.pop(), svg: Object.fromEntries(FILES.map((name, i) => [name, texts[i]])) };
+}));
+const lk = (svg, h) => `<span class="lk" style="--h:${h}px">${svg}</span>`;
+const four = (s, name, h) => `<div class="fin">
+    <div class="dark"><span class="lab">${name}.svg</span>${lk(s.svg[name], h)}</div>
+    <div class="light"><span class="lab">${name}-on-light.svg</span>${lk(s.svg[name + "-on-light"], h)}</div>
+    <div class="dark flat"><span class="lab">${name}-mono.svg, in white</span>${lk(s.svg[name + "-mono"], h)}</div>
+    <div class="light flat"><span class="lab">${name}-mono.svg, in black</span>${lk(s.svg[name + "-mono"], h)}</div></div>`;
+// The favicon changes colour with the colour scheme. Here each scheme is forced, so that both show on any machine.
+const SCHEME = "(prefers-color-scheme: dark)";
+const tab = (s, night) => {
+  if (!s.fav.includes(SCHEME)) throw new Error(`${s.m.id}/favicon.svg has no rule for the dark scheme`);
+  const fav = s.fav.replace(SCHEME, night ? "all" : "not all");
+  const bg = night ? "#35363a" : "#fff";
+  return `<div class="two"><span class="lab">favicon.svg, ${night ? "dark" : "light"} scheme: in a tab, at 32 px, and the 16 and 32 px renderings enlarged</span>
+    <span class="tabs ${night ? "night" : ""}"><span class="tab"><img src="${uri(fav)}" width="16" height="16" alt="">Aftermath</span></span>
+    <img src="${uri(fav)}" width="32" height="32" alt="" style="background:${bg}">${zoom(fav, 16, bg)}${zoom(fav, 32, bg)}</div>`;
+};
+document.querySelector("#finalists").innerHTML = `<h3>The three finished sets</h3>
+  <p>Every file of a set, as it is on disk. The name is outlines of Space Grotesk, not live text. Notes for each set are in its folder.</p>` + sets.map((s) => `
+<article class="set" id="f-${s.m.id}">
+  <header><h2>${esc(s.m.name)}<span class="tag">${esc(s.m.status)}</span></h2><p>${esc(s.m.idea)} <a href="${s.m.id}/NOTES.md">${s.m.id}/NOTES.md</a></p></header>
+  ${four(s, "lockup-horizontal", 72)}${four(s, "lockup-stacked", 120)}${four(s, "mark", 96)}
+  <div class="fin">
+    <div class="two dark"><span class="lab">lockup-horizontal.svg at 48, 32, 24 and 16 px high</span>${[48, 32, 24, 16].map((h) => lk(s.svg["lockup-horizontal"], h)).join("")}</div>
+    <div class="two light"><span class="lab">lockup-horizontal-on-light.svg at 48, 32, 24 and 16 px high</span>${[48, 32, 24, 16].map((h) => lk(s.svg["lockup-horizontal-on-light"], h)).join("")}</div>
+    ${tab(s, false)}${tab(s, true)}
+  </div>
+</article>`).join("");
+
+document.querySelector("#cards").innerHTML = marks.map((m, i) => {
+  const svg = svgs[i];
+  return `<article class="card" id="m-${m.id}">
+  <header><h2>${String(i + 1).padStart(2, "0")} ${esc(m.name)}<span class="tag">${esc(m.status)}</span></h2><p>${esc(m.idea)}</p></header>
+  <div class="bigs"><div class="big dark">${at(svg, 256)}</div><div class="big light">${at(svg, 256)}</div></div>
+  <div class="cells">
+    <div class="cell dark"><span class="lab">dark, palette</span>${sizes(svg)}</div>
+    <div class="cell light"><span class="lab">light, palette</span>${sizes(svg)}</div>
+    <div class="cell dark flat"><span class="lab">dark, one colour</span>${sizes(svg)}</div>
+    <div class="cell light flat"><span class="lab">light, one colour</span>${sizes(svg)}</div>
+    <div class="cell wide"><span class="lab">app icon</span>${sizes(icon(m, svg, "#101719", "#A8D5BA"))}${sizes(icon(m, svg, "#A8D5BA", "#25322F"))}</div>
+    <div class="cell wide"><span class="lab">16 px and 32 px, enlarged to 128 px</span>${zoom(ink(svg, "#A8D5BA"), 16, "#101719")}${zoom(ink(svg, "#000"), 16, "#fff")}${zoom(ink(svg, "#A8D5BA"), 32, "#101719")}${zoom(icon(m, svg, "#101719", "#A8D5BA"), 16)}</div>
+    ${old[i].length ? `<div class="cell wide dark"><span class="lab">earlier rounds: ${m.history.map((h) => "round " + h.round).join(", ")}</span>${old[i].map((o) => at(o, 64)).join("")}</div>` : ""}
+    <div class="cell line dark">${at(svg, 20)}<span><b>Aftermath</b> is a learning game about a city that has stopped working.</span></div>
+    <div class="cell line light">${at(svg, 20)}<span><b>Aftermath</b> is a learning game about a city that has stopped working.</span></div>
+  </div>
+  <footer>${m.similar ? `<p><b>Could be mistaken for:</b> ${esc(m.similar)}</p>` : ""}<ul>${m.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></footer>
+</article>`;
+}).join("");
+
+for (const c of document.querySelectorAll("canvas[data-i]")) {
+  const { svg, px, bg } = draws[c.dataset.i];
+  c.width = c.height = px;
+  const img = new Image();
+  img.onload = () => {
+    const g = c.getContext("2d");
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, px, px); }
+    g.drawImage(img, 0, 0, px, px);
+  };
+  img.src = uri(svg.replace("<svg ", `<svg width="${px}" height="${px}" `));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Glim</title>
+  <desc id="d">A storm lantern built from flat facets: an angular wire handle, a pointed cap, a barrel of glass panes that glow amber around an upright pale flame, and a tank on a foot ring.</desc>
+  <!-- handle -->
+  <path d="M176 212L188 124L232 72H280L324 124L336 212" fill="none" stroke="#607C6B" stroke-width="16"/>
+  <!-- one backing shape for the whole body. It shows as the lead lines between facets. -->
+  <path d="M244 100H268L274 124L324 172H332V184H322L364 272L320 364L324 380L348 440H356V460H156V440H164L188 380L192 364L148 272L190 184H180V172H188L238 124Z" fill="#607C6B"/>
+  <!-- cap: front facet lit, right facet in shade -->
+  <path d="M238 124H274L268 172H244Z" fill="#A8D5BA"/>
+  <path d="M274 124L324 172H268Z" fill="#739FBD"/>
+  <!-- glass: amber panes, two ember panes low at the sides, and the flame -->
+  <path d="M204 184H308L348 272L308 360H204L164 272Z" fill="#D8A65D"/>
+  <path d="M164 272L226 290L204 360ZM348 272L308 360L286 290Z" fill="#CB6262"/>
+  <path d="M256 204L286 290L256 336L226 290Z" fill="#E0ECE7"/>
+  <path d="M204 184L256 204L308 184M164 272L226 290L204 360L256 336L308 360L286 290L348 272" fill="none" stroke="#607C6B" stroke-width="5" stroke-linejoin="round"/>
+  <!-- right post, in shade -->
+  <path d="M322 184H308L348 272L308 360L320 364L364 272Z" fill="#739FBD"/>
+  <!-- collar, tank and foot ring -->
+  <path d="M232 360H280L283 376H229ZM227 384H285L296 440H216ZM216 444H296V460H216Z" fill="#A8D5BA"/>
+  <path d="M280 360H316L322 376H283ZM285 384H326L348 440H296ZM296 444H356V460H296Z" fill="#739FBD"/>
+</svg>

@@ -1,0 +1,274 @@
+{
+  "family": "instruments",
+  "title": "Instruments: things that outlived the city",
+  "note": "Ten candidates for the body of Archive. Nothing here was tested with users. No trademark search and no web search was made: the names and the resemblance notes come from what the author knows.",
+  "mascots": [
+    {
+      "number": 1,
+      "file": "01-clino.svg",
+      "name": "Clino",
+      "idea": "A school clinometer: a protractor that hangs with its flat edge up, with a plumb line from its centre.",
+      "belongs": "A student made it from a protractor, a string and a washer to measure a tower, and it still hangs where the student left it.",
+      "style": "instrument diagram with tick marks",
+      "personality": "Curious and candid. It tilts its head to look, and it does not hide its doubt.",
+      "product": {
+        "notSure": "The washer swings. The line moves between two ticks, and the scale between them stays lit: the answer is in this range.",
+        "lookHere": "It turns its flat edge to point at the object. The line stays vertical.",
+        "worked": "The line stops on one tick. That tick fills with the recovery colour and the washer makes one small bounce."
+      },
+      "resemblance": "The author knows no character that looks like this. The weight is a round washer on purpose: a faceted green plumb bob is the marker above the people in The Sims. The washer is an open ring with no centre mark, so that it does not read as an eye. In one colour at small sizes the half disc can read as a boat hull or a bowl. In the pleased pose, the short arc below the ring can read as a small smile.",
+      "critique": [
+        "Round 1. The tilt reads as a head that leans to look, and the ticks stay visible in one colour down to 96 px. At 24 px it is a bowl with a tail: it survives, but only just. Fault: the line was painted black where it crosses the scale. It was heavy on the light ground and it disappeared in one colour. Change: a slit in the scale carries the line.",
+        "Round 2. The slit is the same on obsidian, on the light ground and in one colour, and the ticks stay visible down to 96 px. Fault: the washer had an amber centre. A disc with a centre of a different colour can read as an eye on a stalk. Change: the washer is an open ring, and the amber goes to the centre pin.",
+        "Round 3. The open ring reads as a washer on the two grounds and in one colour. At 24 px the candidate is a bowl that leans, a line and a dot: it survives. With no ticks it could be a boat hull. Chosen for the top three."
+      ],
+      "developed": {
+        "poses": [
+          {
+            "label": "Looking at something",
+            "file": "clino/looking.svg"
+          },
+          {
+            "label": "Not sure",
+            "file": "clino/unsure.svg"
+          },
+          {
+            "label": "Pleased",
+            "file": "clino/pleased.svg"
+          }
+        ],
+        "glyph": "clino/glyph-24.svg",
+        "motion": "clino/motion.md",
+        "why": "Why it is in the top three: it shows doubt with its own body. The line swings between two ticks and then stops on one. The tilt gives it character with no face, and the author knows no character like it."
+      },
+      "nameNote": "From clinometer. The author knows no character or product with this name."
+    },
+    {
+      "number": 2,
+      "file": "02-neap.svg",
+      "name": "Neap",
+      "idea": "A marker buoy from the reservoir. The water went away, but the buoy keeps its waterline.",
+      "belongs": "The reservoir of the Harvest district is its home, and it still shows where the water level was.",
+      "style": "two-tone silhouette",
+      "personality": "Calm and hard to sink, with dry humour.",
+      "product": {
+        "notSure": "It rocks from side to side and its waterline stays level. The rocking becomes smaller as the evidence becomes better.",
+        "lookHere": "It leans its top mark toward the object and stays there.",
+        "worked": "It stands straight again, and the blue part rises by one step."
+      },
+      "resemblance": "In one colour at 24 px it can read as a chess pawn or a game piece. A roly-poly toy moves in the same way. The author knows no named character that looks like this.",
+      "critique": [
+        "Round 1. A clear silhouette at 48 px. The level waterline on a body that leans carries the joke. At 24 px the tower lattice closes and the shape is near to a pawn. Fault: the chain read as a row of dots. Change: long and short links; a slightly larger top mark.",
+        "Round 2. The chain now reads as a chain, and the larger top mark helps at 24 px. The two tones stay apart on the two grounds because the waterline is an open gap. No change was necessary.",
+        "Round 3. No change. It is the calmest silhouette of the set and a runner-up for the top three. Its weak point is its range: it can only lean and rock."
+      ],
+      "nameNote": "From neap tide, the tide with the smallest range. It is one letter swap from NAEP, a school test programme in the United States."
+    },
+    {
+      "number": 3,
+      "file": "03-treadle.svg",
+      "name": "Treadle",
+      "idea": "The head of a treadle sewing machine. A foot pedal moves it, so it needs no electricity. It mends, and it can take a seam out again with no damage.",
+      "belongs": "It continued to work after the collapse, and the work of this world is to mend things, not to replace them.",
+      "style": "coarse pixel grid",
+      "personality": "Patient and practical. One stitch at a time.",
+      "product": {
+        "notSure": "It sews long, loose stitches, the type that come out easily. Loose stitches mean: this is a first try.",
+        "lookHere": "The needle taps one time on the place, and a dashed seam runs to it.",
+        "worked": "It sews back across the last stitches to lock them, and cuts the thread."
+      },
+      "resemblance": "The side view of an old sewing machine is the usual pictogram for tailoring, and it brings the old Singer machines to mind. At 24 px it can read as a microscope. The author knows no named character that looks like this. The name is not Stitch (a Disney character) and not Tack (the cobbler in an animated film).",
+      "critique": [
+        "Round 1 (as Jalu, a weather screen with slats on a stand). Fault: the stepped roof, the tuft and the feet made an animal with four legs that looks to the left. The author did not see a weather screen in it. Change: a level double roof, thicker posts, a stand with a brace, one slat that sticks out.",
+        "Round 2 (as Jalu). The new drawing read as a shelf or a small shrine. It had no gesture, and it was the fourth weather instrument in the set. Decision: Jalu was dropped, and its two drawings are in the folder dropped. Replacement: Treadle, a sewing machine on a grid of 16 by 16 cells.",
+        "Round 3. Treadle had three versions. Version 1 was too heavy, and its thread read as a roof. Version 2 had a ring for the hand wheel, which read as an eye, and a long needle that read as a leg. Version 3 has a solid wheel block and a short needle. It reads as a sewing machine down to 48 px. At 24 px it is a block with a notch. It is an icon more than a character."
+      ],
+      "nameNote": "The foot pedal of an old sewing machine. A common noun. Not Stitch and not Tack, which are film characters."
+    },
+    {
+      "number": 4,
+      "file": "04-caret.svg",
+      "name": "Caret",
+      "idea": "A pair of wing dividers that walks. It steps off equal distances and leaves a pin mark at each step.",
+      "belongs": "Surveyors left it on a map table. It is the tool that carries a distance from one place to another, as the learner does in a transfer task.",
+      "style": "single-weight line",
+      "personality": "Exact and brisk, a little fussy.",
+      "product": {
+        "notSure": "It lifts its pencil leg and holds it above two possible points, one after the other.",
+        "lookHere": "It leans toward the object and points its pencil leg at it. Near the object, it draws a short arc.",
+        "worked": "It closes the arc into a full circle and brings its legs together."
+      },
+      "resemblance": "It makes the letter A, and a ring on two legs reads as a stick figure. The square and compasses emblem of the Freemasons shows a similar tool, and drawing compasses are a common icon for design tools. The author knows no named character that looks like this.",
+      "critique": [
+        "Round 1. Fault: the line was too thin and the figure filled less than half of the square. At 24 px it almost disappeared, and the pin mark read as dirt. Change: line weight 32, a larger ring, a wider step, no pin mark.",
+        "Round 2. The heavy line holds at 24 px, and the figure fills the square. The wing arc reads as an arm, which gives the figure a gesture. No fault needs a change. Risk: it is near to the letter A.",
+        "Round 3. No change to the drawing. Chosen for the top three: it has the clearest body of the set, and its poses come from the real movement of the tool."
+      ],
+      "developed": {
+        "poses": [
+          {
+            "label": "Looking at something",
+            "file": "caret/looking.svg"
+          },
+          {
+            "label": "Not sure",
+            "file": "caret/unsure.svg"
+          },
+          {
+            "label": "Pleased",
+            "file": "caret/pleased.svg"
+          }
+        ],
+        "glyph": "caret/glyph-24.svg",
+        "motion": "caret/motion.md",
+        "why": "Why it is in the top three: it is the only candidate that walks, so it can go to a thing and point at it. Its poses come from the real movement of the tool, and the line drawing works as a glyph almost unchanged."
+      },
+      "nameNote": "The mark that a proofreader uses for \"put something in here\". It is also the text cursor, and the name of a statistics software package."
+    },
+    {
+      "number": 5,
+      "file": "05-yaw.svg",
+      "name": "Yaw",
+      "idea": "A windsock on a pole. The sock is its sleeve, and the sleeve shows how sure it is.",
+      "belongs": "It stood at the edge of the test field of the city, and it still tells the truth about the wind.",
+      "style": "a few flat geometric shapes",
+      "personality": "Easy and droll. It shows its mood on its sleeve.",
+      "product": {
+        "notSure": "The sleeve hangs down and moves a little from side to side.",
+        "lookHere": "The sleeve fills, becomes straight and points at the object.",
+        "worked": "The sleeve flies level and its end makes two small waves."
+      },
+      "resemblance": "A windsock is the picture on the road sign for side wind, so it must not go inside a triangle. A pole with a ball and one sleeve can read as a figure that points. The inflatable tube figures at car lots move in a similar way but look different. In the pose that hangs, it can read as a flag at half-mast.",
+      "critique": [
+        "Round 1. It reads at once, also at 24 px. Fault: in one colour the smooth curve that comes to a point is the blade of a scythe on a pole. Change: five separate bands with open gaps, a blunt open end, an end that hangs.",
+        "Round 2. The scythe is gone. Fault: five separate blocks read as a bent straw or a striped tail, and the bands touched at the inner side of the bend. Change: one curved sleeve that tapers, cut into five bands by thin slits that are square to the curve.",
+        "Round 3. The sleeve reads as cloth, and the slits stay open at 48 px. At 24 px the slits close and it is a flag that hangs. A hair line between the pole and the sleeve was removed. Chosen for the top three."
+      ],
+      "developed": {
+        "poses": [
+          {
+            "label": "Looking at something",
+            "file": "yaw/looking.svg"
+          },
+          {
+            "label": "Not sure",
+            "file": "yaw/unsure.svg"
+          },
+          {
+            "label": "Pleased",
+            "file": "yaw/pleased.svg"
+          }
+        ],
+        "glyph": "yaw/glyph-24.svg",
+        "motion": "yaw/motion.md",
+        "why": "Why it is in the top three: one part moves, and the angle of that part shows how sure the helper is. The three states have three different silhouettes, so they read at small sizes and with no colour."
+      },
+      "nameNote": "The turn of a wind vane or a craft about its vertical axis. It is also a given name in Ghana."
+    },
+    {
+      "number": 6,
+      "file": "06-glim.svg",
+      "name": "Glim",
+      "idea": "A storm lantern that someone left burning.",
+      "belongs": "A researcher left it on a bench in the facility where the learner wakes, and it is the first light that the learner sees.",
+      "style": "faceted low-poly",
+      "personality": "Warm and steady. It stays with the work.",
+      "product": {
+        "notSure": "The pale core becomes small and splits into two facets.",
+        "lookHere": "The handle swings toward the object and the facets on that side become bright.",
+        "worked": "The pale core grows by one facet, and the light moves across the glass from the centre."
+      },
+      "resemblance": "Lantern characters exist in games, for example the Pokemon Lampent. A light is also near to the light bulb that the brief forbids. Glim has no face and no arms, and it has a flame, not a bulb. The glow is amber on purpose: a green lantern is the emblem of a comic-book hero.",
+      "critique": [
+        "Round 1. The richest drawing of the set, and good on the two grounds. Fault: the pale core leaned, and at 48 px its two triangles made a lightning bolt. In one colour at 24 px it is a bottle. Change: an upright pale flame; lead lines that meet at its corners.",
+        "Round 2. The upright flame reads as a flame, and the lightning bolt is gone. In one colour at 24 px it is still a bottle. The handle makes it a lantern from 48 px.",
+        "Round 3. Test: an open window around a smaller flame, so that the flame stays visible in one colour. On obsidian the dark window with a pale centre read as an eye with a slit pupil. The test was removed. The drawing is the round 2 drawing."
+      ],
+      "nameNote": "An old word for a small light. Short words for light are common names for game characters."
+    },
+    {
+      "number": 7,
+      "file": "07-cirka.svg",
+      "name": "Cirka",
+      "idea": "The dots of a flip-dot display, with no board behind them. At rest they make the sign for \"approximately\".",
+      "belongs": "It is what remains of the arrival display at a tram stop, and the only thing that it still says is \"approximately\".",
+      "style": "dot matrix",
+      "personality": "Laconic. Exact about what is not exact.",
+      "product": {
+        "notSure": "The two waves become higher and move along. More movement means less certainty.",
+        "lookHere": "The dots turn one after the other in a line that runs toward the object.",
+        "worked": "The two waves become straight: \"approximately equal\" changes to \"equal\"."
+      },
+      "resemblance": "It is a sign, not a creature, so it is near to the logo ideas in the brief. A matrix of round dots is common in technology marks. It has no face on purpose: a face made of light dots is a common robot design.",
+      "critique": [
+        "Round 1. At 24 px it is the sign itself, which is correct. Fault: it is a sign with no body, and it filled only a thin band of the square. The dot in mid-turn read as a minus sign. Change: larger dots on a wider pitch; the dot in mid-turn sits at an angle and shows its light face.",
+        "Round 2. The larger dots fill the square, and the dot in mid-turn reads as a dot that turns. Fault: on the light ground the pale centres disappear and only thin rings stay. At 24 px the sign is faint there.",
+        "Round 3. The pale centres are smaller, so the rings are thicker (radius 12; at radius 10 each dot was a bullseye). It is still a sign and not a body. It is the weakest candidate at 24 px on the light ground."
+      ],
+      "nameNote": "From circa, approximately. Some languages spell the word this way."
+    },
+    {
+      "number": 8,
+      "file": "08-rawin.svg",
+      "name": "Rawin",
+      "idea": "A weather balloon and its small instrument box, which hangs below on a cord.",
+      "belongs": "The observatory released one each morning, and this one did not come down.",
+      "style": "soft rounded form",
+      "personality": "Light and gentle. It drifts beside you and looks around.",
+      "product": {
+        "notSure": "The balloon becomes a little smaller and the box turns slowly from side to side.",
+        "lookHere": "The box swings toward the object and its sensor arm points at it. Its eyes look at the object, never at the learner.",
+        "worked": "The balloon rises a little and the box makes one small swing."
+      },
+      "resemblance": "This is the highest risk of the set. Balloon creatures exist: the Pokemon Drifloon is a balloon with a yellow cross on its face and two strings. The balloon of Rawin has no face and no mark, and it has one cord to a box. A rounded box with two dot eyes is a common robot design.",
+      "critique": [
+        "Round 1. The only candidate with a face. It reads at all sizes as a balloon with a load. Fault: the box, which is the character, was small, and the cord was thin at 24 px. Risk: it is the most cute of the set. Change: larger box, thicker cord, smaller balloon.",
+        "Round 2. The larger box reads as the character, and the cord stays visible at 24 px. The eyes look to the side, at the sensor arm, not at the viewer. The risk stays: it is the most cute of the set, and it is the nearest to an existing type of character.",
+        "Round 3. Fault found in the resemblance check: an amber patch in the middle of a balloon is near to the yellow cross on the face of the Pokemon Drifloon. Change: the patch moved from the balloon to a corner of the box. Not chosen for the top three: the resemblance risk is still the highest of the set, and the brief does not want a cute character."
+      ],
+      "nameNote": "A weather term: wind measured by the track of a balloon. It is also a given name."
+    },
+    {
+      "number": 9,
+      "file": "09-kymo.svg",
+      "name": "Kymo",
+      "idea": "A barograph: brass capsules that move with the air pressure, and a pen that writes the pressure on a paper drum.",
+      "belongs": "Its clockwork still turns in the observatory, and its paper holds a diary of each day after the collapse.",
+      "style": "layered paper cut-out",
+      "personality": "A careful diarist. It breathes with the weather.",
+      "product": {
+        "notSure": "The pen lifts and draws a pale band, not a line: the true value is somewhere in the band.",
+        "lookHere": "The capsules become flat for a moment and the pen arm points at the object.",
+        "worked": "The line on the drum rises one step and the capsules open again."
+      },
+      "resemblance": "The author knows no character that looks like this. A pen that draws a line on paper can bring to mind a heart monitor or a lie detector. For that reason the line is smooth and there is one pen only.",
+      "critique": [
+        "Round 1. The layers and shadows read as cut paper. Fault: the round pivot with a dark centre was one eye, and with the arm it made a bird with a beak. That breaks the rule about an eye that reads as a camera. At 24 px it is a block with two towers. Change: the pivot is a square bracket with no centre mark.",
+        "Round 2. With a square bracket and no centre mark, the eye and the bird are gone. The layers and shadows read as cut paper on the two grounds. One fault stays: it is a small scene with three parts, not one body, and it has no clear gesture.",
+        "Round 3. No change. At 24 px it is a block with two towers. It has the least character of the set. It stays as the example of the paper cut-out style."
+      ],
+      "nameNote": "From kymograph, a drum that records a line. It is near to Kymco, the name of a scooter maker."
+    },
+    {
+      "number": 10,
+      "file": "10-fount.svg",
+      "name": "Fount",
+      "idea": "A cast-iron hand pump. You must put a little water in before it gives water back.",
+      "belongs": "It stands at the edge of the Fields, and it worked without power when the city failed.",
+      "style": "stamp with negative space",
+      "personality": "Solid and generous. It does its part if you do yours.",
+      "product": {
+        "notSure": "The handle goes down and no water comes. It moves the handle again, slowly.",
+        "lookHere": "It lifts its handle, and one drop falls from the spout toward the object.",
+        "worked": "Water runs from the spout in a steady line."
+      },
+      "resemblance": "A vessel with a spout can bring to mind the teapot from Beauty and the Beast if it gets a face, so Fount has no face. The author knows no named character that looks like this.",
+      "critique": [
+        "Round 1. A strong silhouette at all sizes, and the handle is a clear gesture. Nothing is lost in one colour. Fault: the handle was one pixel wide at 24 px and the joint of bracket and lever was a lump. Change: a thicker lever and a round joint.",
+        "Round 2. The thicker lever holds at 24 px and the joint is clean. It has the strongest silhouette of the set at each size. Limit: all movement is in one lever, and with no face it is more an object than a helper.",
+        "Round 3. No change. Runner-up for the top three."
+      ],
+      "nameNote": "A spring or a source. A common noun, and some companies use it as a name."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>Three terraces</title>
+  <desc>A capital A. The left side is a ramp. The right side steps down in three terraces whose widths are in the ratio 2 to 3 to 5.</desc>
+  <path fill-rule="evenodd" d="M0 56 24 8h8v16h12v16h20v16H48l-6-8H16l-4 8Z M26.4 27.2 36 40H20Z"/>
+</svg>

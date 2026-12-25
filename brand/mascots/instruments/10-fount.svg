@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Fount</title>
+  <desc id="d">A cast-iron hand pump in side view, cut like a stamp from one colour: a column on a base, a round body with a spout to the right, one drop of water below the spout, and a curved handle that is up to the left.</desc>
+  <g fill="#607C6B">
+    <rect x="184" y="432" width="176" height="32" rx="8"/>
+    <!-- column, with one open band where two castings join -->
+    <path d="M236 404h72v36h-72zM236 300h72v88h-72z"/>
+    <!-- body, with one cut for the shine -->
+    <path fill-rule="evenodd" d="M236 304C216 284 204 256 204 228V192H340V228C340 256 328 284 308 304ZM216 204h10v40h-10z"/>
+    <rect x="192" y="160" width="160" height="20" rx="4"/>
+    <path d="M332 196H388C420 196 436 216 436 244V268H404V248C404 236 396 228 384 228H332Z"/>
+    <path d="M262 120h20v76h-20z"/>
+    <circle cx="180" cy="112" r="17"/>
+    <circle cx="92" cy="48" r="20"/>
+  </g>
+  <g fill="none" stroke="#607C6B" stroke-linecap="round">
+    <path d="M212 166L180 112" stroke-width="22"/>
+    <path d="M272 128C236 124 212 116 180 112C140 106 112 84 92 48" stroke-width="28"/>
+  </g>
+  <!-- one drop -->
+  <path d="M420 288C432 304 436 312 436 320A16 16 0 0 1 404 320C404 312 408 304 420 288Z" fill="#739FBD"/>
+</svg>

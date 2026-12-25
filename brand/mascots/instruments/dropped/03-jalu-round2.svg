@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Jalu</title>
+  <desc id="d">A louvered weather screen drawn on a 16 by 16 pixel grid: a double roof with a tuft of moss, a box of slats with open gaps between them, one slat that sticks out, and a stand with a brace.</desc>
+  <!-- one cell is 32 units. Roof (two slabs), two posts, five slats, legs, brace. -->
+  <path fill="#607C6B" d="M64 64h384v32H64zM32 96h448v32H32zM96 128h64v224H96zM352 128h64v224h-64zM96 128h320v32H96zM96 192h320v32H96zM96 256h352v32H96zM96 320h320v32H96zM128 352h32v96h-32zM352 352h32v96h-32zM128 384h256v32H128z"/>
+  <!-- moss on the roof -->
+  <path fill="#A8D5BA" d="M288 32h64v32h-64z"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>Dot dash</title>
+  <desc>A wide capital A. The crossbar is a dot and a longer dash. Dot dash is the letter A in Morse code.</desc>
+  <path d="M2 58 32 6l30 52h-7.5L32 19 9.5 58Z"/>
+  <path d="M21.5 45h6v6h-6Z"/>
+  <path d="M31.5 45H49l3.46 6H31.5Z"/>
+</svg>

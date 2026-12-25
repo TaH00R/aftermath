@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>A-frame level</title>
+  <desc>A capital A drawn as an A-frame level. A plumb line hangs from the top and ends in a round weight below the crossbar.</desc>
+  <path d="M6 58 32 6l26 52h-8L32 22 14 58Z"/>
+  <path d="M27 32h10l4 8H23Z"/>
+  <path d="M30.75 20h2.5v27h-2.5Z"/>
+  <circle cx="32" cy="51" r="5.5"/>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Kymo</title>
+  <desc id="d">A small barograph cut from layers of paper: three brass capsules in a stack on the left, a drum covered with chart paper on the right, and a pen arm between them that draws a line that rises.</desc>
+  <!-- backing sheet: the whole outline in one colour -->
+  <g fill="#607C6B">
+    <rect x="48" y="376" width="416" height="64" rx="8"/>
+    <rect x="80" y="432" width="56" height="24" rx="4"/>
+    <rect x="376" y="432" width="56" height="24" rx="4"/>
+    <rect x="264" y="152" width="160" height="232" rx="14"/>
+    <rect x="320" y="124" width="48" height="36" rx="8"/>
+    <rect x="72" y="272" width="144" height="112" rx="20"/>
+    <rect x="110" y="214" width="44" height="66" rx="8"/>
+  </g>
+  <path d="M132 236L268 288" stroke="#607C6B" stroke-width="32" stroke-linecap="round"/>
+  <!-- shadows: each top layer has one, 5 right and 6 down -->
+  <path fill="#25322F" d="M285 183L413 181L414 374L284 375ZM78 384h144v6H78zM270 384h160v6H270z"/>
+  <g fill="#25322F">
+    <rect x="97" y="296" width="108" height="24" rx="12"/>
+    <rect x="91" y="328" width="116" height="24" rx="12"/>
+    <rect x="95" y="360" width="110" height="24" rx="12"/>
+  </g>
+  <!-- chart paper with ruled lines and the pressure line -->
+  <path d="M280 177L408 175L409 368L279 369Z" fill="#E0ECE7"/>
+  <path d="M281 224H407M281 272H407M281 320H407" stroke="#607C6B" stroke-width="3"/>
+  <path d="M302 300C326 300 330 268 352 270S384 236 404 228" fill="none" stroke="#25322F" stroke-width="8" stroke-linecap="round"/>
+  <path d="M272 158h144v6H272z" fill="#A8D5BA"/>
+  <!-- brass: capsules, rod, pen arm and its square bracket. The bracket has no centre mark, so it cannot read as an eye. -->
+  <path d="M140 234L306 302L304 310L134 250Z" fill="#25322F"/>
+  <g fill="#D8A65D">
+    <rect x="92" y="290" width="108" height="24" rx="12"/>
+    <rect x="86" y="322" width="116" height="24" rx="12"/>
+    <rect x="90" y="354" width="110" height="24" rx="12"/>
+    <path d="M126 248h12v44h-12z"/>
+    <path d="M135 228L301 296L299 304L129 244Z"/>
+    <path d="M120 222h24v28h-24z"/>
+  </g>
+  <circle cx="302" cy="300" r="7" fill="#25322F"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-labelledby="t d">
+  <title id="t">Clino glyph</title>
+  <desc id="d">One-colour glyph for 24 px: a tilted half disc with a vertical slit, a short line and a ring below it.</desc>
+  <g fill="currentColor">
+    <path d="M1.7 7.4L21.4 .2L22.3 2.6L2.6 9.8Z"/>
+    <path d="M3.5 8.1A9 9 0 0 0 11 13.9V5.4Z"/>
+    <path d="M20.5 1.9A9 9 0 0 1 13 13.9V4.6Z"/>
+    <path d="M11 14h2v4h-2z"/>
+    <path fill-rule="evenodd" d="M12 17a3 3 0 1 0 0 6a3 3 0 0 0 0-6zm0 2a1 1 0 1 1 0 2a1 1 0 0 1 0-2z"/>
+  </g>
+</svg>

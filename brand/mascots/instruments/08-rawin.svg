@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Rawin</title>
+  <desc id="d">A soft, round weather balloon. A rounded instrument box hangs below it on a cord. The box has two dot eyes that look to the side, a short sensor arm, and one mended patch on its corner.</desc>
+  <!-- cord -->
+  <path d="M204 312C204 348 264 332 268 370" fill="none" stroke="#607C6B" stroke-width="18" stroke-linecap="round"/>
+  <!-- balloon and its neck -->
+  <path d="M204 36C274 36 330 86 330 152C330 214 280 262 220 292H188C128 262 78 214 78 152C78 86 134 36 204 36Z" fill="#739FBD"/>
+  <path d="M190 288h28l6 24q0 6-6 6h-28q-6 0-6-6z" fill="#739FBD"/>
+  <ellipse cx="148" cy="108" rx="28" ry="44" transform="rotate(32 148 108)" fill="#E0ECE7"/>
+  <!-- instrument box, sensor arm, eyes that look to the side -->
+  <path d="M358 412L420 380" stroke="#607C6B" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="424" cy="378" r="13" fill="#D8A65D"/>
+  <rect x="228" y="364" width="136" height="104" rx="32" fill="#607C6B"/>
+  <circle cx="308" cy="410" r="9" fill="#101719"/>
+  <circle cx="342" cy="410" r="9" fill="#101719"/>
+  <!-- mended patch. It is on the box, not on the balloon: a patch in the middle of a balloon is too near to an existing balloon character. -->
+  <rect x="244" y="418" width="40" height="34" rx="8" transform="rotate(-8 264 435)" fill="#D8A65D" stroke="#25322F" stroke-width="4" stroke-dasharray="6 7"/>
+</svg>

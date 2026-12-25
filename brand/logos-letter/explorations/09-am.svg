@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>A in M</title>
+  <desc>The letters A and M as one zigzag line. The first peak has a crossbar and is the A. The whole line is the M.</desc>
+  <polygon points="2,56 10,56 23,8 15,8"/>
+  <polygon points="15,8 23,8 36,56 28,56"/>
+  <polygon points="28,56 36,56 49,8 41,8"/>
+  <polygon points="41,8 49,8 62,56 54,56"/>
+  <polygon points="15.4,36 22.6,36 24.5,43 13.5,43"/>
+</svg>

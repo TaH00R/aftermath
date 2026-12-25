@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+  <title id="t">Cirka</title>
+  <desc id="d">A lattice of flip-dots, eight wide and five high, with no board behind it. Sixteen large dots form the sign for approximately; the other dots are small, and one is caught in mid-turn.</desc>
+  <!-- small dots: the dark side is up -->
+  <g fill="#607C6B">
+    <circle cx="46" cy="136" r="7"/><circle cx="286" cy="136" r="7"/><circle cx="346" cy="136" r="7"/><circle cx="406" cy="136" r="7"/>
+    <circle cx="106" cy="196" r="7"/><circle cx="166" cy="196" r="7"/><circle cx="226" cy="196" r="7"/><circle cx="466" cy="196" r="7"/>
+    <circle cx="46" cy="256" r="7"/><circle cx="106" cy="256" r="7"/><circle cx="166" cy="256" r="7"/><circle cx="226" cy="256" r="7"/><circle cx="346" cy="256" r="7"/><circle cx="406" cy="256" r="7"/><circle cx="466" cy="256" r="7"/>
+    <circle cx="46" cy="316" r="7"/><circle cx="286" cy="316" r="7"/><circle cx="346" cy="316" r="7"/><circle cx="406" cy="316" r="7"/>
+    <circle cx="106" cy="376" r="7"/><circle cx="166" cy="376" r="7"/><circle cx="226" cy="376" r="7"/><circle cx="466" cy="376" r="7"/>
+  </g>
+  <!-- one dot in mid-turn, seen at an angle -->
+  <ellipse cx="286" cy="256" rx="21" ry="9" transform="rotate(-28 286 256)" fill="#607C6B"/>
+  <ellipse cx="286" cy="256" rx="14" ry="4" transform="rotate(-28 286 256)" fill="#A8D5BA"/>
+  <!-- large dots: the light side is up. Two rows make one wave; two waves make the sign. -->
+  <g fill="#607C6B">
+    <circle cx="106" cy="136" r="22"/><circle cx="166" cy="136" r="22"/><circle cx="226" cy="136" r="22"/><circle cx="466" cy="136" r="22"/>
+    <circle cx="46" cy="196" r="22"/><circle cx="286" cy="196" r="22"/><circle cx="346" cy="196" r="22"/><circle cx="406" cy="196" r="22"/>
+    <circle cx="106" cy="316" r="22"/><circle cx="166" cy="316" r="22"/><circle cx="226" cy="316" r="22"/><circle cx="466" cy="316" r="22"/>
+    <circle cx="46" cy="376" r="22"/><circle cx="286" cy="376" r="22"/><circle cx="346" cy="376" r="22"/><circle cx="406" cy="376" r="22"/>
+  </g>
+  <g fill="#A8D5BA">
+    <circle cx="106" cy="136" r="12"/><circle cx="166" cy="136" r="12"/><circle cx="226" cy="136" r="12"/><circle cx="466" cy="136" r="12"/>
+    <circle cx="46" cy="196" r="12"/><circle cx="286" cy="196" r="12"/><circle cx="346" cy="196" r="12"/><circle cx="406" cy="196" r="12"/>
+    <circle cx="106" cy="316" r="12"/><circle cx="166" cy="316" r="12"/><circle cx="226" cy="316" r="12"/><circle cx="466" cy="316" r="12"/>
+    <circle cx="46" cy="376" r="12"/><circle cx="286" cy="376" r="12"/><circle cx="346" cy="376" r="12"/><circle cx="406" cy="376" r="12"/>
+  </g>
+</svg>

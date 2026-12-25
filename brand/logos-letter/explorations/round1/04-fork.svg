@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <title>Two paths</title>
+  <desc>A capital A. Two paths leave one point at the top. The left path is a solid line. The right path is three dots.</desc>
+  <path d="M32 12 11 54M18 40h13" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="39" cy="26" r="4.5"/>
+  <circle cx="46" cy="40" r="4.5"/>
+  <circle cx="53" cy="54" r="4.5"/>
+</svg>
