@@ -90,6 +90,41 @@ apps/web src/game            # Test Files 1 passed (1), Tests 16 passed (16)
 pnpm --filter @aftermath/web build   # ok
 ```
 
+### Third slice, same day: the game is playable
+
+**What exists.** Every phase has a screen on the store (`apps/web/src/screens`): access settings before anything else, the opening and the research terminal with the consent choice and two optional starting questions, the city, the crisis (plan, predict, step or run, start over, outcome with the engine's explanation), Archive's review, the three Fields labs with a prediction before the result, the probe, the two clarifications and the worked example, Echo with branching and a side by side comparison, the independent drought season, the transfer problems, the restored district, and Mirror, Settings and About as overlays. Plain semantic HTML with one stylesheet. It is functional, not yet designed: the interface kit and the design pass come next.
+
+**Two more faults found by building it, both fixed in the engine.**
+- A terrace's description gave its limiting factor and projected harvest while the plan was still being made, so the prediction had nothing to predict and a plan could be tuned against the readout. In planning a field now states what it needs and what it was given, and nothing else. The only way to see the model's reasoning before running is to ask Archive, which marks the season as assisted.
+- Clearing a plan left the compost store's count unchanged, which broke the conservation check. It now returns the compost.
+
+**Faults found by walking it with the keyboard, fixed in the screens.**
+- Focus was lost whenever a control replaced itself (lock in a prediction, show a hint, decline a suggestion, confirm an erase). Focus now moves to what replaced it.
+- Radio groups that recorded an answer on change recorded whatever the arrow keys passed over. One-off answers are buttons now; radio groups always have an explicit submit.
+- At 320 px Echo's comparison needed sideways scrolling. Wide tables sit in a focusable scroll region.
+
+**The keyboard walk (`apps/web/e2e/play.mjs`).** It plays from the landing screen to a restored district in headless Chromium using Tab, Enter, arrows and typing only: the scripted equal-shares season, Archive's review, the ratio blocks lab, an Echo branch that shares by need, the drought season, both transfer problems, then Mirror opened and closed with Escape. It runs four times: structured view, 3D view setting, 320 px wide, and text at 200%.
+
+```
+pnpm validate:content                    # Content valid: 6 concepts, 2 scenarios, 3 misconceptions, 7 interventions, 9 assessments.
+packages/simulation  vitest run          # Test Files 5 passed (5), Tests 87 passed (87)
+apps/web  vitest run src/game            # Test Files 1 passed (1), Tests 17 passed (17)
+apps/web  tsc --noEmit -p .              # no errors
+apps/web  vite build && node e2e/play.mjs
+#   structured: finished in phase world; hashes harvest#1=8a24c0092baee20d, harvest-retry#1=6be8dad289150453; 8 observations; 0 page errors; 0 axe findings
+#   3d:         same hashes; 8 observations; 0 page errors; 0 axe findings
+#   narrow:     same hashes; 8 observations; 0 page errors; 0 axe findings
+#   large-text: same hashes; 8 observations; 0 page errors; 0 axe findings
+#   PASSED: 4 runs completed by keyboard with equal state hashes
+```
+
+What the walk checks on each of the 22 screens it passes: focus lands on the new screen's heading, axe (WCAG 2.x A and AA rules) reports nothing, and the page is not wider than the window. At the end: no page errors, Archive suggested the ratio blocks lab after equal shares, the what-if was not recorded as evidence, and all four runs hold the same state hashes and the same evidence.
+
+**What this does not show.**
+- The 3D scene is not wired in yet, so the "3d" run exercises the same controls without a canvas. The gate "Harvest in both modes" is met for the structured view only.
+- No screen reader has been run against it. Chromium only. Axe is an automated check and finds a minority of real problems.
+- No person other than the author has used it.
+
 ### In progress and not yet verified
 
 Work handed to parallel builders on the afternoon of 25 Dec. None of it is counted as done until it has been reviewed and its checks have been rerun here.
@@ -103,13 +138,16 @@ Work handed to parallel builders on the afternoon of 25 Dec. None of it is count
 
 ### Not done yet
 
-- The game's screens. The store and the rules exist; nothing is playable in a browser yet.
+- The 3D view of the city and the crisis in the game.
+- The design pass on the game's screens, on the interface kit.
+- Saving to the service. Progress is kept in the browser only.
 - Integration of everything listed above.
-- Accessibility audit, CI, deployment, README.
+- Accessibility audit beyond the automated checks, CI, deployment, README.
 - No human study has been run. There are no learner results of any kind.
 
 ### Next
 
-1. Build the game's screens on the store, structured view first, then the 3D view on the same commands.
+1. Wire the 3D scenes into the city and the crisis, with the structured view as the fallback.
 2. Review and integrate the parallel work as it lands, rerunning every check.
-3. Parity tests between the TypeScript engine and the Python port.
+3. The design pass on every screen once the interface kit and the copy are in.
+4. Blackout and Exchange into the game, then the Python parity tests and saving to the service.
