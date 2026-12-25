@@ -266,7 +266,13 @@ export function leaveOutcome(s: Session): Session {
   return { ...s, phase: play.scenario.independent ? "transfer" : "review" };
 }
 
-export const openIntervention = (s: Session, id: string): Session => (interventionById(id) ? { ...s, interventionId: id, phase: "intervention" } : s);
+/** Open an intervention. A worked example shows the method first, so its check question counts as assisted. */
+export function openIntervention(s: Session, id: string): Session {
+  const i = interventionById(id);
+  if (!i) return s;
+  const shown = i.kind === "worked-example" && i.assessmentId ? showHint(s, i.assessmentId) : s;
+  return { ...shown, interventionId: id, phase: "intervention" };
+}
 export const skipIntervention = (s: Session, id: string): Session => (s.skipped.includes(id) ? s : { ...s, skipped: [...s.skipped, id] });
 export const closeIntervention = (s: Session): Session => ({ ...s, interventionId: null, phase: "review" });
 
@@ -289,8 +295,9 @@ export function finishLab(s: Session, interventionId: string): Session {
   return lab ? { ...s, labs: { ...s.labs, [interventionId]: { ...lab, done: true } } } : s;
 }
 
-export const showHint = (s: Session, assessmentId: string): Session =>
-  s.hints.includes(assessmentId) || s.answers[assessmentId] ? s : { ...s, hints: [...s.hints, assessmentId] };
+export function showHint(s: Session, assessmentId: string): Session {
+  return s.hints.includes(assessmentId) || s.answers[assessmentId] ? s : { ...s, hints: [...s.hints, assessmentId] };
+}
 
 export interface AnswerOutcome {
   session: Session;

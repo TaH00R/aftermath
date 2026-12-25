@@ -139,6 +139,13 @@ describe("interventions, answers and Echo", () => {
     expect(S.learnerOf(s).hypotheses.harvest!.evidence.at(-1)).toMatchObject({ signalId: "lab.ratio", outcome: "equal" });
   });
 
+  it("a worked example shows the method first, so its check question counts as assisted", () => {
+    const s = S.openIntervention(firstSeason("equal-shares"), "worked.proportional");
+    expect(s.phase).toBe("intervention");
+    const r = S.answer(s, "a.harvest.worked-check", 200);
+    expect(r.session.answers["a.harvest.worked-check"]).toMatchObject({ correct: true, assisted: true });
+    expect(r.session.observations.at(-1)).toMatchObject({ assisted: true, independent: false });
+  });
   it("skipping is respected and costs nothing", () => {
     const s = firstSeason("equal-shares");
     const skipped = S.skipIntervention(s, "lab.ratio-blocks");

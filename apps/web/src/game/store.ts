@@ -51,6 +51,8 @@ export interface Game {
   setConsent(consent: boolean): void;
   goTo(phase: S.Phase): void;
   enterDistrict(district: DistrictId): void;
+  /** Start a fresh attempt at a scenario. A second attempt at numbers already seen is assisted evidence. */
+  startAttempt(scenarioId: string): void;
   /** Send a command to the simulation. Returns the engine's rejection, or null when it was accepted. */
   act(action: unknown): RejectCode | null;
   askForHelp(): void;
@@ -91,6 +93,7 @@ export const useGame = create<Game>()((set, get) => {
     setConsent: (consent) => apply((s) => S.setConsent(s, consent)),
     goTo: (phase) => apply((s) => S.goTo(s, phase)),
     enterDistrict: (district) => apply((s) => S.enterDistrict(s, district)),
+    startAttempt: (scenarioId) => apply((s) => S.startAttempt(s, scenarioId)),
     act: (action) => {
       const r = S.act(get().session, action);
       set({ session: r.session, rejection: r.error });

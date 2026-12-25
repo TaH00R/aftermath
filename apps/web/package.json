@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
     "lint": "tsc --noEmit -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node e2e/play.mjs"
   },
   "dependencies": {
     "@aftermath/contracts": "workspace:*",
