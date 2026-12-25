@@ -1,19 +1,19 @@
-// The crisis in 3D. Harvest is drawn as its terraces and Foundry as its network; any other kind as labelled blocks.
+// The crisis in 3D. Harvest is drawn as its terraces, Foundry as its network and Exchange as its market.
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type * as THREE from "three";
-import { SETTLEMENT, type BlackoutState, type Entity, type HarvestState } from "@aftermath/simulation";
+import { SETTLEMENT, type BlackoutState, type Entity, type ExchangeState, type HarvestState } from "@aftermath/simulation";
 import { describeScene, entitiesOf, harvestView, isHarvest, type CrisisSceneProps, type FieldView, type HarvestView } from "./crisisModel.js";
-import { corners, type Box, type V3 } from "./frame.js";
+import type { V3 } from "./frame.js";
+import { Shopfront } from "./ExchangeWorld.js";
 import { Flows } from "./flowLines.js";
 import { Grid } from "./FoundryWorld.js";
-import { Geo, heightfield, noise } from "./geo.js";
 import { createHarvestRig } from "./harvestRig.js";
 import { Plate, type Glyph } from "./labels.js";
 import { MAT } from "./materials.js";
 import { TONE } from "./palette.js";
 import { Brackets, Scatter } from "./props.js";
-import { buildSite, buildSiteTerrain, dockAt, landTone, layoutSite, siteSpots, X0, type Rect, type Site } from "./site.js";
+import { buildSite, buildSiteTerrain, dockAt, layoutSite, siteSpots, X0, type Rect, type Site } from "./site.js";
 import { Stage, useCursor, useEased, useIdle, type Framing } from "./stage.js";
 
 export { describeScene } from "./crisisModel.js";
@@ -25,7 +25,8 @@ export default function CrisisScene(props: CrisisSceneProps) {
   const { scenario, state } = props;
   const description = describeScene(scenario, state, props.selected);
   if (scenario.kind === "blackout" && state.kind === "blackout") return <Grid {...props} state={state as BlackoutState} description={description} />;
-  return isHarvest(scenario, state) ? <Terraces {...props} state={state} description={description} /> : <StandIn {...props} description={description} />;
+  if (scenario.kind === "exchange" && state.kind === "exchange") return <Shopfront {...props} state={state as ExchangeState} description={description} />;
+  return isHarvest(scenario, state) ? <Terraces {...props} state={state} description={description} /> : null;
 }
 
 const NONE: readonly string[] = [];
@@ -125,58 +126,3 @@ function TerraceWorld({ site, view, state, playing, changed, selected, onSelect,
 
 const GAP = 3.2;
 const BEACON: Record<Entity["status"], THREE.Color> = { ok: TONE.leafLight, warning: TONE.lamp, critical: TONE.rust, inactive: TONE.concreteLight };
-
-/** Any crisis without a drawn scene of its own: one plain block per object, with its name and status symbol. */
-function StandIn({ scenario, state, selected, onSelect, reducedMotion, description }: Inner<CrisisSceneProps["state"]>) {
-  const entities = entitiesOf(scenario, state);
-  const count = entities.length;
-  const cols = Math.max(1, Math.ceil(Math.sqrt(count)));
-  const rows = Math.max(1, Math.ceil(count / cols));
-  const [framing, extent] = useMemo<[Framing, Box]>(() => {
-    const max: V3 = [(cols - 0.3) * GAP, 3, (rows - 0.2) * GAP];
-    return [{ points: corners({ min: [-GAP * 0.7, 0, -GAP * 0.7], max }), ...ANGLES }, { min: [-GAP * 3, -2, -GAP * 3], max: [max[0] + GAP * 3, 5, max[2] + GAP * 3] }];
-  }, [cols, rows]);
-  const statics = useMemo(() => {
-    const g = new Geo(2);
-    g.box(cols * GAP + 1.4, 0.3, rows * GAP + 1.4, ((cols - 1) * GAP) / 2, -0.3, ((rows - 1) * GAP) / 2, TONE.concreteDark, { top: TONE.concrete });
-    for (let i = 0; i < count; i++) {
-      g.box(1.7, 0.9, 1.7, (i % cols) * GAP, 0, Math.floor(i / cols) * GAP, TONE.concrete, { top: TONE.moss, topShare: 0.5, vary: 0.12 });
-      g.box(0.5, 0.25, 0.5, (i % cols) * GAP, 0.9, Math.floor(i / cols) * GAP, TONE.concreteLight);
-    }
-    return { mass: g.build(), land: heightfield(-40, -40, 40 + cols * GAP, 40 + rows * GAP, 2.2, (x, z) => -0.32 - noise(x * 0.2, z * 0.2) * 0.5, (x, z, _y, steep) => landTone(x, z, steep)) };
-  }, [cols, rows, count]);
-  useEffect(() => () => void (statics.mass.dispose(), statics.land.dispose()), [statics]);
-  return (
-    <Stage description={description} reducedMotion={reducedMotion} framing={framing} extent={extent}>
-      <mesh geometry={statics.land} material={MAT.matte} receiveShadow dispose={null} />
-      <mesh geometry={statics.mass} material={MAT.matte} castShadow receiveShadow dispose={null} />
-      <Plate at={[((cols - 1) * GAP) / 2, 0.1, (rows - 0.45) * GAP]} text={count ? `Stand-in view: ${scenario.title}` : `No view yet: ${scenario.title}`} />
-      {entities.map((e, i) => (
-        <Block key={e.id} entity={e} x={(i % cols) * GAP} z={Math.floor(i / cols) * GAP} selected={selected === e.id} onSelect={onSelect} />
-      ))}
-    </Stage>
-  );
-}
-
-function Block({ entity, x, z, selected, onSelect }: { entity: Entity; x: number; z: number; selected: boolean; onSelect: (id: string) => void }) {
-  const cursor = useCursor();
-  const pick = (e: ThreeEvent<MouseEvent>): void => {
-    e.stopPropagation();
-    if (e.delta < 6) onSelect(entity.id);
-  };
-  const status = entity.status;
-  return (
-    <group>
-      <mesh position={[x, 0.8, z]} visible={false} onClick={pick} {...cursor}>
-        <boxGeometry args={[2, 1.8, 2]} />
-      </mesh>
-      {/* The beacon repeats the status as a solid: ball, diamond, pyramid or ring. */}
-      <mesh position={[x, 1.55, z]} castShadow>
-        {status === "ok" ? <icosahedronGeometry args={[0.3, 1]} /> : status === "warning" ? <octahedronGeometry args={[0.36]} /> : status === "critical" ? <coneGeometry args={[0.36, 0.56, 3]} /> : <torusGeometry args={[0.26, 0.07, 6, 14]} />}
-        <meshLambertMaterial color={BEACON[status]} />
-      </mesh>
-      {selected && <Brackets x0={x - 1.05} x1={x + 1.05} z0={z - 1.05} z1={z + 1.05} y={0} />}
-      <Plate at={[x, 2.15, z]} text={entity.label} status={status} selected={selected} onClick={() => onSelect(entity.id)} />
-    </group>
-  );
-}

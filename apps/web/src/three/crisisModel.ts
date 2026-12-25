@@ -1,14 +1,15 @@
 // What the crisis scene draws, as plain numbers, and the same thing in words. No three.js here, so the app can
 // use the description without loading the 3D code, and the mapping can be tested in Node.
 import type { Scenario } from "@aftermath/contracts";
-import { limitingFactor, moduleFor, projectedYield, totalAllocated, type BaseState, type BlackoutState, type Entity, type Flow, type HarvestState } from "@aftermath/simulation";
+import { limitingFactor, moduleFor, projectedYield, totalAllocated, type BaseState, type BlackoutState, type Entity, type ExchangeState, type Flow, type HarvestState } from "@aftermath/simulation";
+import { describeShop } from "./exchangeModel.js";
 import { describeGrid } from "./foundryModel.js";
 import type { Insets } from "./insets.js";
 import type { Quality } from "./quality.js";
 
 export interface CrisisSceneProps {
   scenario: Scenario;
-  /** A HarvestState when scenario.kind is "harvest". Any other kind is drawn as labelled blocks. */
+  /** The state of the scenario's own kind. */
   state: BaseState;
   /** An entity id from the scenario module, such as "A" or "reservoir". */
   selected: string | null;
@@ -145,6 +146,7 @@ export function describeScene(scenario: Scenario, state: BaseState, selected: st
   const chosen = entities.find((e) => e.id === selected);
   const tail = chosen ? ` ${chosen.label} is selected.` : "";
   if (state.kind === "blackout") return describeGrid(scenario, state as BlackoutState) + tail;
+  if (state.kind === "exchange") return describeShop(scenario, state as ExchangeState) + tail;
   if (!isHarvest(scenario, state)) {
     if (entities.length === 0) return `${scenario.title}. No simulation is available for this crisis yet, so nothing is drawn.`;
     return `${scenario.title}, shown as a stand-in: ${entities.length} labelled blocks, one for each object. ${entities.map((e) => `${e.summary} (${e.statusText})`).join(" ")}${tail}`;

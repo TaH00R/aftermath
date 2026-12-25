@@ -117,11 +117,13 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Checkpoint B: reached.** This is the plan's minimum release: one primary crisis and one transfer crisis.
 
-### Step 8. Exchange in 3D, and read aloud (phases 7 and 8)
-- Market hall with stalls, stock, deliveries and prices bound to state. If this slips, Exchange ships in its drawn view.
-- Read aloud with the browser's own speech, started by the player only. Restore the setting.
+### Step 8. Exchange in 3D, and read aloud (phases 7 and 8): done, 26 December
+- `three/ExchangeWorld.tsx` and `exchangeModel.ts`: stalls with price posts, stock, deliveries, sales, unmet demand and the cash rack, bound to state.
+- Claims, Basin and the claims signal work here too (`packages/simulation/src/shop.ts`). A claim about the later price cannot be checked before it is charged, and Archive says so without working the price out.
+- Read aloud: a setting adds a button that reads the screen, or the open panel, in the browser's own voice. It speaks only when pressed.
+- The stand-in blocks are deleted.
 
-**Gate:** all released districts pass the same walks. No stand-in remains.
+**Gate:** all released districts pass the same walks. No stand-in remains. Passed: 16 runs.
 
 ### Step 9. Accessibility verification (phase 7)
 - Accessibility is built in every step; this step checks the whole. Same actions in both views must give the same state, evidence and hypotheses.

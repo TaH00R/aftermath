@@ -3,6 +3,7 @@
 // picture, closing in, dragging, leaving a refused amount, and changing view in the middle of a plan.
 //   node apps/web/e2e/shell.mjs [--shots DIR]
 import { mkdirSync, readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { serve } from "../../../tools/serve.mjs";
@@ -218,6 +219,71 @@ async function visitFoundry(browser, origin, size) {
   await context.close();
 }
 
+/** Exchange by pointer: every object can be picked, orders arrive while the market plays, and the button reads only when pressed. */
+async function visitExchange(browser, origin, { name: size, width, height, touch }) {
+  const name = `exchange-${size}`;
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(`${name}: page error: ${e.message}`));
+  // A stand-in for the browser's voice that writes down what it is asked to say.
+  await context.addInitScript(() => {
+    window.said = [];
+    const synth = { cancel() {}, getVoices: () => [], speak: (u) => window.said.push(u.text) };
+    Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
+  });
+  const city = JSON.parse(readFileSync(resolve(here, "states/city.json"), "utf8"));
+  city.prefs = { ...city.prefs, renderer: "3d", reducedMotion: true, readAloud: true };
+  await context.addInitScript((x) => localStorage.getItem("aftermath.session.v1") ?? localStorage.setItem("aftermath.session.v1", x), JSON.stringify(city));
+  await page.goto(`${origin}/?lab=off`);
+  const button = (label) => page.getByRole("button", { name: label, exact: true });
+  const press = (l) => (touch ? l.tap() : l.click());
+  const session = () => page.evaluate(() => JSON.parse(localStorage.getItem("aftermath.session.v1")));
+  const shot = async (id) => {
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: resolve(shots, `${name}-${id}.png`) });
+  };
+  await press(button("Continue"));
+  await press(button("Enter Exchange"));
+  await page.locator(".am3-scene canvas").waitFor();
+  check((await page.evaluate(() => window.said.length)) === 0, `${name}: nothing is read before the button is pressed`);
+  await press(button("Read aloud"));
+  const said = await page.evaluate(() => window.said);
+  check(said.length > 3 && !said.some((x) => /Close briefing|undefined/.test(x)), `${name}: the briefing is read, ${said.length} sentences, from "${said[0]}"`);
+  await press(button("Stop reading"));
+  check(await button("Read aloud").isVisible(), `${name}: reading can be stopped`);
+  await press(button("Close briefing"));
+  const box = await page.locator(".am3-scene canvas").boundingBox();
+  const wanted = ["budget", "market", "bread", "candles", "blankets"];
+  const found = new Set();
+  for (let y = 0.15; y < 0.9 && found.size < wanted.length; y += 0.05)
+    for (let x = 0.05; x < 0.97 && found.size < wanted.length; x += 0.07) {
+      const p = [box.x + box.width * x, box.y + box.height * y];
+      if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName !== "CANVAS", p)) continue;
+      await (touch ? page.touchscreen.tap(...p) : page.mouse.click(...p));
+      if ((await button("Close objects").count()) === 0) continue;
+      found.add((await session()).selectedId);
+      await press(button("Close objects"));
+    }
+  check(wanted.every((id) => found.has(id)), `${name}: every object can be picked in the picture (missing: ${wanted.filter((id) => !found.has(id)).join(", ") || "none"})`);
+  await press(button("Objects"));
+  for (const [good, units] of [["Bread", "50"], ["Candles", "20"], ["Blankets", "2"]]) {
+    await press(button(good));
+    const field = page.getByRole("spinbutton", { name: `${good} to make`, exact: true });
+    await field.fill(units);
+    await field.press("Enter");
+  }
+  await press(button("Close objects"));
+  await shot("plan");
+  await press(button("Run one market day"));
+  await shot("day-1");
+  await press(button("Run to the end"));
+  await page.getByRole("heading", { name: "The season is over" }).waitFor();
+  await shot("results");
+  await page.keyboard.press("Escape");
+  await shot("after");
+  await context.close();
+}
+
 /** The city by pointer: a district in the picture is selected by the first press and entered by the second. */
 async function visitCity(browser, origin, { name, width, height, touch }) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
@@ -264,8 +330,8 @@ const sizes = [
   { name: "desktop", width: 1280, height: 900, touch: false },
   { name: "phone", width: 390, height: 844, touch: true },
 ];
-// Six browsers at a time, on a machine that does nothing else: more would starve the software renderer, and steps that play by the clock would be missed.
-const queue = [visit, visitFoundry, pickFoundry, visitCity].flatMap((go) => sizes.map((size) => [size, go])).values();
+// As many browsers as the machine can draw for: a starved software renderer misses steps that play by the clock.
+const queue = [visit, visitFoundry, pickFoundry, visitExchange, visitCity].flatMap((go) => sizes.map((size) => [size, go])).values();
 const worker = async () => {
   for (const [size, go] of queue) {
     const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
@@ -273,7 +339,7 @@ const worker = async () => {
     await browser.close();
   }
 };
-await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+await Promise.all(Array.from({ length: Math.min(6, Math.max(1, Math.floor(availableParallelism() / 2))) }, worker));
 close();
 console.log(problems.length ? `FAILED\n- ${problems.join("\n- ")}` : "PASSED: the shell works with a mouse and with a finger");
 process.exit(problems.length ? 1 : 0);

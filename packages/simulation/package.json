@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "lint": "tsc --noEmit -p .",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=30000",
     "validate:content": "tsx scripts/validate-content.ts",
     "check:parity": "tsx scripts/export-parity.ts --check"
   },

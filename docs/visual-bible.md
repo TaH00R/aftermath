@@ -83,7 +83,23 @@ The scene has less light than Harvest, so lamp light is what stands out. In Foun
 
 On a small canvas only generators, loads and failing objects carry a name; the Objects list has them all. `foundryModel.test.ts` checks that 200 random plans show no outcome before they run, and that the drawn numbers are the state's own afterwards.
 
-Exchange has no scene of its own yet; its table is added with its scene.
+## Exchange: what each visual stands for
+
+The numbers come from `shopView` in `exchangeModel.ts`. One crate is 5 items and one cell of the rack is 100 credits, for every good.
+
+| Visual | State value |
+| --- | --- |
+| Red column on a price post | What one item costs to make |
+| White notch on the post | List price |
+| Lit column and white flag on the post | The price today. Before the market opens, the opening price; the later price is not shown until it is charged |
+| Crates on a shelf | Items on the shelf |
+| Crates on the road behind a stall | Items ordered; one slab of road is one day of waiting |
+| Green crates on the light tray | Items sold so far |
+| Empty frames on the dark tray | Items buyers wanted and did not get |
+| Lit cells on the rack | Credits in the cash box |
+| Posts on the rack | The reserve, the starting budget, and the flagged one: cash at which the profit goal is met |
+
+`exchangeModel.test.ts` checks both seasons: 200 random plans show no outcome, and a chosen price change shows nowhere before the market opens.
 
 ## City: what each visual stands for
 

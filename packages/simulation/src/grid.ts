@@ -4,7 +4,7 @@ import type { CauseTest, Scenario } from "@aftermath/contracts";
 import { initBlackout, type BlackoutLine, type BlackoutState } from "./blackout.js";
 import { numbers, type CheckResult, type Flow, type Measured } from "./claims.js";
 
-type GridTest = Exclude<CauseTest["type"], "compare" | "parts" | "lowest">;
+type GridTest = Extract<CauseTest["type"], "cut-off" | "narrow-line" | "store-empty" | "short-supply">;
 
 interface Grid {
   s: BlackoutState;

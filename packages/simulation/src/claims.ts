@@ -3,6 +3,7 @@
 import type { Cause, CauseTest, Scenario } from "@aftermath/contracts";
 import { checkGrid, gridFlows } from "./grid.js";
 import { objectsOf } from "./objects.js";
+import { checkShop, isShopTest, shopFlows } from "./shop.js";
 import type { BaseState } from "./types.js";
 
 /** A measurement as it was written down: the engine's words, with the unit. */
@@ -55,7 +56,7 @@ function check(test: CauseTest, objectId: string, cited: readonly Measured[], sc
     if (have === undefined || want === undefined) return { holds: null, finding: null, missing: [] };
     return { holds: have < want, finding: `${words(r)}, so it has ${have < want ? "less than it needs" : "all it needs"}.`, missing };
   }
-  if (test.type !== "lowest") return scenario ? checkGrid(test.type, objectId, cited, scenario) : { holds: null, finding: null, missing: [] };
+  if (test.type !== "lowest") return !scenario ? { holds: null, finding: null, missing: [] } : isShopTest(test.type) ? checkShop(test.type, objectId, cited, scenario) : checkGrid(test.type, objectId, cited, scenario);
   const others = [...new Map(cited.filter((r) => r.objectId !== objectId && r.label === test.label).map((r) => [r.objectId, r])).values()];
   const missing = [...need(test.label), ...(others.length ? [] : [`${test.label} of the others`])];
   if (missing.length) return { holds: null, finding: null, missing };
@@ -66,7 +67,7 @@ function check(test: CauseTest, objectId: string, cited: readonly Measured[], sc
 
 /**
  * Judge a claim about one object by the readings cited for it. `causes` are all the causes that can be claimed for
- * that object, and `scenario` gives the network where one matters. When the readings fit another cause just as well the answer is "ambiguous": they cannot decide.
+ * that object, and `scenario` gives the givens that some tests need, such as a network or the days of a season. When the readings fit another cause just as well the answer is "ambiguous": they cannot decide.
  */
 export function judgeClaim(causes: readonly Cause[], causeId: string, objectId: string, cited: readonly Measured[], scenario?: Scenario): Judgement {
   const none: Judgement = { support: "guess", finding: null, missing: [], rivals: [], open: [] };
@@ -110,7 +111,7 @@ export const SETTLEMENT = "settlement";
 
 /**
  * The flows of a crisis as the learner has established them. A reading counts only while it still matches the
- * object: change the plan and the flow is uncertain again until it is measured. Exchange has none yet.
+ * object: change the plan and the flow is uncertain again until it is measured.
  */
 export function flowsOf(scenario: Scenario, state: BaseState, readings: readonly Measured[]): Flow[] {
   const objects = objectsOf(scenario, state);
@@ -119,6 +120,7 @@ export function flowsOf(scenario: Scenario, state: BaseState, readings: readonly
     return now !== undefined && readings.some((r) => r.objectId === objectId && r.label === label && r.value === now) ? now : null;
   };
   if (scenario.kind === "blackout") return gridFlows(scenario, state.status === "planning", known);
+  if (scenario.kind === "exchange") return shopFlows(scenario, state.status === "planning", known);
   if (scenario.kind !== "harvest") return [];
   const fields = objects.filter((o) => o.kind === "field");
   const total = known("reservoir", "Allocated");

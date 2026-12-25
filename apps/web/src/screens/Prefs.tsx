@@ -1,6 +1,7 @@
 // How you want to work. Every option can be combined with every other, none is asked about,
 // and none is ever treated as evidence about you. Used by the Access screen and by Settings.
 import type { AccessibilityPrefs } from "@aftermath/contracts";
+import { canSpeak } from "../game/speech.js";
 import { useGame } from "../game/store.js";
 import { useQuality } from "../three/quality.js";
 import { ChoiceList, SelectField, Switch } from "../ui/kit/index.js";
@@ -8,8 +9,9 @@ import "./entry.css";
 
 export { applyPrefs } from "../ui/kit/index.js";
 
-type SwitchKey = "highContrast" | "reducedMotion" | "enhancedFocus" | "patient";
+type SwitchKey = "readAloud" | "highContrast" | "reducedMotion" | "enhancedFocus" | "patient";
 
+/** Offered only where the browser can speak. */
 const GROUPS: readonly { legend: string; switches: readonly { key: SwitchKey; label: string; help: string }[]; type?: true }[] = [
   {
     legend: "Seeing",
@@ -18,6 +20,10 @@ const GROUPS: readonly { legend: string; switches: readonly { key: SwitchKey; la
       { key: "enhancedFocus", label: "Stronger focus outline", help: "A larger, brighter outline on whatever the keyboard is on." },
     ],
     type: true,
+  },
+  {
+    legend: "Listening",
+    switches: [{ key: "readAloud", label: "Read aloud", help: "Adds a button at the top that reads the screen in your browser's own voice. It speaks only when you press it. Some browsers send the text to an online voice." }],
   },
   {
     legend: "Pace and motion",
@@ -49,7 +55,7 @@ export function PrefsForm() {
         value={prefs.renderer}
         onChange={(renderer) => setPrefs({ renderer })}
         options={[
-          { value: "3d", label: "3D scene, with controls over it", description: "The district fills the window. Select things in it or from a list. Where a district has no 3D scene yet, the Notebook opens instead." },
+          { value: "3d", label: "3D scene, with controls over it", description: "The district fills the window. Select things in it or from a list. Where 3D graphics do not work, the Notebook opens instead." },
           { value: "structured", label: "Notebook, no 3D scene", description: "The same controls and readings on one page, as text, lists and tables, with a flat drawing." },
         ]}
       />
@@ -65,7 +71,7 @@ export function PrefsForm() {
           onChange={setQuality}
         />
       )}
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => g.legend !== "Listening" || canSpeak()).map((g) => (
         <fieldset className="prefs__group" key={g.legend}>
           <legend className="prefs__legend">{g.legend}</legend>
           <div className="prefs__switches">

@@ -11,6 +11,7 @@ import { Echo } from "./screens/Echo.js";
 import { Intervention } from "./screens/Intervention.js";
 import { Landing } from "./screens/Landing.js";
 import { Overlays } from "./screens/Overlays.js";
+import { ReadAloud } from "./screens/ReadAloud.js";
 import { Restored } from "./screens/Restored.js";
 import { Review } from "./screens/Review.js";
 import { Transfer } from "./screens/Transfer.js";
@@ -83,6 +84,7 @@ export function App() {
           <Loop session={session} phase={shown} />
           <nav className="frame__nav" aria-label="Game">
             {shown !== "world" && shown !== "access" && shown !== "awakening" && <Button onClick={() => goTo("world")}>City</Button>}
+            {prefs.readAloud && <ReadAloud screen={shown} />}
             <Button onClick={() => open("mirror")}>Mirror</Button>
             <Button onClick={() => open("settings")}>Settings</Button>
             <Button onClick={() => open("about")}>About</Button>

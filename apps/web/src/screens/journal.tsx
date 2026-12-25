@@ -216,7 +216,7 @@ export function JournalSection({ play }: { play: Play }) {
         <h2 id="journal-h" className="crisis__label">
           Archive journal
         </h2>
-        <p className="crisis__note">Take readings, then say what you think holds {play.scenario.kind === "blackout" ? "a load" : "a terrace"} back and which readings show it. This is optional. Archive says whether the readings support your claim, not whether it is right.</p>
+        <p className="crisis__note">Take readings, then say what you think holds {{ blackout: "a load", exchange: "a good" }[play.scenario.kind as string] ?? "a terrace"} back and which readings show it. This is optional. Archive says whether the readings support your claim, not whether it is right.</p>
       </div>
       <SelectField label="Object" options={[{ value: "", label: "Choose an object" }, ...objects.map((o) => ({ value: o.id, label: o.label }))]} value={selected ?? ""} onChange={(id) => select(id === "" ? null : id)} />
       {selected && <ObjectJournal play={play} id={selected} />}

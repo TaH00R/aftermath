@@ -243,6 +243,77 @@
     },
     {
       "scenarioId": "exchange",
+      "signalId": "exchange.claim",
+      "from": "prior",
+      "posterior": {
+        "h.sound": 0.25,
+        "h.percent-cancel": 0.16,
+        "h.revenue-profit": 0.16,
+        "h.unlimited": 0.14,
+        "h.unclear": 0.11,
+        "h.friction": 0.08,
+        "h.uncertain": 0.1
+      },
+      "entropyBits": 2.71713216570414,
+      "outcomeDistribution": [0.26050000000000006, 0.23800000000000002, 0.171, 0.33050000000000007],
+      "expectedInfoGainBits": 0.1404321577001988,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.1439539347408829,
+            "h.percent-cancel": 0.12284069097888672,
+            "h.revenue-profit": 0.1535508637236084,
+            "h.unlimited": 0.16122840690978885,
+            "h.unclear": 0.16890595009596926,
+            "h.friction": 0.1535508637236084,
+            "h.uncertain": 0.09596928982725526
+          },
+          "entropyBits": 2.7866609588017264
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.052521008403361345,
+            "h.percent-cancel": 0.20168067226890754,
+            "h.revenue-profit": 0.2352941176470588,
+            "h.unlimited": 0.17647058823529413,
+            "h.unclear": 0.16176470588235292,
+            "h.friction": 0.06722689075630252,
+            "h.uncertain": 0.10504201680672269
+          },
+          "entropyBits": 2.6503501315438465
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.29239766081871343,
+            "h.percent-cancel": 0.1871345029239766,
+            "h.revenue-profit": 0.14035087719298245,
+            "h.unlimited": 0.12280701754385964,
+            "h.unclear": 0.06432748538011696,
+            "h.friction": 0.04678362573099415,
+            "h.uncertain": 0.14619883040935672
+          },
+          "entropyBits": 2.607204983109428
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.4538577912254159,
+            "h.percent-cancel": 0.1452344931921331,
+            "h.revenue-profit": 0.12102874432677758,
+            "h.unlimited": 0.1059001512859304,
+            "h.unclear": 0.04992435703479575,
+            "h.friction": 0.04841149773071103,
+            "h.uncertain": 0.075642965204236
+          },
+          "entropyBits": 2.342388637872749
+        }
+      ]
+    },
+    {
+      "scenarioId": "exchange",
       "signalId": "self.clarity",
       "from": "prior",
       "posterior": {
@@ -1746,6 +1817,77 @@
             "h.uncertain": 0.19981834695731152
           },
           "entropyBits": 2.591491408798433
+        }
+      ]
+    },
+    {
+      "scenarioId": "exchange",
+      "signalId": "exchange.claim",
+      "from": "after equal shares and spread compost",
+      "posterior": {
+        "h.sound": 0.03364737550471063,
+        "h.percent-cancel": 0.21534320323014802,
+        "h.revenue-profit": 0.21534320323014802,
+        "h.unlimited": 0.18842530282637954,
+        "h.unclear": 0.1480484522207268,
+        "h.friction": 0.06460296096904442,
+        "h.uncertain": 0.1345895020188425
+      },
+      "entropyBits": 2.625204396527264,
+      "outcomeDistribution": [0.28364737550471064, 0.2965679676985195, 0.1652759084791386, 0.2545087483176312],
+      "expectedInfoGainBits": 0.05582377399876837,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.017793594306049817,
+            "h.percent-cancel": 0.15183867141162513,
+            "h.revenue-profit": 0.1897983392645314,
+            "h.unlimited": 0.199288256227758,
+            "h.unclear": 0.2087781731909846,
+            "h.friction": 0.11387900355871886,
+            "h.uncertain": 0.11862396204033213
+          },
+          "entropyBits": 2.628732634619656
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.005672793283412752,
+            "h.percent-cancel": 0.21783526208304965,
+            "h.revenue-profit": 0.2541411390968913,
+            "h.unlimited": 0.19060585432266847,
+            "h.unclear": 0.17472203312911277,
+            "h.friction": 0.04356705241660994,
+            "h.uncertain": 0.11345586566825504
+          },
+          "entropyBits": 2.4722728531144456
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.04071661237785017,
+            "h.percent-cancel": 0.2605863192182411,
+            "h.revenue-profit": 0.19543973941368079,
+            "h.unlimited": 0.1710097719869707,
+            "h.unclear": 0.08957654723127038,
+            "h.friction": 0.03908794788273617,
+            "h.uncertain": 0.20358306188925082
+          },
+          "entropyBits": 2.5517292580766355
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.07932310946589105,
+            "h.percent-cancel": 0.2538339502908514,
+            "h.revenue-profit": 0.21152829190904282,
+            "h.unlimited": 0.1850872554204125,
+            "h.unclear": 0.08725542041248018,
+            "h.friction": 0.05076679005817029,
+            "h.uncertain": 0.13220518244315177
+          },
+          "entropyBits": 2.627851526795352
         }
       ]
     },
@@ -3259,6 +3401,77 @@
     },
     {
       "scenarioId": "exchange-retry",
+      "signalId": "exchange.claim",
+      "from": "prior",
+      "posterior": {
+        "h.sound": 0.25,
+        "h.percent-cancel": 0.16,
+        "h.revenue-profit": 0.16,
+        "h.unlimited": 0.14,
+        "h.unclear": 0.11,
+        "h.friction": 0.08,
+        "h.uncertain": 0.1
+      },
+      "entropyBits": 2.71713216570414,
+      "outcomeDistribution": [0.26050000000000006, 0.23800000000000002, 0.171, 0.33050000000000007],
+      "expectedInfoGainBits": 0.1404321577001988,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.1439539347408829,
+            "h.percent-cancel": 0.12284069097888672,
+            "h.revenue-profit": 0.1535508637236084,
+            "h.unlimited": 0.16122840690978885,
+            "h.unclear": 0.16890595009596926,
+            "h.friction": 0.1535508637236084,
+            "h.uncertain": 0.09596928982725526
+          },
+          "entropyBits": 2.7866609588017264
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.052521008403361345,
+            "h.percent-cancel": 0.20168067226890754,
+            "h.revenue-profit": 0.2352941176470588,
+            "h.unlimited": 0.17647058823529413,
+            "h.unclear": 0.16176470588235292,
+            "h.friction": 0.06722689075630252,
+            "h.uncertain": 0.10504201680672269
+          },
+          "entropyBits": 2.6503501315438465
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.29239766081871343,
+            "h.percent-cancel": 0.1871345029239766,
+            "h.revenue-profit": 0.14035087719298245,
+            "h.unlimited": 0.12280701754385964,
+            "h.unclear": 0.06432748538011696,
+            "h.friction": 0.04678362573099415,
+            "h.uncertain": 0.14619883040935672
+          },
+          "entropyBits": 2.607204983109428
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.4538577912254159,
+            "h.percent-cancel": 0.1452344931921331,
+            "h.revenue-profit": 0.12102874432677758,
+            "h.unlimited": 0.1059001512859304,
+            "h.unclear": 0.04992435703479575,
+            "h.friction": 0.04841149773071103,
+            "h.uncertain": 0.075642965204236
+          },
+          "entropyBits": 2.342388637872749
+        }
+      ]
+    },
+    {
+      "scenarioId": "exchange-retry",
       "signalId": "self.clarity",
       "from": "prior",
       "posterior": {
@@ -4762,6 +4975,77 @@
             "h.uncertain": 0.19981834695731152
           },
           "entropyBits": 2.591491408798433
+        }
+      ]
+    },
+    {
+      "scenarioId": "exchange-retry",
+      "signalId": "exchange.claim",
+      "from": "after equal shares and spread compost",
+      "posterior": {
+        "h.sound": 0.03364737550471063,
+        "h.percent-cancel": 0.21534320323014802,
+        "h.revenue-profit": 0.21534320323014802,
+        "h.unlimited": 0.18842530282637954,
+        "h.unclear": 0.1480484522207268,
+        "h.friction": 0.06460296096904442,
+        "h.uncertain": 0.1345895020188425
+      },
+      "entropyBits": 2.625204396527264,
+      "outcomeDistribution": [0.28364737550471064, 0.2965679676985195, 0.1652759084791386, 0.2545087483176312],
+      "expectedInfoGainBits": 0.05582377399876837,
+      "updates": [
+        {
+          "outcome": "guess",
+          "posterior": {
+            "h.sound": 0.017793594306049817,
+            "h.percent-cancel": 0.15183867141162513,
+            "h.revenue-profit": 0.1897983392645314,
+            "h.unlimited": 0.199288256227758,
+            "h.unclear": 0.2087781731909846,
+            "h.friction": 0.11387900355871886,
+            "h.uncertain": 0.11862396204033213
+          },
+          "entropyBits": 2.628732634619656
+        },
+        {
+          "outcome": "unsupported",
+          "posterior": {
+            "h.sound": 0.005672793283412752,
+            "h.percent-cancel": 0.21783526208304965,
+            "h.revenue-profit": 0.2541411390968913,
+            "h.unlimited": 0.19060585432266847,
+            "h.unclear": 0.17472203312911277,
+            "h.friction": 0.04356705241660994,
+            "h.uncertain": 0.11345586566825504
+          },
+          "entropyBits": 2.4722728531144456
+        },
+        {
+          "outcome": "ambiguous",
+          "posterior": {
+            "h.sound": 0.04071661237785017,
+            "h.percent-cancel": 0.2605863192182411,
+            "h.revenue-profit": 0.19543973941368079,
+            "h.unlimited": 0.1710097719869707,
+            "h.unclear": 0.08957654723127038,
+            "h.friction": 0.03908794788273617,
+            "h.uncertain": 0.20358306188925082
+          },
+          "entropyBits": 2.5517292580766355
+        },
+        {
+          "outcome": "supported",
+          "posterior": {
+            "h.sound": 0.07932310946589105,
+            "h.percent-cancel": 0.2538339502908514,
+            "h.revenue-profit": 0.21152829190904282,
+            "h.unlimited": 0.1850872554204125,
+            "h.unclear": 0.08725542041248018,
+            "h.friction": 0.05076679005817029,
+            "h.uncertain": 0.13220518244315177
+          },
+          "entropyBits": 2.627851526795352
         }
       ]
     },

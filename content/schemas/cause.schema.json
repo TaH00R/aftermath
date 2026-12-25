@@ -28,7 +28,7 @@
         },
         {
           "type": "object", "additionalProperties": false, "required": ["type"],
-          "properties": { "type": { "type": "string", "enum": ["cut-off", "narrow-line", "store-empty", "short-supply"] } }
+          "properties": { "type": { "type": "string", "enum": ["cut-off", "narrow-line", "store-empty", "short-supply", "too-few", "late", "price-high", "no-gain"] } }
         }
       ]
     }

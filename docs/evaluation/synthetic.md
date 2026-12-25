@@ -40,7 +40,7 @@ The report answers engineering questions. Does the code give the same result eac
 | Nothing offered when the authored explanation is sound reasoning: director, and fixed order | 10 of 10 (100%), and 0 of 10 (0%) | Authored cases |
 | True explanation ranked first after all 12 signals | 13,865 of 20,000 (69.3%) | Simulated learners |
 | Another explanation named after all 12 signals | 2,338 of 20,000 (11.7%) | Simulated learners |
-| Leading explanation changed when the likelihood tables moved by up to 50% | 1,695 of 15,000 (11.3%) | Authored cases with perturbed parameters |
+| Leading explanation changed when the likelihood tables moved by up to 50% | 1,678 of 15,000 (11.2%) | Authored cases with perturbed parameters |
 | Plans that replayed to the same hashes twice | 1,000 of 1,000 | Seeded random plans |
 | Invalid actions that the engine refused | 43,922 of 43,922 | Seeded random plans |
 | States changed by an invalid action | 0 of 2,902 | Seeded random plans |
@@ -54,7 +54,7 @@ The report answers engineering questions. Does the code give the same result eac
 | Commands | `pnpm eval`, then `pnpm report`, both in `research/` |
 | Seed | 20261225 |
 | Node.js | v26.15.0 |
-| Content fingerprint | `d36f7f18be07ccb1` |
+| Content fingerprint | `56ffd048736b21a1` |
 | Scenario versions | exchange v1, exchange-retry v1, blackout v1, blackout-retry v1, harvest v1, harvest-retry v1 |
 | Concept versions | c.percent-change v1, c.percent-reversal v1, c.demand-response v1, c.revenue-cost-profit v1, c.budget-constraint v1, c.opportunity-cost v1, c.ratio v1, c.proportional-allocation v1, c.equity-equality v1, c.limiting-factor v1, c.saturation v1, c.stock-flow v1, c.power-energy v1, c.energy-budget v1, c.supply-demand-balance v1, c.dependency-trace v1, c.connectivity v1, c.bottleneck v1 |
 | Intervention versions | lab.percent-change v1, lab.supply-demand v1, lab.budget-tradeoff v1, probe.revenue-profit v1, clarify.exchange-table v1, clarify.exchange-controls v1, worked.profit-per-credit v1, lab.ratio-blocks v1, lab.limiting-factor v1, lab.depletion v1, probe.saturation v1, clarify.table-view v1, clarify.controls v1, worked.proportional v1, lab.power-energy v1, lab.dependency-trace v1, lab.bottleneck v1, probe.store-hours v1, probe.reach v1, clarify.blackout-table v1, clarify.blackout-controls v1, worked.energy-budget v1 |
@@ -63,7 +63,7 @@ The report answers engineering questions. Does the code give the same result eac
 | Simulated learners | 20,000 |
 | Perturbed parameter sets | 200 for each parameter group and size |
 | Seeded random plans | 500 for each scenario |
-| Results fingerprint | `d87ed36880197149` |
+| Results fingerprint | `baad1eff23290701` |
 
 The evaluation is deterministic. The results fingerprint covers every part of the results file except the timing block. A second run with the same content, cases and seed must give the same fingerprint.
 
@@ -330,9 +330,9 @@ Each parameter in a group is multiplied by 1 + size × u. The value u is drawn e
 | priors | The prior probability of each explanation | up to 10% | 1.1% | 1.8% | 1.3% | 5, 8, 4 |
 | priors | The prior probability of each explanation | up to 25% | 3.4% | 4.7% | 3.8% | 17, 19, 20 |
 | priors | The prior probability of each explanation | up to 50% | 9.5% | 10.1% | 9.1% | 34, 40, 30 |
-| likelihoods | Each row of each likelihood table | up to 10% | 1.7% | 2.9% | 2.3% | 9, 15, 13 |
-| likelihoods | Each row of each likelihood table | up to 25% | 5.0% | 6.4% | 6.4% | 25, 29, 27 |
-| likelihoods | Each row of each likelihood table | up to 50% | 11.3% | 12.9% | 13.5% | 45, 53, 44 |
+| likelihoods | Each row of each likelihood table | up to 10% | 1.8% | 2.7% | 2.2% | 9, 15, 14 |
+| likelihoods | Each row of each likelihood table | up to 25% | 4.6% | 6.8% | 6.5% | 25, 28, 28 |
+| likelihoods | Each row of each likelihood table | up to 50% | 11.2% | 13.0% | 13.2% | 43, 51, 42 |
 | thresholds | The two abstention thresholds | up to 10% | 0.0% | 3.6% | 0.2% | 0, 13, 1 |
 | thresholds | The two abstention thresholds | up to 25% | 0.0% | 8.5% | 0.7% | 0, 20, 2 |
 | thresholds | The two abstention thresholds | up to 50% | 0.0% | 16.4% | 0.7% | 0, 47, 2 |
@@ -456,9 +456,9 @@ This is the only part of the results that changes from run to run. It is kept ap
 
 | Function | Median | 95th percentile |
 | --- | --- | --- |
-| transition(): one allocate action on a planned state | 144 ns | 348 ns |
-| transition(): run, all 10 ticks of a season from a planned state | 5,312 ns | 7,471 ns |
-| rankInterventions(): 7 candidates, learner with 3 pieces of evidence | 29,631 ns | 33,662 ns |
+| transition(): one allocate action on a planned state | 153 ns | 357 ns |
+| transition(): run, all 10 ticks of a season from a planned state | 5,416 ns | 6,701 ns |
+| rankInterventions(): 7 candidates, learner with 3 pieces of evidence | 31,017 ns | 48,024 ns |
 
 ## What to look at in the model (from synthetic input only)
 
@@ -474,7 +474,7 @@ Each point below repeats numbers from the tables above. None of them is a findin
 - No evidence. In the 3 synthetic cases with no evidence at all, the first offer of the director was: `lab.limiting-factor` (3).
 - The director against a constant first offer. The best single intervention to offer first in every synthetic case is `worked.proportional`, which addresses 26 of 58 (45%) of the cases that list a next step. The first offer of the director addresses 49 of 58 (84%), and the first offer of the fixed order addresses 16 of 58 (28%).
 - What the imagined learner said, and the first offer. In 9 synthetic cases the imagined learner said that the instructions were unclear, and the director knew it. Its first offer was: `lab.ratio-blocks` (2), nothing (1), `clarify.table-view` (2), `lab.limiting-factor` (3), `probe.saturation` (1). In 8 synthetic cases the imagined learner said that the controls were hard. The first offer was: `clarify.controls` (8).
-- Largest changes. At the largest perturbation size, up to 50%, the leading explanation changed most under perturbed likelihoods (11.3% of the pairs of a synthetic case and a parameter set). The abstention decision changed most under perturbed thresholds (16.4%), and the first recommendation under perturbed likelihoods (13.5%).
+- Largest changes. At the largest perturbation size, up to 50%, the leading explanation changed most under perturbed likelihoods (11.2% of the pairs of a synthetic case and a parameter set). The abstention decision changed most under perturbed thresholds (16.4%), and the first recommendation under perturbed likelihoods (13.2%).
 
 ## Limitations
 

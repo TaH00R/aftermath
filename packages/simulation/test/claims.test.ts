@@ -120,3 +120,42 @@ describe("claims along the Foundry network", () => {
     expect(flows.find((f) => f.id === "power/L2")!.known).toBe("uncertain");
   });
 });
+
+describe("claims about goods in Exchange", () => {
+  const shop = content.scenarios.find((s) => s.id === "exchange")!;
+  const goods = causesFor(loadCauses(dir, content).causes, shop, "good");
+  const planned = (...actions: unknown[]): BaseState => replay(moduleFor(shop), shop, actions).state;
+  const facts = (state: BaseState, id: string, ...labels: string[]): Measured[] => objectsOf(shop, state).find((o) => o.id === id)!.facts.filter((f) => labels.includes(f.label)).map((f) => ({ objectId: id, ...f }));
+  const judge = (cause: string, id: string, cited: Measured[]) => judgeClaim(goods, `exchange.${cause}`, id, cited, shop);
+  const start = planned();
+
+  it("too few: the order against what buyers want on the days it is there", () => {
+    const with_ = (units: number) => judge("too-few", "bread", facts(planned({ type: "produce", goodId: "bread", units }), "bread", "Order", "Wanted each day"));
+    // 15 a day for the two opening days and 10 a day for four more: 70.
+    expect(with_(60)).toMatchObject({ support: "supported", finding: "From day 1 there are 60 loaves to sell, and at the demand you read buyers want 70 by day 6." });
+    expect(with_(70).support).toBe("unsupported");
+  });
+  it("late: only when buyers come before the first delivery and the stock does not cover them", () => {
+    expect(judge("late", "blankets", facts(start, "blankets", "On the shelf from", "Wanted each day")).support).toBe("supported");
+    expect(judge("late", "bread", facts(start, "bread", "On the shelf from", "Wanted each day")).support).toBe("unsupported");
+  });
+  it("no gain: below cost at the opening price, or the least gain for a credit among the goods that were read", () => {
+    expect(judge("no-gain", "blankets", facts(start, "blankets", "Opening price", "Cost to make"))).toMatchObject({ support: "supported", finding: "Opening price is 80 credits, and one blanket costs 90 to make, so each sale loses money." });
+    const list = (id: string) => facts(start, id, "List price", "Cost to make");
+    expect(judge("no-gain", "blankets", list("blankets")).missing).toEqual(["List price and Cost to make of another good"]);
+    expect(judge("no-gain", "blankets", [...list("blankets"), ...list("bread")]).support).toBe("supported");
+    expect(judge("no-gain", "bread", [...list("bread"), ...list("blankets")]).support).toBe("unsupported");
+  });
+  it("price too high cannot be checked before the market opens, and says so without working out the price", () => {
+    const j = judge("price-high", "bread", facts(planned({ type: "reprice", percent: 50 }), "bread", "List price"));
+    expect(j).toMatchObject({ support: "incomplete", finding: null, missing: ["Price after the opening, which can be read once the market has opened"] });
+    const run = planned({ type: "reprice", percent: 50 }, { type: "run" });
+    expect(judge("price-high", "bread", facts(run, "bread", "List price", "Price after the opening")).support).toBe("supported");
+  });
+  it("Basin adds up the sales into takings, and knows no sale before the market opens", () => {
+    expect(flowsOf(shop, start, facts(start, "bread", "Order")).filter((f) => f.known !== "uncertain").map((f) => f.id)).toEqual(["cost/bread"]);
+    const done = planned({ type: "produce", goodId: "bread", units: 60 }, { type: "run" });
+    const flow = flowsOf(shop, done, ["bread", "candles", "blankets"].flatMap((id) => facts(done, id, "Sold"))).find((f) => f.id === "takings")!;
+    expect(flow).toMatchObject({ known: "inferred", amount: `${done.kind === "exchange" ? (done as unknown as { goods: { revenue: number }[] }).goods.reduce((a, g) => a + g.revenue, 0) : 0} credits` });
+  });
+});

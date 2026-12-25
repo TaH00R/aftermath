@@ -390,3 +390,24 @@ The Harvest half of the gate starts from the saved end of the Harvest walk (`e2e
 Not checked at Checkpoint B: a real phone, a real graphics card, a screen reader, CI.
 
 Next: step 8, Exchange in 3D and read aloud.
+
+### 26 December: roadmap step 8, Exchange in 3D and read aloud
+
+All three districts now play in 3D with the same shell, journal, Basin and Echo. The labelled stand-in blocks are gone.
+
+```
+pnpm check                                          # exit 0; 548 tests (simulation 194, web 302, research 31, sites 12 + 9)
+pnpm --filter @aftermath/simulation check:parity    # exit 0, after exporting again for the new signal
+uv run --no-sync pytest -q; ruff check .; mypy .    # in apps/api: pass
+pnpm eval; pnpm report                              # in research/: fingerprint baad1eff23290701
+node apps/web/e2e/play.mjs --strict --jobs 5        # PASSED: 16 runs (new: exchange-3d-phone), same hashes, 0 page errors, 0 axe findings
+node apps/web/e2e/shell.mjs                         # PASSED: also Exchange by mouse and touch, and the read-aloud button
+```
+
+One heavy unit test (300 random plans per scenario) hit its 5 s limit twice while browsers were running beside it. The limit for the simulation package is now 30 s, and `shell.mjs` starts at most half as many browsers as there are cores, so that smaller CI machines are not starved.
+
+Read aloud is tested with a recorder in place of the voice: what is said, that nothing is said before the button is pressed, and that it stops. Nobody has listened to a real voice yet.
+
+Not checked: a real phone, a real graphics card, a screen reader, CI.
+
+Next: step 9, accessibility verification.

@@ -6,7 +6,7 @@ import "@fontsource-variable/space-grotesk/wght.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./demo.css";
 import type { DistrictId, Scenario } from "@aftermath/contracts";
-import { moduleFor, replay, type BlackoutState, type HarvestState } from "@aftermath/simulation";
+import { moduleFor, replay, type BlackoutState, type ExchangeState, type HarvestState } from "@aftermath/simulation";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { content, scenarioById } from "../../content.js";
 import { describeScene as describeCrisis, entitiesOf } from "../crisisModel.js";
@@ -17,7 +17,7 @@ import { describeScene as describeWorld, type District, type Shown } from "../wo
 const CrisisScene = lazy(() => import("../CrisisScene.js"));
 const WorldScene = lazy(() => import("../WorldScene.js"));
 
-type SceneId = "world" | "crisis" | "standin";
+type SceneId = "world" | "crisis";
 type PlanId = "none" | "equal" | "need" | "over";
 const PLANS: Record<PlanId, string> = { none: "Nothing assigned", equal: "Equal shares", need: "By need", over: "Over-watered" };
 const DISTRICTS: { id: DistrictId; label: string }[] = [
@@ -49,6 +49,12 @@ function nightActions(s: BlackoutState, plan: PlanId): unknown[] {
 /** Engine actions for a named plan, worked out from the scenario's own numbers. */
 function planActions(scenario: Scenario, plan: PlanId): unknown[] {
   if (scenario.kind === "blackout" && plan !== "none") return nightActions(moduleFor(scenario).init(scenario) as BlackoutState, plan);
+  if (scenario.kind === "exchange" && plan !== "none") {
+    // The affordable plan in thirds of the budget, with a rise back to list price ("need") or the same percent as the cut.
+    const m = moduleFor(scenario).init(scenario) as ExchangeState;
+    const share = (m.budget.initial - (plan === "over" ? 0 : m.budget.reserve)) / m.goods.length;
+    return [...m.goods.map((g) => ({ type: "produce", goodId: g.id, units: Math.floor(share / g.unitCost) })), { type: "reprice", percent: plan === "need" ? Math.round((100 * m.market.cutPct) / (100 - m.market.cutPct)) : m.market.cutPct }];
+  }
   const s = moduleFor(scenario).init(scenario) as HarvestState;
   if (plan === "none" || s.kind !== "harvest") return [];
   const volume = s.reservoir.volume;
@@ -83,7 +89,7 @@ function readAddress(): View {
   const pick = <T extends string>(key: string, options: readonly T[], fallback: T): T => (options.includes(q.get(key) as T) ? (q.get(key) as T) : fallback);
   const all = q.get("all");
   return {
-    scene: pick("scene", ["world", "crisis", "standin"], "world"),
+    scene: pick("scene", ["world", "crisis"], "world"),
     scenario: content.scenarios.some((s) => s.id === q.get("scenario")) ? q.get("scenario")! : (content.scenarios[0]?.id ?? ""),
     plan: pick("plan", ["none", "equal", "need", "over"], "none"),
     tick: Math.max(0, Number.parseInt(q.get("tick") ?? "0", 10) || 0),
@@ -147,13 +153,11 @@ export default function SceneDemo() {
     const actions = [...planActions(scenario, view.plan), ...Array.from({ length: tick }, () => ({ type: "step" })), ...(view.paused && tick > 0 && tick < init.maxTicks ? [{ type: "pause" }] : [])];
     return replay(moduleFor(scenario), scenario, actions).state;
   }, [scenario, view.plan, view.tick, view.paused]);
-  // The stand-in is shown by passing the same state under another kind, the way a crisis without its own scene arrives.
-  const shownScenario = useMemo<Scenario>(() => (view.scene === "standin" ? { ...scenario, kind: "nexus" } : scenario), [scenario, view.scene]);
-  const entities = entitiesOf(shownScenario, play);
+  const entities = entitiesOf(scenario, play);
 
   const districts: District[] = DISTRICTS.map((d) => ({ ...d, available: view.districts[d.id] !== "dormant", recovery: view.districts[d.id] === "dormant" ? "damaged" : (view.districts[d.id] as District["recovery"]) }));
   const selectedDistrict = DISTRICTS.find((d) => d.id === view.sel)?.id ?? null;
-  const words = view.scene === "world" ? describeWorld(districts, selectedDistrict) : describeCrisis(shownScenario, play, view.sel || null);
+  const words = view.scene === "world" ? describeWorld(districts, selectedDistrict) : describeCrisis(scenario, play, view.sel || null);
   const [entered, setEntered] = useState("");
 
   const stage = !webglAvailable() ? (
@@ -161,7 +165,7 @@ export default function SceneDemo() {
   ) : view.scene === "world" ? (
     <WorldScene districts={districts} selected={selectedDistrict} onSelect={(id) => set({ sel: id })} onEnter={(id) => setEntered(`Enter ${id}: the game would open its crisis here.`)} reducedMotion={view.reduced} />
   ) : (
-    <CrisisScene scenario={shownScenario} state={play} selected={view.sel || null} onSelect={(id) => set({ sel: id })} reducedMotion={view.reduced} />
+    <CrisisScene scenario={scenario} state={play} selected={view.sel || null} onSelect={(id) => set({ sel: id })} reducedMotion={view.reduced} />
   );
   if (view.bare) return <main className="demo demo-bare"><Suspense fallback={null}>{stage}</Suspense></main>;
 
@@ -174,7 +178,7 @@ export default function SceneDemo() {
         <fieldset>
           <legend>Scene</legend>
           <div className="demo-seg">
-            {([["world", "City"], ["crisis", "Harvest"], ["standin", "Stand-in"]] as const).map(([id, label]) => (
+            {([["world", "City"], ["crisis", "Crisis"]] as const).map(([id, label]) => (
               <label key={id}>
                 <input type="radio" name="scene" checked={view.scene === id} onChange={() => set({ scene: id, sel: "" })} />
                 <span>{label}</span>
@@ -210,7 +214,6 @@ export default function SceneDemo() {
         ) : (
           <fieldset>
             <legend>Season</legend>
-            {view.scene === "standin" && <p className="demo-note">The stand-in is what a crisis gets when it has no drawn scene yet. It is shown here with Harvest's own objects.</p>}
             <label className="demo-row">
               <span>Scenario</span>
               <select value={view.scenario} onChange={(e) => set({ scenario: e.target.value, sel: "" })}>

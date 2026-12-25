@@ -21,7 +21,8 @@ function Facts({ entity }: { entity: Entity }) {
   );
 }
 
-function Plan({ scenario, state: base, act, onInvalid }: BoardProps) {
+/** The pieces of the board: the plan shows them all, the scene's panel one at a time. */
+function pieces({ scenario, state: base, act, onInvalid }: BoardProps) {
   const state = base as ExchangeState;
   const entities = moduleFor(scenario).entities(state, scenario);
   const planning = state.status === "planning";
@@ -30,98 +31,125 @@ function Plan({ scenario, state: base, act, onInvalid }: BoardProps) {
   const profit = takings(state) - spent(state);
   const byId = (id: string) => entities.find((e) => e.id === id)!;
   const marketEntity = byId("market");
-  return (
-    <div className="harvest__plan" data-status={state.status}>
-      <div className="harvest__supply">
-        {planning ? (
-          <>
-            <Meter label="Budget still to commit" value={left} max={budget.initial} unit="credits" />
-            <Readout label="Reserve the council asks for" value={budget.reserve} unit="credits" />
-          </>
-        ) : (
-          <div className="harvest__readouts">
-            <Readout label="Takings" value={takings(state)} unit="credits" size="lg" />
-            <Readout label={profit >= 0 ? "Profit" : "Loss"} value={Math.abs(profit)} unit="credits" />
-            <Readout label="Cash box" value={budget.cash} unit="credits" />
+  const goodPart = (entity: Entity) => {
+    const g = state.goods.find((x) => x.id === entity.id);
+    return (
+      <section aria-labelledby={`good-${entity.id}`}>
+        <header className="harvest__field-head">
+          <h3 id={`good-${entity.id}`} className="harvest__name">
+            {entity.label}
+          </h3>
+          <StatusTag status={entity.status}>{entity.statusText}</StatusTag>
+        </header>
+        <Facts entity={entity} />
+        {planning && g && (
+          <div className="harvest__controls">
+            <Amount
+              id={`make-${g.id}`}
+              label={`${g.name} to make`}
+              hint={`${g.unitCost} credits each. ${left} credits still to commit.`}
+              unit={g.units}
+              step={1}
+              value={g.ordered}
+              onInvalid={onInvalid}
+              send={(units) => {
+                const refused = act({ type: "produce", goodId: g.id, units });
+                if (!refused) announce(`${units} ${units === 1 ? g.unit : g.units} to make. ${left + (g.ordered - units) * g.unitCost} credits still to commit.`);
+                return refused;
+              }}
+            />
           </div>
         )}
-      </div>
+        <InWords entity={entity} state={state} act={act} />
+      </section>
+    );
+  };
+  const marketPart = () => (
+    <section aria-labelledby="good-market">
+      <header className="harvest__field-head">
+        <h3 id="good-market" className="harvest__name">
+          {marketEntity.label}
+        </h3>
+        <StatusTag status={marketEntity.status}>{marketEntity.statusText}</StatusTag>
+      </header>
+      <Facts entity={marketEntity} />
+      {planning && (
+        <div className="harvest__controls">
+          <Amount
+            id="reprice"
+            label={`Price change from day ${market.openingDays + 1}`}
+            hint={`A percent of each opening price. A cut is a negative number, from ${market.minChangePct} to ${market.maxChangePct}.`}
+            unit="%"
+            unitLabel="percent"
+            step={5}
+            min={market.minChangePct}
+            value={market.changePct}
+            onInvalid={onInvalid}
+            send={(percent) => {
+              const refused = act({ type: "reprice", percent });
+              if (!refused) announce(`Prices change by ${percent}% from day ${market.openingDays + 1}.`);
+              return refused;
+            }}
+          />
+        </div>
+      )}
+      <InWords entity={marketEntity} state={state} act={act} />
+    </section>
+  );
+  const totals = (
+    <div className="harvest__supply">
+      {planning ? (
+        <>
+          <Meter label="Budget still to commit" value={left} max={budget.initial} unit="credits" />
+          <Readout label="Reserve the council asks for" value={budget.reserve} unit="credits" />
+        </>
+      ) : (
+        <div className="harvest__readouts">
+          <Readout label="Takings" value={takings(state)} unit="credits" size="lg" />
+          <Readout label={profit >= 0 ? "Profit" : "Loss"} value={Math.abs(profit)} unit="credits" />
+          <Readout label="Cash box" value={budget.cash} unit="credits" />
+        </div>
+      )}
+    </div>
+  );
+  return { state, entities, planning, goodPart, marketPart, totals };
+}
+
+function Plan(props: BoardProps) {
+  const { state, entities, planning, goodPart, marketPart, totals } = pieces(props);
+  return (
+    <div className="harvest__plan" data-status={state.status}>
+      {totals}
       <ul className="harvest__fields">
         {entities
           .filter((e) => e.id !== "market")
-          .map((entity) => {
-            const g = state.goods.find((x) => x.id === entity.id);
-            return (
-              <li key={entity.id} className="harvest__field" data-good={entity.id}>
-                <section aria-labelledby={`good-${entity.id}`}>
-                  <header className="harvest__field-head">
-                    <h3 id={`good-${entity.id}`} className="harvest__name">
-                      {entity.label}
-                    </h3>
-                    <StatusTag status={entity.status}>{entity.statusText}</StatusTag>
-                  </header>
-                  <Facts entity={entity} />
-                  {planning && g && (
-                    <div className="harvest__controls">
-                      <Amount
-                        id={`make-${g.id}`}
-                        label={`${g.name} to make`}
-                        hint={`${g.unitCost} credits each. ${left} credits still to commit.`}
-                        unit={g.units}
-                        step={1}
-                        value={g.ordered}
-                        onInvalid={onInvalid}
-                        send={(units) => {
-                          const refused = act({ type: "produce", goodId: g.id, units });
-                          if (!refused) announce(`${units} ${units === 1 ? g.unit : g.units} to make. ${left + (g.ordered - units) * g.unitCost} credits still to commit.`);
-                          return refused;
-                        }}
-                      />
-                    </div>
-                  )}
-                  <InWords entity={entity} state={state} act={act} />
-                </section>
-              </li>
-            );
-          })}
+          .map((entity) => (
+            <li key={entity.id} className="harvest__field" data-good={entity.id}>
+              {goodPart(entity)}
+            </li>
+          ))}
         <li className="harvest__field" data-good="market">
-          <section aria-labelledby="good-market">
-            <header className="harvest__field-head">
-              <h3 id="good-market" className="harvest__name">
-                {marketEntity.label}
-              </h3>
-              <StatusTag status={marketEntity.status}>{marketEntity.statusText}</StatusTag>
-            </header>
-            <Facts entity={marketEntity} />
-            {planning && (
-              <div className="harvest__controls">
-                <Amount
-                  id="reprice"
-                  label={`Price change from day ${market.openingDays + 1}`}
-                  hint={`A percent of each opening price. A cut is a negative number, from ${market.minChangePct} to ${market.maxChangePct}.`}
-                  unit="%"
-                  unitLabel="percent"
-                  step={5}
-                  min={market.minChangePct}
-                  value={market.changePct}
-                  onInvalid={onInvalid}
-                  send={(percent) => {
-                    const refused = act({ type: "reprice", percent });
-                    if (!refused) announce(`Prices change by ${percent}% from day ${market.openingDays + 1}.`);
-                    return refused;
-                  }}
-                />
-              </div>
-            )}
-            <InWords entity={marketEntity} state={state} act={act} />
-          </section>
+          {marketPart()}
         </li>
       </ul>
       {planning && (
-        <Button className="harvest__clear" icon="reset" onClick={() => act({ type: "clear" })}>
+        <Button className="harvest__clear" icon="reset" onClick={() => props.act({ type: "clear" })}>
           Clear the plan
         </Button>
       )}
+    </div>
+  );
+}
+
+function Detail({ id, ...props }: BoardProps & { id: string }) {
+  const { state, entities, goodPart, marketPart, totals } = pieces(props);
+  const entity = entities.find((e) => e.id === id);
+  return (
+    <div className="harvest__plan" data-status={state.status}>
+      <div className="harvest__field" data-good={id} key={id}>
+        {id === "market" ? marketPart() : entity && goodPart(entity)}
+      </div>
+      {totals}
     </div>
   );
 }
@@ -131,6 +159,8 @@ const goodOf = (scenario: BoardProps["scenario"], id: unknown) => (moduleFor(sce
 export const exchangeBoard: Board = {
   Scene: ExchangeScene,
   Plan,
+  Detail,
+  canClear: true,
   stepLabel: () => "Run one market day",
   actionWords(a, scenario) {
     if (a.type === "produce") {

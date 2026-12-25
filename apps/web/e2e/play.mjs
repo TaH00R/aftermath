@@ -124,6 +124,22 @@ const claimClinic = async (page) => {
   await press(page, /^Record claim$/);
 };
 
+/** Blankets before the market opens: at the opening price each one sells for less than it costs. */
+const claimBlankets = async (page) => {
+  await panel(page, "Objects");
+  if (await inShell(page)) await press(page, /^Blankets$/);
+  else {
+    await tabTo(page, /^Object$/);
+    await page.keyboard.type("Blankets");
+  }
+  await press(page, /^Take readings from Blankets$/);
+  await tabTo(page, /^What holds Blankets back/);
+  await page.keyboard.type("It sells for too little");
+  await press(page, /^Opening price: 80 credits/, "Space");
+  await press(page, /^Cost to make: 90 credits/, "Space");
+  await press(page, /^Record claim$/);
+};
+
 /** Lowland C under equal shares: read it, claim that it is short of water, and cite the two readings that show it. */
 const claimLowland = async (page) => {
   if (await inShell(page)) await panel(page, "Objects");
@@ -161,9 +177,16 @@ const foundryPlan = async (page, { generator, line, kw, link }) => {
   await pick(page, /^Place the spare link on/, link);
 };
 const exchangePlan = async (page, percent, [bread, candles, blankets]) => {
+  await panel(page, "Objects");
+  await object(page, "Bread");
   await fill(page, /^Bread to make/, bread);
+  await object(page, "Candles");
   await fill(page, /^Candles to make/, candles);
-  if (blankets) await fill(page, /^Blankets to make/, blankets);
+  if (blankets) {
+    await object(page, "Blankets");
+    await fill(page, /^Blankets to make/, blankets);
+  }
+  await object(page, "Market");
   await fill(page, /^Price change from day/, percent);
 };
 
@@ -227,11 +250,16 @@ const DISTRICTS = {
     crisis: /Exchange: the empty market/,
     // A cut of 20% is "undone" with a rise of 20%.
     first: (page) => exchangePlan(page, 20, [60, 22, 0]),
+    claim: (page) => claimBlankets(page),
     predict: [/^Profit over the season$/, 1100],
     suggests: /Percent change/,
     lab: [/^80 credits/, 1],
     branch: /^Branch from here: Predicted profit/i,
-    whatIf: (page) => fill(page, /^Price change from day/, 25),
+    whatIf: async (page) => {
+      await panel(page, "Objects");
+      await object(page, "Market");
+      await fill(page, /^Price change from day/, 25);
+    },
     retry: /^Exchange retry/,
     second: (page) => exchangePlan(page, 100, [60, 12, 0]),
     transfer: async (page) => {
@@ -431,6 +459,7 @@ const planned = [
     { name: `${district}-3d`, district, view: "3d" },
     { name: `${district}-narrow`, district, view: "structured", width: 320 },
   ]),
+  ...(districts.includes("exchange") ? [{ name: "exchange-3d-phone", district: "exchange", view: "3d", width: 390 }] : []),
   ...(districts.includes("foundry") ? [
         { name: "foundry-3d-phone", district: "foundry", view: "3d", width: 390 },
         { name: "foundry-after-fields", district: "foundry", view: "3d", from: "city-restored" },
@@ -481,7 +510,7 @@ for (const r of finished) {
   if (r.phase !== "world") problems.push(`${r.run}: ended in phase ${r.phase}`);
   const expected = DISTRICTS[r.district].suggests;
   if (!expected.test(r.suggested)) problems.push(`${r.run}: Archive suggested "${r.suggested}", expected ${expected}`);
-  if (r.view === "3d" && r.district !== "exchange" && !r.shell) problems.push(`${r.run}: the crisis did not open in the 3D shell`);
+  if (r.view === "3d" && !r.shell) problems.push(`${r.run}: the crisis did not open in the 3D shell`);
   if (r.compared !== 1) problems.push(`${r.run}: Echo did not show the comparison`);
   if (r.evidence.some(([id]) => /echo/.test(id))) problems.push(`${r.run}: a what-if was recorded as evidence`);
   for (const s of r.sideways) problems.push(`${r.run}: ${s}`);
