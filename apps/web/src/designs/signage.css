@@ -587,14 +587,6 @@
   font-weight: 750;
 }
 
-/* Screens not yet rebuilt (inside .old): frame their yellow, and keep "ok" green rather than accent. */
-[data-design="signage"] .old button.primary {
-  border: var(--k-border-strong) solid var(--k-edge);
-}
-[data-design="signage"] .old .tag-ok {
-  color: var(--k-status-ok);
-}
-
 /* ---------- Accessibility modes: re-point this design's own colours. ---------- */
 
 :root[data-contrast="high"] [data-design="signage"] {

@@ -193,7 +193,6 @@ const TITLES = { settings: "Settings", mirror: "Mirror", about: "About Aftermath
 export function Overlays() {
   const overlay = useGame((g) => g.overlay);
   const open = useGame((g) => g.open);
-  // The wrapper is a .screen so the first stylesheet (fenced in .old) stops before the dialog. It draws no box.
   return (
     <div className="screen overlays">
       <Dialog open={overlay !== null} title={overlay ? TITLES[overlay] : ""} onClose={() => open(null)}>

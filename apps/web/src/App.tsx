@@ -1,7 +1,6 @@
 // The shell: the bar that is the same on every screen, one screen per phase, the overlays and one live region.
 import "./styles/index.js";
 import "./screens/frame.css";
-import "./screens/screens.css";
 import { useEffect, useRef, type ComponentType } from "react";
 import { currentPlay, planFor, recoveryOf, type Phase, type Session } from "./game/session.js";
 import { useGame } from "./game/store.js";
@@ -95,13 +94,10 @@ export function App() {
           <p>This browser is not letting the game save. You can keep playing, but your progress will be gone when the tab closes.</p>
         </Callout>
       )}
-      {/* .old fences the first stylesheet; a screen rebuilt on the kit wraps itself in .screen and is outside it. */}
-      <main id="main" ref={main} tabIndex={-1} className="frame__main old">
+      <main id="main" ref={main} tabIndex={-1} className="frame__main">
         <Screen />
       </main>
-      <div className="old">
-        <Overlays />
-      </div>
+      <Overlays />
       <Announcer />
     </div>
   );
