@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AFTERMATH: the film</title>
+    <meta name="description" content="A short film of one AFTERMATH crisis: sharing 1,000 litres of water between three terraces." />
+    <style>
+      :root { color-scheme: dark; --bg: #101719; --panel: #25322f; --text: #e0ece7; --muted: #a8bdb4; --accent: #a8d5ba; --line: #607c6b; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 1.0625rem/1.6 system-ui, sans-serif; }
+      main { max-width: 64rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.1; margin: 0 0 0.5rem; }
+      h2 { font-size: 1.375rem; margin: 3rem 0 1rem; }
+      p.lede { color: var(--muted); max-width: 40rem; margin: 0 0 2rem; }
+      video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: #000; }
+      a { color: var(--accent); }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+      .transcript { list-style: none; padding: 0; max-width: 44rem; }
+      .transcript li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0 1rem; padding: 0.75rem 0; border-top: 1px solid var(--panel); }
+      .transcript time { color: var(--muted); font-variant-numeric: tabular-nums; grid-row: span 2; }
+      .transcript p { margin: 0; }
+      .transcript .said { font-weight: 600; }
+      .status-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; max-width: 44rem; }
+      .status-list li { display: grid; gap: 0.125rem; padding: 0.75rem 1rem; background: var(--panel); border-radius: 4px; }
+      .status-list .state, .status-list .note { color: var(--muted); font-size: 0.9375rem; }
+      footer { margin-top: 3rem; color: var(--muted); font-size: 0.9375rem; max-width: 44rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Share 1,000 litres between three terraces</h1>
+      <p class="lede">A short film of one crisis from AFTERMATH. Every number in it comes from the game's own simulation. The full transcript is below the film.</p>
+      <video controls preload="metadata" poster="./film/poster.jpg" aria-describedby="transcript-h">
+        <source src="./film/aftermath-1080.mp4" type="video/mp4" />
+        <track kind="captions" src="./film/captions.vtt" srclang="en" label="English" default />
+        Your browser cannot play this video. The transcript below says everything the film shows.
+      </video>
+
+      <h2 id="transcript-h">Transcript</h2>
+      <!-- generated:transcript -->
+
+      <h2>What is built</h2>
+      <!-- generated:status -->
+
+      <footer>
+        <p>The picture and the sound are made by code in this repository. No stock footage or recorded music is used. The film was made with the help of AI tools.</p>
+      </footer>
+    </main>
+  </body>
+</html>

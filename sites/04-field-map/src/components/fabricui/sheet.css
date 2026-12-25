@@ -1,0 +1,89 @@
+/* From Fabric Kit (https://fabrickit.org), MIT License, Copyright (c) 2026 Aditya Sur.
+   Changed for Aftermath: fixed to the window's left edge at a width that leaves the map in view;
+   its content scrolls; type sizes follow the page; the page's own Reduce motion switch is honoured. */
+.sheet-backdrop:where(.fui-sheet, .fui-sheet *) {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--fabric-scrim);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease-out, visibility 0s linear 200ms;
+}
+.sheet-backdrop[data-state="open"]:where(.fui-sheet, .fui-sheet *) {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 240ms ease-out, visibility 0s;
+}
+
+/* ---------- Sheet ---------- */
+.sheet:where(.fui-sheet, .fui-sheet *) {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  bottom: 12px;
+  z-index: 41;
+  width: min(var(--sheet-width, 532px), 100vw - 24px);
+  display: flex;          /* the body fills the height (measured with height:auto) */
+  flex-direction: column;
+  pointer-events: none;   /* closed, it sits invisibly over the frame: let clicks through */
+}
+.sheet[data-visible]:where(.fui-sheet, .fui-sheet *) { pointer-events: auto; }
+.sheet:focus:where(.fui-sheet, .fui-sheet *) { outline: none; }
+.sheet__body:where(.fui-sheet, .fui-sheet *) {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  background: var(--fabric-card);
+  border-radius: var(--fabric-radius);
+  box-shadow: var(--fabric-edge);
+  overflow: hidden;
+  overflow: clip;          /* (clip: not a scroller, so bringing a result into view cannot scroll the head away) */
+  visibility: hidden;
+}
+.sheet[data-visible] .sheet__body:where(.fui-sheet, .fui-sheet *) { visibility: visible; }
+.sheet[data-cloth] .sheet__body:where(.fui-sheet, .fui-sheet *) { opacity: 0; }
+.sheet__cloth:where(.fui-sheet, .fui-sheet *) { top: 0; clip-path: none; }
+.sheet__inner:where(.fui-sheet, .fui-sheet *) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform, opacity;
+}
+
+.sheet__head:where(.fui-sheet, .fui-sheet *) { position: relative; padding: 22px 60px 16px 24px; border-bottom: 1px solid var(--fabric-hairline); }
+.sheet__title:where(.fui-sheet, .fui-sheet *) { margin: 0; font-family: var(--font-head); font-size: 26px; font-weight: 500; line-height: 30px; letter-spacing: -0.01em; color: var(--fabric-text); }
+.sheet__desc:where(.fui-sheet, .fui-sheet *) { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--fabric-text-mid); }
+.sheet__close:where(.fui-sheet, .fui-sheet *) {
+  all: unset;
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: calc(36px * var(--fabric-roundness));
+  color: var(--fabric-icon);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.sheet__close .icon:where(.fui-sheet, .fui-sheet *) { color: inherit; }
+.sheet__close:focus-visible:where(.fui-sheet, .fui-sheet *) { outline: var(--fabric-focus); outline-offset: 2px; }
+
+.sheet__form:where(.fui-sheet, .fui-sheet *) { position: relative;   /* (what is placed absolutely inside scrolls with it) */ flex: 1; min-height: 0; padding: 20px 24px 28px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--fabric-raised-hi) transparent; }
+
+.sheet__foot:where(.fui-sheet, .fui-sheet *) { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 24px 18px; border-top: 1px solid var(--fabric-hairline); }
+
+@media (max-width: 480px) {
+  .sheet__head:where(.fui-sheet, .fui-sheet *) { padding: 18px 56px 14px 16px; }
+  .sheet__form:where(.fui-sheet, .fui-sheet *) { padding: 16px 16px 24px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .sheet__close:hover:where(.fui-sheet, .fui-sheet *) { background: var(--fabric-raised); color: var(--fabric-text); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet__close:where(.fui-sheet, .fui-sheet *), .sheet-backdrop:where(.fui-sheet, .fui-sheet *), .sheet-backdrop[data-state="open"]:where(.fui-sheet, .fui-sheet *) { transition-duration: 0ms !important; }
+}
+html[data-motion="reduce"] .sheet__close:where(.fui-sheet, .fui-sheet *),
+html[data-motion="reduce"] .sheet-backdrop:where(.fui-sheet, .fui-sheet *),
+html[data-motion="reduce"] .sheet-backdrop[data-state="open"]:where(.fui-sheet, .fui-sheet *) { transition-duration: 0ms !important; }

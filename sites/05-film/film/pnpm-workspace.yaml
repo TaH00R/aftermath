@@ -1,0 +1,4 @@
+# Standalone project: installs do not touch the repo's main workspace or the page's.
+packages: []
+allowBuilds:
+  esbuild: true

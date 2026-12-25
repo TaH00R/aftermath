@@ -1,0 +1,48 @@
+/* From Fabric Kit (https://fabrickit.org), MIT License, Copyright (c) 2026 Aditya Sur.
+   Changed for Aftermath: larger type and targets, labels may wrap, and the page's own Reduce motion switch is honoured. */
+.fui-btn {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  --h: 36px;
+  min-height: var(--h);
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: calc(var(--h) * var(--fabric-roundness));
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms var(--fabric-ease-out);
+}
+.fui-btn svg { width: 14px; height: 14px; flex: none; color: inherit; }   /* an icon takes the button's colour (the original's .btn .icon) */
+.fui-btn:active { transform: scale(0.97); }
+.fui-btn:focus-visible { outline: var(--fabric-focus); outline-offset: 2px; }
+.fui-btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+.fui-btn--lg { --h: 44px; padding: 0 20px; font-size: 16px; }
+.fui-btn--sm { --h: 30px; padding: 0 10px; font-size: 13.5px; }
+.fui-btn--sm:active { transform: scale(0.96); }
+
+.fui-btn--primary { background: var(--fabric-text); color: var(--fabric-page); }
+.fui-btn--ghost { background: var(--fabric-surface); box-shadow: var(--fabric-edge); color: var(--fabric-text-mid); font-weight: 400; }
+.fui-btn--soft { background: var(--fabric-raised); color: var(--fabric-text); font-weight: 400; }
+.fui-btn--danger { background: rgb(var(--fabric-danger-rgb) / 0.14); color: var(--fabric-danger); }
+
+@media (hover: hover) and (pointer: fine) {
+  .fui-btn--primary:hover { background: var(--fabric-primary-hover); }
+  .fui-btn--ghost:hover { color: var(--fabric-text); }
+  .fui-btn--soft:hover { background: var(--fabric-raised-hi); }
+  .fui-btn--danger:hover { background: rgb(var(--fabric-danger-rgb) / 0.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fui-btn { transition-duration: 0ms; }
+}
+html[data-motion="reduce"] .fui-btn { transition-duration: 0ms; }
+html[data-motion="reduce"] .fui-btn:active { transform: none; }

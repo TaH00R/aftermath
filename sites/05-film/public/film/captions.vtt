@@ -1,0 +1,47 @@
+WEBVTT
+
+NOTE Written by src/static.test.ts from the engine's results. Do not edit by hand.
+
+1
+00:00.267 --> 00:04.400
+A reservoir holds 1,000 litres. Three terraces need 200, 300 and 500.
+
+2
+00:04.400 --> 00:08.000
+Equal shares, compost on Terrace B: 333, 333 and 334 litres.
+
+3
+00:08.000 --> 00:09.800
+166 litres run off.
+
+4
+00:09.800 --> 00:12.800
+The rice goes short: 1,668 kg of the 1,800 needed.
+
+5
+00:12.800 --> 00:15.500
+A wrong answer has more than one possible cause.
+
+6
+00:15.500 --> 00:18.500
+Seen: equal shares. Compost to the terrace short of nutrients.
+
+7
+00:18.500 --> 00:20.500
+No explanation reaches 55% plausibility yet.
+
+8
+00:20.500 --> 00:22.800
+Next step: Ratio blocks: sharing by need.
+
+9
+00:22.800 --> 00:26.333
+By need, compost on B: 200, 300 and 500 litres.
+
+10
+00:26.333 --> 00:29.467
+Every field reaches its potential. 2,000 kg. Nothing runs off.
+
+11
+00:29.467 --> 00:34.867
+Work in progress. The first crisis runs today. The rest is designed and not yet built. Aftermath.

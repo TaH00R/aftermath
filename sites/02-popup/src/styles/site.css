@@ -1,0 +1,1424 @@
+/* A field guide open on a dark workbench.
+   The bench is the page: dark, with light type. Paper is only where the hands go: the book in the scene
+   and the three instruments. Everything on paper is dark ink on cream stock. */
+
+:root {
+  /* The project's eight colours: the printing inks. */
+  --obsidian: #101719;
+  --ruins: #25322f;
+  --moss: #607c6b;
+  --recovery: #a8d5ba;
+  --warning: #d8a65d;
+  --critical: #cb6262;
+  --scientific: #739fbd;
+  --text: #e0ece7;
+  /* Tones the medium adds. Bench: */
+  --text-soft: #b3c2bb;
+  --bench-rule: #33433f;
+  --bench-raised: #172124;
+  /* Paper stock and the inks as they sit on it: */
+  --paper: #efe6d2;
+  --paper-lit: #f7f1e2;
+  --slot: #d3c6a6;
+  --edge-1: #d2c5a5;
+  --edge-2: #b5a787;
+  --rule-on-paper: #6f6548;
+  --ink: #101719;
+  --ink-soft: #25322f;
+  --ink-red: #8c2b2b;
+  --ink-green: #1f5a3c;
+  --ink-blue: #2c5876;
+  --ink-brown: #5d4322;
+  --kraft: #b48e58;
+
+  --font-head: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --bar-h: 3.5rem;
+  --focus: var(--text);
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .3' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .27 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--obsidian);
+  color: var(--text);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--bar-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font: 400 1.0625rem/1.6 var(--font-body);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-head);
+  line-height: 1.12;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p,
+ul,
+ol,
+dl,
+fieldset {
+  margin: 0;
+}
+
+a {
+  color: var(--recovery);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.08em;
+}
+
+a:hover {
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.14em;
+  margin-right: 0.4em;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 20;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  border-radius: 0 0 6px 6px;
+}
+
+.skip:focus {
+  top: 0;
+  outline-color: var(--warning);
+}
+
+/* ------------------------------------------------------------------ the bar and its index tabs */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  min-height: var(--bar-h);
+  padding: 0 clamp(1rem, 3vw, 2.25rem);
+  background: var(--obsidian);
+  border-bottom: 1px solid var(--bench-rule);
+}
+
+.bar-mark {
+  align-self: center;
+  color: var(--text);
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+.wordmark {
+  font: 700 1.3rem/1 var(--font-head);
+  letter-spacing: -0.02em;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tabs[hidden],
+.own-controls[hidden] {
+  display: none;
+}
+
+/* A tab hangs from the top edge like the index tab of a guide. A pressed tab is pulled further out. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.55rem 0.8rem 0.6rem;
+  font: 600 0.875rem/1.1 var(--font-body);
+  color: var(--ink);
+  background: var(--paper) var(--fibre);
+  border: 0;
+  border-radius: 0 0 9px 9px;
+  box-shadow: 0 1px 0 var(--edge-1), 0 2px 0 var(--edge-2), 0 6px 10px -4px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: padding 0.16s ease-out;
+}
+
+.tab:hover {
+  padding-top: 0.75rem;
+}
+
+.tab[aria-pressed="true"] {
+  padding-top: 0.95rem;
+}
+
+/* The state of a toggle is a drawn box, ticked or empty, as well as the tab's length. */
+.tab[aria-pressed]::before {
+  content: "";
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  flex: none;
+}
+
+.tab[aria-pressed="true"]::before {
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+
+.tabs-inline .tab {
+  border-radius: 9px;
+  padding-top: 0.6rem;
+}
+
+html.text-view .tab[data-pref="sound"],
+html.text-view .tab[data-pref="light"],
+html.no-scene .tab[data-pref="sound"],
+html.no-scene .tab[data-pref="light"],
+html.no-scene [data-pref="text"] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ layout: the plate and its notes */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 42svh;
+  min-height: 13rem;
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 46% 46%, #1d2a27 0, var(--obsidian) 100%);
+  border-bottom: 1px solid var(--bench-rule);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+html.scene-ready #scene {
+  opacity: 1;
+}
+
+/* The picture has no frame: its edges fall away into the bench. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--obsidian), transparent 1.75rem);
+}
+
+/* Only says that the scene is on its way. */
+.stage-note {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--text);
+  background: rgba(16, 23, 25, 0.86);
+  border-radius: 3px;
+}
+
+.stage-note:empty {
+  display: none;
+}
+
+main {
+  min-width: 0;
+  max-width: 44rem;
+  padding: 0 clamp(1rem, 4vw, 2.75rem) 3rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+@media (max-width: 899px) {
+  html {
+    scroll-padding-top: calc(42svh + 1rem);
+  }
+
+  .bar {
+    position: static;
+    flex-wrap: wrap;
+  }
+
+  main {
+    margin-inline: auto;
+  }
+}
+
+/* A short window cannot spare a fixed scene: let it scroll away with the page. */
+@media (max-width: 899px) and (max-height: 30rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .stage {
+    position: relative;
+  }
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+  }
+
+  .stage {
+    grid-row: 1 / span 2;
+    top: var(--bar-h);
+    height: calc(100svh - var(--bar-h));
+    border-bottom: 0;
+  }
+
+  .stage::after {
+    background:
+      linear-gradient(to left, var(--obsidian), transparent 3rem),
+      linear-gradient(to top, var(--obsidian), transparent 2.5rem),
+      linear-gradient(to bottom, var(--obsidian), transparent 2.5rem);
+  }
+
+  .foot {
+    grid-column: 2;
+  }
+
+}
+
+/* Text view, and any time there is no scene: one column of notes. */
+html.text-view .stage,
+html.no-scene .stage {
+  display: none;
+}
+
+html.text-view .layout,
+html.no-scene .layout {
+  display: block;
+}
+
+html.text-view main,
+html.no-scene main,
+html.text-view .foot,
+html.no-scene .foot {
+  margin-inline: auto;
+}
+
+html.text-view,
+html.no-scene {
+  scroll-padding-top: calc(var(--bar-h) + 1rem);
+}
+
+/* ------------------------------------------------------------------ notes */
+
+.spread-notes {
+  padding-block: clamp(3rem, 9vh, 5.5rem) clamp(2rem, 6vh, 4rem);
+  border-top: 1px solid var(--bench-rule);
+}
+
+.spread-notes.opening {
+  border-top: 0;
+  padding-top: clamp(2rem, 7vh, 4.5rem);
+}
+
+@media (min-width: 900px) {
+  html:not(.text-view):not(.no-scene) .spread-notes {
+    min-height: 78svh;
+  }
+}
+
+.spread-notes > * + * {
+  margin-top: 1.15rem;
+}
+
+h1 {
+  font-size: clamp(2.75rem, 6.2vw, 4.6rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+h1 .wordmark {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+h2 {
+  font-size: clamp(1.7rem, 2.9vw, 2.3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  max-width: 21ch;
+}
+
+.spread-notes > h2:not(:first-child) {
+  margin-top: 3.5rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.tagline {
+  font: 500 1.3rem/1.3 var(--font-head);
+  color: var(--recovery);
+  margin-top: 0.9rem;
+}
+
+.lead {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  max-width: 34rem;
+}
+
+/* The status line is a kraft tag tied to the page: the same words as the board in the scene. */
+.status-line {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.7rem 1rem 0.7rem 2.2rem;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.4;
+  background:
+    radial-gradient(circle at 1.05rem 50%, var(--obsidian) 0 0.3rem, transparent 0.34rem),
+    var(--kraft) var(--fibre);
+  border-radius: 3px;
+  clip-path: polygon(0.8rem 0, 100% 0, 100% 100%, 0.8rem 100%, 0 calc(100% - 0.8rem), 0 0.8rem);
+}
+
+.sym {
+  font-family: var(--font-body);
+}
+
+.action {
+  display: inline-block;
+  padding: 0.85rem 1.3rem;
+  font: 600 1.0625rem/1.1 var(--font-body);
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper) var(--fibre);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 var(--edge-1), 0 2px 0 var(--edge-2), 0 3px 0 #94886b, 0 12px 16px -8px rgba(0, 0, 0, 0.7);
+  transition: transform 0.14s ease-out;
+}
+
+.action:hover {
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.contents {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--bench-rule);
+}
+
+.contents-title {
+  font: 600 1rem/1.2 var(--font-body);
+  letter-spacing: 0;
+  color: var(--text-soft);
+}
+
+.contents ol {
+  margin-top: 0.6rem;
+  padding-left: 1.8rem;
+}
+
+.contents li {
+  padding: 0.2rem 0 0.2rem 0.3rem;
+}
+
+.contents li::marker {
+  font: 500 0.9375rem var(--font-mono);
+  color: var(--text-soft);
+}
+
+.contents a {
+  display: inline-block;
+  padding-block: 0.15rem;
+}
+
+.prompt {
+  font-weight: 600;
+}
+
+/* How to read the paper. Only shown while there is a scene to read. */
+.key {
+  display: none;
+  padding-left: 1rem;
+  border-left: 3px solid var(--scientific);
+  font-size: 0.9875rem;
+}
+
+html.scene-ready:not(.text-view) .key {
+  display: block;
+}
+
+.note,
+.own-controls {
+  padding-left: 1rem;
+  border-left: 3px solid var(--moss);
+  color: var(--text-soft);
+  font-size: 0.9875rem;
+}
+
+.own-controls {
+  color: var(--text);
+}
+
+.own-controls > * + * {
+  margin-top: 0.7rem;
+}
+
+.notice {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--bench-raised);
+  border: 1px solid var(--bench-rule);
+  border-left: 4px solid var(--warning);
+  border-radius: 3px;
+}
+
+.notice[hidden] {
+  display: none;
+}
+
+.state-inline {
+  color: var(--warning);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The scene in words. Read by a screen reader at any time; shown to everyone in the text view. */
+.scene-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.scene-text:empty {
+  display: none;
+}
+
+html.text-view .scene-text,
+html.no-scene .scene-text {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--bench-raised);
+  border: 1px solid var(--bench-rule);
+  border-left: 4px solid var(--scientific);
+  border-radius: 3px;
+}
+
+.scene-text > * + * {
+  margin-top: 0.7rem;
+}
+
+.scene-text h3 {
+  font: 600 1rem/1.2 var(--font-body);
+  color: var(--text-soft);
+}
+
+.scene-text ul {
+  padding-left: 1.2rem;
+}
+
+.scene-text li + li {
+  margin-top: 0.45rem;
+}
+
+/* ------------------------------------------------------------------ the city, the tools, the status record */
+
+.places,
+.status-list,
+.plain-list {
+  list-style: none;
+  padding: 0;
+}
+
+.places li,
+.status-item {
+  padding: 1rem 0;
+  border-top: 1px solid var(--bench-rule);
+}
+
+.places li > * + * {
+  margin-top: 0.35rem;
+}
+
+.places h3 {
+  font-size: 1.3rem;
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.state[data-state="built"],
+.status-item[data-state="built"] .state {
+  color: var(--recovery);
+}
+
+.state[data-state="in-progress"],
+.status-item[data-state="in-progress"] .state {
+  color: var(--warning);
+}
+
+.state[data-state="planned"],
+.status-item[data-state="planned"] .state {
+  color: var(--text-soft);
+}
+
+.status-item {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+}
+
+.status-item .state {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 30rem) {
+  .status-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.plain-list li {
+  padding: 0.8rem 0 0.8rem 1.1rem;
+  border-top: 1px solid var(--bench-rule);
+  position: relative;
+}
+
+.plain-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.45rem;
+  width: 0.5rem;
+  height: 2px;
+  background: var(--moss);
+}
+
+.foot {
+  max-width: 44rem;
+  padding: 2rem clamp(1rem, 4vw, 2.75rem) 3.5rem;
+  border-top: 1px solid var(--bench-rule);
+  color: var(--text-soft);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 899px) {
+  .foot {
+    margin-inline: auto;
+  }
+}
+
+.foot p + p {
+  margin-top: 0.3rem;
+}
+
+.foot a {
+  display: inline-block;
+  padding-block: 0.35rem;
+}
+
+/* ------------------------------------------------------------------ instruments: sheets of paper on the bench */
+
+.instrument {
+  --focus: var(--ink);
+  color: var(--ink);
+  color-scheme: light;
+  background: var(--paper) var(--fibre);
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 var(--edge-1), 0 2px 0 var(--edge-2), 0 3px 0 #94886b, 0 22px 30px -16px rgba(0, 0, 0, 0.8);
+}
+
+.spread-notes > .instrument {
+  margin-top: 1.6rem;
+  margin-bottom: 1.6rem;
+}
+
+.instrument > * + *,
+.instrument form > * + *,
+.instrument .result > * + *,
+.mastery > * + * {
+  margin-top: 0.9rem;
+}
+
+.instrument h3 {
+  font-size: 1.25rem;
+}
+
+.instrument h4 {
+  font: 600 1rem/1.25 var(--font-body);
+}
+
+.needs-scripts {
+  font-weight: 500;
+}
+
+html.js .needs-scripts {
+  display: none;
+}
+
+.instrument .result {
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 2px dashed var(--rule-on-paper);
+}
+
+.form-lead,
+.hint,
+.legend,
+.field-need,
+.verdict-detail,
+.waiting {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.stocks {
+  display: grid;
+  gap: 0.25rem;
+  font: 500 0.9375rem/1.4 var(--font-mono);
+}
+
+.stock.over {
+  color: var(--ink-red);
+  font-weight: 600;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule-on-paper);
+}
+
+legend {
+  padding: 0;
+  font: 600 1.1rem/1.2 var(--font-head);
+}
+
+/* A floated legend is laid out like any block, so the fieldset's own rule can run the full width above it. */
+legend {
+  float: left;
+  width: 100%;
+}
+
+legend + * {
+  clear: both;
+}
+
+.field legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+}
+
+.field-crop {
+  font: 500 0.9375rem var(--font-mono);
+  color: var(--ink-soft);
+}
+
+.field-need {
+  padding-top: 0.2rem;
+}
+
+/* A pull: a strip of paper that slides out of a slot. Underneath it is a native range input. */
+.pull {
+  --tab-w: 2.3rem;
+  --pos: 0;
+  --need: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.pull label {
+  grid-column: 1 / -1;
+}
+
+.pull .exact {
+  margin-bottom: 0.2rem;
+}
+
+@media (max-width: 26rem) {
+  .pull-track,
+  .pull .exact {
+    grid-column: 1 / -1;
+  }
+}
+
+.pull-water {
+  --strip: repeating-linear-gradient(105deg, #739fbd 0 10px, #8bb1cb 10px 13px);
+}
+
+.pull-compost {
+  --strip: radial-gradient(#d8a65d 1.3px, transparent 1.6px) 0 0 / 8px 8px, #5d4322;
+}
+
+.pull label,
+.guess label,
+.pick label {
+  font-weight: 600;
+}
+
+.exact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.unit {
+  font: 500 0.875rem var(--font-mono);
+  color: var(--ink-soft);
+}
+
+.exact-input,
+select {
+  font: 500 1rem/1.2 var(--font-mono);
+  color: var(--ink);
+  background: var(--paper-lit);
+  border: 1.5px solid var(--rule-on-paper);
+  border-radius: 3px;
+  min-height: 2.4rem;
+  padding: 0.3rem 0.4rem;
+}
+
+.exact-input {
+  width: 4.6rem;
+  text-align: right;
+}
+
+select {
+  font-family: var(--font-body);
+  max-width: 100%;
+  padding-right: 0.3rem;
+}
+
+.pull-track {
+  position: relative;
+  padding-top: 1.15rem;
+}
+
+.pull input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.pull input[type="range"]::-webkit-slider-runnable-track {
+  height: 1.1rem;
+  border-radius: 2px;
+  background:
+    linear-gradient(to right, transparent calc(var(--tab-w) / 2 + (100% - var(--tab-w)) * var(--pos)), var(--slot) 0),
+    var(--strip);
+  box-shadow: inset 0 2px 2px rgba(40, 24, 12, 0.4), inset 0 0 0 1px rgba(40, 24, 12, 0.35);
+}
+
+.pull input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--tab-w);
+  height: 2.6rem;
+  margin-top: -0.75rem;
+  border: 0;
+  border-radius: 3px 12px 12px 3px;
+  background:
+    radial-gradient(circle at 60% 50%, #3d3222 0 0.26rem, transparent 0.3rem),
+    linear-gradient(#fbf6e8, #e7dcc2);
+  box-shadow: 0 0 0 1px rgba(40, 24, 12, 0.35), 0 2px 0 var(--edge-2), 0 6px 8px -2px rgba(0, 0, 0, 0.5);
+}
+
+.pull input[type="range"]::-moz-range-track {
+  height: 1.1rem;
+  border-radius: 2px;
+  background: var(--slot);
+  box-shadow: inset 0 2px 2px rgba(40, 24, 12, 0.4), inset 0 0 0 1px rgba(40, 24, 12, 0.35);
+}
+
+.pull input[type="range"]::-moz-range-progress {
+  height: 1.1rem;
+  border-radius: 2px 0 0 2px;
+  background: var(--strip);
+}
+
+.pull input[type="range"]::-moz-range-thumb {
+  width: var(--tab-w);
+  height: 2.6rem;
+  border: 0;
+  border-radius: 3px 12px 12px 3px;
+  background:
+    radial-gradient(circle at 60% 50%, #3d3222 0 0.26rem, transparent 0.3rem),
+    linear-gradient(#fbf6e8, #e7dcc2);
+  box-shadow: 0 0 0 1px rgba(40, 24, 12, 0.35), 0 2px 0 var(--edge-2), 0 6px 8px -2px rgba(0, 0, 0, 0.5);
+}
+
+/* What the field needs, marked on the slot. */
+.need {
+  position: absolute;
+  left: calc(var(--tab-w) / 2 + (100% - var(--tab-w)) * var(--need));
+  bottom: 0.2rem;
+  height: 2.35rem;
+  border-left: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+.need > span {
+  position: absolute;
+  bottom: 100%;
+  left: -2px;
+  white-space: nowrap;
+  font: 500 0.75rem/1.3 var(--font-mono);
+  color: var(--ink-soft);
+}
+
+.need-left > span {
+  left: auto;
+  right: 0;
+}
+
+.guess {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.4rem 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule-on-paper);
+}
+
+.guess-input {
+  width: 5.6rem;
+}
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.actions,
+.example-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.example-row {
+  margin-top: 0.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.05rem;
+  font: 600 1rem/1.15 var(--font-body);
+  color: var(--paper-lit);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--ink-soft);
+}
+
+.btn-quiet {
+  color: var(--ink);
+  background: transparent;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.btn-quiet:hover {
+  background: rgba(16, 23, 25, 0.09);
+}
+
+.btn:disabled {
+  color: #5c5a4c;
+  border-color: #8f8468;
+  border-style: dashed;
+  background: transparent;
+  cursor: not-allowed;
+}
+
+/* Results */
+.rejected {
+  color: var(--ink-red);
+  font-weight: 500;
+}
+
+.tally .big {
+  font: 600 1.9rem/1 var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+.meter {
+  --v: 0;
+  position: relative;
+  height: 1rem;
+  background: var(--slot);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(40, 24, 12, 0.35);
+}
+
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--v) * 100%);
+  background: var(--ink-soft);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+}
+
+.meter-mark {
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  left: calc(var(--mark) * 100% - 1px);
+  border-left: 2px solid var(--ink);
+}
+
+.meter-tally .meter-fill {
+  background: repeating-linear-gradient(90deg, #d8a65d 0 9px, #c48f45 9px 11px);
+}
+
+.meter-growth .meter-fill {
+  background: radial-gradient(#25322f 1.1px, transparent 1.4px) 0 0 / 7px 7px, #a8d5ba;
+}
+
+.meter-growth .meter-mark {
+  border-left: 2px dashed var(--ink-red);
+}
+
+.meter-estimate {
+  height: 1.3rem;
+}
+
+.meter-estimate .meter-fill {
+  background: radial-gradient(#25322f 1.1px, transparent 1.4px) 0 0 / 7px 7px, #a8d5ba;
+}
+
+.objectives,
+.engine-says,
+.steps,
+.explanations,
+.ranked {
+  padding: 0;
+  list-style: none;
+}
+
+.objectives li {
+  padding: 0.3rem 0;
+}
+
+.objectives .met .icon {
+  color: var(--ink-green);
+}
+
+.objectives .unmet .icon {
+  color: var(--ink-red);
+}
+
+.field-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 1rem 1.25rem;
+  padding-top: 0.3rem;
+}
+
+.field-result {
+  padding-top: 0.7rem;
+  border-top: 3px solid var(--ink);
+}
+
+.field-result > * + * {
+  margin-top: 0.4rem;
+}
+
+.grown .num {
+  font-size: 1.2rem;
+}
+
+.limit {
+  font-weight: 600;
+}
+
+.limit-water {
+  color: var(--ink-blue);
+}
+
+.limit-nutrients {
+  color: var(--ink-brown);
+}
+
+.limit-none {
+  color: var(--ink-green);
+}
+
+.field-result dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.1rem 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.field-result dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.flows,
+.guessed {
+  font-weight: 500;
+}
+
+.engine-says li {
+  padding: 0.35rem 0 0.35rem 0.9rem;
+  border-left: 3px solid var(--rule-on-paper);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.engine-says li + li {
+  margin-top: 0.4rem;
+}
+
+.fingerprint {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+code {
+  font: 500 0.9em var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* Diagnosis */
+.evidence {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--rule-on-paper);
+}
+
+.evidence legend {
+  font: 600 1rem/1.3 var(--font-body);
+  margin-bottom: 0.3rem;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-height: 2rem;
+  padding: 0.28rem 0.3rem;
+  border-radius: 3px;
+  font-size: 0.9875rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: rgba(16, 23, 25, 0.07);
+}
+
+.choice input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--ink);
+}
+
+.verdict,
+.band {
+  font: 600 1.25rem/1.25 var(--font-head);
+}
+
+.band {
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+
+.explanations,
+.ranked {
+  counter-reset: row;
+}
+
+.explanations li,
+.ranked li {
+  counter-increment: row;
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem 0 0.65rem 2.2rem;
+  border-top: 1px solid var(--rule-on-paper);
+}
+
+.explanations li::before,
+.ranked li::before {
+  content: counter(row);
+  position: absolute;
+  left: 0.15rem;
+  top: 0.5rem;
+  font: 700 1.3rem/1.2 var(--font-head);
+}
+
+.explanations li.lead,
+.ranked li.lead {
+  border-top: 3px solid var(--ink);
+}
+
+.exp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+}
+
+.exp-head .num {
+  margin-left: auto;
+}
+
+.kind {
+  font: 500 0.75rem/1.5 var(--font-mono);
+  padding: 0 0.35rem;
+  border: 1px solid var(--rule-on-paper);
+  border-radius: 2px;
+  color: var(--ink-soft);
+}
+
+.weight {
+  --v: 0;
+  display: block;
+  height: 0.9rem;
+  background: var(--slot);
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(40, 24, 12, 0.35);
+  overflow: hidden;
+}
+
+.weight > span {
+  display: block;
+  height: 100%;
+  width: calc(var(--v) * 100%);
+  min-width: 2px;
+  box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+  background: #c5cdb2;
+}
+
+/* The same four textures as the tabs in the scene. */
+.weight-sound > span {
+  background: radial-gradient(#25322f 1.1px, transparent 1.4px) 0 0 / 7px 7px, #a8d5ba;
+}
+
+.weight-misconception > span {
+  background: repeating-linear-gradient(60deg, transparent 0 5px, rgba(37, 50, 47, 0.5) 5px 6.5px), #d8a65d;
+}
+
+.weight-barrier > span {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(37, 50, 47, 0.45) 5px 6px),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(37, 50, 47, 0.45) 9px 10px),
+    #739fbd;
+}
+
+.exp-plain {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.scores .num {
+  color: var(--ink);
+}
+
+/* Mastery */
+.btn-answer .icon {
+  margin-right: 0.45em;
+}
+
+.steps li {
+  padding: 0.25rem 0;
+  font-size: 0.9375rem;
+}
+
+.steps {
+  columns: 2 16rem;
+  column-gap: 1.5rem;
+}
+
+.steps .num {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ preferences */
+
+html.reduced-motion {
+  scroll-behavior: auto;
+}
+
+html.reduced-motion *,
+html.reduced-motion *::before,
+html.reduced-motion *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .pull input[type="range"] {
+    -webkit-appearance: auto;
+    appearance: auto;
+    height: auto;
+    min-height: 2rem;
+  }
+
+  .need {
+    border-color: CanvasText;
+  }
+
+  .tab,
+  .action,
+  .instrument,
+  .status-line {
+    border: 1px solid CanvasText;
+    clip-path: none;
+  }
+
+  .meter-fill,
+  .bar > span {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+@media print {
+  .stage,
+  .bar .tabs {
+    display: none;
+  }
+
+  .layout {
+    display: block;
+  }
+}

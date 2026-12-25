@@ -1,0 +1,181 @@
+/* From Fabric Kit (https://fabrickit.org), MIT License, Copyright (c) 2026 Aditya Sur.
+   Changed for Aftermath: the inks, faces and sizes of an invented survey sheet; places are buttons with
+   a build-state mark; water and terrace labels; no scale bar; the card carries a button; focus marks are outlines. */
+.fmap:where(.fui-map, .fui-map *) {
+  --map-bg: var(--color-cloth);                 /* the printed side */
+  --map-ink: var(--color-text);                 /* lettering, places, the survey line, the pin */
+  --map-ink-rgb: 224 236 231;
+  --map-relief: var(--color-moss);              /* the land's dithered relief and the ruined quarters */
+  --map-water: var(--color-scientific);         /* the coast, the river, the reservoir, the channel */
+  --map-crop: var(--color-recovery);            /* the three terraces */
+  --map-back: #202c29;                    /* the sheet's back (the key and a note, seen as it unfolds) */
+  --map-cover: var(--color-ruins);              /* the cover panel */
+  --map-cover-ink: #8fb3a0;
+  --map-thread-a: rgb(224 236 231 / 0.022);   /* the weave's threads, across … */
+  --map-thread-b: rgb(0 0 0 / 0.07);          /* … and down */
+  --map-edge: inset 0 1px 0 rgb(224 236 231 / 0.07), inset 0 0 0 1px rgb(224 236 231 / 0.035), inset 0 -14px 22px -18px rgb(0 0 0 / 0.6);
+  --map-pin-shadow: rgb(0 0 0 / 0.6);
+  --map-font-head: var(--font-head);
+  --map-font-body: var(--font-body);
+  position: relative;
+  width: 600px;
+  height: 400px;
+  flex: none;
+  font-family: var(--font-body);
+}
+
+/* ---------- the live map ---------- */
+.fmap__body:where(.fui-map, .fui-map *) {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 10px;
+  /* a soft, thick cloth: its edge catches the light along the top and falls away at the bottom */
+  box-shadow: var(--map-edge);
+  /* printed on cloth: very faint threads both ways (the same weave as the cloth's other side) */
+  background:
+    repeating-linear-gradient(0deg, var(--map-thread-a) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, transparent 0 1px, var(--map-thread-b) 1px 2px, transparent 2px 3px),
+    var(--map-bg);
+  overflow: hidden;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fmap[data-open]:where(.fui-map, .fui-map *) { cursor: grab; }
+  .fmap[data-held]:where(.fui-map, .fui-map *) { cursor: grabbing; }
+}
+.fmap:not([data-ready]) .fmap__body:where(.fui-map, .fui-map *),
+.fmap[data-cloth] .fmap__body:where(.fui-map, .fui-map *) { opacity: 0; pointer-events: none; }
+.fmap__cloth:where(.fui-map, .fui-map *) { top: 0; clip-path: none; }
+.fmap__inner:where(.fui-map, .fui-map *) { position: absolute; inset: 0; }
+.fmap__terrain:where(.fui-map, .fui-map *) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fmap__trail:where(.fui-map, .fui-map *) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fmap__trail path:where(.fui-map, .fui-map *) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.fmap__trail .channel-halo:where(.fui-map, .fui-map *) { stroke: var(--map-bg); stroke-width: 5; }
+.fmap__trail .channel:where(.fui-map, .fui-map *) { stroke: var(--map-water); stroke-width: 1.6; stroke-linecap: butt; }
+.fmap__trail .halo:where(.fui-map, .fui-map *) { stroke: var(--map-bg); stroke-width: 7; }               /* printed maps knock the ground out under a line */
+.fmap__trail .line:where(.fui-map, .fui-map *) { stroke: rgb(var(--map-ink-rgb) / 0.8); stroke-width: 1.5; stroke-dasharray: 4 4; }   /* dashes: the relief is dots */
+
+.fmap__title:where(.fui-map, .fui-map *) { position: absolute; left: 24px; bottom: 20px;   /* over the sea */ display: flex; flex-direction: column; gap: 2px; text-shadow: 0 0 3px var(--map-bg), 0 0 6px var(--map-bg); }
+.fmap__name:where(.fui-map, .fui-map *) { font-family: var(--font-head); font-size: 19px; line-height: 24px; font-weight: 500; letter-spacing: 0.01em; color: var(--fabric-text); }
+.fmap__kind:where(.fui-map, .fui-map *) { font-size: 12.5px; line-height: 17px; color: var(--fabric-text-mid); }
+.fmap__north:where(.fui-map, .fui-map *) { position: absolute; right: 20px; top: 18px; width: 22px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 12px; color: var(--fabric-text-mid); }
+.fmap__north svg:where(.fui-map, .fui-map *) { width: 12px; height: 18px; }
+
+/* what the sheet names besides the places: water in the water's ink, terraces in the crop's */
+.fmap__label:where(.fui-map, .fui-map *) {
+  position: absolute; left: 0; top: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap; font-size: 11.5px; line-height: 14px; font-style: italic; color: var(--map-water);
+  text-shadow: 0 0 2px var(--map-bg), 0 0 2px var(--map-bg), 0 0 4px var(--map-bg), 0 0 6px var(--map-bg);
+  pointer-events: none;
+}
+.fmap__label[data-tone="crop"]:where(.fui-map, .fui-map *) { font-family: var(--font-mono); font-style: normal; font-weight: 500; font-size: 12.5px; color: var(--map-crop); transform: translate(0, -50%); }
+
+/* places: a mark for how far it is built, and a name */
+.fmap__place:where(.fui-map, .fui-map *) {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute; left: 0; top: 0;
+  display: flex; align-items: center; gap: 6px;
+  min-height: 28px;
+  padding: 5px 8px;
+  transform: translate(-12.5px, -50%);   /* the mark's centre sits on the place */
+  white-space: nowrap; font-family: var(--font-body); font-size: 13px; line-height: 16px; font-weight: 500; color: var(--map-ink);
+  /* a halo of the cloth round each name, so it reads over the relief */
+  text-shadow: 0 0 2px var(--map-bg), 0 0 2px var(--map-bg), 0 0 4px var(--map-bg), 0 0 6px var(--map-bg);
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fmap__place[data-side="left"]:where(.fui-map, .fui-map *) { flex-direction: row-reverse; transform: translate(calc(-100% + 12.5px), -50%); }
+.fmap__place:focus-visible:where(.fui-map, .fui-map *) { outline: var(--fabric-focus); outline-offset: 0; }
+.fmap:not([data-open]) .fmap__place:where(.fui-map, .fui-map *) { pointer-events: none; }
+.fmap__mark:where(.fui-map, .fui-map *) { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--map-ink); box-shadow: 0 0 0 2.5px var(--map-bg); }
+.fmap__place[data-state="in-progress"] .fmap__mark:where(.fui-map, .fui-map *) { border-radius: 1px; transform: rotate(45deg) scale(0.92); }
+.fmap__place[data-state="planned"] .fmap__mark:where(.fui-map, .fui-map *) { background: var(--map-bg); box-shadow: inset 0 0 0 1.5px var(--map-ink), 0 0 0 2.5px var(--map-bg); }
+.fmap[data-small] .fmap__place:where(.fui-map, .fui-map *) { font-size: 12px; gap: 5px; }
+.fmap[data-small] .fmap__name:where(.fui-map, .fui-map *) { font-size: 15px; line-height: 19px; }
+.fmap[data-small] .fmap__kind:where(.fui-map, .fui-map *) { font-size: 11px; line-height: 14px; }
+.fmap[data-small] .fmap__title:where(.fui-map, .fui-map *) { left: 12px; bottom: 10px; }
+.fmap[data-small] .fmap__north:where(.fui-map, .fui-map *) { right: 8px; top: 8px; }
+.fmap[data-small] .fmap__label:where(.fui-map, .fui-map *) { font-size: 10.5px; }
+@media (hover: hover) and (pointer: fine) {
+  .fmap__place:hover:where(.fui-map, .fui-map *) { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* ---------- the pin (goo) ---------- */
+.fmap__pin:where(.fui-map, .fui-map *) { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; }
+.fmap__pin-shadow:where(.fui-map, .fui-map *) {
+  position: absolute;
+  left: -7px;
+  top: -3px;
+  width: 14px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--map-pin-shadow);
+  filter: blur(1.2px);
+}
+.fmap__drop:where(.fui-map, .fui-map *) {
+  all: unset;
+  position: absolute;
+  left: -12px;
+  top: -32px;
+  width: 24px;
+  height: 32px;
+  transform-origin: 12px 32px;   /* its tip: it stretches and lands from there */
+  border-radius: 12px 12px 14px 14px;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fmap__drop:where(.fui-map, .fui-map *)::before { content: ""; position: absolute; inset: -8px -10px; }   /* a finger-sized grab */
+.fmap__drop svg:where(.fui-map, .fui-map *) { display: block; width: 24px; height: 32px; overflow: visible; }
+.fmap__drop svg path:where(.fui-map, .fui-map *) { stroke: var(--map-bg); stroke-width: 1.5; }
+.fmap__drop:focus-visible:where(.fui-map, .fui-map *) { outline: var(--fabric-focus); outline-offset: 3px; }
+.fmap[data-dragging] .fmap__drop:where(.fui-map, .fui-map *) { cursor: grabbing; }
+.fmap:not([data-open]) .fmap__pin:where(.fui-map, .fui-map *) { visibility: hidden; }
+
+/* ---------- the folded packet: what you click to open it ---------- */
+.fmap__packet:where(.fui-map, .fui-map *) {
+  all: unset;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  border-radius: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fmap__packet:focus-visible:where(.fui-map, .fui-map *) { outline: var(--fabric-focus); outline-offset: 3px; }
+.fmap:not([data-folded]) .fmap__packet:where(.fui-map, .fui-map *) { display: none; }
+
+/* ---------- a place's card (pops out of the pin as cloth) ---------- */
+.fmap-card:where(.fui-map, .fui-map *) { position: absolute; left: 0; top: 0; z-index: 5; width: min(248px, 100% - 20px); }
+.fmap-card:not([data-visible]):where(.fui-map, .fui-map *) { pointer-events: none; }
+.fmap-card > .cloth:where(.fui-map, .fui-map *) { top: 0; clip-path: none; }
+.fmap-card__body:where(.fui-map, .fui-map *) {
+  padding: 12px 14px 14px;
+  border-radius: 10px;
+  background: var(--fabric-raised);
+  box-shadow: inset 0 0 0 1px rgb(224 236 231 / 0.12), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  visibility: hidden;
+}
+.fmap-card[data-visible] .fmap-card__body:where(.fui-map, .fui-map *) { visibility: visible; }
+.fmap-card[data-cloth] .fmap-card__body:where(.fui-map, .fui-map *) { opacity: 0; }
+.fmap-card__name:where(.fui-map, .fui-map *) { font-family: var(--font-head); font-size: 16px; line-height: 21px; font-weight: 500; color: var(--fabric-text); }
+.fmap-card__meta:where(.fui-map, .fui-map *) { margin-top: 1px; font-size: 13px; line-height: 18px; color: var(--fabric-text); }
+.fmap-card__note:where(.fui-map, .fui-map *) { margin: 7px 0 0; font-size: 13.5px; line-height: 19px; color: var(--fabric-text-mid); }
+.fmap-card__open:where(.fui-map, .fui-map *) {
+  all: unset;
+  box-sizing: border-box;
+  margin-top: 10px;
+  min-height: 32px;
+  padding: 0 12px;
+  display: inline-flex; align-items: center;
+  border-radius: 8px;
+  background: var(--fabric-text);
+  color: var(--fabric-page);
+  font-size: 13.5px; font-weight: 500;
+  cursor: pointer;
+}
+.fmap-card__open:focus-visible:where(.fui-map, .fui-map *) { outline: var(--fabric-focus); outline-offset: 2px; }

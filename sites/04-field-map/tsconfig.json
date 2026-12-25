@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@aftermath/contracts": ["../../packages/contracts/src/index.ts"],
+      "@aftermath/simulation": ["../../packages/simulation/src/index.ts"],
+      "@aftermath/showcase": ["../shared/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

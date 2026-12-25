@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101719" />
+    <meta name="description" content="A learning game about a city that has stopped working. Work in progress: the first crisis runs today." />
+    <title>Aftermath: a field map of a city that has stopped working</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- With scripts off the page still reads. The build writes the copy in here from src/copy.ts
+         and sites/shared/status.ts (vite.config.ts), so it cannot drift from the page itself. -->
+    <noscript>
+      <!--static-copy-->
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "fps": 30,
+  "duration": 1046,
+
+  "line1": 8,
+  "needA": 48,
+  "needB": 64,
+  "needC": 80,
+
+  "equal": 132,
+  "gateA": 140,
+  "gateB": 148,
+  "gateC": 156,
+  "compost": 166,
+  "run1": 180,
+  "travel": 24,
+  "deliver1": 66,
+  "grow1": 56,
+  "runoffLabel": 252,
+  "gauge1": 264,
+  "shortLabel": 306,
+
+  "why": 384,
+  "bars": 399,
+  "threshold": 435,
+  "seen1": 456,
+  "seen2": 516,
+  "reason": 552,
+  "next": 573,
+
+  "byNeed": 672,
+  "reset": 678,
+  "rollA": 694,
+  "rollB": 699,
+  "rollC": 704,
+  "run2": 720,
+  "deliver2": 50,
+  "grow2": 40,
+  "gauge2": 764,
+  "noRunoffLabel": 800,
+
+  "lockup": 866,
+  "status": 874,
+  "name": 978
+}

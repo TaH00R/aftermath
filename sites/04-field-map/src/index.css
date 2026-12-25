@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+/* The three faces, bundled (latin subsets). They are top-level rules on purpose: the cloth's
+   picture of a panel embeds every top-level @font-face, so the cloth sets its text in the same faces. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Space Grotesk Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+
+/* The project's palette and faces (DESIGN.md). `static`: the hand-written CSS below and the
+   Fabric Kit components read these as variables, whether or not a utility class uses them.
+   Two tones are added to the eight: cloth (the map's sheet) and panel (a place's sheet).
+   Text tones mid and dim are the text colour mixed toward the ground; scripts/contrast.mjs checks every pair. */
+@theme static {
+  --color-obsidian: #101719;
+  --color-cloth: #1a2422;
+  --color-panel: #18221f;
+  --color-ruins: #25322f;
+  --color-ruins-hi: #32433f;
+  --color-moss: #607c6b;
+  --color-recovery: #a8d5ba;
+  --color-warning: #d8a65d;
+  --color-critical: #cb6262;
+  --color-scientific: #739fbd;
+  --color-text: #e0ece7;
+  --color-mid: #b9c8c2;
+  --color-dim: #98aaa3;
+  --color-rule: #34443f;
+  --font-head: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --breakpoint-wide: 62rem;
+}
+
+/* ---------------------------------------------------------------- Fabric Kit's theme, mapped onto the palette
+   (the shadcn CLI wrote this block with Fabric Kit's greys; the names are its, the values are the project's) */
+:root {
+  color-scheme: dark;
+  --fabric-page: var(--color-obsidian);
+  --fabric-surface: #141d1e;
+  --fabric-panel: var(--color-panel);
+  --fabric-raised: var(--color-ruins);
+  --fabric-raised-hi: var(--color-ruins-hi);
+  --fabric-raised-press: #3b4e49;
+  --fabric-preview: var(--color-cloth);
+  --fabric-text: var(--color-text);
+  --fabric-text-mid: var(--color-mid);
+  --fabric-text-dim: var(--color-dim);
+  --fabric-text-faint: rgb(224 236 231 / 0.2);
+  --fabric-icon: var(--color-mid);
+  --fabric-danger: var(--color-critical);
+  --fabric-success: var(--color-recovery);
+  --fabric-text-rgb: 224 236 231;
+  --fabric-danger-rgb: 203 98 98;
+  --fabric-success-rgb: 168 213 186;
+  --fabric-on-danger: #2b0f0f;
+  --fabric-line: var(--color-rule);
+  --fabric-line-hi: #4c605a;
+  --fabric-neutral: var(--color-moss);
+  --fabric-muted: var(--color-moss);
+  --fabric-edge: inset 0 0 0 1px rgb(224 236 231 / 0.09);
+  --fabric-hairline: rgb(224 236 231 / 0.11);
+  --fabric-primary-hover: #f3f8f5;
+  --fabric-knob: var(--color-mid);
+  --fabric-knob-shadow: none;
+  --fabric-check-edge: inset 0 0 0 1.5px var(--color-moss);
+  --fabric-check-round: transparent;
+  --fabric-check-round-edge: inset 0 0 0 1.5px #7f9b8c;
+  --fabric-check-hover: inset 0 0 0 1.5px var(--color-mid);
+  --fabric-check-round-hover: inset 0 0 0 1.5px var(--color-mid);
+  --fabric-card: var(--color-panel);
+  --fabric-scrim: rgb(6 10 11 / 0.5);
+  --fabric-selected: var(--color-ruins);
+  --fabric-on-selected: var(--color-text);
+  --fabric-slide-edge: inset 0 0 0 1px rgb(224 236 231 / 0.14);
+  --fabric-zone-focus: inset 0 0 0 1.5px rgb(224 236 231 / 0.22);
+  --fabric-tint: rgb(224 236 231 / 0.06);
+  --fabric-cloth: 58 72 68;
+  --fabric-shimmer: rgb(224 236 231 / 0.14);
+  --fabric-weave: 0.72;
+  --fabric-fold-shade: 0.62;
+  --fabric-icon-bg: 30;
+  /* one focus mark everywhere: a 2px line in the recovery green */
+  --fabric-ring: 0 0 0 2px var(--color-recovery);
+  --fabric-focus: 2px solid var(--color-recovery);
+  --fabric-focus-color: var(--color-recovery);
+  --fabric-shadow: none;
+  --fabric-panel-edge: none;
+  --fabric-radius: 10px;
+  --fabric-cell-radius: 8px;
+  --fabric-radius-sm: 6px;
+  --fabric-roundness: 0.22;
+  --fabric-tuck: 15px;
+  --fabric-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fabric-ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);
+  --fabric-ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --fabric-ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+  --fabric-ease-in-out-quick: cubic-bezier(0.45, 0, 0.3, 1);
+  --fabric-ease-settle: cubic-bezier(0.3, 1.4, 0.5, 1);
+  --fabric-ease-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --fabric-ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
+  --fabric-ease-chevron: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.fui {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--fabric-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.fui *, .fui *::before, .fui *::after { box-sizing: border-box; }
+:where(.fui) .icon { width: 18px; height: 18px; flex: none; display: block; color: var(--fabric-icon); }
+:where(.fui) .icon :is(path, circle, rect, line, polyline, ellipse) { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+:where(.fui) .icon--sm { width: 16px; height: 16px; }
+:where(.fui) .cloth {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+  clip-path: inset(0 -100px -140px -100px);
+}
+:where(.fui) .cloth canvas { position: absolute; pointer-events: none; }
+
+/* Layered, so a Tailwind utility on an element still wins over these. */
+@layer base {
+  /* ---------------------------------------------------------------- the page */
+  html {
+    background: var(--color-obsidian);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 100%;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--color-ruins-hi) transparent;
+  }
+  html[data-sheet-open] { overflow: hidden; }
+  body { margin: 0; min-width: 320px; }
+  ::selection { background: var(--color-recovery); color: var(--color-obsidian); }
+
+  :focus-visible { outline: 2px solid var(--color-recovery); outline-offset: 2px; }
+  a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 500; letter-spacing: -0.01em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  /* a readout: a quantity from the engine */
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "zero" 0; }
+}
+
+/* The page's own Reduce motion switch: what the components' own CSS does under the system setting,
+   for everything else on the page. (Their engines read the same switch through lib/fabricui/reduce.) */
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------- the sheet's table: where the map lies */
+  .map-table {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    /* the neat line the sheet lies inside, with a tick at each corner */
+    border-radius: 10px;
+    background:
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 0 / 14px 1px no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 0 / 1px 14px no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 100% 0 / 14px 1px no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 100% 0 / 1px 14px no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 100% / 14px 1px no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 100% / 1px 14px no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 100% 100% / 14px 1px no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 100% 100% / 1px 14px no-repeat;
+  }
+  .map-table > .fmap { position: absolute; left: 0; top: 0; }
+
+  /* ---------------------------------------------------------------- marks: how far a thing is built (symbol and word, never colour alone) */
+  .mark { display: inline-block; width: 1.15em; margin-right: 0.25em; text-align: center; font-family: var(--font-body); font-style: normal; line-height: 1; }
+  .mark[data-state="built"] { color: var(--color-recovery); }
+  .mark[data-state="in-progress"] { color: var(--color-warning); }
+  .mark[data-state="planned"] { color: var(--color-mid); }
+
+  /* ---------------------------------------------------------------- the index of places (the map's margin) */
+  .places { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--color-rule); }
+  .place-row {
+    all: unset;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.25rem;
+    row-gap: 0.15rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.75rem 0.5rem 0.85rem 0.25rem;
+    cursor: pointer;
+    border-top: 1px solid var(--color-rule);
+  }
+  .place-row:focus-visible { outline: 2px solid var(--color-recovery); outline-offset: -2px; border-radius: 6px; }
+  .place-row__name { font-family: var(--font-head); font-size: 1.25rem; line-height: 1.3; font-weight: 500; }
+  .place-row__state { font-size: 0.875rem; color: var(--color-mid); white-space: nowrap; }
+  .place-row__line { grid-column: 2 / -1; max-width: 27rem; font-size: 0.9375rem; line-height: 1.45; color: var(--color-mid); }
+  @media (hover: hover) and (pointer: fine) {
+    .place-row:hover { background: rgb(224 236 231 / 0.04); }
+    .place-row:hover .place-row__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  }
+
+  /* ---------------------------------------------------------------- instruments */
+  .inst h3 { margin: 0; font-size: 1.375rem; line-height: 1.25; }
+  .inst h4 { margin: 0; font-size: 1.0625rem; line-height: 1.3; }
+  .inst p { margin: 0; }
+  .inst .prose > * + * { margin-top: 0.7em; }
+  .inst .prose { color: var(--color-mid); font-size: 0.9688rem; }
+  .inst .note { border-left: 2px solid var(--color-moss); padding-left: 0.9rem; color: var(--color-mid); font-size: 0.9375rem; }
+  .inst hr { border: 0; border-top: 1px solid var(--color-rule); margin: 0; }
+
+  .field {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 0.6rem;
+    border: 1px solid #7f9b8c;       /* 3:1 against the panel: a control's edge has to be seen */
+    border-radius: 6px;
+    background: var(--color-obsidian);
+    color: var(--color-text);
+    font: 500 0.9688rem/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .field:focus-visible { outline: 2px solid var(--color-recovery); outline-offset: 1px; }
+  input.field { width: 5.6rem; }
+  select.field { width: 100%; font-family: var(--font-body); font-weight: 400; }
+
+  /* the water slider wears the water's ink */
+  .water-slider { --fabric-text: var(--color-scientific); --fabric-raised-hi: var(--color-ruins-hi); }
+
+  .dl { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; row-gap: 0.3rem; margin: 0; font-size: 0.9375rem; }
+  .dl dt { color: var(--color-mid); }
+  .dl dd { margin: 0; }
+
+  .reading { background: var(--color-panel); }
+  @media (min-height: 700px) {
+    /* the reading stays in view while the observations under it are changed */
+    .reading { position: sticky; top: -1px; z-index: 3; box-shadow: 0 10px 12px -10px rgb(0 0 0 / 0.55); }
+  }
+  @media (min-height: 700px) {
+    /* a control that takes the focus under the reading is scrolled clear of it */
+    .diagnosis :is(input, button) { scroll-margin-top: 20rem; }
+  }
+  .reading-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 38%) 2.7rem; align-items: center; column-gap: 0.6rem; min-height: 1.75rem; font-size: 0.9063rem; }
+
+  table.steps { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  table.steps caption { text-align: left; color: var(--color-mid); padding-bottom: 0.4rem; }
+  table.steps th { text-align: left; font-weight: 500; color: var(--color-mid); vertical-align: bottom; }
+  table.steps th, table.steps td { padding: 0.45rem 0.5rem 0.45rem 0; border-top: 1px solid var(--color-rule); }
+  table.steps td.num, table.steps th.num { text-align: right; padding-right: 0; padding-left: 0.5rem; }
+
+  /* the terrace drawing: a WebGL canvas with its words under it */
+  .drawing { margin: 0; }
+  .drawing__stage { position: relative; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: var(--color-obsidian); box-shadow: inset 0 0 0 1px var(--color-rule); }
+  .drawing__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .drawing__label { position: absolute; transform: translate(8px, -70%); font-size: 0.75rem; line-height: 1.25; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--color-obsidian), 0 0 6px var(--color-obsidian); }
+  .drawing__label--tank { transform: translate(-2px, -115%); color: var(--color-mid); }
+  .drawing figcaption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-mid); }
+
+  /* ---------------------------------------------------------------- ruled lists below the map */
+  .ruled { list-style: none; margin: 0; padding: 0; }
+  .ruled > li { border-top: 1px solid var(--color-rule); padding: 0.9rem 0; }
+  .ruled > li:last-child { border-bottom: 1px solid var(--color-rule); }
+
+  /* ---------------------------------------------------------------- the page with scripts off (written into <noscript> at build time) */
+  .no-script-copy { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .no-script-copy h1 { font-size: 3.25rem; line-height: 1; margin: 0 0 1rem; }
+  .no-script-copy h2 { font-size: 1.5rem; line-height: 1.25; margin: 2.5rem 0 0.6rem; }
+  .no-script-copy p { margin: 0.7rem 0; }
+  .no-script-copy ul { margin: 0.7rem 0; padding-left: 1.2rem; list-style: disc; }
+  .no-script-copy li { margin: 0.45rem 0; }
+  .no-script-copy footer { margin-top: 3rem; border-top: 1px solid var(--color-rule); padding-top: 1rem; color: var(--color-mid); font-size: 0.9375rem; }
+
+  .notice p, .notice li, .notice blockquote { font-size: 0.9375rem; color: var(--color-mid); overflow-wrap: anywhere; }
+  .notice p { margin: 0.5rem 0; }
+  .notice ul { margin: 0.4rem 0; padding-left: 1.1rem; }
+  .notice blockquote { margin: 0.5rem 0; padding-left: 0.9rem; border-left: 2px solid var(--color-moss); }
+  .notice code { font-family: var(--font-mono); font-size: 0.92em; }
+  .notice details { border-top: 1px solid var(--color-rule); }
+  .notice details:last-child { border-bottom: 1px solid var(--color-rule); }
+  .notice summary { display: flex; align-items: baseline; gap: 0.6rem; min-height: 44px; padding: 0.7rem 0.25rem; cursor: pointer; list-style: none; }
+  .notice summary::-webkit-details-marker { display: none; }
+  .notice summary::before { content: "+"; width: 1ch; font-family: var(--font-mono); color: var(--color-mid); }
+  .notice details[open] > summary::before { content: "\2212"; }
+  .notice summary h3 { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; }
+  .notice summary:focus-visible { outline: 2px solid var(--color-recovery); outline-offset: -2px; border-radius: 6px; }
+  .notice details > :not(summary) { margin-left: 1.6rem; }
+  .notice details > :last-child { margin-bottom: 1rem; }
+
+  @media (forced-colors: active) {
+    .mark, .fmap__mark { forced-color-adjust: none; }
+  }
+}

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101719" />
+    <title>%BRAND%. A learning game about a city that has stopped working</title>
+    <meta
+      name="description"
+      content="A learning game about a city that has stopped working. You bring it back one crisis at a time, and when you get something wrong the game tries to find out why."
+    />
+    <noscript>
+      <style>
+        .stage { display: none; }
+        .layout { display: block; }
+      </style>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="bar">
+      <a class="bar-mark" href="#opening"><!--brand--></a>
+      <div class="tabs" id="site-controls" role="group" aria-label="How this page shows itself" hidden>
+        <button type="button" class="tab" data-pref="text">Show as text</button>
+        <button type="button" class="tab" data-pref="motion" aria-pressed="false">Reduce motion</button>
+        <button type="button" class="tab" data-pref="sound" aria-pressed="false">Sound</button>
+        <button type="button" class="tab" data-pref="light" aria-pressed="false">Lighter scene</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="stage" id="stage">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <p class="stage-note" id="stage-note" aria-hidden="true"></p>
+      </div>
+
+      <main id="content" tabindex="-1">
+        <noscript>
+          <p class="notice">The three instruments on this page need scripts. With scripts off you can still read every section.</p>
+        </noscript>
+        <p class="notice" id="scene-why" hidden></p>
+
+        <section id="opening" class="spread-notes opening" data-spread="0" aria-labelledby="opening-h">
+          <h1 id="opening-h"><!--brand--></h1>
+          <p class="tagline">Rebuild the world. Rediscover your potential.</p>
+          <p class="lead">
+            A learning game about a city that has stopped working. You bring it back one crisis at a time, and when you get
+            something wrong the game tries to find out why.
+          </p>
+          <p class="status-line"><span class="sym" aria-hidden="true">◆</span> Work in progress. The first crisis runs today. The rest is designed and not yet built.</p>
+          <p><a class="action" href="#harvest">Try the Harvest model</a></p>
+          <p>
+            The reservoir is low, the grid is dark and the market has run out of stock. Each crisis is a problem with real
+            quantities in it: litres, kilowatts, prices. You look at what is there, say what you think will happen, decide,
+            and watch the result. The city recovers as you show that you understand it.
+          </p>
+          <div class="scene-text" data-scene-text="0"></div>
+          <nav class="contents" aria-labelledby="contents-h">
+            <h2 id="contents-h" class="contents-title">In this guide</h2>
+            <ol>
+              <li><a href="#harvest">Harvest: the crisis you can try</a></li>
+              <li><a href="#why">Why: more than one explanation</a></li>
+              <li><a href="#next">Next step</a></li>
+              <li><a href="#shown">What you have shown</a></li>
+              <li><a href="#ways">More than one way in</a></li>
+              <li><a href="#city">The city and four tools</a></li>
+              <li><a href="#built">What is built, and what this is not</a></li>
+            </ol>
+          </nav>
+        </section>
+
+        <section id="harvest" class="spread-notes" data-spread="1" aria-labelledby="harvest-h">
+          <h2 id="harvest-h">Share 1,000 litres between three terraces</h2>
+          <p>
+            Terrace A grows beans and needs 200 litres. Terrace B grows maize and needs 300. Lowland C grows rice and needs
+            500. The reservoir holds exactly 1,000.
+          </p>
+          <p>
+            Terrace B is also short of nutrients. It has 15 units and needs 30, and there are 15 units of compost in the
+            store.
+          </p>
+          <p>
+            The settlement needs 1,800 kg to get through the season, and no crop may fail: every terrace has to reach at
+            least 75% of its potential.
+          </p>
+          <p class="key" data-key="1"></p>
+          <div class="scene-text" data-scene-text="1"></div>
+          <p class="prompt">Set the water and the compost, guess the harvest, then run the season.</p>
+          <div id="harvest-instrument" class="instrument">
+            <p class="needs-scripts">This instrument needs scripts.</p>
+          </div>
+          <p class="note">
+            This is a teaching model. A field's harvest is its potential multiplied by whichever is scarcer, water or
+            nutrients. Water above what a field needs runs off. Rain, evaporation and soil are left out. A crop below 75%
+            of its potential counts as failed, which is a rule of the game and not agronomy. It is not a forecast for a
+            real farm.
+          </p>
+          <p class="note">
+            Every run is deterministic. The code under the result is a fingerprint of the whole state. The same plan always
+            gives the same one.
+          </p>
+        </section>
+
+        <section id="why" class="spread-notes" data-spread="2" aria-labelledby="why-h">
+          <h2 id="why-h">A wrong answer has more than one possible cause</h2>
+          <p>
+            Suppose someone shares the water equally and the rice fails. Maybe they think equal shares are the fair ones.
+            Maybe they think more water always helps. Maybe the briefing was unclear, or the controls were hard to use, or
+            they were unsure and picked something.
+          </p>
+          <p>
+            Marking the answer wrong would treat all of those the same. Aftermath keeps each explanation open and weighs it
+            against what it has seen.
+          </p>
+          <p>
+            It starts out not knowing. After one observation it still holds back. It names a likely cause only when one
+            explanation is clearly ahead, and it says so when none is.
+          </p>
+          <p class="key" data-key="2"></p>
+          <div class="scene-text" data-scene-text="2"></div>
+          <div id="diagnosis-instrument" class="instrument">
+            <p class="needs-scripts">This instrument needs scripts.</p>
+          </div>
+          <p class="note">It reasons about this task only. It does not rate anyone's ability, and it never infers a disability.</p>
+        </section>
+
+        <section id="next" class="spread-notes" data-spread="2" aria-labelledby="next-h">
+          <h2 id="next-h">Then it picks the step that would tell it the most</h2>
+          <p>
+            There are seven things it can offer after Harvest: three short labs, a one-question check, two clearer ways to
+            read or enter the same problem, and a worked example.
+          </p>
+          <p>
+            It scores each by how much the result would narrow down the explanations, how much it bears on what you have not
+            shown yet, and how much effort it asks of you. If your reasoning looks sound, it offers nothing and lets you
+            carry on.
+          </p>
+          <div id="director-instrument" class="instrument">
+            <p class="needs-scripts">This instrument needs scripts.</p>
+          </div>
+        </section>
+
+        <section id="shown" class="spread-notes" data-spread="3" aria-labelledby="shown-h">
+          <h2 id="shown-h">What you have shown, one idea at a time</h2>
+          <p>
+            Six ideas sit under Harvest: ratios, sharing by need, equal and need-based fairness, limiting factors, capped
+            response, and stocks and flows.
+          </p>
+          <p>
+            For each one the game keeps a running estimate that moves with every answer. A correct answer with help counts
+            for less than one without. The estimate is shown as a coarse band because it is not precise enough for more.
+          </p>
+          <p class="key" data-key="3"></p>
+          <div class="scene-text" data-scene-text="3"></div>
+          <div id="mastery-instrument" class="instrument">
+            <p class="needs-scripts">This instrument needs scripts.</p>
+          </div>
+          <p class="note">
+            The numbers behind the estimate were written by hand. They have not been fitted to real learners, because no
+            learners have used this yet.
+          </p>
+        </section>
+
+        <section id="ways" class="spread-notes" data-spread="4" aria-labelledby="ways-h">
+          <h2 id="ways-h">The same crisis, more than one way in</h2>
+          <p>
+            Harvest is being built twice: as a 3D scene, and as structured text you can work through with a keyboard or a
+            screen reader. Both send the same commands to the same engine, so the rules, the goal and the result are the
+            same.
+          </p>
+          <p>You choose how you want to work before anything starts. You never have to say why.</p>
+          <p>
+            The design names six modes: standard, high contrast, focus, reduced motion, structured text and patient. They
+            combine. <span class="state-inline"><span class="sym" aria-hidden="true">◆</span> This part is in progress.</span>
+          </p>
+          <div class="scene-text" data-scene-text="4"></div>
+          <div class="own-controls" id="own-controls" hidden>
+            <p>This page offers two of those choices itself.</p>
+            <p class="tabs-inline">
+              <button type="button" class="tab" data-pref="text">Show as text</button>
+              <button type="button" class="tab" data-pref="motion" aria-pressed="false">Reduce motion</button>
+            </p>
+          </div>
+        </section>
+
+        <section id="city" class="spread-notes" data-spread="5" aria-labelledby="city-h">
+          <h2 id="city-h">The city</h2>
+          <ul class="places">
+            <li>
+              <h3>Fields</h3>
+              <p>Harvest. Water, nutrients and land.</p>
+              <p class="states">
+                <span class="state" data-state="built"><span class="sym" aria-hidden="true">●</span> The engine is built.</span>
+                <span class="state" data-state="in-progress"><span class="sym" aria-hidden="true">◆</span> The playable version is in progress.</span>
+              </p>
+            </li>
+            <li>
+              <h3>Foundry</h3>
+              <p>Blackout. A power grid of generators, substations and loads.</p>
+              <p class="states"><span class="state" data-state="planned"><span class="sym" aria-hidden="true">○</span> Designed, not built.</span></p>
+            </li>
+            <li>
+              <h3>Exchange</h3>
+              <p>A market with a budget, stock and prices.</p>
+              <p class="states"><span class="state" data-state="planned"><span class="sym" aria-hidden="true">○</span> Designed, not built.</span></p>
+            </li>
+            <li>
+              <h3>Nexus</h3>
+              <p>The last problem. Water, energy and budget are decided together, and there is more than one good answer.</p>
+              <p class="states"><span class="state" data-state="planned"><span class="sym" aria-hidden="true">○</span> Designed, not built.</span></p>
+            </li>
+          </ul>
+          <p class="key" data-key="5"></p>
+          <div class="scene-text" data-scene-text="5"></div>
+
+          <h2 id="tools">Four tools</h2>
+          <ul class="places">
+            <li>
+              <h3>Echo</h3>
+              <p>Go back to a decision, change it and compare what follows.</p>
+              <p class="states">
+                <span class="state" data-state="built"><span class="sym" aria-hidden="true">●</span> The engine can already replay and fork a run.</span>
+                <span class="state" data-state="planned"><span class="sym" aria-hidden="true">○</span> The screen for it is not built.</span>
+              </p>
+            </li>
+            <li>
+              <h3>Mirror</h3>
+              <p>A private summary of what you have shown, tied to the evidence. No public score.</p>
+              <p class="states"><span class="state" data-state="planned"><span class="sym" aria-hidden="true">○</span> Planned.</span></p>
+            </li>
+            <li>
+              <h3>Archive</h3>
+              <p>
+                The research companion. It explains why something was suggested, gives you choices and says when it is
+                unsure. It is not a chatbot, and the game does not need one.
+              </p>
+              <p class="states"><span class="state" data-state="planned"><span class="sym" aria-hidden="true">○</span> Planned.</span></p>
+            </li>
+            <li>
+              <h3>Nexus</h3>
+              <p>A new problem with different numbers in a different setting, to see whether an idea travels.</p>
+              <p class="states"><span class="state" data-state="planned"><span class="sym" aria-hidden="true">○</span> Planned.</span></p>
+            </li>
+          </ul>
+        </section>
+
+        <section id="built" class="spread-notes" data-spread="6" aria-labelledby="built-h">
+          <h2 id="built-h">What is built</h2>
+          <ul class="status-list" id="status-list">
+            <!--status-list-->
+          </ul>
+          <p class="key" data-key="6"></p>
+          <div class="scene-text" data-scene-text="6"></div>
+
+          <h2 id="not">What this is not</h2>
+          <ul class="plain-list">
+            <li>No learner has used Aftermath yet. Nothing here shows that it helps anyone learn.</li>
+            <li>The simulations are teaching models with stated simplifications.</li>
+            <li>The learning model's parameters were authored, not measured.</li>
+            <li>
+              The accessibility target is WCAG 2.2 AA. There has been no audit and no test with assistive technology, so no
+              conformance is claimed.
+            </li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="foot">
+        <p>Made for ConstructEd 2026.</p>
+        <p>Built with substantial help from AI coding tools.</p>
+        <p>The core game runs without any paid service or language model.</p>
+        <p><a href="./credits.txt">Credits and licences</a></p>
+      </footer>
+    </div>
+
+
+    <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+  </body>
+</html>

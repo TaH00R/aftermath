@@ -3,6 +3,10 @@ packages:
   - apps/web
   - sites/shared
   - sites/01-reconstruction
+  - sites/02-popup
+  - sites/03-signal
+  - sites/04-field-map
+  - sites/05-film
   - research
 # Packages allowed to run install scripts (pnpm blocks all others).
 allowBuilds:
