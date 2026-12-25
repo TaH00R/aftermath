@@ -1,0 +1,17 @@
+{
+  "name": "@aftermath/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "tsc --noEmit -p .",
+    "test": "echo 'contracts: types only, covered by simulation tests'"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
