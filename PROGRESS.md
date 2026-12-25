@@ -442,7 +442,7 @@ Next: step 11, release.
 
 ### 26 December: roadmap step 11, release preparation
 
-In a fresh local clone of 9026aca:
+In a fresh local clone of 524ccaf:
 
 ```
 pnpm install --frozen-lockfile --prefer-offline
@@ -457,3 +457,10 @@ A first attempt at the clone failed because `/tmp` was full; the run above is th
 Written: `docs/acceptance.md`, `docs/demo.md`, `docs/submission.md` (draft), and new README screenshots. `main` was pushed with the user's approval.
 
 Next, for a person: screen reader, frame rate on real devices, licence, host and deployment, demo recording.
+
+### 26 December: licence, GitHub Pages, and a check that measured too early
+
+- MIT licence for Aftermath's own work; the build carries the licence texts of its libraries and typefaces.
+- CI publishes the build to <https://tah00r.github.io/aftermath/> after every check passes. `e2e/live.mjs` tests an address.
+- The first deployment was stopped by CI: `shell.mjs` picked nothing in Foundry on desktop. The canvas is 300 x 150 px for a moment before it is fitted to the window, and the check had measured it then. It now waits. The game was not at fault.
+- At the user's request, the co-author line was removed from 13 commits, so their ids changed. The files did not.

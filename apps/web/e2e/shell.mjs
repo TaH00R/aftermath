@@ -64,7 +64,7 @@ async function visit(browser, origin, { name, width, height, touch }) {
   await shot("scene");
 
   // Tap across the picture until each terrace has been picked: the whole of the visible scene is searched.
-  const box = await page.locator(".am3-scene canvas").boundingBox();
+  const box = await canvasBox(page);
   const found = new Set();
   for (let y = 0.25; y < 0.85 && found.size < 5; y += touch ? 0.035 : 0.08) {
     for (let x = 0.12; x < 0.95 && found.size < 5; x += 0.09) {
@@ -166,10 +166,20 @@ async function openFoundry(browser, origin, { name, width, height, touch }, redu
   return { context, page, button, press, session };
 }
 
+/** Where the canvas is. It is 300 x 150 px until it has been fitted to its place, so this waits for that. */
+async function canvasBox(page) {
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector(".am3-scene canvas");
+    const [a, b] = [canvas, canvas?.closest(".am3-scene")].map((el) => el?.getBoundingClientRect());
+    return a && b && a.width > 0 && Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2;
+  });
+  return page.locator(".am3-scene canvas").boundingBox();
+}
+
 /** Every object can be picked in the picture. With reduced motion the camera jumps, so nothing has to be waited for. */
 async function pickFoundry(browser, origin, size) {
   const { context, page, button, press, session } = await openFoundry(browser, origin, size, true);
-  const box = await page.locator(".am3-scene canvas").boundingBox();
+  const box = await canvasBox(page);
   const wanted = ["G1", "G2", "S1", "S2", "S3", "L1", "L2", "L3", "L4", "clinic", "pump", "homes", "workshop", "link"];
   const found = new Set();
   const dx = 26 / box.width;
@@ -252,7 +262,7 @@ async function visitExchange(browser, origin, { name: size, width, height, touch
   await press(button("Stop reading"));
   check(await button("Read aloud").isVisible(), `${name}: reading can be stopped`);
   await press(button("Close briefing"));
-  const box = await page.locator(".am3-scene canvas").boundingBox();
+  const box = await canvasBox(page);
   const wanted = ["budget", "market", "bread", "candles", "blankets"];
   const found = new Set();
   for (let y = 0.15; y < 0.9 && found.size < wanted.length; y += 0.05)
@@ -301,7 +311,7 @@ async function visitCity(browser, origin, { name, width, height, touch }) {
     await canvas.waitFor();
     await canvas.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    return canvas.boundingBox();
+    return canvasBox(page);
   };
   let box = await open();
   const found = new Set();
