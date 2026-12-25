@@ -138,11 +138,10 @@
 .explanations {
   container-type: inline-size;
 }
-/* The kit's band word keeps 8em; in a narrow column (a dialog at 320 px and 200% text) that is wider than the column. */
+/* Narrow column: the band word wraps under the figure instead of keeping its 8em. */
 @container (max-width: 24em) {
   .explanations .k-meter__band {
     min-inline-size: 0;
-    margin-inline-start: 0;
   }
 }
 .explanations__list {

@@ -29,7 +29,7 @@
 }
 .k-meter__band {
   display: inline-block;
-  min-inline-size: 8em;
+  min-inline-size: min(8em, 100%);
   margin-inline-start: var(--k-space-3);
   color: var(--k-text);
   font-family: var(--k-font-body);

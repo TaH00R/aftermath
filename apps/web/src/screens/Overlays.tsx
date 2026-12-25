@@ -172,7 +172,7 @@ function About() {
         <dl className="about__licences">
           <div>
             <dt>Typefaces</dt>
-            <dd>Inter, Space Grotesk, IBM Plex Mono and Atkinson Hyperlegible, each under the SIL Open Font License.</dd>
+            <dd>Inter, Space Grotesk, IBM Plex Mono and Atkinson Hyperlegible. The design lab adds Archivo, B612, Bricolage Grotesque, Figtree, Fraunces, Geist, Geist Mono, JetBrains Mono, Public Sans and Source Serif 4. Each is under the SIL Open Font License.</dd>
           </div>
           <div>
             <dt>Libraries</dt>

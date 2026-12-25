@@ -224,12 +224,6 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/literata':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/newsreader':
-        specifier: ^5.3.1
-        version: 5.3.1
       '@fontsource-variable/public-sans':
         specifier: ^5.3.1
         version: 5.3.1
@@ -243,9 +237,6 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/b612':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/b612-mono':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/ibm-plex-mono':
@@ -585,12 +576,6 @@ packages:
   '@fontsource-variable/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
 
-  '@fontsource-variable/literata@5.3.1':
-    resolution: {integrity: sha512-7RoXGs8zRVm1XR8YIkRrc07hTm+63elDGzMLqBpxI4k99USlITpRBhAYUK7gpl/rNY1ZrMGAdHbi9yg7omPthA==}
-
-  '@fontsource-variable/newsreader@5.3.1':
-    resolution: {integrity: sha512-4Q0C5ZKVhL2s6H89ZGsbqdSkA7mc4mcbjw1281TLggSU5ukNrCmF4Ut+4FQmirV/uXzqJ8bw68oe6xRs+tDf3A==}
-
   '@fontsource-variable/public-sans@5.3.1':
     resolution: {integrity: sha512-CqFfKAccDwwTjSB+8xcAyiCbOcd9V35/Jm/X01OjmAkzTX5+MO78vw09oNfX9qxYcdEf+/wTc0X0SjcEIkMXEQ==}
 
@@ -602,9 +587,6 @@ packages:
 
   '@fontsource/atkinson-hyperlegible@5.3.1':
     resolution: {integrity: sha512-esxZKkqE3WrZbMCaOnuFD4wJQZAfB53M2q9KRgAKrE1lQl6ZOyLwfK7sl6Jw/ZWwRnCOF65SY4NksVCAhRXA9Q==}
-
-  '@fontsource/b612-mono@5.3.1':
-    resolution: {integrity: sha512-p2HeU6635VTmoCntMHDGeGHLiP5b0Mv7NSNDYy5aN1sKWmwhmOiou8EPI4qRyjpGCuVvJFUZLf5/EmuHNxa2Ag==}
 
   '@fontsource/b612@5.3.1':
     resolution: {integrity: sha512-Vq7gDC4OlNDArQNBNa/6Uy57ft6eOVfUwTnzDGt4n2pbYQ5zV/LrQNG62C21SFGk/CaILbsTpUBg0J3eyKo7Mg==}
@@ -1774,10 +1756,6 @@ snapshots:
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
-  '@fontsource-variable/literata@5.3.1': {}
-
-  '@fontsource-variable/newsreader@5.3.1': {}
-
   '@fontsource-variable/public-sans@5.3.1': {}
 
   '@fontsource-variable/source-serif-4@5.3.2': {}
@@ -1785,8 +1763,6 @@ snapshots:
   '@fontsource-variable/space-grotesk@5.3.1': {}
 
   '@fontsource/atkinson-hyperlegible@5.3.1': {}
-
-  '@fontsource/b612-mono@5.3.1': {}
 
   '@fontsource/b612@5.3.1': {}
 
