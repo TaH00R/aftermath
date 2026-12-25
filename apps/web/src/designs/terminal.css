@@ -1,3 +1,261 @@
-/* terminal: see README.md in this folder for the rules. */
+/*
+ * terminal: Archive's own console. One monospaced face, phosphor amber on black, frames ruled like
+ * box-drawing characters, and a focus mark that is a bright inverse block, like a cursor.
+ *
+ * Roles stay apart even though the text is amber:
+ *   text, the primary action and what is selected   amber (selection is inverse video: amber block, black ink)
+ *   focus                                           warm white, the cursor: the focused control turns into a white block
+ *   warning                                         lemon yellow, and its label is set inverse so it reads as a notice
+ *   met / ok green, critical red, model cyan        as in every design
+ * Status keeps the kit's shapes and words. See README.md in this folder for the rules.
+ */
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
 [data-design="terminal"] {
+  color-scheme: dark;
+
+  /* Surfaces: a warm black, the plates a shade up, as if lit from the tube. */
+  --k-surface-well: #070605;
+  --k-surface-ground: #0d0b08;
+  --k-surface-plate: #15110b;
+  --k-surface-raised: #201a10;
+  --k-surface-hover: #2e2515;
+  --k-backdrop: rgb(4 3 2 / 0.86);
+
+  --k-text: #ffb547;
+  --k-text-muted: #c48d45;
+  --k-text-disabled: #8f6d3e;
+  --k-link: #ffd899;
+
+  --k-line: #3d311f;
+  --k-edge: #a47a3c;
+
+  --k-accent: #ffb547;
+  --k-accent-hover: #ffd27e;
+  --k-accent-ink: #0d0b08;
+
+  --k-fill: #b9842f;
+  --k-fill-met: #7fdc8c;
+
+  --k-status-ok: #7fdc8c;
+  --k-status-warning: #f0e05c;
+  --k-status-critical: #ff8070;
+  --k-status-inactive: #c48d45;
+  --k-danger: #ff6e5a;
+  --k-danger-ink: #0d0b08;
+  --k-danger-text: #ff8070;
+
+  --k-model: #56c2ec;
+  --k-model-text: #8ed6f4;
+
+  --k-focus: #fff4dc;
+  --k-focus-width: 2px;
+  --k-focus-offset: 2px;
+
+  /* One face for everything. Hierarchy comes from weight, capitals and rules, not from size. */
+  --k-font-heading: "JetBrains Mono Variable", "IBM Plex Mono", ui-monospace, monospace;
+  --k-font-body: "JetBrains Mono Variable", "IBM Plex Mono", ui-monospace, monospace;
+  --k-font-mono: "JetBrains Mono Variable", "IBM Plex Mono", ui-monospace, monospace;
+  --k-size-sm: 0.875rem;
+  --k-size-md: 1rem;
+  --k-size-lg: 1.0625rem;
+  --k-size-xl: 1.1875rem;
+  --k-size-2xl: 1.375rem;
+  --k-size-3xl: 1.625rem;
+  --k-weight-regular: 400;
+  --k-weight-medium: 500;
+  --k-weight-strong: 700;
+  --k-weight-heading: 700;
+  --k-leading-body: 1.6;
+  --k-leading-tight: 1.3;
+  --k-leading-heading: 1.25;
+  --k-tracking-heading: 0em;
+
+  /* A console has no corners and nothing floats. */
+  --k-radius-1: 0px;
+  --k-radius-2: 0px;
+  --k-shadow-plate: none;
+  --k-shadow-well: none;
+  --k-shadow-overlay: none;
+  /* A console prints a line at once: nothing fades or slides in, and a press answers at once. */
+  --k-dur-press: 0ms;
+  --k-dur-state: 60ms;
+  --k-dur-enter: 0ms;
+
+  /* This design's own: the faint phosphor bloom on headings, the double rule of a frame, the cursor ink. */
+  --t-glow: 0 0 0.6em rgb(255 181 71 / 0.28);
+  --t-frame: 3px double var(--k-edge);
+  --t-ink: var(--k-surface-ground);
+  /* A faint warm bloom at the top of the tube. It brightens a little as the city's milestones are done. */
+  --t-bloom: radial-gradient(130% 70% at 50% 0%, rgb(255 181 71 / calc(0.025 + 0.045 * var(--recovery, 0))), transparent 70%);
+}
+
+/* The contrast mode replaces every colour token; the bloom and the texture go too, and with reduced motion. */
+:root[data-motion="reduced"] [data-design="terminal"] {
+  --t-bloom: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-design="terminal"] {
+    --t-bloom: none;
+  }
+}
+:root[data-contrast="high"] [data-design="terminal"] {
+  --t-glow: none;
+  --t-bloom: none;
+}
+@media (forced-colors: active) {
+  [data-design="terminal"] {
+    --t-glow: none;
+    --t-bloom: none;
+    --t-ink: Canvas;
+  }
+}
+
+/* ---- Type ---- */
+[data-design="terminal"] :is(h1, h2, h3, h4, .k-heading) {
+  text-shadow: var(--t-glow);
+}
+/* The prompt before a screen's title and the cursor after it. Decoration, so it has no text alternative. */
+[data-design="terminal"] .frame__main h1::before {
+  content: "> " / "";
+  color: var(--k-text-muted);
+}
+[data-design="terminal"] .frame__main h1::after {
+  content: "\2588" / "";
+  margin-inline-start: 0.15em;
+  color: var(--k-accent);
+  font-weight: 400;
+}
+/* The opening already draws its own cursor at the end of the line being typed: one cursor on a screen. */
+[data-design="terminal"] .frame__main h1.awakening__title::after {
+  content: none;
+}
+[data-design="terminal"] .frame__main h1 {
+  font-size: var(--k-size-3xl);
+}
+[data-design="terminal"] .frame__main h2 {
+  font-size: var(--k-size-lg);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+[data-design="terminal"] .frame__main h3 {
+  font-size: var(--k-size-md);
+}
+[data-design="terminal"] .frame__main .landing h1 {
+  font-size: var(--k-size-3xl);
+}
+
+/* ---- The frame: a status line along the top ---- */
+[data-design="terminal"] .frame {
+  background-image: var(--t-bloom);
+}
+[data-design="terminal"] .frame__bar {
+  border-block-end: var(--t-frame);
+}
+[data-design="terminal"] .frame__brand {
+  font-size: var(--k-size-md);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.16em;
+}
+
+/* ---- Panels: boxes drawn with a double rule, titles in spaced capitals ---- */
+[data-design="terminal"] .k-panel {
+  border: var(--t-frame);
+}
+[data-design="terminal"] .k-panel__head {
+  border-block-end: var(--k-border) solid var(--k-edge);
+}
+[data-design="terminal"] .k-panel__title {
+  font-size: var(--k-size-md);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+[data-design="terminal"] .k-section__title {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+[data-design="terminal"] .k-section__title::before {
+  content: "-- " / "";
+}
+
+/* ---- Readings: the fill is drawn in cells, like a row of block characters ---- */
+[data-design="terminal"] .k-meter__fill {
+  mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+}
+@media (forced-colors: active) {
+  [data-design="terminal"] .k-meter__fill {
+    mask: none;
+  }
+}
+
+/* ---- Warnings: the label is a notice in inverse ---- */
+[data-design="terminal"] .k-callout {
+  border-width: var(--k-border-strong);
+}
+[data-design="terminal"] .k-callout[data-tone="caution"] {
+  border-style: double;
+  border-width: 3px;
+}
+[data-design="terminal"] .k-callout[data-tone="caution"] .k-callout__label {
+  inline-size: fit-content;
+  padding-inline: 0.5ch;
+  background: var(--k-status-warning);
+  color: var(--t-ink);
+}
+
+/* ---- Tables: a double rule under the column names ---- */
+[data-design="terminal"] .k-table thead th {
+  border-block-end: 3px double var(--k-edge);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/* ---- Dialog ---- */
+[data-design="terminal"] .k-dialog {
+  border: var(--t-frame);
+}
+
+/* ---- The first screens, until they are rebuilt on the kit ---- */
+[data-design="terminal"] .frame__main .thing {
+  border: var(--t-frame);
+}
+
+/*
+ * ---- Focus: the cursor ----
+ * The kit's ring stays. Inside it, a control that takes a press turns into a white block with dark
+ * ink, as a console shows the cursor. Text fields keep their well and show the ring and the caret.
+ */
+[data-design="terminal"] :is(button, a, summary, .k-tab):focus-visible {
+  border-color: var(--k-focus);
+  background: var(--k-focus);
+  color: var(--t-ink);
+  text-shadow: none;
+}
+[data-design="terminal"] .k-choice:has(> .k-choice__input:focus-visible) {
+  background: var(--k-focus);
+  color: var(--t-ink);
+}
+[data-design="terminal"] .k-choice:has(> .k-choice__input:focus-visible) :is(.k-choice__description, .k-choice__state) {
+  color: var(--t-ink);
+}
+[data-design="terminal"] .k-choice:has(> .k-choice__input:focus-visible:not(:checked)) .k-choice__mark {
+  border-color: var(--t-ink);
+}
+[data-design="terminal"] :is(button, a, summary, .k-tab):focus-visible .k-icon {
+  color: inherit;
+}
+
+/*
+ * ---- Large text ----
+ * A monospaced face is about a fifth wider than the kit's, so at 150% and 200% a long word in a
+ * button or a band name can be wider than a 320 px screen. There, words may break anywhere rather
+ * than push the page sideways, and the band names stop holding a column.
+ */
+:root:is([data-text-scale="1.5"], [data-text-scale="2"]) [data-design="terminal"] .frame__main {
+  overflow-wrap: anywhere;
+}
+:root:is([data-text-scale="1.5"], [data-text-scale="2"]) [data-design="terminal"] .k-meter__band {
+  min-inline-size: 0;
 }

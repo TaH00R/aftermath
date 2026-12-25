@@ -123,7 +123,8 @@
 .echo-station__tag {
   display: block;
   margin-block-start: var(--k-space-1);
-  color: var(--k-accent);
+  /* Not the accent: an accent is a fill and need not hold 4.5:1 as text (light designs). */
+  color: var(--k-text-muted);
   font-family: var(--k-font-mono);
   font-size: var(--k-size-sm);
   letter-spacing: 0.04em;
@@ -137,7 +138,7 @@
 }
 .echo-station[data-current] .echo-station__mark {
   border-color: var(--k-accent);
-  color: var(--k-accent);
+  color: var(--k-text);
   font-weight: var(--k-weight-strong);
 }
 .echo-station[data-kind="run"] .echo-station__mark {

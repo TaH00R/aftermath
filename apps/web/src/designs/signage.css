@@ -1,3 +1,641 @@
-/* signage: see README.md in this folder for the rules. */
+/*
+ * signage: the city's emergency wayfinding. See README.md in this folder for the rules.
+ *
+ * Light concrete ground, enamel plates, heavy black bands for the bar and every panel head, and safety
+ * yellow for the primary action and what is chosen. Yellow is pale against concrete (1.3:1), so it is
+ * never a boundary on its own here: every yellow fill sits inside a black edge, or on a black band.
+ * Warning moves from amber to safety orange, so it is never confused with the yellow action.
+ * Archivo condensed (width axis) for signs and readings, Public Sans for reading text. Capitals only
+ * on short labels that are not headings a script finds by their words: the brand, step names, table
+ * heads, readout labels and deep section names.
+ */
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/public-sans/index.css";
+
 [data-design="signage"] {
+  color-scheme: light;
+
+  /* Concrete, enamel, paper white. Contrast pairs are listed in the report and checked by hand. */
+  --sg-ground: #d4d2cb;
+  --sg-ink: #141414;
+  --sg-yellow: #ffc800;
+
+  /* The band: black sign face, light letters. Re-pointed in high contrast and forced colours below. */
+  --sg-band: #141414;
+  --sg-band-ink: #f4f3ef;
+  --sg-band-muted: #bdbab2;
+  --sg-band-edge: #c9c6be;
+  --sg-band-raised: #262624;
+  --sg-band-hover: #3a3936;
+  --sg-band-ok: #62c785;
+  --sg-band-warning: #ff9a3c;
+  --sg-band-critical: #ff6b6b;
+  --sg-band-model: #8fb8ea;
+  --sg-band-focus: #ffc800;
+  /* Hazard stripe under the bar while a district is not restored; decoration only. */
+  --sg-hazard-a: #ffc800;
+  --sg-hazard-b: #141414;
+  /* Board-formed concrete: faint form joints and tie holes. Decoration only. */
+  --sg-texture:
+    radial-gradient(circle at 40px 40px, rgb(20 20 20 / 0.07) 0 3px, transparent 3.5px) 0 0 / 160px 120px,
+    linear-gradient(to bottom, transparent 119px, rgb(20 20 20 / 0.05) 119px 121px) 0 0 / 100% 120px;
+
+  --k-surface-well: #ffffff;
+  --k-surface-ground: var(--sg-ground);
+  --k-surface-plate: #ecebe6;
+  --k-surface-raised: #f8f7f3;
+  --k-surface-hover: #e0ded6;
+  --k-backdrop: rgb(20 20 18 / 0.72);
+
+  --k-text: var(--sg-ink);
+  --k-text-muted: #3d3c38;
+  --k-text-disabled: #6d6b65;
+  --k-link: #0e3f72;
+
+  --k-line: #8e8b83;
+  --k-edge: #161616;
+
+  --k-accent: var(--sg-yellow);
+  --k-accent-hover: #ffd94a;
+  --k-accent-ink: var(--sg-ink);
+
+  --k-fill: #4a4843;
+  --k-fill-met: #1d7a3b;
+
+  /* Safety colours with their usual meanings: green met, orange warning, red critical. */
+  --k-status-ok: #17672f;
+  --k-status-warning: #933a00;
+  --k-status-critical: #a8121b;
+  --k-status-inactive: #56544e;
+  --k-danger: #a8121b;
+  --k-danger-ink: #ffffff;
+  --k-danger-text: #a8121b;
+
+  --k-model: #1b5aa3;
+  --k-model-text: #164b88;
+
+  --k-focus: var(--sg-ink);
+  --k-focus-width: 3px;
+  --k-focus-offset: 2px;
+
+  --k-font-heading: "Archivo Variable", "Arial Narrow", system-ui, sans-serif;
+  --k-font-body: "Public Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-font-mono: "Archivo Variable", ui-monospace, monospace;
+  --k-size-lg: 1.1875rem;
+  --k-size-xl: 1.5rem;
+  --k-size-2xl: 2rem;
+  --k-size-3xl: 2.75rem;
+  --k-weight-medium: 550;
+  --k-weight-strong: 700;
+  --k-weight-heading: 750;
+  --k-leading-heading: 1.08;
+  --k-tracking-heading: 0em;
+
+  --k-radius-1: 0px;
+  --k-radius-2: 0px;
+
+  /* Hairlines become solid rules. */
+  --k-border: 2px;
+  --k-border-strong: 3px;
+  --k-border-heavy: 6px;
+
+  --k-track: 18px;
+  --k-tick: 10px;
+  --k-thumb: 22px;
+
+  /* Flat signs. A press plate has a hard black lower edge; the dialog is a sign hung in front. */
+  --k-shadow-plate: 0 3px 0 #141414;
+  --k-shadow-well: none;
+  --k-shadow-overlay: 10px 10px 0 rgb(20 20 20 / 0.9);
+
+  /* A sign is put up, it does not fade in: screens and dialogs appear at once; presses still answer. */
+  --k-dur-press: 70ms;
+  --k-dur-state: 140ms;
+  --k-dur-enter: 0ms;
+}
+
+/* ---------- The frame: concrete with a black band across the top. ---------- */
+
+[data-design="signage"] .frame {
+  background: var(--sg-texture), var(--k-surface-ground);
+}
+
+/* A token set on a band follows the band's own palette; the modes reach it through the --sg-band-* values. */
+[data-design="signage"] :is(.frame__bar, .k-panel__head, .k-dialog__head, .city__district:not([data-state="closed"]) > .city__district-head) {
+  --k-text: var(--sg-band-ink);
+  --k-text-muted: var(--sg-band-muted);
+  --k-surface-ground: var(--sg-band);
+  --k-surface-raised: var(--sg-band-raised);
+  --k-surface-hover: var(--sg-band-hover);
+  --k-surface-well: var(--sg-band);
+  --k-edge: var(--sg-band-edge);
+  --k-line: var(--sg-band-edge);
+  --k-status-ok: var(--sg-band-ok);
+  --k-status-warning: var(--sg-band-warning);
+  --k-status-critical: var(--sg-band-critical);
+  --k-status-inactive: var(--sg-band-muted);
+  --k-model: var(--sg-band-model);
+  --k-model-text: var(--sg-band-model);
+  --k-focus: var(--sg-band-focus);
+  --k-shadow-plate: none;
+  background-color: var(--sg-band);
+  color: var(--k-text);
+}
+
+[data-design="signage"] .frame__bar {
+  gap: var(--k-space-3) var(--k-space-6);
+  padding: var(--k-space-3) var(--k-space-5) calc(var(--k-space-3) + 8px);
+  border-block-end: 0;
+  background-image: repeating-linear-gradient(-45deg, var(--sg-hazard-a) 0 12px, var(--sg-hazard-b) 12px 24px);
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-size: 100% 8px;
+}
+/* A restored district: the stripe becomes the solid green of a need that is met. */
+[data-design="signage"] .frame[data-recovery="restored"] > .frame__bar {
+  background-image: linear-gradient(var(--sg-band-ok), var(--sg-band-ok));
+}
+[data-design="signage"] .frame__brand {
+  gap: var(--k-space-3);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  font-stretch: 72%;
+  font-weight: 850;
+  letter-spacing: calc(var(--k-letter-gap) + 0.06em);
+  line-height: 1;
+  text-transform: uppercase;
+}
+/* The mark sits on a yellow plate, like the pictogram square on a sign. */
+[data-design="signage"] .frame__mark {
+  box-sizing: content-box;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  padding: 0.22em;
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+}
+[data-design="signage"] .frame__bar .k-button {
+  font-size: var(--k-size-md);
+}
+
+[data-design="signage"] .frame__main {
+  padding-block-start: var(--k-space-7);
+}
+
+/* ---------- Screen heads: a station name on a sign. ---------- */
+
+[data-design="signage"] .screen__head {
+  gap: var(--k-space-4);
+}
+[data-design="signage"] :is(.screen__title, .frame__main h1) {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-3xl);
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: var(--k-leading-heading);
+}
+/* A short black-and-yellow bar above the title: the head of a sign. */
+[data-design="signage"] .screen__head::before {
+  content: "";
+  display: block;
+  inline-size: 5.5rem;
+  block-size: 10px;
+  background: linear-gradient(to right, var(--k-edge) 0 60%, var(--k-accent) 60%);
+  box-shadow: 0 0 0 var(--k-border) var(--k-edge);
+}
+[data-design="signage"] .screen__lede {
+  color: var(--k-text);
+  font-size: var(--k-size-lg);
+}
+
+[data-design="signage"] .k-heading {
+  font-stretch: 78%;
+}
+
+/* ---------- Panels: an enamel plate under a black band. ---------- */
+
+[data-design="signage"] .k-panel {
+  border: var(--k-border-strong) solid var(--k-edge);
+  background: var(--k-surface-plate);
+}
+[data-design="signage"] .k-panel__head {
+  padding: var(--k-space-3) var(--k-space-4);
+  border-block-end: 0;
+  box-shadow: inset 0 -6px 0 var(--k-accent);
+  padding-block-end: calc(var(--k-space-3) + 6px);
+}
+[data-design="signage"] .k-panel__title {
+  font-size: var(--k-size-xl);
+  font-stretch: 75%;
+  font-weight: 800;
+}
+[data-design="signage"] .k-section + .k-section {
+  border-block-start: var(--k-border-strong) solid var(--k-edge);
+}
+/* Places and parts read like platform names: condensed capitals over a heavy rule. */
+[data-design="signage"] .k-section__title {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-lg);
+  font-stretch: 78%;
+  font-weight: 800;
+}
+[data-design="signage"] :is(h3, h4, h5, h6).k-section__title {
+  letter-spacing: calc(var(--k-letter-gap) + 0.05em);
+  text-transform: uppercase;
+}
+
+/* ---------- Actions. ---------- */
+
+[data-design="signage"] .k-button {
+  border-width: var(--k-border);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-md);
+  font-stretch: 85%;
+  font-weight: 700;
+  letter-spacing: calc(var(--k-letter-gap) + 0.01em);
+}
+[data-design="signage"] .k-button:active {
+  transform: translateY(3px);
+}
+/* The primary action: a yellow sign in a black frame, always. */
+[data-design="signage"] .k-button[data-variant="primary"] {
+  border: var(--k-border-strong) solid var(--k-edge);
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+  font-weight: 800;
+}
+[data-design="signage"] .frame__bar .k-button[data-variant="primary"],
+[data-design="signage"] .k-panel__head .k-button[data-variant="primary"] {
+  border-color: var(--k-accent);
+}
+@media (hover: hover) {
+  [data-design="signage"] .k-button[data-variant="primary"]:hover {
+    border-color: var(--k-edge);
+    background: var(--k-accent-hover);
+  }
+}
+/* Pressed and staying down: a black sign with a yellow inner frame. */
+[data-design="signage"] .k-button.k-button[aria-pressed="true"] {
+  border-color: var(--k-edge);
+  background: var(--sg-band);
+  box-shadow: inset 0 0 0 var(--k-border-strong) var(--k-accent);
+  color: var(--sg-band-ink);
+}
+[data-design="signage"] .k-button[data-variant="danger"] {
+  border-color: var(--k-danger);
+}
+[data-design="signage"] .k-skip {
+  border: var(--k-border-strong) solid var(--k-edge);
+}
+[data-design="signage"] .k-key {
+  border-width: var(--k-border);
+  border-block-end-width: 4px;
+  font-weight: 700;
+}
+
+/* ---------- Fields. ---------- */
+
+[data-design="signage"] .k-field__label {
+  font-weight: 650;
+}
+[data-design="signage"] .k-field .k-input {
+  border-width: var(--k-border);
+}
+/* Same size as the unit beside it: the room kept for the unit is measured in the input's own ch. */
+[data-design="signage"] .k-field .k-number .k-input {
+  font-stretch: 85%;
+  font-weight: 700;
+}
+[data-design="signage"] .k-number__unit {
+  font-stretch: 85%;
+  font-weight: 600;
+}
+[data-design="signage"] .k-stepper__button {
+  border-width: var(--k-border);
+  font-weight: 800;
+}
+[data-design="signage"] .k-stepper__button:last-child {
+  border-inline-width: 0 var(--k-border);
+}
+
+/* ---------- Choices: the chosen mark is yellow inside black, the chosen row gets a yellow edge. ---------- */
+
+[data-design="signage"] .k-choices__list {
+  border: var(--k-border) solid var(--k-edge);
+  background: var(--k-surface-well);
+}
+[data-design="signage"] .k-choice__input:checked + .k-choice__mark {
+  border-color: var(--k-edge);
+}
+[data-design="signage"] .k-choices__list > .k-choice:has(:checked) {
+  background: var(--k-surface-raised);
+  box-shadow:
+    inset 8px 0 0 var(--k-accent),
+    inset 0 0 0 var(--k-border-strong) var(--k-edge);
+}
+[data-design="signage"] .k-choices__list > .k-choice:has(:checked) {
+  padding-inline-start: calc(var(--k-space-3) + 8px);
+}
+@media (hover: hover) {
+  [data-design="signage"] .k-choice:hover:not(:has(:disabled)) .k-choice__input:checked + .k-choice__mark {
+    border-color: var(--k-edge);
+  }
+}
+
+/* ---------- Tabs: the open tab is a black sign on the rule. ---------- */
+
+[data-design="signage"] .k-tabs__list {
+  gap: 0;
+  border-block-end: var(--k-border-strong) solid var(--k-edge);
+}
+[data-design="signage"] .k-tab {
+  margin-block-end: 0;
+  font-family: var(--k-font-heading);
+  font-stretch: 85%;
+  font-weight: 700;
+  color: var(--k-text);
+}
+[data-design="signage"] .k-tab[aria-selected="true"] {
+  background: var(--sg-band);
+  color: var(--sg-band-ink);
+  border-block-end-color: var(--k-accent);
+  --k-focus: var(--sg-band-focus);
+}
+
+/* ---------- Readings: big condensed numerals, a reading window like a departure board. ---------- */
+
+[data-design="signage"] .k-readout__label {
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-stretch: 80%;
+  font-weight: 750;
+  letter-spacing: calc(var(--k-letter-gap) + 0.06em);
+  text-transform: uppercase;
+}
+[data-design="signage"] .k-readout__window {
+  padding: var(--k-space-2) var(--k-space-4);
+  border: var(--k-border-strong) solid var(--k-edge);
+  background: var(--sg-band);
+  color: var(--sg-band-ink);
+  font-stretch: 80%;
+}
+[data-design="signage"] .k-readout__figure {
+  font-size: var(--k-size-2xl);
+  font-weight: 750;
+}
+[data-design="signage"] .k-readout[data-size="lg"] .k-readout__figure {
+  font-size: 3.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+[data-design="signage"] .k-readout__unit {
+  color: var(--sg-band-muted);
+  font-size: var(--k-size-lg);
+  font-weight: 650;
+}
+
+[data-design="signage"] .k-meter__label {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-lg);
+  font-stretch: 82%;
+  font-weight: 750;
+}
+[data-design="signage"] .k-meter__reading {
+  font-size: var(--k-size-lg);
+  font-stretch: 82%;
+}
+[data-design="signage"] .k-meter__reading b {
+  font-size: var(--k-size-xl);
+  font-weight: 800;
+}
+[data-design="signage"] .k-meter__track {
+  border-width: var(--k-border);
+}
+[data-design="signage"] .k-meter__state {
+  font-stretch: 85%;
+  font-weight: 750;
+}
+[data-design="signage"] .k-scale-ends {
+  font-weight: 650;
+}
+
+/* ---------- Status and notes. ---------- */
+
+[data-design="signage"] .k-status {
+  font-weight: 700;
+}
+[data-design="signage"] .k-status .k-symbol {
+  inline-size: 0.95em;
+  block-size: 0.95em;
+}
+/* A notice: the full outline, with the tone's colour as a heavy bar at the start. */
+[data-design="signage"] .k-callout {
+  border-width: var(--k-border);
+  border-inline-start-width: 10px;
+  background: var(--k-surface-well);
+}
+[data-design="signage"] .k-callout__label {
+  font-family: var(--k-font-heading);
+  font-stretch: 85%;
+  font-weight: 800;
+}
+[data-design="signage"] .k-state {
+  border-width: var(--k-border-strong);
+}
+[data-design="signage"] .k-state__title {
+  font-stretch: 80%;
+  font-weight: 800;
+}
+
+/* ---------- Sequence: the line is a route, the stations square. ---------- */
+
+[data-design="signage"] .k-step::before {
+  border-block-start-width: var(--k-border-strong);
+}
+[data-design="signage"] .k-step__mark {
+  border-width: var(--k-border);
+  font-weight: 800;
+}
+[data-design="signage"] .k-step[data-state="current"] .k-step__mark {
+  border-color: var(--k-accent);
+}
+[data-design="signage"] .k-step__label {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-sm);
+  font-stretch: 80%;
+  font-weight: 700;
+  letter-spacing: calc(var(--k-letter-gap) + 0.05em);
+  text-transform: uppercase;
+}
+[data-design="signage"] .k-timeline__run {
+  border-inline-start-width: var(--k-border-strong);
+}
+[data-design="signage"] .k-timeline__name {
+  font-family: var(--k-font-heading);
+  font-stretch: 80%;
+  font-weight: 800;
+  letter-spacing: calc(var(--k-letter-gap) + 0.05em);
+  text-transform: uppercase;
+}
+[data-design="signage"] .k-timeline__outcome::before {
+  inline-size: 14px;
+  block-size: 14px;
+  inset-inline-start: calc(-1 * var(--k-space-5) - 8px);
+  inset-block-start: calc(0.5em * var(--k-leading-body) - 7px);
+  background: var(--k-accent);
+  box-shadow: 0 0 0 var(--k-border) var(--k-edge);
+}
+
+/* ---------- Tables: a timetable. ---------- */
+
+[data-design="signage"] .k-table thead th {
+  border-block-end: var(--k-border-strong) solid var(--k-edge);
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-stretch: 80%;
+  font-weight: 750;
+  letter-spacing: calc(var(--k-letter-gap) + 0.05em);
+  text-transform: uppercase;
+}
+[data-design="signage"] .k-table td[data-numeric] {
+  font-size: var(--k-size-lg);
+  font-stretch: 85%;
+  font-weight: 700;
+}
+[data-design="signage"] .k-table caption {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-lg);
+  font-stretch: 80%;
+  font-weight: 800;
+}
+
+/* ---------- Disclosure and dialog. ---------- */
+
+[data-design="signage"] .k-disclosure {
+  border-block-width: var(--k-border);
+  border-color: var(--k-edge);
+}
+[data-design="signage"] .k-disclosure > .k-disclosure__summary {
+  font-weight: 700;
+}
+[data-design="signage"] .k-dialog {
+  border: var(--k-border-strong) solid var(--k-edge);
+}
+[data-design="signage"] .k-dialog__head {
+  box-shadow: inset 0 -6px 0 var(--k-accent);
+  padding-block-end: calc(var(--k-space-3) + 6px);
+}
+[data-design="signage"] .k-dialog__title {
+  font-stretch: 75%;
+  font-weight: 800;
+}
+[data-design="signage"] .k-dialog__actions {
+  border-block-start: var(--k-border-strong) solid var(--k-edge);
+}
+
+/* ---------- Screens' own hooks. ---------- */
+
+/* The city: each open district carries its name on a black sign across the top of its card. */
+[data-design="signage"] .city__district {
+  border-width: var(--k-border-strong);
+  border-inline-start-width: 10px;
+  border-color: var(--k-edge);
+  box-shadow: none;
+}
+[data-design="signage"] .city__district[data-state="closed"] {
+  border-inline-start-width: var(--k-border-strong);
+}
+[data-design="signage"] .city__district:not([data-state="closed"]) > .city__district-head {
+  margin: calc(-1 * var(--k-space-4)) calc(-1 * var(--k-space-4)) var(--k-space-2);
+  padding: var(--k-space-3) var(--k-space-4);
+  box-shadow: inset 0 -6px 0 var(--k-accent);
+  padding-block-end: calc(var(--k-space-3) + 6px);
+}
+[data-design="signage"] .city__district-name {
+  font-size: var(--k-size-2xl);
+  font-stretch: 72%;
+  font-weight: 850;
+}
+[data-design="signage"] :is(.city__kicker, .city__district-label) {
+  font-family: var(--k-font-heading);
+  font-stretch: 80%;
+  font-weight: 750;
+  letter-spacing: calc(var(--k-letter-gap) + 0.06em);
+}
+[data-design="signage"] .city__map {
+  border: var(--k-border-strong) solid var(--k-edge);
+}
+[data-design="signage"] .city__milestones {
+  border: var(--k-border) solid var(--k-edge);
+}
+
+/* Headings keep the case they are written in: a script and a screen reader find them by their words. */
+[data-design="signage"] .awakening__title {
+  text-transform: none;
+}
+
+/* Echo: yellow is a fill here, never letters on concrete. */
+[data-design="signage"] .echo-station[data-current] .echo-station__mark {
+  border-color: var(--k-edge);
+  background: var(--k-accent);
+  color: var(--k-accent-ink);
+}
+[data-design="signage"] .echo-station__tag {
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-stretch: 85%;
+  font-weight: 750;
+}
+
+/* Screens not yet rebuilt (inside .old): frame their yellow, and keep "ok" green rather than accent. */
+[data-design="signage"] .old button.primary {
+  border: var(--k-border-strong) solid var(--k-edge);
+}
+[data-design="signage"] .old .tag-ok {
+  color: var(--k-status-ok);
+}
+
+/* ---------- Accessibility modes: re-point this design's own colours. ---------- */
+
+:root[data-contrast="high"] [data-design="signage"] {
+  --sg-band: var(--k-color-black);
+  --sg-band-ink: var(--k-color-white);
+  --sg-band-muted: var(--k-color-text-soft);
+  --sg-band-edge: var(--k-color-white);
+  --sg-band-raised: var(--k-color-obsidian);
+  --sg-band-hover: var(--k-color-ruins);
+  --sg-band-ok: var(--k-color-recovery-light);
+  --sg-band-warning: var(--k-color-warning-pale);
+  --sg-band-critical: var(--k-color-critical-pale);
+  --sg-band-model: var(--k-color-scientific-pale);
+  --sg-band-focus: var(--k-color-index);
+  --sg-hazard-a: var(--k-color-white);
+  --sg-hazard-b: var(--k-color-black);
+  --sg-texture: linear-gradient(transparent, transparent);
+}
+@media (forced-colors: active) {
+  [data-design="signage"],
+  :root[data-contrast="high"] [data-design="signage"] {
+    --sg-band: Canvas;
+    --sg-band-ink: CanvasText;
+    --sg-band-muted: CanvasText;
+    --sg-band-edge: CanvasText;
+    --sg-band-raised: ButtonFace;
+    --sg-band-hover: ButtonFace;
+    --sg-band-ok: CanvasText;
+    --sg-band-warning: CanvasText;
+    --sg-band-critical: CanvasText;
+    --sg-band-model: CanvasText;
+    --sg-band-focus: Highlight;
+    --sg-texture: linear-gradient(transparent, transparent);
+  }
+  [data-design="signage"] .frame__bar {
+    background-image: none;
+    border-block-end: var(--k-border-heavy) solid CanvasText;
+  }
+  [data-design="signage"] .frame__mark {
+    forced-color-adjust: none;
+    background: Canvas;
+    color: CanvasText;
+  }
 }
