@@ -1,0 +1,34 @@
+/* Design tokens from DESIGN.md. Contrast on obsidian (computed): text 15:1, recovery 11:1, warning 8:1,
+   scientific 6.4:1, critical 4.7:1, moss 4.0:1 (moss is for large text, borders and graphics only). */
+:root {
+  --obsidian: #101719;
+  --ruins: #25322f;
+  --moss: #607c6b;
+  --recovery: #a8d5ba;
+  --warning: #d8a65d;
+  --critical: #cb6262;
+  --scientific: #739fbd;
+  --text: #e0ece7;
+  --text-quiet: #a9bdb3;
+
+  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-scale: 1;
+  --recovery-level: 0; /* 0..1, set by the motion layer as the page is read */
+}
+
+:root[data-contrast="high"] {
+  --obsidian: #000000;
+  --ruins: #111a18;
+  --moss: #9fc3ae;
+  --text: #ffffff;
+  --text-quiet: #e6f0eb;
+}
+
+/* The text view hides the 3D world completely. */
+:root[data-view="text"] #world-canvas,
+:root[data-view="text"] #world-annotations {
+  display: none;
+}
