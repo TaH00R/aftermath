@@ -9,7 +9,7 @@ import { Button, Callout, DataTable, Disclosure, Icon, NumberField, SelectField,
 import "./crisis.css";
 import type { Act } from "./Thing.js";
 import { announce, useFocusWhen } from "./ui.js";
-import { objectiveResult } from "./words.js";
+import { inTerms, objectiveResult } from "./words.js";
 
 type Sure = "" | "low" | "medium" | "high";
 const CONFIDENCE: { value: Sure; label: string }[] = [
@@ -163,7 +163,7 @@ export function Outcome({ play, headingRef }: { play: Play; headingRef: React.Re
     <section className="crisis__outcome" aria-labelledby="outcome-h">
       <header className="crisis__outcome-head">
         <h2 id="outcome-h" className="crisis__outcome-title" ref={headingRef} tabIndex={-1}>
-          The season is over
+          {inTerms(scenario, "The season is over")}
         </h2>
         <p className="crisis__tally">
           {met === objectives.length ? "Every goal met." : `${met} of ${objectives.length} goals met.`}
@@ -224,7 +224,7 @@ export function Outcome({ play, headingRef }: { play: Play; headingRef: React.Re
         </Button>
         {!whatIf && scenario.independent && met < objectives.length && (
           <Button icon="reset" onClick={tryAgain}>
-            Try this season again
+            {inTerms(scenario, "Try this season again")}
           </Button>
         )}
       </div>
@@ -243,14 +243,14 @@ export function Help({ play }: { play: Play }) {
         <Button icon="model" onClick={askForHelp}>
           Ask Archive to explain what limits each part of this plan
         </Button>
-        <p className="crisis__note">If you ask, this season counts as assisted.</p>
+        <p className="crisis__note">{inTerms(scenario, "If you ask, this season counts as assisted.")}</p>
       </div>
     );
   }
   return (
     <Callout tone="model" className="crisis__archive" ref={help} tabIndex={-1}>
       <p>
-        <strong>Archive, on your plan as it stands.</strong> This season now counts as assisted.
+        <strong>Archive, on your plan as it stands.</strong> {inTerms(scenario, "This season now counts as assisted.")}
       </p>
       <ul className="crisis__lines">
         {moduleFor(scenario)
@@ -269,6 +269,10 @@ export function useSeason() {
   const send = useGame((g) => g.act);
   const invalid = useRef(new Set<string>());
   const [blocked, setBlocked] = useState<string | null>(null);
+  const say = (text: string): string => {
+    const play = currentPlay(useGame.getState().session);
+    return play ? inTerms(play.scenario, text) : text;
+  };
   const act: Act = (action) => send(action)?.message ?? null;
   const onInvalid = useCallback((id: string, bad: boolean): void => {
     if (bad) invalid.current.add(id);
@@ -278,7 +282,7 @@ export function useSeason() {
   const season = (type: "step" | "run", quiet = false): boolean => {
     const first = [...invalid.current][0];
     if (first) {
-      setBlocked("One amount was not accepted. Fix it before the season runs.");
+      setBlocked(say("One amount was not accepted. Fix it before the season runs."));
       document.getElementById(first)?.focus();
       return false;
     }
@@ -289,7 +293,7 @@ export function useSeason() {
       return false;
     }
     const now = currentPlay(useGame.getState().session)?.state;
-    if (now?.status === "complete") announce("The season is over. The results are below.");
+    if (now?.status === "complete") announce(say("The season is over. The results are below."));
     else if (now && !quiet) announce(`Step ${now.tick} of ${now.maxTicks}.`);
     return true;
   };

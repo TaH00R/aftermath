@@ -11,6 +11,7 @@ import { BOARDS } from "./boards/index.js";
 import { Goals, Help, Outcome, Predicted, Predictions, useOutcomeFocus, useSeason } from "./crisis-parts.js";
 import { BasinTable, hasJournal, Labs, labsOf, ObjectJournal, useFlows } from "./journal.js";
 import { announce } from "./ui.js";
+import { inTerms } from "./words.js";
 import "./shell.css";
 
 const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
@@ -83,7 +84,7 @@ export function CrisisShell({ play }: { play: Play }) {
     if (!season("step", true)) return;
     setPlay(true);
     if (insets.bottom > 0) setPanel(null); // a sheet from below would cover what is about to happen
-    announce("The season is running.");
+    announce(inTerms(scenario, "The season is running."));
   };
   const pause = (): void => {
     setPlay(false);
@@ -145,7 +146,7 @@ export function CrisisShell({ play }: { play: Play }) {
             {scenario.title}
           </h1>
           {whatIf && <StatusTag status="inactive">What-if, not evidence</StatusTag>}
-          <p className="shell__clock">{planning ? "Planning" : complete ? "Season over" : `Step ${state.tick} of ${state.maxTicks}`}</p>
+          <p className="shell__clock">{planning ? "Planning" : complete ? inTerms(scenario, "Season over") : `Step ${state.tick} of ${state.maxTicks}`}</p>
           <p className="shell__goal">{complete ? `${objectives.filter((o) => o.met).length} of ${objectives.length} goals met.` : objectives[0]?.description}</p>
         </div>
         <div className="shell__status">
@@ -185,7 +186,7 @@ export function CrisisShell({ play }: { play: Play }) {
               {whatIf && (
                 <Callout className="crisis__what-if">
                   <p>
-                    <strong>This is a what-if.</strong> It is a copy of your season from an earlier point. Change anything and run it. It is never counted as evidence about you.
+                    <strong>This is a what-if.</strong> It is a copy of your {inTerms(scenario, "season")} from an earlier point. Change anything and run it. It is never counted as evidence about you.
                   </p>
                   <Button onClick={() => goTo("echo")}>Back to Echo</Button>
                 </Callout>
@@ -226,7 +227,7 @@ export function CrisisShell({ play }: { play: Play }) {
           {shown === "predict" &&
             (planning ? (
               <>
-                <p className="crisis__note">Before the season runs, say what you expect. This is optional, and it is how you check your own reasoning. Any of the three is enough.</p>
+                <p className="crisis__note">Before the {inTerms(scenario, "season")} runs, say what you expect. This is optional, and it is how you check your own reasoning. Any of the three is enough.</p>
                 <Predictions scenario={scenario} state={state} act={act} />
               </>
             ) : (
@@ -250,10 +251,10 @@ export function CrisisShell({ play }: { play: Play }) {
       )}
 
       {!complete && (
-        <Toolbar label="Season controls" className="shell__run">
+        <Toolbar label={inTerms(scenario, "Season controls")} className="shell__run">
           {/* One button in one place, so focus stays on it as its meaning changes. */}
           <Button key="play" variant="primary" icon={playing ? "pause" : "run"} onClick={playing ? pause : start}>
-            {planning ? "Run the season" : playing ? "Pause" : "Continue"}
+            {planning ? inTerms(scenario, "Run the season") : playing ? "Pause" : "Continue"}
           </Button>
           {playing ? (
             <Button key="pace" aria-pressed={fast} onClick={() => setFast(!fast)}>

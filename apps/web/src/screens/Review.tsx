@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { useGame } from "../game/store.js";
 import { Button, Callout, Disclosure, EmptyState, Heading, Icon, Panel, Readout, Toolbar } from "../ui/kit/index.js";
 import { EvidenceList, Explanations, Verdict } from "./mirror-parts.js";
-import { countWords, excludedWords, whySuggested } from "./words.js";
+import { countWords, excludedWords, inTerms, whySuggested } from "./words.js";
 import { RETRY_NAME } from "./places.js";
 import "./review.css";
 
@@ -64,7 +64,7 @@ export function Review() {
         <h1 className="screen__title" tabIndex={-1}>
           Archive's review
         </h1>
-        <p className="screen__lede">This is about one season and the evidence from it. It is not a judgement of you.</p>
+        <p className="screen__lede">This is about one {inTerms(crisis, "season")} and the evidence from it. It is not a judgement of you.</p>
         <div className="review__readouts">
           <Readout label="Evidence" value={countWords(seen.length, "piece")} />
           <Readout label="Explanations weighed" value={String(d.diagnosis.ranked.length)} />
@@ -151,11 +151,11 @@ export function Review() {
             </Button>
           )}
           <Button onClick={openEcho}>Go back and change one decision</Button>
-          <Button onClick={tryAgain}>Run this season again</Button>
+          <Button onClick={tryAgain}>{inTerms(crisis, "Run this season again")}</Button>
           <Button onClick={() => open("mirror")}>Open Mirror</Button>
         </Toolbar>
         <p className="review__onward-note">
-          The {retryName} is on your own: different numbers, and no help unless you ask. Running this season again counts as assisted, because you have seen its numbers.
+          The {retryName} is on your own: different numbers, and no help unless you ask. Running this {inTerms(crisis, "season")} again counts as assisted, because you have seen its numbers.
         </p>
       </Panel>
         </div>

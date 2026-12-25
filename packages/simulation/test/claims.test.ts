@@ -82,3 +82,41 @@ describe("Basin", () => {
     expect(flowsOf(harvest, done, read(done, "A", "Harvest")).find((f) => f.id === "harvest/A")).toMatchObject({ known: "observed", amount: "400 kg" });
   });
 });
+
+describe("claims along the Foundry network", () => {
+  const night = content.scenarios.find((s) => s.id === "blackout")!;
+  const loads = causesFor(loadCauses(dir, content).causes, night, "load");
+  const planned = (...actions: unknown[]): BaseState => replay(moduleFor(night), night, actions).state;
+  const facts = (state: BaseState, id: string, ...labels: string[]): Measured[] => objectsOf(night, state).find((o) => o.id === id)!.facts.filter((f) => labels.includes(f.label)).map((f) => ({ objectId: id, ...f }));
+  const judge = (cause: string, id: string, cited: Measured[]) => judgeClaim(loads, `blackout.${cause}`, id, cited, night);
+  const start = planned();
+
+  it("a failed line on the way supports a cut; the diesel line, which is only one of two sources, does not", () => {
+    expect(judge("cut-off", "clinic", facts(start, "L2", "Condition"))).toMatchObject({ support: "supported", finding: "North to Mill line is on the way to Clinic, and its Condition is failed." });
+    expect(judge("cut-off", "clinic", facts(start, "L4", "Switch")).support).toBe("incomplete");
+    expect(judge("cut-off", "workshop", facts(start, "L2", "Condition")).support).toBe("unsupported");
+  });
+  it("a bridged line is not a cut", () => expect(judge("cut-off", "pump", facts(planned({ type: "bridge", lineId: "L2" }), "L2", "Condition", "Switch")).support).toBe("unsupported"));
+  it("a line is too small only when the loads beyond it ask for more than it takes", () => {
+    const both = [...facts(start, "L3", "Built for"), ...facts(start, "clinic", "Demand"), ...facts(start, "homes", "Demand")];
+    expect(judge("narrow-line", "homes", both)).toMatchObject({ support: "supported", finding: "Mill to South line can take 40 kW, and the loads you read beyond it ask for 45 kW." });
+    expect(judge("narrow-line", "homes", both.slice(0, 2)).missing).toContain("Demand of Homes");
+  });
+  it("a store runs out when rate times hours is more than it holds", () => {
+    const at = (kw: number) => judge("store-empty", "clinic", [...facts(planned({ type: "dispatch", generatorId: "G2", kw }), "G2", "Store", "Dispatch"), ...facts(start, "G1", "Store")]).support;
+    expect(at(40)).toBe("supported");
+    expect(at(20)).toBe("unsupported");
+  });
+  it("ambiguous: the readings show both a cut line and too little generation", () => {
+    const cited = [...facts(start, "L2", "Condition"), ...["G1", "G2"].flatMap((g) => facts(start, g, "Dispatch")), ...["clinic", "pump", "homes", "workshop"].flatMap((l) => facts(start, l, "Demand"))];
+    expect(judge("short-supply", "clinic", cited)).toMatchObject({ support: "ambiguous", rivals: [{ id: "blackout.cut-off" }] });
+  });
+  it("Basin works out a line from the loads it feeds, and nothing before the run", () => {
+    expect(flowsOf(night, start, facts(start, "L3", "Built for")).every((f) => f.known === "uncertain")).toBe(true);
+    const done = planned({ type: "bridge", lineId: "L2" }, { type: "shed", loadId: "homes" }, { type: "run" });
+    const flows = flowsOf(night, done, [...facts(done, "clinic", "Power"), ...facts(done, "homes", "Power")]);
+    expect(flows.find((f) => f.id === "power/L3")).toMatchObject({ known: "inferred", amount: "15 kW" });
+    expect(flows.find((f) => f.id === "power/clinic")).toMatchObject({ known: "observed", amount: "15 kW" });
+    expect(flows.find((f) => f.id === "power/L2")!.known).toBe("uncertain");
+  });
+});

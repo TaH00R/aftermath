@@ -34,6 +34,8 @@ export interface Board {
   Plan: ComponentType<BoardProps>;
   /** One object with its controls, for the 3D shell's panel. Only a crisis with a 3D scene of its own has it. */
   Detail?: ComponentType<BoardProps & { id: string }>;
+  /** What one run is called, when it is not a season. */
+  run?: string;
   /** The engine has a command that empties the plan and keeps the predictions. */
   canClear?: boolean;
   /** The words on the button that runs one step, when "Step one tenth of the season" does not fit the district. */

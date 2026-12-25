@@ -99,12 +99,13 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Checkpoint A: reached.** Harvest is a complete 3D game. Foundry and Exchange play in their drawn views, without stand-in blocks. If time runs out from here, this can be released.
 
-### Step 6. Foundry in 3D, the transfer crisis (phase 8)
-- Build yards, turbine, diesel set, lines, clinic, pump, homes and workshop from the shared kit, replacing the stand-in.
-- Bind power flow, failed line, spare link, fuel store and lit or dark loads to state.
-- Reuse the shell, journal, hypothesis builder, Basin and Echo. Do not hint at the parallel with Harvest before the debrief.
+### Step 6. Foundry in 3D, the transfer crisis (phase 8): done, 26 December
+- `three/FoundryWorld.tsx`, `foundrySite.ts`, `foundryModel.ts`: yards, generators, lines and loads laid out from the scenario's network, for both nights.
+- Power flow, failed line, spare link, switches, stores and lit or dark loads come from the state. The table is in `docs/visual-bible.md`.
+- The shell, journal, claims, Basin and Echo are shared. Claims follow the network (`packages/simulation/src/grid.ts`): a cut line, a line too small, a store that runs out, too little generation.
+- Nothing before the debrief hints at the parallel with Harvest. Foundry's screens say "night" where Harvest's say "season".
 
-**Gate:** Foundry passes the gates of steps 2 to 5.
+**Gate:** Foundry passes the gates of steps 2 to 5. Passed: see PROGRESS.md.
 
 ### Step 7. City and opening (phase 8)
 - Build `WorldScene.tsx`: three districts around the facility in damaged, stabilizing and restored states, read from `recoveryOf`.

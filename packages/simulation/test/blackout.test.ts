@@ -696,7 +696,7 @@ describe("Foundry curriculum: staged content merged with the live content", () =
       ["m.symptom-is-cause", "c.dependency-trace"],
       ["m.generation-fixes-disconnection", "c.connectivity"],
     ]);
-    expect(d.signals.map((g) => g.id)).toEqual(["blackout.reroute", "blackout.dispatch", "blackout.balance", "blackout.prediction", "self.clarity"]);
+    expect(d.signals.map((g) => g.id)).toEqual(["blackout.reroute", "blackout.dispatch", "blackout.balance", "blackout.prediction", "blackout.claim", "self.clarity"]);
     for (const [id, outcomes] of Object.entries(blackout.signalOutcomes)) expect(d.signals.find((g) => g.id === id)!.outcomes).toEqual(outcomes);
     // Every table has one row per hypothesis; rows sum to 1 and every entry lies strictly between 0 and 1.
     const ids = d.hypotheses.map((h) => h.id).sort();
@@ -715,6 +715,7 @@ describe("Foundry curriculum: staged content merged with the live content", () =
       "blackout.dispatch": ["sustained:true", "outruns-store:false"],
       "blackout.balance": ["matched:true"],
       "blackout.prediction": [],
+      "blackout.claim": [],
       "self.clarity": [],
     });
   });

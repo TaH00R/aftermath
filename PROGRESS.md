@@ -350,3 +350,24 @@ After that walk only the capital letter in "Show your season" changed.
 Not checked at Checkpoint A: a real phone, a real graphics card, a screen reader, and the CI jobs, which run only after a push. The reload is tested on the saved data, not in a browser for this step.
 
 Next: step 6, Foundry in 3D.
+
+### 26 December: roadmap step 6, Foundry in 3D
+
+Both nights play in the 3D shell: ducts as wide as their lines, lit bands for power, a broken line, the spare link, stores that empty and windows that light. Readings, claims, Basin and Echo work there too. A Foundry claim can cite readings from other objects, because what darkens a load is often a line further back.
+
+```
+pnpm check                                          # exit 0; 531 tests (simulation 189, web 290, research 31, sites 12 + 9)
+pnpm --filter @aftermath/simulation exec tsx scripts/export-parity.ts   # parity data exported again for the new signal
+uv run --no-sync pytest -q; ruff check .; mypy .    # in apps/api: pass
+pnpm eval; pnpm report                              # in research/: fingerprint d87ed36880197149
+node apps/web/e2e/play.mjs --strict --jobs 6        # PASSED: 14 runs (new: foundry-3d-phone), same hashes, 0 page errors, 0 axe findings
+node apps/web/e2e/shell.mjs                         # PASSED: every Foundry object picked by mouse and by touch, and a night played
+```
+
+After that walk the spare link's name moved clear of the battery line; the 3D Foundry runs and `shell.mjs` were repeated and pass.
+
+In the synthetic evaluation the authored cases and the simulated Harvest learners did not change. Only the sensitivity runs moved: with likelihood tables changed by up to 50%, the leading explanation changes in 11.3% of pairs (10.9% before).
+
+Not checked: a real phone, a real graphics card, a screen reader, CI.
+
+Next: step 7, the city and the opening.

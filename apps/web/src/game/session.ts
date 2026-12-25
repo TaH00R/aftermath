@@ -323,9 +323,10 @@ export const claimFor = (s: Session, objectId: string): Claim | null => s.claims
 
 /** What the cited readings say about one version of a claim. */
 export function judgeVersion(s: Session, objectId: string, v: ClaimVersion): Judgement {
+  const scenario = currentPlay(s)?.scenario;
   const kind = causes.find((c) => c.id === v.causeId);
   const rivals = kind ? causes.filter((c) => c.kind === kind.kind && c.objectKind === kind.objectKind) : [];
-  return judgeClaim(rivals, v.causeId, objectId, v.readingIds.flatMap((id) => s.readings.filter((r) => r.id === id)));
+  return judgeClaim(rivals, v.causeId, objectId, v.readingIds.flatMap((id) => s.readings.filter((r) => r.id === id)), scenario);
 }
 
 /** The latest reading of each measurement on the learner's current line, oldest first. */

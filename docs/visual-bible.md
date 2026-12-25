@@ -59,7 +59,31 @@ Scenery, which stands for nothing: the settlement and its lit windows, the road,
 
 `node apps/web/e2e/contact.mjs` draws equal shares and shares by need at the start, middle and end in one picture. `crisisModel.test.ts` checks that every difference is a number from the state, and that a plan shows no outcome before it runs.
 
-Foundry and Exchange have no scene of their own yet; their tables are added with their scenes.
+## Foundry: what each visual stands for
+
+The numbers come from `gridView` in `foundryModel.ts`. The layout is worked out from the scenario's network in `foundrySite.ts`, so both nights use the same code.
+
+| Visual | State value |
+| --- | --- |
+| Width of a duct | What the line is built for, or what a load asks for: one scale for all |
+| Lit band in a duct, and its width | Power carried now |
+| Marks moving along a band | The night is playing, and which way the power goes |
+| Broken duct with rubble | The line has failed |
+| White arm across a duct, or standing up | The line's switch: closed, or open |
+| Wooden track beside a duct | The spare link, placed there. Unused, it lies rolled up on the ground |
+| White bar on a generator's gauge | Dispatch; a tooth for every 10 kW |
+| Lit column in the gauge | Output now |
+| Fill of the open frame by a generator | Energy left in its store |
+| Lamp on a yard | The yard is live |
+| Flag up or down at a building | The load is switched on or off |
+| Lit windows | The load has power now |
+| Lit cells on the rack, and the white frame | Energy delivered so far, and the goal |
+
+The scene has less light than Harvest, so lamp light is what stands out. In Foundry lamp light always means power; nothing in the scenery is lit. Rocks, rubble in the open and dead trees are scenery.
+
+On a small canvas only generators, loads and failing objects carry a name; the Objects list has them all. `foundryModel.test.ts` checks that 200 random plans show no outcome before they run, and that the drawn numbers are the state's own afterwards.
+
+Exchange has no scene of its own yet; its table is added with its scene.
 
 ## Motion
 

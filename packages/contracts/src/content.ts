@@ -223,5 +223,7 @@ export interface Cause {
 /**
  * compare: one measurement of the object against another. parts: a measurement of the form "15 / 30", which holds
  * when the first is below the second. lowest: the object has less than every other one whose reading is cited.
+ * The rest follow a network from the generators to a load: a line that is cut, a line too small for what lies beyond
+ * it, a store too small for the hours, and generation too small for the loads.
  */
-export type CauseTest = { type: "compare"; left: string; op: "<" | ">"; right: string } | { type: "parts"; label: string } | { type: "lowest"; label: string };
+export type CauseTest = { type: "compare"; left: string; op: "<" | ">"; right: string } | { type: "parts"; label: string } | { type: "lowest"; label: string } | { type: "cut-off" | "narrow-line" | "store-empty" | "short-supply" };

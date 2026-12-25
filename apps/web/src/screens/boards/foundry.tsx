@@ -68,7 +68,8 @@ function LineSwitch({ line, act }: { line: BlackoutLine; act: Act }) {
   );
 }
 
-function Plan({ scenario, state: base, act, onInvalid }: BoardProps) {
+/** The pieces of the board, each at the heading level its place asks for. */
+function pieces({ scenario, state: base, act, onInvalid }: BoardProps) {
   const state = base as BlackoutState;
   const planning = state.status === "planning";
   const entities = planning ? [] : moduleFor(scenario).entities(state, scenario);
@@ -87,152 +88,187 @@ function Plan({ scenario, state: base, act, onInvalid }: BoardProps) {
     { label: "Built for", value: `${l.capacityKw} kW` },
     { label: "Condition", value: l.failed ? "failed" : "intact" },
   ];
-  const linePart = (l: BlackoutLine) => (
-    <Part key={l.id} id={l.id} name={l.name} level={4} given={lineGiven(l)} tag={lineTag(l)} entity={ent(l.id)} state={state} act={act}>
+  const line = (l: BlackoutLine, level: 3 | 4) => (
+    <Part key={l.id} id={l.id} name={l.name} level={level} given={lineGiven(l)} tag={lineTag(l)} entity={ent(l.id)} state={state} act={act}>
       <LineSwitch line={l} act={act} />
     </Part>
   );
+  const generator = (g: BlackoutState["generators"][number]) => {
+    const line = lineOf(g.id);
+    return (
+      <Part
+        id={g.id}
+        name={g.name}
+        level={3}
+        given={[
+          { label: "Capacity", value: `${g.capacityKw} kW` },
+          { label: "Store", value: g.storeKwh === null ? "no limit" : `${g.storeKwh} kWh` },
+          { label: "Feeds", value: `${name(line.to)} through ${line.name}` },
+        ]}
+        tag={g.dispatchKw > 0 ? ["ok", "● Dispatched"] : ["inactive", "○ Idle"]}
+        entity={ent(g.id)}
+        state={state}
+        act={act}
+      >
+        <div className="harvest__controls">
+          <Amount
+            id={`dispatch-${g.id}`}
+            label={`${g.name} dispatch`}
+            hint={`Up to ${g.capacityKw} kW. ${g.storeKwh === null ? "Its energy has no limit." : `Its store holds ${g.storeKwh} kWh for ${hours} hours.`}`}
+            unit="kW"
+            unitLabel="kilowatts"
+            step={5}
+            value={g.dispatchKw}
+            onInvalid={onInvalid}
+            send={(kw) => {
+              const refused = act({ type: "dispatch", generatorId: g.id, kw });
+              if (!refused) announce(`${g.name} dispatched at ${kw} kW.`);
+              return refused;
+            }}
+          />
+        </div>
+      </Part>
+    );
+  };
+  const yard = (x: BlackoutState["substations"][number]) => {
+    const feed = feedOf(x.id);
+    const loads = state.loads.filter((l) => l.at === x.id);
+    const gens = state.generators.filter((g) => lineOf(g.id).to === x.id).map((g) => g.name);
+    return (
+      <Part
+        id={x.id}
+        name={x.name}
+        level={3}
+        given={[
+          { label: "Fed by", value: [...gens, ...(feed ? [`${feed.name} from ${name(feed.from)}`] : [])].join(", ") || "nothing" },
+          { label: "Loads", value: loads.map((l) => `${l.name} (${l.demandKw} kW)`).join(", ") || "none" },
+        ]}
+        entity={ent(x.id)}
+        state={state}
+        act={act}
+      />
+    );
+  };
+  const load = (l: BlackoutState["loads"][number], level: 3 | 4) => (
+    <Part
+      key={l.id}
+      id={l.id}
+      name={l.name}
+      level={level}
+      given={[
+        { label: "Demand", value: `${l.demandKw} kW` },
+        { label: "Priority", value: `${l.priority}${l.critical ? " (critical)" : ""}` },
+      ]}
+      tag={l.on ? ["ok", "● On"] : ["inactive", "○ Off"]}
+      entity={ent(l.id)}
+      state={state}
+      act={act}
+    >
+      <div className="harvest__controls">
+        <Switch
+          label={`Supply ${l.name}`}
+          description={`Priority ${l.priority}. Loads are supplied in priority order, all or nothing.`}
+          checked={l.on}
+          onChange={(on) => {
+            if (!act({ type: on ? "serve" : "shed", loadId: l.id })) announce(`${l.name} switched ${on ? "on" : "off"}.`);
+          }}
+        />
+      </div>
+    </Part>
+  );
+  const link = () => (
+    <Part
+      id="link"
+      name="Spare link"
+      level={3}
+      given={[
+        { label: "Capacity", value: `${state.link.capacityKw} kW` },
+        { label: "Placed on", value: linked ? linked.name : "nothing" },
+      ]}
+      tag={linked ? ["ok", "● Placed"] : ["inactive", "○ Unused"]}
+      entity={ent("link")}
+      state={state}
+      act={act}
+    >
+      <div className="harvest__controls">
+        <SelectField
+          id="link-line"
+          label="Place the spare link on"
+          hint={`It adds ${state.link.capacityKw} kW alongside one line, also a failed one.`}
+          options={[{ value: "none", label: "Nothing" }, ...state.lines.map((l) => ({ value: l.id, label: l.name }))]}
+          value={state.link.lineId ?? "none"}
+          onChange={(lineId) => {
+            if (!act({ type: "bridge", lineId })) announce(lineId === "none" ? "The spare link is not placed." : `The spare link is on ${state.lines.find((l) => l.id === lineId)?.name ?? lineId}.`);
+          }}
+        />
+      </div>
+    </Part>
+  );
+  const totals = (
+    <div className="harvest__supply">
+      <div className="harvest__readouts">
+        {planning ? (
+          <>
+            <Readout label="Generators dispatched" value={dispatched} unit="kW" />
+            <Readout label="Loads switched on" value={switchedOn} unit="kW" />
+            <Readout label="Interval" value={hours} unit="hours" />
+          </>
+        ) : (
+          <>
+            <Readout label="Energy delivered" value={served} unit="kWh" size="lg" />
+            <Readout label="Generated and not used" value={state.surplusKwh} unit="kWh" />
+            <Readout label="Hours run" value={state.tick * state.hoursPerTick} unit={`of ${hours}`} />
+          </>
+        )}
+      </div>
+    </div>
+  );
+  return { state, lineOf, feedOf, line, generator, yard, load, link, totals };
+}
 
+function Plan(props: BoardProps) {
+  const { state, lineOf, feedOf, line, generator, yard, load, link, totals } = pieces(props);
   return (
     <div className="harvest__plan" data-status={state.status}>
-      <div className="harvest__supply">
-        <div className="harvest__readouts">
-          {planning ? (
-            <>
-              <Readout label="Generators dispatched" value={dispatched} unit="kW" />
-              <Readout label="Loads switched on" value={switchedOn} unit="kW" />
-              <Readout label="Interval" value={hours} unit="hours" />
-            </>
-          ) : (
-            <>
-              <Readout label="Energy delivered" value={served} unit="kWh" size="lg" />
-              <Readout label="Generated and not used" value={state.surplusKwh} unit="kWh" />
-              <Readout label="Hours run" value={state.tick * state.hoursPerTick} unit={`of ${hours}`} />
-            </>
-          )}
-        </div>
-      </div>
+      {totals}
       <ul className="harvest__fields">
-        {state.generators.map((g) => {
-          const line = lineOf(g.id);
-          return (
-            <li key={g.id} className="harvest__field" data-part={g.id}>
-              <Part
-                id={g.id}
-                name={g.name}
-                level={3}
-                given={[
-                  { label: "Capacity", value: `${g.capacityKw} kW` },
-                  { label: "Store", value: g.storeKwh === null ? "no limit" : `${g.storeKwh} kWh` },
-                  { label: "Feeds", value: `${name(line.to)} through ${line.name}` },
-                ]}
-                tag={g.dispatchKw > 0 ? ["ok", "● Dispatched"] : ["inactive", "○ Idle"]}
-                entity={ent(g.id)}
-                state={state}
-                act={act}
-              >
-                <div className="harvest__controls">
-                  <Amount
-                    id={`dispatch-${g.id}`}
-                    label={`${g.name} dispatch`}
-                    hint={`Up to ${g.capacityKw} kW. ${g.storeKwh === null ? "Its energy has no limit." : `Its store holds ${g.storeKwh} kWh for ${hours} hours.`}`}
-                    unit="kW"
-                    unitLabel="kilowatts"
-                    step={5}
-                    value={g.dispatchKw}
-                    onInvalid={onInvalid}
-                    send={(kw) => {
-                      const refused = act({ type: "dispatch", generatorId: g.id, kw });
-                      if (!refused) announce(`${g.name} dispatched at ${kw} kW.`);
-                      return refused;
-                    }}
-                  />
-                </div>
-              </Part>
-              {linePart(line)}
-            </li>
-          );
-        })}
+        {state.generators.map((g) => (
+          <li key={g.id} className="harvest__field" data-part={g.id}>
+            {generator(g)}
+            {line(lineOf(g.id), 4)}
+          </li>
+        ))}
         {state.substations.map((x) => {
           const feed = feedOf(x.id);
-          const loads = state.loads.filter((l) => l.at === x.id);
-          const gens = state.generators.filter((g) => lineOf(g.id).to === x.id).map((g) => g.name);
           return (
             <li key={x.id} className="harvest__field" data-part={x.id}>
-              <Part
-                id={x.id}
-                name={x.name}
-                level={3}
-                given={[
-                  { label: "Fed by", value: [...gens, ...(feed ? [`${feed.name} from ${name(feed.from)}`] : [])].join(", ") || "nothing" },
-                  { label: "Loads", value: loads.map((l) => `${l.name} (${l.demandKw} kW)`).join(", ") || "none" },
-                ]}
-                entity={ent(x.id)}
-                state={state}
-                act={act}
-              />
-              {feed && linePart(feed)}
-              {loads.map((l) => (
-                <Part
-                  key={l.id}
-                  id={l.id}
-                  name={l.name}
-                  level={4}
-                  given={[
-                    { label: "Demand", value: `${l.demandKw} kW` },
-                    { label: "Priority", value: `${l.priority}${l.critical ? " (critical)" : ""}` },
-                  ]}
-                  tag={l.on ? ["ok", "● On"] : ["inactive", "○ Off"]}
-                  entity={ent(l.id)}
-                  state={state}
-                  act={act}
-                >
-                  <div className="harvest__controls">
-                    <Switch
-                      label={`Supply ${l.name}`}
-                      description={`Priority ${l.priority}. Loads are supplied in priority order, all or nothing.`}
-                      checked={l.on}
-                      onChange={(on) => {
-                        if (!act({ type: on ? "serve" : "shed", loadId: l.id })) announce(`${l.name} switched ${on ? "on" : "off"}.`);
-                      }}
-                    />
-                  </div>
-                </Part>
-              ))}
+              {yard(x)}
+              {feed && line(feed, 4)}
+              {state.loads.filter((l) => l.at === x.id).map((l) => load(l, 4))}
             </li>
           );
         })}
         {state.link.capacityKw > 0 && (
           <li className="harvest__field" data-part="link">
-            <Part
-              id="link"
-              name="Spare link"
-              level={3}
-              given={[
-                { label: "Capacity", value: `${state.link.capacityKw} kW` },
-                { label: "Placed on", value: linked ? linked.name : "nothing" },
-              ]}
-              tag={linked ? ["ok", "● Placed"] : ["inactive", "○ Unused"]}
-              entity={ent("link")}
-              state={state}
-              act={act}
-            >
-              <div className="harvest__controls">
-                <SelectField
-                  id="link-line"
-                  label="Place the spare link on"
-                  hint={`It adds ${state.link.capacityKw} kW alongside one line, also a failed one.`}
-                  options={[{ value: "none", label: "Nothing" }, ...state.lines.map((l) => ({ value: l.id, label: l.name }))]}
-                  value={state.link.lineId ?? "none"}
-                  onChange={(lineId) => {
-                    if (!act({ type: "bridge", lineId })) announce(lineId === "none" ? "The spare link is not placed." : `The spare link is on ${state.lines.find((l) => l.id === lineId)?.name ?? lineId}.`);
-                  }}
-                />
-              </div>
-            </Part>
+            {link()}
           </li>
         )}
       </ul>
+    </div>
+  );
+}
+
+function Detail({ id, ...props }: BoardProps & { id: string }) {
+  const { state, line, generator, yard, load, link, totals } = pieces(props);
+  const [g, x, l, d] = [state.generators, state.substations, state.lines, state.loads].map((list) => (list as { id: string }[]).find((o) => o.id === id)) as [
+    BlackoutState["generators"][number] | undefined, BlackoutState["substations"][number] | undefined, BlackoutLine | undefined, BlackoutState["loads"][number] | undefined,
+  ];
+  return (
+    <div className="harvest__plan" data-status={state.status}>
+      <div className="harvest__field" data-part={id} key={id}>
+        {g ? generator(g) : x ? yard(x) : l ? line(l, 3) : d ? load(d, 3) : link()}
+      </div>
+      {totals}
     </div>
   );
 }
@@ -246,6 +282,8 @@ const nameIn = (scenario: Scenario, id: unknown) => {
 export const foundryBoard: Board = {
   Scene: FoundryScene,
   Plan,
+  Detail,
+  run: "night",
   stepLabel: (state) => {
     const hours = (state as BlackoutState).hoursPerTick;
     return hours === 1 ? "Run one hour" : `Run ${hours} hours`;

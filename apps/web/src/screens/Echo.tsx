@@ -8,7 +8,7 @@ import { activeAttempt, branchState, decisions, echoCheckpoints, mainBranch } fr
 import { useGame } from "../game/store.js";
 import { EchoView } from "./EchoView.js";
 import { Button, Disclosure, EmptyState, Section, SelectField, StatusTag, Timeline, Toolbar, VisuallyHidden, type TimelineBranch, type TimelineEntry } from "../ui/kit/index.js";
-import { actionWords, metricWords } from "./words.js";
+import { actionWords, inTerms, metricWords } from "./words.js";
 import "./echo.css";
 
 const two = (n: number): string => String(n).padStart(2, "0");
@@ -65,7 +65,7 @@ export function Echo() {
     return {
       id: b.id,
       branch: b,
-      name: i === 0 ? "Your season" : `What-if ${i}`,
+      name: i === 0 ? inTerms(scenario, "Your season") : `What-if ${i}`,
       state,
       objectives,
       done: state.status === "complete",
@@ -116,7 +116,7 @@ export function Echo() {
       </header>
 
       <div className="echo__layout">
-        <Section title="Your season, step by step" className="echo__season">
+        <Section title={inTerms(scenario, "Your season, step by step")} className="echo__season">
           <p className="echo__hint">The solid line is what you did. A dashed line is a what-if that leaves it at that step.</p>
           <ol className="echo-rail">
             {points.map((p, i) => {
@@ -159,14 +159,14 @@ export function Echo() {
             })}
           </ol>
           <p className="echo-rail__end">
-            <span className="echo-rail__end-label">{own.done ? "How your season ended" : "Your season so far"}</span>
+            <span className="echo-rail__end-label">{inTerms(scenario, own.done ? "How your season ended" : "Your season so far")}</span>
             {own.done ? own.headline : "It has not run to the end yet."}
           </p>
         </Section>
 
         <Section title="Compare two timelines" className="echo__compare">
           {!left || !right ? (
-            <EmptyState title="Nothing to compare yet" next="Branch from a step, run the what-if to the end, and it appears here beside your season." />
+            <EmptyState title="Nothing to compare yet" next={inTerms(scenario, "Branch from a step, run the what-if to the end, and it appears here beside your season.")} />
           ) : (
             <>
               {finished.length > 2 && (
@@ -258,7 +258,7 @@ export function Echo() {
 
       <Toolbar label="Leave Echo" className="echo__actions">
         <Button variant={branchIsMain ? "quiet" : "primary"} onClick={closeEcho}>
-          Return to your own season
+          {inTerms(scenario, "Return to your own season")}
         </Button>
       </Toolbar>
     </div>

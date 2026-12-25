@@ -13,6 +13,7 @@ import { CrisisShell } from "./CrisisShell.js";
 import { Goals, Help, Outcome, Predicted, Predictions, useOutcomeFocus, useSeason } from "./crisis-parts.js";
 import { hasJournal, JournalSection } from "./journal.js";
 import { Thing } from "./Thing.js";
+import { inTerms } from "./words.js";
 
 export function Crisis() {
   const session = useGame((g) => g.session);
@@ -63,14 +64,14 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
   const bench = (
     <section className="crisis__bench" aria-labelledby="plan-h">
       <h2 id="plan-h" className="crisis__label">
-        {planning ? "Your plan" : complete ? "How the season went" : `The season, step ${state.tick} of ${state.maxTicks}`}
+        {planning ? "Your plan" : complete ? inTerms(scenario, "How the season went") : inTerms(scenario, `The season, step ${state.tick} of ${state.maxTicks}`)}
       </h2>
       {planning && <p className="crisis__how">{scenario.accessibleDescriptions.controls}</p>}
       <div className="crisis__workbench">
         {Board?.Scene && (
           <figure className="crisis__schematic">
             <Board.Scene scenario={scenario} state={state} />
-            <figcaption className="crisis__caption">{planning ? "The district as you have planned it. Every number in the drawing is also written in the plan." : "The district as the season stands. Every number in the drawing is also written beside it."}</figcaption>
+            <figcaption className="crisis__caption">{planning ? "The district as you have planned it. Every number in the drawing is also written in the plan." : inTerms(scenario, "The district as the season stands. Every number in the drawing is also written beside it.")}</figcaption>
           </figure>
         )}
         <div className="crisis__plan">
@@ -109,7 +110,7 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
           {whatIf && (
             <Callout className="crisis__what-if">
               <p>
-                <strong>This is a what-if.</strong> It is a copy of your season from an earlier point. Change anything and run it. It is never counted as evidence about you.
+                <strong>This is a what-if.</strong> It is a copy of your {inTerms(scenario, "season")} from an earlier point. Change anything and run it. It is never counted as evidence about you.
               </p>
               <Button onClick={() => goTo("echo")}>Back to Echo</Button>
             </Callout>
@@ -130,7 +131,7 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
             <h2 id="predict-h" className="crisis__label">
               Your prediction
             </h2>
-            <p className="crisis__note">Before the season runs, say what you expect. This is optional, and it is how you check your own reasoning. Any of the three is enough.</p>
+            <p className="crisis__note">Before the {inTerms(scenario, "season")} runs, say what you expect. This is optional, and it is how you check your own reasoning. Any of the three is enough.</p>
           </div>
           <Predictions scenario={scenario} state={state} act={act} />
         </section>
@@ -147,12 +148,12 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
       {!complete && (
         <section className="crisis__run" aria-labelledby="season-h">
           <h2 id="season-h" className="crisis__label">
-            Run the season
+            {inTerms(scenario, "Run the season")}
           </h2>
           <div className="crisis__run-body">
-            <Toolbar label="Season controls" className="crisis__controls">
+            <Toolbar label={inTerms(scenario, "Season controls")} className="crisis__controls">
               <Button variant="primary" icon="run" onClick={() => season("run")}>
-                {planning ? "Run the season" : "Run to the end"}
+                {planning ? inTerms(scenario, "Run the season") : "Run to the end"}
               </Button>
               <Button icon="step" onClick={() => season("step")}>
                 {Board?.stepLabel?.(state) ?? "Step one tenth of the season"}
@@ -166,7 +167,7 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
             </Toolbar>
             {!planning && (
               <div className="crisis__season">
-                <Meter label="Season" value={state.tick} max={state.maxTicks} unit="steps" />
+                <Meter label={inTerms(scenario, "Season")} value={state.tick} max={state.maxTicks} unit="steps" />
               </div>
             )}
           </div>

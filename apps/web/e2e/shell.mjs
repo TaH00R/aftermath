@@ -143,15 +143,89 @@ async function visit(browser, origin, { name, width, height, touch }) {
   await context.close();
 }
 
+/** Foundry's city session, opened at the crisis. */
+async function openFoundry(browser, origin, { name, width, height, touch }, reducedMotion) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(`${name}: page error: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && problems.push(`${name}: ${m.text()}`));
+  const city = JSON.parse(readFileSync(resolve(here, "states/city.json"), "utf8"));
+  city.prefs = { ...city.prefs, renderer: "3d", reducedMotion };
+  await context.addInitScript((x) => localStorage.getItem("aftermath.session.v1") ?? localStorage.setItem("aftermath.session.v1", x), JSON.stringify(city));
+  await page.goto(`${origin}/?lab=off`);
+  const button = (label) => page.getByRole("button", { name: label, exact: true });
+  const press = (l) => (touch ? l.tap() : l.click());
+  const session = () => page.evaluate(() => JSON.parse(localStorage.getItem("aftermath.session.v1")));
+  await press(button("Continue"));
+  await press(button("Enter Foundry"));
+  await page.locator(".am3-scene canvas").waitFor();
+  await press(button("Close briefing"));
+  return { context, page, button, press, session };
+}
+
+/** Every object can be picked in the picture. With reduced motion the camera jumps, so nothing has to be waited for. */
+async function pickFoundry(browser, origin, size) {
+  const { context, page, button, press, session } = await openFoundry(browser, origin, size, true);
+  const box = await page.locator(".am3-scene canvas").boundingBox();
+  const wanted = ["G1", "G2", "S1", "S2", "S3", "L1", "L2", "L3", "L4", "clinic", "pump", "homes", "workshop", "link"];
+  const found = new Set();
+  const dx = 26 / box.width;
+  for (let y = 0.12; y < 0.9 && found.size < wanted.length; y += 24 / box.height) {
+    for (let x = 0.03; x < 0.98 && found.size < wanted.length; x += dx) {
+      const p = [box.x + box.width * x, box.y + box.height * y];
+      if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName !== "CANVAS", p)) continue;
+      await (size.touch ? page.touchscreen.tap(...p) : page.mouse.click(...p));
+      const close = button("Close objects");
+      if ((await close.count()) === 0) continue;
+      found.add((await session()).selectedId);
+      await press(close);
+    }
+  }
+  check(wanted.every((id) => found.has(id)), `foundry-${size.name}: every object can be picked in the picture (missing: ${wanted.filter((id) => !found.has(id)).join(", ") || "none"})`);
+  await context.close();
+}
+
+/** A full night in Foundry with the pointer: its lines and lamps play, pause and end. */
+async function visitFoundry(browser, origin, size) {
+  const name = `foundry-${size.name}`;
+  const { context, page, button, press } = await openFoundry(browser, origin, size, false);
+  const shot = async (id) => {
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: resolve(shots, `${name}-${id}.png`) });
+  };
+  await shot("scene");
+  if (!(await button("Close objects").count())) await press(button("Objects"));
+  await press(button("Spare link"));
+  await page.getByLabel("Place the spare link on").selectOption({ label: "North to Mill line" });
+  await press(button("Homes"));
+  await press(page.getByRole("switch", { name: "Supply Homes" }));
+  await shot("object");
+  await press(button("Take readings from Homes"));
+  await press(button("Basin"));
+  await shot("basin");
+  await press(button("Close basin"));
+  await press(button("Run the night"));
+  await page.waitForTimeout(1300);
+  await press(button("Pause"));
+  await shot("paused");
+  await press(button("Run to the end"));
+  await page.getByRole("heading", { name: "The night is over" }).waitFor({ timeout: 15_000 });
+  await shot("results");
+  await page.keyboard.press("Escape");
+  await shot("after");
+  check(!/season|terrace/i.test(await page.locator(".shell").innerText()), `${name}: the shell speaks of the night, not of a season`);
+  await context.close();
+}
+
 const { origin, close } = await serve(resolve(here, "../dist"));
 const sizes = [
   { name: "desktop", width: 1280, height: 900, touch: false },
   { name: "phone", width: 390, height: 844, touch: true },
 ];
 await Promise.all(
-  sizes.map(async (size) => {
+  sizes.flatMap((size) => [visit, visitFoundry, pickFoundry].map((go) => [size, go])).map(async ([size, go]) => {
     const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-    await visit(browser, origin, size).catch((e) => problems.push(`${size.name}: ${e.message.split("\n").slice(0, 3).join(" ")}`));
+    await go(browser, origin, size).catch((e) => problems.push(`${size.name} (${go.name}): ${e.message.split("\n").slice(0, 3).join(" ")}`));
     await browser.close();
   }),
 );

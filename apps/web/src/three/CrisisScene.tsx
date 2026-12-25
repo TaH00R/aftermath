@@ -1,10 +1,12 @@
-// The crisis in 3D. Harvest is drawn as its terraces; any other kind as labelled blocks, one per object.
+// The crisis in 3D. Harvest is drawn as its terraces and Foundry as its network; any other kind as labelled blocks.
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
-import { SETTLEMENT, type Entity, type HarvestState } from "@aftermath/simulation";
+import type * as THREE from "three";
+import { SETTLEMENT, type BlackoutState, type Entity, type HarvestState } from "@aftermath/simulation";
 import { describeScene, entitiesOf, harvestView, isHarvest, type CrisisSceneProps, type FieldView, type HarvestView } from "./crisisModel.js";
 import { corners, type Box, type V3 } from "./frame.js";
+import { Flows } from "./flowLines.js";
+import { Grid } from "./FoundryWorld.js";
 import { Geo, heightfield, noise } from "./geo.js";
 import { createHarvestRig } from "./harvestRig.js";
 import { Plate, type Glyph } from "./labels.js";
@@ -22,11 +24,12 @@ const ANGLES = { wide: { azimuth: 27, elevation: 33 }, tall: { azimuth: 12, elev
 export default function CrisisScene(props: CrisisSceneProps) {
   const { scenario, state } = props;
   const description = describeScene(scenario, state, props.selected);
+  if (scenario.kind === "blackout" && state.kind === "blackout") return <Grid {...props} state={state as BlackoutState} description={description} />;
   return isHarvest(scenario, state) ? <Terraces {...props} state={state} description={description} /> : <StandIn {...props} description={description} />;
 }
 
 const NONE: readonly string[] = [];
-type Inner<S> = Omit<CrisisSceneProps, "state"> & { state: S; description: string };
+export type Inner<S> = Omit<CrisisSceneProps, "state"> & { state: S; description: string };
 
 /** The middle of an object, for the view to close in on. */
 function centreOf(site: Site, view: HarvestView, id: string | null): V3 | null {
@@ -54,36 +57,6 @@ const dockCentre = (site: Site, slots: number): V3 => {
   const at = dockAt(site, slots / 2);
   return [at.x, at.y + 0.4, at.z];
 };
-/** Drawn share and length of the pieces a line is made of. The pattern carries the meaning, not a colour. */
-const LINE = { observed: { piece: 1, gap: 0, r: 0.055 }, inferred: { piece: 0.42, gap: 0.3, r: 0.05 }, uncertain: { piece: 0.1, gap: 0.3, r: 0.045 } } as const;
-
-/** Flows as arcs from object to object. */
-function Flows({ flows, at }: { flows: NonNullable<CrisisSceneProps["flows"]>; at: (id: string) => V3 | null }) {
-  const lines = flows.flatMap((f, i) => {
-    const [a, b] = [at(f.from), at(f.to)];
-    return a && b ? [{ known: f.known, a, b, side: ((i % 3) - 1) * 0.35 }] : [];
-  });
-  const key = JSON.stringify(lines);
-  const shape = useMemo(() => {
-    const g = new Geo(1);
-    for (const { known, a, b, side } of JSON.parse(key) as typeof lines) {
-      const top = Math.max(a[1], b[1]) + 1.5;
-      const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0] + side, a[1] + 0.3, a[2]), new THREE.Vector3((a[0] + b[0]) / 2 + side, top, (a[2] + b[2]) / 2), new THREE.Vector3(b[0] + side, b[1] + 0.3, b[2]));
-      const length = curve.getLength();
-      const { piece, gap, r } = LINE[known];
-      const step = gap === 0 ? length : piece + gap;
-      for (let s = 0; s < length - 1e-3; s += step) {
-        const end = Math.min(length, gap === 0 ? length : s + piece);
-        const points = Array.from({ length: gap === 0 ? 24 : 3 }, (_, k, n = gap === 0 ? 23 : 2) => curve.getPointAt((s + ((end - s) * k) / n) / length));
-        g.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), points.length - 1, r, 5).toNonIndexed(), 1, 1, 1, 0, 0, 0, TONE.mark, { vary: 0 });
-      }
-    }
-    return g.build();
-  }, [key]);
-  useEffect(() => () => shape.dispose(), [shape]);
-  return <mesh geometry={shape} material={MAT.mark} />;
-}
-
 /** The symbols after a terrace's name. None while planning: the plan view gives no verdict. */
 const marksOf = (f: FieldView): Glyph[] => [...(f.limiting === "water" ? (["water"] as const) : f.limiting === "nutrients" ? (["nutrients"] as const) : []), ...(f.runoff ? (["runoff"] as const) : [])];
 

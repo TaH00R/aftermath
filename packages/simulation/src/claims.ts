@@ -1,6 +1,7 @@
 // What a learner's readings say about a claim, and what they say about the flows of a crisis. Both look only at
 // readings that were taken. Neither says what the season will do, or whether a claim is right.
 import type { Cause, CauseTest, Scenario } from "@aftermath/contracts";
+import { checkGrid, gridFlows } from "./grid.js";
 import { objectsOf } from "./objects.js";
 import type { BaseState } from "./types.js";
 
@@ -25,16 +26,16 @@ export interface Judgement {
   open: Cause[];
 }
 
-const numbers = (value: string): number[] => (value.replace(/,(?=\d{3})/g, "").match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+export const numbers = (value: string): number[] => (value.replace(/,(?=\d{3})/g, "").match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 
-interface Result {
+export interface CheckResult {
   holds: boolean | null;
   finding: string | null;
   missing: string[];
 }
 
 /** Try one cause against the readings. `holds` is null when a needed reading was not cited. */
-function check(test: CauseTest, objectId: string, cited: readonly Measured[]): Result {
+function check(test: CauseTest, objectId: string, cited: readonly Measured[], scenario?: Scenario): CheckResult {
   const own = (label: string): Measured | undefined => [...cited].reverse().find((r) => r.objectId === objectId && r.label === label);
   const need = (...labels: string[]): string[] => labels.filter((l) => !own(l));
   const words = (r: Measured): string => `${r.label} is ${r.value}`;
@@ -54,6 +55,7 @@ function check(test: CauseTest, objectId: string, cited: readonly Measured[]): R
     if (have === undefined || want === undefined) return { holds: null, finding: null, missing: [] };
     return { holds: have < want, finding: `${words(r)}, so it has ${have < want ? "less than it needs" : "all it needs"}.`, missing };
   }
+  if (test.type !== "lowest") return scenario ? checkGrid(test.type, objectId, cited, scenario) : { holds: null, finding: null, missing: [] };
   const others = [...new Map(cited.filter((r) => r.objectId !== objectId && r.label === test.label).map((r) => [r.objectId, r])).values()];
   const missing = [...need(test.label), ...(others.length ? [] : [`${test.label} of the others`])];
   if (missing.length) return { holds: null, finding: null, missing };
@@ -64,14 +66,14 @@ function check(test: CauseTest, objectId: string, cited: readonly Measured[]): R
 
 /**
  * Judge a claim about one object by the readings cited for it. `causes` are all the causes that can be claimed for
- * that object. When the readings fit another cause just as well the answer is "ambiguous": they cannot decide.
+ * that object, and `scenario` gives the network where one matters. When the readings fit another cause just as well the answer is "ambiguous": they cannot decide.
  */
-export function judgeClaim(causes: readonly Cause[], causeId: string, objectId: string, cited: readonly Measured[]): Judgement {
+export function judgeClaim(causes: readonly Cause[], causeId: string, objectId: string, cited: readonly Measured[], scenario?: Scenario): Judgement {
   const none: Judgement = { support: "guess", finding: null, missing: [], rivals: [], open: [] };
   const cause = causes.find((c) => c.id === causeId);
   if (!cause?.test) return none;
-  const own = check(cause.test, objectId, cited);
-  const rest = causes.filter((c) => c.id !== causeId && c.test).map((c) => ({ c, holds: check(c.test!, objectId, cited).holds }));
+  const own = check(cause.test, objectId, cited, scenario);
+  const rest = causes.filter((c) => c.id !== causeId && c.test).map((c) => ({ c, holds: check(c.test!, objectId, cited, scenario).holds }));
   const rivals = rest.filter((x) => x.holds === true).map((x) => x.c);
   const open = rest.filter((x) => x.holds === null).map((x) => x.c);
   const support: Support = cited.length === 0 ? "guess" : own.holds === null ? "incomplete" : !own.holds ? "unsupported" : rivals.length ? "ambiguous" : "supported";
@@ -108,15 +110,16 @@ export const SETTLEMENT = "settlement";
 
 /**
  * The flows of a crisis as the learner has established them. A reading counts only while it still matches the
- * object: change the plan and the flow is uncertain again until it is measured. Harvest only, so far.
+ * object: change the plan and the flow is uncertain again until it is measured. Exchange has none yet.
  */
 export function flowsOf(scenario: Scenario, state: BaseState, readings: readonly Measured[]): Flow[] {
-  if (scenario.kind !== "harvest") return [];
   const objects = objectsOf(scenario, state);
   const known = (objectId: string, label: string): string | null => {
     const now = objects.find((o) => o.id === objectId)?.facts.find((f) => f.label === label)?.value;
     return now !== undefined && readings.some((r) => r.objectId === objectId && r.label === label && r.value === now) ? now : null;
   };
+  if (scenario.kind === "blackout") return gridFlows(scenario, state.status === "planning", known);
+  if (scenario.kind !== "harvest") return [];
   const fields = objects.filter((o) => o.kind === "field");
   const total = known("reservoir", "Allocated");
   return fields.flatMap((f): Flow[] => {

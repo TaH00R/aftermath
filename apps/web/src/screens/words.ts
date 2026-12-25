@@ -43,6 +43,12 @@ export function evidenceCounts(m: MasteryEntry): string {
 const OP_WORDS = { ">=": "at least", "<=": "at most", "==": "exactly" } as const;
 export const objectiveResult = (o: ObjectiveStatus): string => `Result ${o.actual}; the goal is ${OP_WORDS[o.op]} ${o.value}.`;
 
+/** A shared sentence about a season, for a crisis whose run is called something else. */
+export const inTerms = (scenario: Pick<Scenario, "kind">, text: string): string => {
+  const run = BOARDS[scenario.kind]?.run;
+  return run ? text.replace(/season/g, run).replace(/Season/g, run[0]!.toUpperCase() + run.slice(1)) : text;
+};
+
 /** One step of a season in words, for the Echo timeline. */
 export function actionWords(action: unknown, scenario: Scenario): string {
   const a = action as { type: string; [k: string]: unknown };
@@ -56,11 +62,11 @@ export function actionWords(action: unknown, scenario: Scenario): string {
     case "inspect":
       return `Looked at ${moduleFor(scenario).entities(moduleFor(scenario).init(scenario), scenario).find((e) => e.id === a.target)?.label ?? String(a.target)}`;
     case "step":
-      return "Season moved one step";
+      return inTerms(scenario, "Season moved one step");
     case "run":
-      return "Season run to the end";
+      return inTerms(scenario, "Season run to the end");
     case "pause":
-      return "Season paused";
+      return inTerms(scenario, "Season paused");
     case "reset":
       return "Started over";
     default:
@@ -108,7 +114,7 @@ export function evidenceWords(o: Observation): string {
     return `${label}: your prediction was ${o.correct ? "close to" : o.outcome === "over" ? "higher than" : o.outcome === "under" ? "lower than" : "away from"} the result${help}.`;
   }
   if (o.source === "self-report") return `You said: ${(o.outcome ?? "").replaceAll("-", " ")}.`;
-  if (o.signalId?.endsWith(".claim")) return `Your claims before the season: ${CLAIMED[o.outcome ?? ""] ?? "recorded"}${help}.`;
+  if (o.signalId?.endsWith(".claim")) return `${o.signalId.startsWith("blackout") ? "Your claims before the night" : "Your claims before the season"}: ${CLAIMED[o.outcome ?? ""] ?? "recorded"}${help}.`;
   const s = signalOf(o);
   return `${s?.description.replace(/\.$/, "") ?? "Your plan"}: ${(o.outcome ?? "").replaceAll("-", " ")}${help}.`;
 }

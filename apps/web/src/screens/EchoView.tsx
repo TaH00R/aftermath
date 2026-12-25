@@ -9,6 +9,7 @@ import { useQuality } from "../three/quality.js";
 import { webglAvailable } from "../three/support.js";
 import { Button, DataTable, RangeField, Section, Toolbar } from "../ui/kit/index.js";
 import { BOARDS } from "./boards/index.js";
+import { inTerms } from "./words.js";
 
 const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
 
@@ -45,7 +46,7 @@ export function EchoView({ scenario, left, right }: { scenario: Scenario; left: 
           </Button>
         ))}
       </Toolbar>
-      <RangeField label="Step of the season" min={0} max={max} value={step} onChange={setStep} hint="At step 0 you see the plan, before anything has run." />
+      <RangeField label={inTerms(scenario, "Step of the season")} min={0} max={max} value={step} onChange={setStep} hint="At step 0 you see the plan, before anything has run." />
       <p className="echo-view__now" role="status" data-walk="echo-view">
         {shown.name}, {step === 0 ? "the plan" : `step ${step} of ${max}`}
       </p>

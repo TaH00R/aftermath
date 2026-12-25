@@ -6,7 +6,7 @@ import "@fontsource-variable/space-grotesk/wght.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./demo.css";
 import type { DistrictId, Scenario } from "@aftermath/contracts";
-import { moduleFor, replay, type HarvestState } from "@aftermath/simulation";
+import { moduleFor, replay, type BlackoutState, type HarvestState } from "@aftermath/simulation";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { content, scenarioById } from "../../content.js";
 import { describeScene as describeCrisis, entitiesOf } from "../crisisModel.js";
@@ -28,8 +28,27 @@ const DISTRICTS: { id: DistrictId; label: string }[] = [
 ];
 const SHOWN: Shown[] = ["dormant", "damaged", "stabilizing", "restored"];
 
+/** Foundry: every line closed. "need" bridges the failed line and serves by priority what the stores can keep up; the others use full power and serve all, and "over" also leaves the link away. */
+function nightActions(s: BlackoutState, plan: PlanId): unknown[] {
+  const hours = s.maxTicks * s.hoursPerTick;
+  const rate = (g: BlackoutState["generators"][number]): number => (plan === "need" && g.storeKwh !== null ? Math.min(g.capacityKw, Math.floor(g.storeKwh / hours)) : g.capacityKw);
+  let left = plan === "need" ? s.generators.reduce((a, g) => a + rate(g), 0) : Infinity;
+  const failed = s.lines.find((l) => l.failed);
+  return [
+    ...s.generators.map((g) => ({ type: "dispatch", generatorId: g.id, kw: rate(g) })),
+    ...s.lines.filter((l) => !l.closed).map((l) => ({ type: "closeLine", lineId: l.id })),
+    ...(failed && plan !== "over" ? [{ type: "bridge", lineId: failed.id }] : []),
+    ...[...s.loads].sort((a, b) => a.priority - b.priority).map((l) => {
+      const on = l.demandKw <= left;
+      if (on) left -= l.demandKw;
+      return { type: on ? "serve" : "shed", loadId: l.id };
+    }),
+  ];
+}
+
 /** Engine actions for a named plan, worked out from the scenario's own numbers. */
 function planActions(scenario: Scenario, plan: PlanId): unknown[] {
+  if (scenario.kind === "blackout" && plan !== "none") return nightActions(moduleFor(scenario).init(scenario) as BlackoutState, plan);
   const s = moduleFor(scenario).init(scenario) as HarvestState;
   if (plan === "none" || s.kind !== "harvest") return [];
   const volume = s.reservoir.volume;

@@ -72,10 +72,12 @@ export interface StageProps {
   focus?: V3 | null;
   quality?: Quality;
   wheel?: boolean;
+  /** Little light from the sky, so that lamps are what stands out. */
+  night?: boolean;
   children: ReactNode;
 }
 
-export function Stage({ description, reducedMotion, framing, extent, drift = false, insets = NO_INSETS, focus = null, quality = "full", wheel = false, children }: StageProps) {
+export function Stage({ description, reducedMotion, framing, extent, drift = false, insets = NO_INSETS, focus = null, quality = "full", wheel = false, night = false, children }: StageProps) {
   const [turn, setTurn] = useState(0);
   const [zoom, setZoom] = useState<number>(ZOOM.min);
   const zoomBy = (steps: number): void => setZoom((z) => Math.min(ZOOM.max, Math.max(ZOOM.min, z + steps * ZOOM.step)));
@@ -122,7 +124,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
           }}
         >
           <StageContext.Provider value={stage}>
-            <Atmosphere box={extent} />
+            <Atmosphere box={extent} night={night} />
             <Rig framing={framing} turn={turn} onTurn={setTurn} zoom={zoom} onZoom={wheel ? zoomBy : null} focus={focus} drift={drift} />
             <Budget />
             {children}
@@ -163,7 +165,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
 const SUN = new THREE.Vector3(-0.8, 0.52, 0.22).normalize();
 
 /** Sky, fog and the one light that casts shadows. The same in both scenes, so they read as one place. */
-function Atmosphere({ box }: { box: Box }) {
+function Atmosphere({ box, night }: { box: Box; night: boolean }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const gl = useThree((s) => s.gl);
   const [cx, cy, cz, r] = useMemo(() => {
@@ -180,11 +182,11 @@ function Atmosphere({ box }: { box: Box }) {
       <color attach="background" args={[TONE.fog]} />
       <fog attach="fog" args={[TONE.fog, 40, 200]} />
       {/* Cool light from the whole sky, so a face in shadow is blue and dim but never black. */}
-      <hemisphereLight args={[TONE.sky, TONE.bounce, 2.2]} />
+      <hemisphereLight args={[TONE.sky, TONE.bounce, night ? 1.5 : 2.2]} />
       <directionalLight
         ref={sun}
         color={TONE.sun}
-        intensity={4.5}
+        intensity={night ? 1.3 : 4.5}
         position={[cx + SUN.x * r * 2.2, cy + SUN.y * r * 2.2, cz + SUN.z * r * 2.2]}
         castShadow
         shadow-mapSize={[2048, 2048]}

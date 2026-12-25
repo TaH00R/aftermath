@@ -1,11 +1,11 @@
 {
-  "fingerprint": "7f030635894348f9",
+  "fingerprint": "d87ed36880197149",
   "meta": {
     "kind": "Synthetic engineering evaluation. No learner took part. The model's parameters are authored, not fitted.",
     "seed": 20261225,
     "node": "v26.15.0",
     "content": {
-      "fingerprint": "d728a586a528d401",
+      "fingerprint": "d36f7f18be07ccb1",
       "scenarios": {
         "exchange": 1,
         "exchange-retry": 1,
@@ -7376,23 +7376,23 @@
         "level": 0.1,
         "replicates": 200,
         "leading": {
-          "k": 270,
+          "k": 261,
           "n": 15000,
-          "rate": 0.018
+          "rate": 0.0174
         },
         "abstain": {
-          "k": 416,
+          "k": 431,
           "n": 15000,
-          "rate": 0.027733333333333332
+          "rate": 0.028733333333333333
         },
         "recommendation": {
-          "k": 342,
+          "k": 347,
           "n": 15000,
-          "rate": 0.0228
+          "rate": 0.023133333333333332
         },
         "casesEver": {
           "leading": 9,
-          "abstain": 14,
+          "abstain": 15,
           "recommendation": 13
         }
       },
@@ -7401,24 +7401,24 @@
         "level": 0.25,
         "replicates": 200,
         "leading": {
-          "k": 723,
+          "k": 754,
           "n": 15000,
-          "rate": 0.0482
+          "rate": 0.05026666666666667
         },
         "abstain": {
-          "k": 940,
+          "k": 966,
           "n": 15000,
-          "rate": 0.06266666666666666
+          "rate": 0.0644
         },
         "recommendation": {
-          "k": 964,
+          "k": 966,
           "n": 15000,
-          "rate": 0.06426666666666667
+          "rate": 0.0644
         },
         "casesEver": {
-          "leading": 22,
-          "abstain": 28,
-          "recommendation": 29
+          "leading": 25,
+          "abstain": 29,
+          "recommendation": 27
         }
       },
       {
@@ -7426,24 +7426,24 @@
         "level": 0.5,
         "replicates": 200,
         "leading": {
-          "k": 1639,
+          "k": 1695,
           "n": 15000,
-          "rate": 0.10926666666666666
+          "rate": 0.113
         },
         "abstain": {
-          "k": 1848,
+          "k": 1930,
           "n": 15000,
-          "rate": 0.1232
+          "rate": 0.12866666666666668
         },
         "recommendation": {
-          "k": 1876,
+          "k": 2028,
           "n": 15000,
-          "rate": 0.12506666666666666
+          "rate": 0.1352
         },
         "casesEver": {
-          "leading": 42,
+          "leading": 45,
           "abstain": 53,
-          "recommendation": 46
+          "recommendation": 44
         }
       },
       {
@@ -8656,18 +8656,18 @@
     "results": {
       "reducerOneAction": {
         "what": "transition(): one allocate action on a planned state",
-        "medianNs": 147,
-        "p95Ns": 283
+        "medianNs": 144,
+        "p95Ns": 348
       },
       "reducerFullSeason": {
         "what": "transition(): run, all 10 ticks of a season from a planned state",
-        "medianNs": 5826,
-        "p95Ns": 8838
+        "medianNs": 5312,
+        "p95Ns": 7471
       },
       "director": {
         "what": "rankInterventions(): 7 candidates, learner with 3 pieces of evidence",
-        "medianNs": 30790,
-        "p95Ns": 41315
+        "medianNs": 29631,
+        "p95Ns": 33662
       }
     }
   }
