@@ -1,0 +1,131 @@
+// The one store the screens read and write. It holds the session, saves it locally after every change,
+// and exposes the session functions as actions. All game rules live in session.ts and the engine.
+import type { AccessibilityPrefs, DistrictId } from "@aftermath/contracts";
+import type { AnswerResult, RejectCode } from "@aftermath/simulation";
+import { create } from "zustand";
+import * as S from "./session.js";
+
+const KEY = "aftermath.session.v1";
+const storage = (): Storage | null => {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null; // storage can be blocked; the game still runs, it just cannot be continued later
+  }
+};
+const newId = (): string => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `local-${Date.now().toString(36)}`);
+
+function load(): { session: S.Session; restored: boolean } {
+  const raw = storage()?.getItem(KEY);
+  if (raw) {
+    try {
+      const session = S.restore(JSON.parse(raw));
+      if (session) return { session, restored: true };
+    } catch {
+      /* unreadable save: start fresh below */
+    }
+  }
+  return { session: S.newSession(newId()), restored: false };
+}
+
+export type Overlay = "settings" | "mirror" | "about" | null;
+
+export interface Game {
+  session: S.Session;
+  /** A saved session was found and passed its checks. */
+  hasSave: boolean;
+  /** Could not write to local storage: progress will not survive closing the tab. */
+  unsaved: boolean;
+  overlay: Overlay;
+  /** The engine's last rejection, to show beside the control that caused it. Cleared by the next accepted action. */
+  rejection: RejectCode | null;
+
+  open(overlay: Overlay): void;
+  /** Begin from the landing screen, keeping the chosen settings. */
+  begin(): void;
+  /** Continue a saved session where it was left. */
+  resume(): void;
+  /** Forget everything stored on this device except the settings, or the settings too. */
+  erase(keepPrefs: boolean): void;
+  setPrefs(patch: Partial<AccessibilityPrefs>): void;
+  setConsent(consent: boolean): void;
+  goTo(phase: S.Phase): void;
+  enterDistrict(district: DistrictId): void;
+  /** Send a command to the simulation. Returns the engine's rejection, or null when it was accepted. */
+  act(action: unknown): RejectCode | null;
+  askForHelp(): void;
+  leaveOutcome(): void;
+  tryAgain(): void;
+  startRetry(): void;
+  openIntervention(id: string): void;
+  skipIntervention(id: string): void;
+  closeIntervention(): void;
+  predictInLab(interventionId: string, optionId: string): void;
+  finishLab(interventionId: string): void;
+  showHint(assessmentId: string): void;
+  /** Check an answer against the authored rubric and record it. */
+  answer(assessmentId: string, value: unknown): AnswerResult | null;
+  selfReport(refId: string, signalId: string, outcome: string): void;
+  openEcho(): void;
+  forkAt(index: number, label: string): void;
+  selectBranch(branchId: string): void;
+  closeEcho(): void;
+}
+
+const initial = load();
+
+export const useGame = create<Game>()((set, get) => {
+  const apply = (fn: (s: S.Session) => S.Session) => set((g) => ({ session: fn(g.session) }));
+  return {
+    session: initial.restored ? { ...initial.session } : initial.session,
+    hasSave: initial.restored && initial.session.phase !== "landing",
+    unsaved: false,
+    overlay: null,
+    rejection: null,
+
+    open: (overlay) => set({ overlay }),
+    begin: () => set((g) => ({ session: { ...S.newSession(newId(), g.session.prefs), phase: "access" }, hasSave: false, rejection: null })),
+    resume: () => set({ hasSave: false }),
+    erase: (keepPrefs) => set((g) => ({ session: S.newSession(newId(), keepPrefs ? g.session.prefs : undefined), hasSave: false, rejection: null, overlay: null })),
+    setPrefs: (patch) => apply((s) => S.setPrefs(s, patch)),
+    setConsent: (consent) => apply((s) => S.setConsent(s, consent)),
+    goTo: (phase) => apply((s) => S.goTo(s, phase)),
+    enterDistrict: (district) => apply((s) => S.enterDistrict(s, district)),
+    act: (action) => {
+      const r = S.act(get().session, action);
+      set({ session: r.session, rejection: r.error });
+      return r.error;
+    },
+    askForHelp: () => apply(S.askForHelp),
+    leaveOutcome: () => apply(S.leaveOutcome),
+    tryAgain: () => apply(S.tryAgain),
+    startRetry: () => apply(S.startRetry),
+    openIntervention: (id) => apply((s) => S.openIntervention(s, id)),
+    skipIntervention: (id) => apply((s) => S.skipIntervention(s, id)),
+    closeIntervention: () => apply(S.closeIntervention),
+    predictInLab: (interventionId, optionId) => apply((s) => S.predictInLab(s, interventionId, optionId)),
+    finishLab: (interventionId) => apply((s) => S.finishLab(s, interventionId)),
+    showHint: (assessmentId) => apply((s) => S.showHint(s, assessmentId)),
+    answer: (assessmentId, value) => {
+      const r = S.answer(get().session, assessmentId, value);
+      set({ session: r.session });
+      return r.result;
+    },
+    selfReport: (refId, signalId, outcome) => apply((s) => S.selfReport(s, refId, signalId, outcome)),
+    openEcho: () => apply(S.openEcho),
+    forkAt: (index, label) => apply((s) => S.forkAt(s, index, label)),
+    selectBranch: (branchId) => apply((s) => S.selectBranch(s, branchId)),
+    closeEcho: () => apply(S.closeEcho),
+  };
+});
+
+// Save after every change. A saved session at the landing screen is offered as "Continue", never resumed silently.
+useGame.subscribe((g, prev) => {
+  if (g.session === prev.session) return;
+  try {
+    storage()?.setItem(KEY, JSON.stringify(g.session));
+    if (g.unsaved) useGame.setState({ unsaved: false });
+  } catch {
+    if (!g.unsaved) useGame.setState({ unsaved: true });
+  }
+});
