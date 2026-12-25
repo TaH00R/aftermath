@@ -186,6 +186,14 @@ Work stopped at 16:25 at the owner's request. The parallel workers (3D city, the
 - The untracked copy work in `apps/web/src/copy/` fails 2 of its own tests until it has words for the Foundry labs and states. It is not committed and nothing imports it yet.
 - Not checked: the keyboard walk covers Harvest only, so no walk or axe run covers Exchange yet. The Exchange 3D view and its benches were not looked at in a browser.
 
+### Eighth slice, same day: audit fixes
+
+- Foundry planning described the first hour as planned, so the 3D view and the screen-reader text showed which loads would get power. While planning, its descriptions now state only the givens and the switches.
+- New `packages/simulation/test/no-leak.test.ts`: for every scenario, one change to the plan may change only the object it names and the totals. It fails on the old Foundry engine and passes now.
+- "Start over" after part of a run was seen now marks that attempt's evidence as assisted. A saved session with a wrong shape is refused.
+- Site 1 is in the workspace, so `pnpm check` typechecks it. `content/index.ts` finds the JSON files with `import.meta.glob`. The kit README holds the contrast table, and its test runs again (no skipped tests).
+- Clean export of HEAD on the build machine: `pnpm check` exit 0 (simulation 161, sites/shared 12, web 128, research 31), web build and site 1 build exit 0, `node e2e/play.mjs` PASSED 5 runs, 0 page errors, 0 axe findings.
+
 ### Not done yet
 
 - The 3D view of the city and the crisis in the game.
