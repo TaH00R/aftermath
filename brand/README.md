@@ -92,7 +92,15 @@ geometric shapes, flat, a single colour, paired with a plain confident wordmark.
 
 That is a class of solution, not a source. Do not imitate any particular company's mark.
 
-Explore at least eight marks before narrowing. Starting points, none of them required:
+Three tracks run side by side, so the set covers the ways a logo of this kind can be built:
+
+- `logo/`: a symbol beside a wordmark. Abstract geometric marks. At least twelve explored.
+- `logos-letter/`: lettermarks and monograms. The A, or a pair of letters, doing the work of the
+  symbol, free-standing or in a simple container such as an app icon. At least ten explored.
+- `logos-word/`: the wordmark alone. The whole name is the logo and one idea lives inside the
+  letterforms: a cut, a join, a shifted stroke, a letter that grows. At least ten explored.
+
+Starting points, none of them required:
 
 - Pieces coming back together.
 - The letter A as terraces, contour lines or a shelter.
