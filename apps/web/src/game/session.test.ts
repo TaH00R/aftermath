@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashState } from "@aftermath/simulation";
+import { checkpoints, hashState, moduleFor, type Branch } from "@aftermath/simulation";
 import { scenarioById } from "../content.js";
 import { SCRIPTED_LEARNERS } from "./scripts.js";
 import v1 from "./fixtures/session-v1.json";
@@ -343,5 +343,43 @@ describe("claims as evidence", () => {
     const seen = cite(playAll(S.enterDistrict(fresh(), "fields"), [...plan, { type: "step" }]));
     expect(claimsIn(playAll(seen, [{ type: "run" }]))).toEqual([]);
     expect(claimsIn(playAll(S.enterDistrict(fresh(), "fields"), [...plan, { type: "run" }]))).toEqual([]);
+  });
+});
+
+describe("Echo in the world", () => {
+  const plan = [{ type: "allocate", fieldId: "A", liters: 333 }, { type: "allocate", fieldId: "B", liters: 333 }, { type: "allocate", fieldId: "C", liters: 334 }];
+  const scenario = scenarioById("harvest");
+  /** The season, then a what-if from its second decision that gives C the rest of the water. */
+  const forked = (): { before: S.Session; after: S.Session } => {
+    const before = playAll(S.enterDistrict(fresh(), "fields"), [...plan, { type: "step" }, { type: "run" }]);
+    const after = playAll(S.forkAt(before, 2, "What-if"), [{ type: "allocate", fieldId: "B", liters: 200 }, { type: "allocate", fieldId: "C", liters: 400 }, { type: "run" }]);
+    return { before, after };
+  };
+
+  it("both lines match up to the fork and differ after it, and the original is untouched", () => {
+    const { before, after } = forked();
+    const [own, whatIf] = after.attempts[0]!.branches as [Branch, Branch];
+    const hashes = (b: Branch): string[] => checkpoints(moduleFor(scenario), scenario, b.actions).map((p) => p.hash);
+    expect(hashes(whatIf).slice(0, 3)).toEqual(hashes(own).slice(0, 3));
+    expect(hashes(whatIf)[3]).not.toBe(hashes(own)[3]);
+    expect(after.attempts[0]!.hash).toBe(before.attempts[0]!.hash);
+    expect(own).toEqual(before.attempts[0]!.branches[0]);
+  });
+
+  it("shows any step of either line, ending where the line ended", () => {
+    const { after } = forked();
+    for (const b of after.attempts[0]!.branches) {
+      expect(S.seasonAt(scenario, b, 0)).toMatchObject({ status: "planning", tick: 0 });
+      expect(S.seasonAt(scenario, b, 4).tick).toBe(4);
+      expect(hashState(S.seasonAt(scenario, b, 10))).toBe(hashState(S.branchState(scenario, b)));
+    }
+    const [own, whatIf] = after.attempts[0]!.branches as [Branch, Branch];
+    const diffs = S.objectDiffs(scenario, S.seasonAt(scenario, own, 0), S.seasonAt(scenario, whatIf, 0));
+    expect(diffs.filter((d) => d.label === "Water allocated").map((d) => [d.objectId, d.a, d.b])).toEqual([["B", "333 L", "200 L"], ["C", "334 L", "400 L"]]);
+  });
+
+  it("both lines survive a reload", () => {
+    const { after } = forked();
+    expect(S.restore(JSON.parse(JSON.stringify(after)))).toEqual(after);
   });
 });

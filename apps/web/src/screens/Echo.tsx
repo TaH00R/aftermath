@@ -6,6 +6,7 @@ import { useState } from "react";
 import { scenarioById } from "../content.js";
 import { activeAttempt, branchState, decisions, echoCheckpoints, mainBranch } from "../game/session.js";
 import { useGame } from "../game/store.js";
+import { EchoView } from "./EchoView.js";
 import { Button, Disclosure, EmptyState, Section, SelectField, StatusTag, Timeline, Toolbar, VisuallyHidden, type TimelineBranch, type TimelineEntry } from "../ui/kit/index.js";
 import { actionWords, metricWords } from "./words.js";
 import "./echo.css";
@@ -175,6 +176,8 @@ export function Echo() {
                 </Toolbar>
               )}
               <Timeline label={`${left.name} and ${right.name}, from where they part`} {...fork(left, right)} />
+
+              <EchoView key={`${left.id}/${right.id}`} scenario={scenario} left={left} right={right} />
 
               <div className="k-table-wrap echo-goals">
                 <table className="k-table" role="table">

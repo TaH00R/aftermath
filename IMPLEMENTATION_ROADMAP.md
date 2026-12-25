@@ -91,14 +91,13 @@ The plan says existing approved content wins. These are the resulting defaults; 
 
 **Gate:** supported, unsupported and ambiguous claims each get different, traceable feedback in both views, and the ambiguous case still abstains. Passed: `e2e/shell.mjs` and `claims.test.ts`.
 
-### Step 5. Echo in the world (phase 5)
-- Show either branch in the same scene with a switch, and scrub through its steps.
-- Show the differences on the objects and in the existing text comparison.
-- Use one canvas. Two side by side is optional.
+### Step 5. Echo in the world (phase 5): done, 26 December
+- `screens/EchoView.tsx`: one picture, a switch between the two timelines, and a slider through the season from the plan to the end. Harvest uses its 3D scene; Foundry, Exchange and the Notebook view use the drawings.
+- Objects that differ at the chosen step carry a "≠" in the scene, and a table lists every measurement that differs.
 
-**Gate:** both branches match up to the fork, differ after it, the original is untouched, and both survive a reload.
+**Gate:** both branches match up to the fork, differ after it, the original is untouched, and both survive a reload. Passed: "Echo in the world" in `session.test.ts`.
 
-**Checkpoint A.** Harvest is a complete 3D game. If time runs out from here, release this plus the other two districts in their existing drawn views, with the stand-in blocks removed.
+**Checkpoint A: reached.** Harvest is a complete 3D game. Foundry and Exchange play in their drawn views, without stand-in blocks. If time runs out from here, this can be released.
 
 ### Step 6. Foundry in 3D, the transfer crisis (phase 8)
 - Build yards, turbine, diesel set, lines, clinic, pump, homes and workshop from the shared kit, replacing the stand-in.

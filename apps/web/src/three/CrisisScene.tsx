@@ -25,6 +25,7 @@ export default function CrisisScene(props: CrisisSceneProps) {
   return isHarvest(scenario, state) ? <Terraces {...props} state={state} description={description} /> : <StandIn {...props} description={description} />;
 }
 
+const NONE: readonly string[] = [];
 type Inner<S> = Omit<CrisisSceneProps, "state"> & { state: S; description: string };
 
 /** The middle of an object, for the view to close in on. */
@@ -36,14 +37,14 @@ function centreOf(site: Site, view: HarvestView, id: string | null): V3 | null {
   return level ? [level.length / 2, level.y, level.zc] : null;
 }
 
-function Terraces({ scenario, state, selected, onSelect, reducedMotion, insets, quality, wheel, playing = false, flows, description }: Inner<HarvestState>) {
+function Terraces({ scenario, state, selected, onSelect, reducedMotion, insets, quality, wheel, playing = false, flows, changed = NONE, description }: Inner<HarvestState>) {
   const view = harvestView(scenario, state);
   const lengths = view.fields.map((f) => f.length).join();
   const site = useMemo(() => layoutSite(lengths.split(",").map(Number)), [lengths]);
   const framing = useMemo<Framing>(() => ({ points: site.frame, ...ANGLES }), [site]);
   return (
     <Stage description={description} reducedMotion={reducedMotion} framing={framing} extent={site.extent} insets={insets} quality={quality} wheel={wheel} focus={centreOf(site, view, selected)}>
-      <TerraceWorld site={site} view={view} state={state} playing={playing} selected={selected} onSelect={onSelect} entities={entitiesOf(scenario, state)} />
+      <TerraceWorld site={site} view={view} state={state} playing={playing} changed={changed} selected={selected} onSelect={onSelect} entities={entitiesOf(scenario, state)} />
       {flows && <Flows flows={flows} at={(id) => (id === SETTLEMENT ? dockCentre(site, view.dock.slots) : centreOf(site, view, id))} />}
     </Stage>
   );
@@ -91,12 +92,13 @@ interface TerraceWorldProps {
   view: HarvestView;
   state: HarvestState;
   playing: boolean;
+  changed: readonly string[];
   selected: string | null;
   onSelect: (id: string) => void;
   entities: Entity[];
 }
 
-function TerraceWorld({ site, view, state, playing, selected, onSelect, entities }: TerraceWorldProps) {
+function TerraceWorld({ site, view, state, playing, changed, selected, onSelect, entities }: TerraceWorldProps) {
   const crops = view.fields.map((f) => f.crop).join();
   const mounds = Math.min(60, state.compost.initial); // shortcut: at most 60 heaps are drawn; raise it if a scenario has more compost units
   const { slots, goal } = view.dock;
@@ -140,7 +142,7 @@ function TerraceWorld({ site, view, state, playing, selected, onSelect, entities
               <boxGeometry args={[rect.x1 - rect.x0, height, rect.z1 - rect.z0]} />
             </mesh>
             {selected === id && <Brackets {...rect} />}
-            <Plate at={plate} text={entity?.label ?? id} status={entity?.status} marks={field ? marksOf(field) : []} selected={selected === id} fromLeft={narrow && !!field} onClick={() => onSelect(id)} />
+            <Plate at={plate} text={entity?.label ?? id} status={entity?.status} marks={[...(field ? marksOf(field) : []), ...(changed.includes(id) ? (["differs"] as const) : [])]} selected={selected === id} fromLeft={narrow && !!field} onClick={() => onSelect(id)} />
           </group>
         );
       })}

@@ -362,3 +362,30 @@
     background: CanvasText;
   }
 }
+
+/* Both timelines in one picture. */
+.echo-view > * + * {
+  margin-block-start: var(--k-space-3);
+}
+.echo-view [aria-pressed="true"] {
+  border-color: var(--k-accent);
+  box-shadow: inset 0 calc(-1 * var(--k-border-heavy)) 0 var(--k-accent);
+}
+.echo-view__now {
+  margin-block-end: 0;
+  font-family: var(--k-font-mono);
+}
+.echo-view__scene {
+  position: relative;
+  block-size: clamp(18rem, 60vh, 32rem);
+  border: var(--k-border) solid var(--k-line);
+}
+.echo-view__scene > * {
+  position: absolute;
+  inset: 0;
+}
+.echo-view__drawing {
+  padding: var(--k-space-3);
+  border: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-well);
+}

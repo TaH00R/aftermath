@@ -11,7 +11,7 @@ import { useCursor, usePixel, useShort } from "./stage.js";
  * ok: disc. warning: diamond. critical: triangle. inactive: ring. These match the symbols in the engine's status text.
  * water: empty drop (held back by water). nutrients: empty heap (held back by nutrients). runoff: water going over an edge.
  */
-export type Glyph = "ok" | "warning" | "critical" | "inactive" | "water" | "nutrients" | "runoff";
+export type Glyph = "ok" | "warning" | "critical" | "inactive" | "water" | "nutrients" | "runoff" | "differs";
 
 const COLOR: Record<Glyph, string> = {
   ok: HEX.recovery,
@@ -21,6 +21,7 @@ const COLOR: Record<Glyph, string> = {
   water: HEX.scientific,
   nutrients: HEX.warning,
   runoff: HEX.scientific,
+  differs: HEX.text,
 };
 
 /** Draw one symbol in a box of side `s` whose top-left corner is (x, y). */
@@ -40,6 +41,15 @@ export function drawGlyph(c: CanvasRenderingContext2D, glyph: Glyph, x: number, 
       break;
     case "inactive":
       c.arc(...at(0.5, 0.5), s * 0.3, 0, Math.PI * 2);
+      c.stroke();
+      break;
+    case "differs":
+      c.moveTo(...at(0.12, 0.36));
+      c.lineTo(...at(0.88, 0.36));
+      c.moveTo(...at(0.12, 0.66));
+      c.lineTo(...at(0.88, 0.66));
+      c.moveTo(...at(0.68, 0.08));
+      c.lineTo(...at(0.32, 0.94));
       c.stroke();
       break;
     case "warning":

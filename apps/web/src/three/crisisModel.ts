@@ -20,6 +20,8 @@ export interface CrisisSceneProps {
   wheel?: boolean;
   /** The season is playing: water ripples in the channel. When it is not, the picture is still. */
   playing?: boolean;
+  /** Objects to mark as different, when two timelines are compared. */
+  changed?: readonly string[];
   /** Flows to draw as lines over the scene: full, dashed or dotted by how they are known. */
   flows?: readonly Pick<Flow, "id" | "from" | "to" | "known">[];
 }

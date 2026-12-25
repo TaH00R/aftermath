@@ -333,3 +333,20 @@ These learners are drawn from the model's own tables, so this shows that the sig
 Not done: Foundry and Exchange have no journal until their scenes are built (steps 6 and 8). The Foundry and Exchange walks ran before the last three small journal fixes, which those districts do not show.
 
 Next: step 5, Echo in the world.
+
+### 26 December: roadmap step 5, Echo in the world. Checkpoint A
+
+Echo shows either timeline in one picture, at any step of the season, and marks the objects that differ. It works in all three districts and in both views.
+
+```
+pnpm check                                          # exit 0; 519 tests (simulation 183, web 284, research 31, sites 12 + 9)
+pnpm --filter @aftermath/web build                  # exit 0
+node apps/web/e2e/play.mjs --strict --jobs 5        # PASSED: 13 runs, each now switching timelines and scrubbing; same hashes, 0 page errors, 0 axe findings
+node apps/web/e2e/shell.mjs                         # PASSED
+```
+
+After that walk only the capital letter in "Show your season" changed.
+
+Not checked at Checkpoint A: a real phone, a real graphics card, a screen reader, and the CI jobs, which run only after a push. The reload is tested on the saved data, not in a browser for this step.
+
+Next: step 6, Foundry in 3D.

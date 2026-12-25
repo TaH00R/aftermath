@@ -300,6 +300,14 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
   await press(page, /^Back to Echo$/);
   await screen(/^Echo$/, "echo-compare");
   const compared = await page.locator('[data-walk="compare"]').count();
+  // Both timelines in one picture: switch to the what-if, and go back to the two plans.
+  const echoShows = () => page.locator('[data-walk="echo-view"]').innerText();
+  await press(page, /^Show What-if 1$/);
+  if (!/^What-if 1, step (\d+) of \1$/.test(await echoShows())) throw new Error(`Echo shows ${await echoShows()}`);
+  await tabTo(page, /^Step of the season/);
+  await page.keyboard.press("Home");
+  if ((await echoShows()) !== "What-if 1, the plan") throw new Error(`Echo shows ${await echoShows()} at step 0`);
+  await look("echo-plans");
   await press(page, /^Return to your own season$/);
   await screen(/Archive's review/, "review-after-echo");
 

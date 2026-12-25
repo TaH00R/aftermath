@@ -455,6 +455,39 @@ export function startRetry(s: Session): Session {
 
 export const openEcho = (s: Session): Session => (activeAttempt(s) ? { ...s, phase: "echo" } : s);
 
+/** A line's season at one step, from the plan it ran with. Step 0 is that plan. The line itself is not touched. */
+export function seasonAt(scenario: Scenario, branch: Branch, step: number): BaseState {
+  const mod = moduleFor(scenario);
+  const apply = (state: BaseState, action: unknown): BaseState => transition(mod, scenario, state, action).state;
+  let state: BaseState = mod.init(scenario);
+  let plan = state;
+  for (const action of branch.actions) {
+    state = apply(state, action);
+    if (state.status === "planning") plan = state;
+  }
+  for (let i = 0; i < step; i++) plan = apply(plan, { type: "step" });
+  return plan;
+}
+
+export interface ObjectDiff {
+  objectId: string;
+  object: string;
+  label: string;
+  a: string;
+  b: string;
+}
+/** Every measurement that reads differently in two states of one crisis. */
+export function objectDiffs(scenario: Scenario, a: BaseState, b: BaseState): ObjectDiff[] {
+  const other = objectsOf(scenario, b);
+  return objectsOf(scenario, a).flatMap((o) => {
+    const facts = other.find((x) => x.id === o.id)?.facts ?? [];
+    return o.facts.flatMap((f) => {
+      const value = facts.find((x) => x.label === f.label)?.value;
+      return value !== undefined && value !== f.value ? [{ objectId: o.id, object: o.label, label: f.label, a: f.value, b: value }] : [];
+    });
+  });
+}
+
 /** The decisions of a line, and then the season as one entry however it was stepped: a plan is fixed once it runs. */
 export const decisions = <P extends { status: string }>(points: readonly P[]): P[] => points.filter((p, i) => p.status === "planning" || i === points.length - 1);
 
