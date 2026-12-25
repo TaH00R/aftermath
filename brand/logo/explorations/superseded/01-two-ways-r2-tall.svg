@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Two ways, three tall steps</title>
+<desc>A flight of three tall steps and a longer ramp, back to back, reaching the same height.</desc>
+<path d="M0 56V40h8V24h8V8h8v48z"/>
+<path d="M28 8h4l32 48H28z"/>
+</svg>

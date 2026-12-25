@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Error bar</title>
+<desc>A data point on a vertical error bar with a cap at each end.</desc>
+<path d="M16 0h32v8H36v48h12v8H16v-8h12V8H16z"/>
+<circle cx="32" cy="36" r="12"/>
+</svg>

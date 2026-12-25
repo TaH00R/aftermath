@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Keystone</title>
+<desc>A round arch in two halves with its keystone just above the gap, going back in.</desc>
+<path d="M19.49 10.95A28 28 0 0 0 4 36v28h16V36a12 12 0 0 1 4.15-9.07z"/>
+<path d="M44.51 10.95A28 28 0 0 1 60 36v28H44V36a12 12 0 0 0-4.15-9.07z"/>
+<path d="M24.16 3.12a28 28 0 0 1 15.68 0l-4.48 15.36a12 12 0 0 0-6.72 0z"/>
+</svg>

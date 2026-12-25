@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Fork</title>
+<desc>Two paths leave one point: one drawn as a solid line, one as three dots.</desc>
+<path d="M32 10 14 58" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+<circle cx="38" cy="26" r="5"/>
+<circle cx="44" cy="42" r="5"/>
+<circle cx="50" cy="58" r="5"/>
+</svg>

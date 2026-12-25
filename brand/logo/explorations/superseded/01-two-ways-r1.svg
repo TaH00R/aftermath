@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Two ways</title>
+<desc>A flight of four steps and a ramp, back to back, reaching the same height.</desc>
+<path d="M0 56V44h8V32h8V20h8V8h8v48z"/>
+<path d="M36 8h4l24 48H36z"/>
+</svg>

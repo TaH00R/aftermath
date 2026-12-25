@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Fair share</title>
+<desc>A beam balanced on a pivot with a large block near the pivot and a small block far from it.</desc>
+<path d="M0 4h24v24H0z"/>
+<path d="M52 16h12v12H52z"/>
+<path d="M0 32h64v12H0z"/>
+<path d="M26.8 48l12 16h-24z"/>
+</svg>

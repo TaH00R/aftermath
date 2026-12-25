@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aftermath logo: marks explored</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "Inter"; src: url("vendor/inter/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+:root { --obsidian: #101719; --ruins: #25322F; --moss: #607C6B; --recovery: #A8D5BA; --text: #E0ECE7; --quiet: #A9BDB3; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px; background: var(--ruins); color: var(--text); font: 400 15px/1.5 Inter, system-ui, sans-serif; }
+main, .top { max-width: 1536px; margin: 0 auto; }
+h1, h2, h3 { font-weight: 400; margin: 0; }
+h1 { font-size: 28px; }
+h2 { font-size: 22px; margin: 56px 0 6px; }
+h3 { font-size: 18px; }
+p { margin: 0; max-width: 100ch; }
+.quiet { color: var(--quiet); }
+.cap { font-size: 11px; letter-spacing: 0.04em; opacity: 0.7; }
+svg, canvas, img { display: block; }
+canvas { image-rendering: pixelated; }
+
+/* At a glance */
+.sheet { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 16px; }
+.card { padding: 18px 16px 14px; display: grid; gap: 14px; justify-items: start; align-content: start; }
+.card .lock { display: flex; align-items: center; gap: 11px; height: 40px; }
+.card .sizes { display: flex; align-items: flex-end; gap: 14px; }
+
+/* One mark in full */
+.mark { margin-top: 40px; }
+.mark > header { display: grid; grid-template-columns: 44px 1fr; column-gap: 8px; margin-bottom: 10px; }
+.mark .num { font-size: 18px; color: var(--quiet); }
+.grounds { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.ground { padding: 20px; display: grid; gap: 18px; }
+.row { display: flex; align-items: flex-end; gap: 20px; }
+.col { display: grid; gap: 12px; justify-items: start; align-content: end; }
+.fig { display: grid; gap: 4px; justify-items: start; }
+.line { font-size: 16px; }
+.line svg { display: inline-block; vertical-align: -3px; margin-right: 7px; }
+.tag { display: inline-block; padding: 0 8px; border: 1px solid currentColor; border-radius: 99px; font-size: 12px; margin-right: 8px; }
+
+/* Wordmark and finished sets */
+.words { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 16px; }
+.words > div { background: var(--obsidian); padding: 18px 20px; display: grid; gap: 12px; }
+.over { position: relative; }
+.over span + span { position: absolute; left: 0; top: 0; }
+.set { margin-top: 28px; }
+.set .panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 10px; }
+.panel { padding: 24px; display: grid; gap: 26px; justify-items: start; align-content: start; }
+.panel .fig { gap: 10px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 8px 8px 0 0; font: 12px/1 system-ui, sans-serif; }
+.strip { display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Aftermath logo: marks explored</h1>
+  <p class="quiet">Track: a symbol beside a wordmark. Every mark is one flat colour, drawn on a 64-unit grid so that four units make one pixel at 16 px. Palette colour means recovery on obsidian and moss on the light ground. Flat colour means text on obsidian and obsidian on the light ground. The small squares are true 16 px and 32 px renderings, enlarged without smoothing. Nothing here has had a trademark search or been tested with people.</p>
+</header>
+<main id="app"></main>
+<script type="module">
+const P = { obsidian: "#101719", ruins: "#25322F", moss: "#607C6B", recovery: "#A8D5BA", text: "#E0ECE7", white: "#FFFFFF" };
+const GROUNDS = [
+  { id: "dark", name: "obsidian", bg: P.obsidian, palette: P.recovery, flat: P.text, ink: P.text },
+  { id: "light", name: "light ground", bg: P.text, palette: P.moss, flat: P.obsidian, ink: P.obsidian },
+];
+const LINE = "Aftermath is a learning game about a city that has stopped working.";
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "html" ? (n.innerHTML = v) : n.setAttribute(k, v);
+  n.append(...kids.filter((kid) => kid != null));
+  return n;
+};
+const get = async (url, as = "text") => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return res[as]();
+};
+// A mark file uses currentColor everywhere; the colour and the pixel size go on the root element.
+const tint = (src, colour, px) => src.replace("<svg ", `<svg width="${px}" height="${px}" color="${colour}" aria-hidden="true" `);
+const mark = (src, colour, px) => el("span", { html: tint(src, colour, px) });
+const fig = (node, label) => el("div", { class: "fig" }, node, el("span", { class: "cap" }, label));
+// A true px-by-px rendering, drawn once and enlarged without smoothing.
+const pixels = (src, px, zoom, colour) => {
+  const c = el("canvas", { width: px, height: px, style: `width:${px * zoom}px;height:${px * zoom}px` });
+  const img = new Image();
+  img.onload = () => c.getContext("2d").drawImage(img, 0, 0, px, px);
+  img.src = "data:image/svg+xml," + encodeURIComponent(colour ? tint(src, colour, px) : src.replace("<svg ", `<svg width="${px}" height="${px}" `));
+  return c;
+};
+const word = (w, colour, capPx) => {
+  const k = capPx / w.cap, b = w.box;
+  return el("span", { html: `<svg width="${(b.w * k).toFixed(2)}" height="${(b.h * k).toFixed(2)}" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" aria-hidden="true"><path fill="${colour}" d="${w.d}"/></svg>` });
+};
+
+const app = document.getElementById("app");
+const data = await get("marks.json", "json");
+const words = await get("wordmark/wordmarks.json", "json");
+const chosen = words.wordmarks.find((w) => w.id === words.chosen).tuned;
+const load = (list) => Promise.all(list.map(async (m) => ({ ...m, src: await get(m.file) })));
+const marks = await load(data.marks);
+const old = await load(data.superseded ?? []);
+
+// ---- finished sets
+if (data.finalists?.length) {
+  app.append(el("h2", {}, "The three finished sets"), el("p", { class: "quiet" }, "These are the files in finalists/, shown as images so that nothing depends on this page. The one-colour files take the colour of the text around them; as images they are black."));
+  for (const f of data.finalists) {
+    const dir = `finalists/${f.slug}/`;
+    const img = (file, width) => el("img", { src: dir + file, width, alt: `${f.name}: ${file.replace(".svg", "").replaceAll("-", " ")}` });
+    const panel = (bg, ink, version, label) =>
+      el("div", { class: "panel", style: `background:${bg};color:${ink}` },
+        el("span", { class: "cap" }, label),
+        img(`lockup-horizontal-${version}.svg`, 400),
+        el("div", { class: "strip" }, img(`lockup-stacked-${version}.svg`, 190), img(`mark-${version}.svg`, 96)),
+        fig(el("div", { class: "strip" }, img(`lockup-horizontal-${version}.svg`, 132), img(`lockup-horizontal-${version}.svg`, 80), img(`lockup-stacked-${version}.svg`, 56), img(`mark-${version}.svg`, 16)),
+          "132 px wide, then the smallest sizes: 80 px wide, 56 px wide, and the mark 16 px wide"));
+    // favicon.svg switches ink with the browser theme; the dark preview forces its dark rule.
+    const fav = await get(dir + "favicon.svg");
+    const uri = (src) => "data:image/svg+xml," + encodeURIComponent(src);
+    const favicon = (src, strip, tabBg, ink, label) =>
+      el("div", { class: "panel", style: `background:${strip};color:${ink}` },
+        el("span", { class: "cap" }, label),
+        el("div", { class: "strip" }, el("img", { src: uri(src), width: 16, height: 16, alt: "" }), el("img", { src: uri(src), width: 32, height: 32, alt: "" }), pixels(src, 16, 8), pixels(src, 32, 4)),
+        el("span", { class: "tab", style: `background:${tabBg}` }, el("img", { src: uri(src), width: 16, height: 16, alt: "" }), "Aftermath"));
+    const one = await get(dir + "mark-one-colour.svg");
+    app.append(el("section", { class: "set", id: `f-${f.slug}` },
+      el("h3", {}, `${f.name}${f.recommended ? " (recommended)" : ""}`),
+      el("p", { class: "quiet" }, f.idea),
+      el("div", { class: "panels" },
+        panel(P.obsidian, P.text, "on-dark", "on obsidian"),
+        panel(P.text, P.obsidian, "on-light", "on the light ground"),
+        panel(P.white, P.obsidian, "one-colour", "one colour, on white")),
+      el("div", { class: "panels" },
+        favicon(fav, "#DEE1E6", "#FFFFFF", "#202124", "favicon.svg in a light browser theme: 16 px, 32 px, and the same pixels enlarged 8 and 4 times"),
+        favicon(fav.replace("(prefers-color-scheme:dark)", "all"), "#202124", "#35363A", "#E8EAED", "favicon.svg in a dark browser theme"),
+        el("div", { class: "panel", style: `background:${P.ruins};color:${P.text}` },
+          el("span", { class: "cap" }, "the one-colour mark inside text takes the text colour"),
+          el("p", { class: "line" }, el("span", { html: one.replace("<svg ", '<svg height="18" aria-hidden="true" ') }), LINE)))));
+  }
+}
+
+// ---- at a glance
+app.append(el("h2", {}, "At a glance"), el("p", { class: "quiet" }, "Every current mark at 96 px, beside the wordmark, at 32 and 16 px, and the 16 px rendering enlarged six times."));
+for (const g of GROUNDS) {
+  app.append(el("div", { class: "sheet", id: `sheet-${g.id}` }, ...marks.map((m) =>
+    el("div", { class: "card", style: `background:${g.bg};color:${g.ink}` },
+      el("span", { class: "cap" }, `${m.id} ${m.name}`),
+      mark(m.src, g.palette, 96),
+      el("div", { class: "lock" }, mark(m.src, g.palette, 40), word(chosen, g.ink, 17)),
+      el("div", { class: "sizes" }, mark(m.src, g.palette, 32), mark(m.src, g.palette, 16), mark(m.src, g.flat, 16)),
+      pixels(m.src, 16, 6, g.palette)))));
+}
+
+// ---- wordmark
+app.append(el("h2", { id: "wordmark-title" }, "The wordmark"), el("p", { class: "quiet" }, `Outlines of Space Grotesk. In each box the upper line has the font's own spacing and the lower line has the spacing set by hand. Used in the lockups: ${words.chosen}.`));
+const chosenBoth = words.wordmarks.find((w) => w.id === words.chosen);
+app.append(el("div", { class: "words", id: "wordmark-big", style: "grid-template-columns:1fr" },
+  el("div", {}, el("span", { class: "cap" }, "spacing set by hand, drawn over the font's own spacing; amber shows where a letter moved"), el("div", { class: "over" }, word(chosenBoth.default, "#D8A65D", 190), word(chosenBoth.tuned, P.text, 190))),
+  el("div", { style: `background:${P.text};color:${P.obsidian}` }, el("span", { class: "cap" }, "spacing set by hand, large and at small sizes"), word(chosenBoth.tuned, P.obsidian, 104), el("div", { class: "strip" }, ...[22, 14, 10, 7].map((cap) => word(chosenBoth.tuned, P.obsidian, cap))))));
+app.append(el("div", { class: "words", id: "wordmarks" }, ...words.wordmarks.map((w) =>
+  el("div", {}, el("span", { class: "cap" }, `${w.id}${w.id === words.chosen ? " (chosen)" : ""}: tracking ${w.tracking}, pairs ${JSON.stringify(w.pairs)}`), word(w.default, "#84968E", 34), word(w.tuned, P.text, 34)))));
+
+// ---- every mark in full
+const full = (m, title) =>
+  el("section", { class: "mark", id: `m-${m.id}` },
+    el("header", {}, el("span", { class: "num" }, m.id), el("div", {},
+      el("h3", {}, title ?? m.name),
+      el("p", {}, m.idea),
+      el("p", { class: "quiet" }, el("span", { class: "tag" }, m.status), m.note ?? ""))),
+    el("div", { class: "grounds" }, ...GROUNDS.map((g) =>
+      el("div", { class: "ground", style: `background:${g.bg};color:${g.ink}` },
+        el("div", { class: "row" },
+          fig(mark(m.src, g.palette, 256), `palette colour on ${g.name}, 256`),
+          el("div", { class: "col" }, ...[64, 32, 16].map((px) => fig(mark(m.src, g.palette, px), String(px)))),
+          fig(mark(m.src, g.flat, 256), "flat colour, 256"),
+          el("div", { class: "col" }, ...[64, 32, 16].map((px) => fig(mark(m.src, g.flat, px), String(px))))),
+        el("div", { class: "row" },
+          fig(pixels(m.src, 16, 8, g.palette), "16 px, enlarged 8 times"),
+          fig(pixels(m.src, 32, 4, g.palette), "32 px, enlarged 4 times"),
+          el("p", { class: "line" }, mark(m.src, g.palette, 18), LINE))))));
+app.append(el("h2", {}, "Every mark in full"), el("p", { class: "quiet" }, "256, 64, 32 and 16 px on both grounds, in the palette colour and in one flat colour, and beside a line of body text set in Inter."));
+for (const m of marks) app.append(full(m));
+if (old.length) {
+  app.append(el("h2", {}, "Earlier drawings"), el("p", { class: "quiet" }, "Kept as a record. Each was redrawn or replaced after a critique round; the note says why."));
+  for (const m of old) app.append(full(m, `${m.name}, ${m.round}`));
+}
+</script>
+</body>
+</html>

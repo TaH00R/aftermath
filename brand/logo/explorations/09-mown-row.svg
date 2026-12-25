@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Mown row</title>
+<desc>Two stalks cut short at an angle and a third that has grown back to full height.</desc>
+<path d="M0 60V36l16 8v16z"/>
+<path d="M24 60V36l16 8v16z"/>
+<path d="M48 60V20A16 16 0 0 1 64 4v56z"/>
+</svg>

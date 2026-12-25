@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Plus or minus</title>
+<desc>A plus-or-minus sign whose plus is a seedling with two leaves, above a line of ground.</desc>
+<path d="M28 4h8v44h-8z"/>
+<path d="M32 28C26 14 12 12 2 22c8 12 22 14 30 6z"/>
+<path d="M32 28c6-14 20-16 30-6-8 12-22 14-30 6z"/>
+<path d="M8 56h48v8H8z"/>
+</svg>

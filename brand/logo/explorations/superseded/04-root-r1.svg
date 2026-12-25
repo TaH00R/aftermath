@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Root</title>
+<desc>A square-root sign with a round seed under its bar.</desc>
+<path d="M0 36h12l10 16L36 12h28" fill="none" stroke="currentColor" stroke-width="8"/>
+<circle cx="48" cy="36" r="8"/>
+</svg>

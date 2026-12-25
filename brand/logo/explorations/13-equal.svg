@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+<title>Equal</title>
+<desc>An equals sign whose two bars are different shapes: a leaf above a block.</desc>
+<path d="M0 28A20 20 0 0 1 20 8h44a20 20 0 0 1-20 20z"/>
+<path d="M0 36h64v20H0z"/>
+</svg>

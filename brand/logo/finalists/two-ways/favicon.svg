@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<title>Aftermath</title>
+<desc>Three steps and a ramp, back to back, on a 16-pixel grid. Dark ink in a light browser theme, recovery green in a dark one.</desc>
+<style>path{fill:#25322F}@media (prefers-color-scheme:dark){path{fill:#A8D5BA}}</style>
+<path d="M0 13v-3h2V7h2V4h2v9z"/>
+<path d="M7 4l9 9H7z"/>
+</svg>
