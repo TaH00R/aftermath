@@ -2,8 +2,8 @@
 import "./styles/index.js";
 import "./screens/frame.css";
 import "./screens/screens.css";
-import { useEffect, useRef, type ComponentType, type CSSProperties } from "react";
-import { currentPlay, districtPlans, milestones, planFor, recoveryOf, type Phase, type Session } from "./game/session.js";
+import { useEffect, useRef, type ComponentType } from "react";
+import { currentPlay, planFor, recoveryOf, type Phase, type Session } from "./game/session.js";
 import { useGame } from "./game/store.js";
 import { Access } from "./screens/Access.js";
 import { Awakening } from "./screens/Awakening.js";
@@ -48,13 +48,6 @@ function Loop({ session, phase }: { session: Session; phase: Phase }) {
   );
 }
 
-/** How much of the city is back, from 0 to 1: the share of all milestones that are done. */
-function recovery(session: Session): { share: number; restored: number } {
-  const all = districtPlans().map((p) => milestones(session, p.district));
-  const marks = all.flat();
-  return { share: marks.length ? marks.filter((m) => m.done).length / marks.length : 0, restored: all.filter((m) => m.length > 0 && m.every((x) => x.done)).length };
-}
-
 export function App() {
   const session = useGame((g) => g.session);
   const hasSave = useGame((g) => g.hasSave);
@@ -67,7 +60,6 @@ export function App() {
   const Screen = SCREENS[shown];
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
-  const city = recovery(session);
 
   useEffect(() => applyPrefs(prefs), [prefs]);
   // A new screen starts at its heading, for the keyboard and for screen readers.
@@ -81,13 +73,7 @@ export function App() {
   }, [shown]);
 
   return (
-    <div
-      className="frame"
-      data-phase={shown}
-      data-recovery={session.district ? recoveryOf(session, session.district) : "damaged"}
-      data-restored={city.restored}
-      style={{ "--recovery": city.share.toFixed(3) } as CSSProperties}
-    >
+    <div className="frame" data-phase={shown} data-recovery={session.district ? recoveryOf(session, session.district) : "damaged"}>
       <SkipLink target="main">Skip to the main content</SkipLink>
       {shown !== "landing" && (
         <header className="frame__bar">

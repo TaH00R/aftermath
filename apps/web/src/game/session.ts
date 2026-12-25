@@ -186,6 +186,13 @@ export function recoveryOf(s: Session, district: DistrictId): Recovery {
   return m.length > 0 && done === m.length ? "restored" : done > 0 ? "stabilizing" : "damaged";
 }
 
+/** How much of the city is back: the share of all milestones that are done, and how many districts are fully restored. */
+export function cityRecovery(s: Session): { share: number; restored: number } {
+  const all = districtPlans().map((p) => milestones(s, p.district));
+  const marks = all.flat();
+  return { share: marks.length ? marks.filter((m) => m.done).length / marks.length : 0, restored: all.filter((m) => m.length > 0 && m.every((x) => x.done)).length };
+}
+
 /** Checkpoints of the learner's own line, for choosing where to fork in Echo. */
 export const echoCheckpoints = (a: Attempt): Checkpoint[] => {
   const scenario = scenarioById(a.scenarioId);

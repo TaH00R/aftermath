@@ -2,7 +2,7 @@
  * The frame every screen sits in, and the few layout pieces screens share. Role tokens only, so a
  * design can restyle all of it; the class names here are the hooks a design may also re-lay.
  *
- *   .frame[data-phase][data-recovery][data-restored]   --recovery: 0 to 1, how much of the city is back
+ *   .frame[data-phase][data-recovery]   the screen showing; the state of the district the learner is in
  *     .frame__bar      .frame__brand  .frame__loop  .frame__nav
  *     .frame__notice
  *     .frame__main

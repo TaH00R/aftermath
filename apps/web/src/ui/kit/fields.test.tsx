@@ -379,8 +379,9 @@ describe("NumberField", () => {
     const user = userEvent.setup();
     render(<Guess />);
     await user.click(guess());
+    // From empty the first press lands on the least value (stepNumber), then each press moves by one.
     await user.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}{ArrowDown}");
-    expect(guess().value).toBe("2");
+    expect(guess().value).toBe("1");
     await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
     expect(guess().value).toBe("0");
   });

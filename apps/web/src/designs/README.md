@@ -10,9 +10,9 @@ stylesheet.
 ## How a design is applied
 
 ```
-.app[data-design="<id>"]     your tokens go here
+.app[data-design="<id>"][data-restored="0..4"]   style="--recovery: 0..1"   your tokens go here
   .app__body                 the lab's tuning layer (density, corners, accent hue). Do not style it.
-    .frame[data-phase][data-recovery][data-restored]   style="--recovery: 0..1"
+    .frame[data-phase][data-recovery="damaged|stabilizing|restored"]
       .frame__bar  .frame__brand  .frame__mark  .frame__loop  .frame__nav
       .frame__main
         .screen              one rebuilt screen: kit components (.k-*) and the screen's own classes
@@ -21,6 +21,10 @@ stylesheet.
 Every selector in a design file starts with `[data-design="<id>"]`. Nothing else: no `:root`, no bare
 element or class selectors. Two designs are on the page at once during a comparison, and a rule that
 escapes its wrapper restyles the other one.
+
+`--recovery` is the share of the city's milestones that are done and `data-restored` the number of
+districts fully restored; both sit on the wrapper, so a token can be written in terms of them.
+`data-phase` is the screen showing, and `data-recovery` the state of the district the learner is in.
 
 ## What a design may change
 
