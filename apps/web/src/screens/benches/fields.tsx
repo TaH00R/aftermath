@@ -1,8 +1,9 @@
-// The three Fields labs. Each one is a small manipulable model with one idea in it. They open only after
-// the learner has predicted the result, and each can be reset.
+// The three Fields benches. Each one is a small manipulable model with one idea in it. A bench opens only
+// after the learner has predicted its result, and each can be reset.
 import type { LabSpec } from "@aftermath/contracts";
 import { useState } from "react";
-import { Amount, Tag } from "./ui.js";
+import { Amount, Tag } from "../ui.js";
+import type { Bench } from "./index.js";
 
 const nums = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number) : []);
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
@@ -146,10 +147,8 @@ function Depletion({ params }: { params: LabSpec["params"] }) {
   );
 }
 
-/** The manipulable part of a lab, or null when no bench is built for its type yet. */
-export function LabBench({ lab }: { lab: LabSpec }) {
-  if (lab.type === "ratio-blocks") return <RatioBlocks params={lab.params} />;
-  if (lab.type === "limiting-factor") return <LimitingFactor params={lab.params} />;
-  if (lab.type === "depletion") return <Depletion params={lab.params} />;
-  return null;
-}
+export const fieldsBenches: Partial<Record<LabSpec["type"], Bench>> = {
+  "ratio-blocks": RatioBlocks,
+  "limiting-factor": LimitingFactor,
+  depletion: Depletion,
+};

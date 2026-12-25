@@ -1,113 +1,14 @@
 // The crisis: read the briefing, make a plan, predict, run the season, see what happened.
 // Everything here is ordinary DOM and works by keyboard. The 3D scene, when it is on, shows the same state.
 import type { Scenario } from "@aftermath/contracts";
-import { moduleFor, totalAllocated, totalCompost, type BaseState, type Entity, type HarvestState } from "@aftermath/simulation";
+import { moduleFor, type BaseState } from "@aftermath/simulation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { currentPlay, mainOf, type Play } from "../game/session.js";
 import { useGame } from "../game/store.js";
+import { BOARDS } from "./boards/index.js";
+import { Thing, type Act } from "./Thing.js";
+import { announce, Done, Say, Tag, useFocusWhen } from "./ui.js";
 import { objectiveResult } from "./words.js";
-import { Amount, announce, Done, Say, Tag, useFocusWhen } from "./ui.js";
-
-type Act = (action: unknown) => string | null;
-
-function Facts({ entity }: { entity: Entity }) {
-  return (
-    <dl className="facts">
-      {entity.facts.map((f) => (
-        <div key={f.label}>
-          <dt>{f.label}</dt>
-          <dd>{f.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** One object of the crisis: its name, its state in a symbol and a word, its numbers, and a full description on request. */
-function Thing({ entity, state, act, children }: { entity: Entity; state: BaseState; act: Act; children?: React.ReactNode }) {
-  const described = state.inspected.includes(entity.id);
-  return (
-    <section className="thing" aria-labelledby={`thing-${entity.id}`}>
-      <h3 id={`thing-${entity.id}`}>
-        {entity.label} <Tag tone={entity.status}>{entity.statusText}</Tag>
-      </h3>
-      <Facts entity={entity} />
-      {children}
-      {described && <p className="summary">{entity.summary}</p>}
-      <button
-        type="button"
-        className="quiet"
-        onClick={() => {
-          if (!described) act({ type: "inspect", target: entity.id });
-          announce(entity.summary);
-        }}
-      >
-        {described ? `Read the description of ${entity.label} again` : `Describe ${entity.label}`}
-      </button>
-    </section>
-  );
-}
-
-/** Harvest: the reservoir, the compost store and the terraces, each terrace with its two amounts. */
-function HarvestBoard({ scenario, state, act, onInvalid }: { scenario: Scenario; state: HarvestState; act: Act; onInvalid(id: string, invalid: boolean): void }) {
-  const entities = moduleFor(scenario).entities(state, scenario);
-  const planning = state.status === "planning";
-  const waterLeft = state.reservoir.initial - totalAllocated(state);
-  const compostLeft = state.compost.initial - totalCompost(state);
-  return (
-    <>
-      {planning && (
-        <p className="remaining">
-          Still to assign: <strong>{waterLeft} L</strong> of {state.reservoir.initial} L of water, <strong>{compostLeft}</strong> of {state.compost.initial} compost units.
-        </p>
-      )}
-      <div className="things">
-        {entities.map((e) => {
-          const f = state.fields.find((x) => x.id === e.id);
-          return (
-            <Thing key={e.id} entity={e} state={state} act={act}>
-              {f && planning && (
-                <>
-                  <Amount
-                    id={`water-${f.id}`}
-                    label={`Water for ${f.name}`}
-                    unit="L"
-                    step={10}
-                    value={f.waterAllocated}
-                    onInvalid={onInvalid}
-                    onCommit={(liters) => {
-                      const refused = act({ type: "allocate", fieldId: f.id, liters });
-                      if (!refused) announce(`${f.name} gets ${liters} litres. ${waterLeft + f.waterAllocated - liters} litres still to assign.`);
-                      return refused;
-                    }}
-                  />
-                  <Amount
-                    id={`compost-${f.id}`}
-                    label={`Compost for ${f.name}`}
-                    unit="units"
-                    step={1}
-                    value={f.compostAllocated}
-                    onInvalid={onInvalid}
-                    onCommit={(units) => {
-                      const refused = act({ type: "compost", fieldId: f.id, units });
-                      if (!refused) announce(`${f.name} gets ${units} compost units. ${compostLeft + f.compostAllocated - units} units still to assign.`);
-                      return refused;
-                    }}
-                  />
-                </>
-              )}
-            </Thing>
-          );
-        })}
-      </div>
-      {planning && (
-        <button type="button" className="quiet" onClick={() => act({ type: "clear" })}>
-          Clear the plan
-        </button>
-      )}
-    </>
-  );
-}
 
 const CONFIDENCE = [
   { id: "", label: "Not saying" },
@@ -306,6 +207,7 @@ export function Crisis() {
   const mod = moduleFor(scenario);
   const act: Act = (action) => send(action)?.message ?? null;
   const metrics = mod.metrics(state);
+  const Board = BOARDS[scenario.kind];
 
   /** Step or run. An amount that was typed but refused must be fixed first, or the season would run on the old value. */
   const season = (type: "step" | "run"): void => {
@@ -354,10 +256,10 @@ export function Crisis() {
 
       <section aria-labelledby="plan-h">
         <h2 id="plan-h">{state.status === "planning" ? "Your plan" : state.status === "running" ? `The season, step ${state.tick} of ${state.maxTicks}` : "How the season went"}</h2>
-        {state.kind === "harvest" ? (
-          <HarvestBoard
+        {Board ? (
+          <Board.Plan
             scenario={scenario}
-            state={state as HarvestState}
+            state={state}
             act={act}
             onInvalid={(id, bad) => {
               if (bad) invalid.current.add(id);

@@ -7,7 +7,7 @@ import { scenarioById } from "../content.js";
 import { activeAttempt, interventionById, mainOf } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Item } from "./Item.js";
-import { LabBench } from "./labs.js";
+import { BENCHES } from "./benches/index.js";
 import { Choices, Say, Scroll, useFocusWhen } from "./ui.js";
 
 function Lab({ i }: { i: InterventionContent & { lab: NonNullable<InterventionContent["lab"]> } }) {
@@ -40,6 +40,7 @@ function Lab({ i }: { i: InterventionContent & { lab: NonNullable<InterventionCo
     );
   }
   const predicted = lab.prediction.options.find((o) => o.id === done.choice);
+  const Bench = BENCHES[lab.type];
   return (
     <>
       <p className="callout" ref={bench} tabIndex={-1}>
@@ -47,7 +48,7 @@ function Lab({ i }: { i: InterventionContent & { lab: NonNullable<InterventionCo
       </p>
       <section aria-labelledby="bench-h">
         <h2 id="bench-h">The experiment</h2>
-        <LabBench lab={lab} />
+        {Bench ? <Bench params={lab.params} /> : <p>This experiment has no bench in this version. Its idea is below.</p>}
       </section>
       <section aria-labelledby="idea-h">
         <h2 id="idea-h">The idea this tests</h2>

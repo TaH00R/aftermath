@@ -1,9 +1,10 @@
 // Wording that depends on values. Everything here is composed from the model's output and the authored
 // content: no sentence is generated, and none of them describes the person, only this task and this evidence.
 import type { MasteryEntry, Observation, RankedIntervention, Scenario } from "@aftermath/contracts";
-import type { ObjectiveStatus } from "@aftermath/simulation";
+import { moduleFor, type ObjectiveStatus } from "@aftermath/simulation";
 import { content } from "../content.js";
 import { assessmentById, interventionById } from "../game/session.js";
+import { BOARDS } from "./boards/index.js";
 
 export const percent = (p: number): string => `${Math.round(p * 100)}%`;
 
@@ -42,30 +43,18 @@ export function evidenceCounts(m: MasteryEntry): string {
 const OP_WORDS = { ">=": "at least", "<=": "at most", "==": "exactly" } as const;
 export const objectiveResult = (o: ObjectiveStatus): string => `Result ${o.actual}; the goal is ${OP_WORDS[o.op]} ${o.value}.`;
 
-type Named = { id: string; name: string };
-const namesIn = (scenario: Scenario): Map<string, string> => {
-  const out = new Map<string, string>();
-  for (const list of Object.values(scenario.initialState)) if (Array.isArray(list)) for (const x of list as Partial<Named>[]) if (x.id && x.name) out.set(x.id, x.name);
-  return out;
-};
-
 /** One step of a season in words, for the Echo timeline. */
 export function actionWords(action: unknown, scenario: Scenario): string {
   const a = action as { type: string; [k: string]: unknown };
-  const name = (id: unknown): string => namesIn(scenario).get(String(id)) ?? String(id);
+  const own = BOARDS[scenario.kind]?.actionWords?.(a, scenario);
+  if (own) return own;
   switch (a.type) {
-    case "allocate":
-      return `Water for ${name(a.fieldId)} set to ${String(a.liters)} L`;
-    case "compost":
-      return `Compost for ${name(a.fieldId)} set to ${String(a.units)} units`;
-    case "clear":
-      return "Plan cleared";
     case "predict": {
       const t = scenario.predictionTargets.find((x) => x.metric === a.metric);
       return `Predicted ${t ? t.label.toLowerCase() : String(a.metric)}: ${String(a.value)} ${t?.unit ?? ""}`.trim();
     }
     case "inspect":
-      return `Looked at ${name(a.target)}`;
+      return `Looked at ${moduleFor(scenario).entities(moduleFor(scenario).init(scenario), scenario).find((e) => e.id === a.target)?.label ?? String(a.target)}`;
     case "step":
       return "Season moved one step";
     case "run":
@@ -84,15 +73,7 @@ export function metricWords(key: string, scenario: Scenario): string | null {
   if (/projected/i.test(key)) return null;
   const target = scenario.predictionTargets.find((t) => t.metric === key);
   if (target) return `${target.label} (${target.unit})`;
-  const field = /^field:(.+):yield$/.exec(key);
-  if (field) return `${namesIn(scenario).get(field[1]!) ?? field[1]} harvest (kg)`;
-  const known: Record<string, string> = {
-    reservoirRemaining: "Water left in the reservoir (L)",
-    waterAllocated: "Water assigned (L)",
-    compostUsed: "Compost used (units)",
-    minFieldPct: "Lowest terrace, percent of its full harvest",
-  };
-  return known[key] ?? key;
+  return BOARDS[scenario.kind]?.metricWords?.(key, scenario) ?? key;
 }
 
 const signalOf = (o: Observation) => {
