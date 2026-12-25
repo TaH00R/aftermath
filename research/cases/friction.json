@@ -1,0 +1,111 @@
+{
+  "category": "friction",
+  "about": "Authored cases, not people. Each learner here knew what to do; the controls got in the way. The stories say nothing about why a control was hard, and the model never sees an input method.",
+  "cases": [
+    {
+      "id": "friction-01",
+      "story": "Wanted 200, 300 and 500 L but the stepper for Lowland C stopped responding at 380; composted Terrace B; predicted 1,760 kg and got it; said the controls were hard.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 380 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1760 }, { "type": "run" } ] },
+        { "report": "controls-hard" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "friction-02",
+      "story": "Typed 2000 for Terrace A by mistake, saw an error, retyped and landed on 20 without noticing; the rest of the plan was right; predicted 2,000 kg; said the controls were hard.",
+      "steps": [
+        { "rejects": 1, "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 2000 },
+          { "type": "allocate", "fieldId": "A", "liters": 20 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "controls-hard" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "friction-03",
+      "story": "Dropped the compost on Terrace A instead of B because the two drop targets sit close together, and could not find how to take it back; water shared by need; predicted 2,000 kg; said the controls were hard; found the table of number fields easier.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "A", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "controls-hard" },
+        { "intervention": "clarify.controls", "response": "easier" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "friction-04",
+      "story": "Raised each amount one litre at a time with the arrow keys and gave up at 60, 90 and 150 L; never reached the compost control; made no prediction; said the controls were hard; found the table of number fields easier.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 60 }, { "type": "allocate", "fieldId": "B", "liters": 90 }, { "type": "allocate", "fieldId": "C", "liters": 150 },
+          { "type": "run" } ] },
+        { "report": "controls-hard" },
+        { "intervention": "clarify.controls", "response": "easier" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "friction-05",
+      "story": "Dropped a zero while typing Terrace B's water (200, 30, 500) and did not see it before the season ran; composted Terrace B; predicted 2,000 kg; skipped the feedback question; found the table of number fields easier.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 30 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "intervention": "clarify.controls", "response": "easier" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "friction-06",
+      "story": "Pressed Run by accident while reaching for the compost store, before any compost or prediction was entered; the water was already shared by need; said the controls were hard.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "run" } ] },
+        { "report": "controls-hard" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "friction-07",
+      "story": "On a small touch screen the number field for Terrace B kept snapping back to zero; ended with 200, 0 and 500 L and the compost on B; predicted 2,000 kg; said the controls were hard; found the table of number fields easier.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 0 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "controls-hard" },
+        { "intervention": "clarify.controls", "response": "easier" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "friction-08",
+      "story": "Could not drag the compost with a trackpad and so used none; shared the water by need; predicted 1,700 kg, knowing Terrace B would be held back, and got it; said the controls were hard.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "predict", "metric": "totalYield", "value": 1700 }, { "type": "run" } ] },
+        { "report": "controls-hard" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    }
+  ]
+}

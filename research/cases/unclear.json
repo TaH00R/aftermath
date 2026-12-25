@@ -1,0 +1,110 @@
+{
+  "category": "unclear",
+  "about": "Authored cases, not people. Each learner here misread the briefing or a prompt; the instructions were the barrier.",
+  "cases": [
+    {
+      "id": "unclear-01",
+      "story": "Took 'every litre matters' to mean 'use as little as you can' and gave each terrace half of its need (100, 150, 250), used no compost, made no prediction, and said the instructions were unclear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 100 }, { "type": "allocate", "fieldId": "B", "liters": 150 }, { "type": "allocate", "fieldId": "C", "liters": 250 },
+          { "type": "run" } ] },
+        { "report": "instructions-unclear" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    },
+    {
+      "id": "unclear-02",
+      "story": "Shared the water by need but did not realise the compost had to be placed by hand, predicted 2,000 kg, said the instructions were unclear; answered the table check correctly once the briefing was shown as a table.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "instructions-unclear" },
+        { "intervention": "clarify.table-view", "response": "B" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    },
+    {
+      "id": "unclear-03",
+      "story": "Made the right plan but read the prediction box as 'litres of water used' and typed 1,000; said the instructions were unclear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1000 }, { "type": "run" } ] },
+        { "report": "instructions-unclear" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    },
+    {
+      "id": "unclear-04",
+      "story": "Thought the water boxes took shares out of ten and typed 2, 3 and 5; put the compost on Terrace B; predicted 2,000 kg; said the instructions were unclear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 2 }, { "type": "allocate", "fieldId": "B", "liters": 3 }, { "type": "allocate", "fieldId": "C", "liters": 5 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "instructions-unclear" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    },
+    {
+      "id": "unclear-05",
+      "story": "Believed each terrace needed its water at every tick, ten times over, decided only one crop could be saved and sent all the water and all the compost to Lowland C; predicted 1,000 kg; said the instructions were unclear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "C", "liters": 1000 },
+          { "type": "compost", "fieldId": "C", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1000 }, { "type": "run" } ] },
+        { "report": "instructions-unclear" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    },
+    {
+      "id": "unclear-06",
+      "story": "Did not know what nutrient units were for and scattered the compost 3, 4 and 8; shared the water by need; left the prediction empty because it was not clear what number was wanted; said the instructions were unclear; answered the table check correctly.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "A", "units": 3 }, { "type": "compost", "fieldId": "B", "units": 4 }, { "type": "compost", "fieldId": "C", "units": 8 },
+          { "type": "run" } ] },
+        { "report": "instructions-unclear" },
+        { "intervention": "clarify.table-view", "response": "B" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    },
+    {
+      "id": "unclear-07",
+      "story": "Mixed up the terraces by crop and gave the beans the rice's water (500, 300, 200); composted Terrace B; predicted 2,000 kg; said the instructions were unclear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 500 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 200 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "instructions-unclear" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    },
+    {
+      "id": "unclear-08",
+      "story": "Thought the goal was to finish with water still in the reservoir and gave 150, 200 and 350 L; composted Terrace B; predicted 1,400 kg and got it; skipped the feedback question; answered the table check correctly.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 150 }, { "type": "allocate", "fieldId": "B", "liters": 200 }, { "type": "allocate", "fieldId": "C", "liters": 350 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1400 }, { "type": "run" } ] },
+        { "intervention": "clarify.table-view", "response": "B" }
+      ],
+      "truth": "h.unclear",
+      "nextStep": ["h.unclear"]
+    }
+  ]
+}

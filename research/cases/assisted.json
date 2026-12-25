@@ -1,0 +1,115 @@
+{
+  "category": "assisted",
+  "about": "Authored cases, not people. Help was used somewhere in each: help during a season, a second try at the same numbers, a hint before an answer, or a worked example before its check question.",
+  "cases": [
+    {
+      "id": "assisted-01",
+      "story": "Asked for help during the first season and then entered the plan the explanation pointed to: water by need, compost on Terrace B, prediction 2,000 kg. Whether the learner could do this alone is not known.",
+      "steps": [
+        { "helped": true, "run": [
+          { "type": "explain" },
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] }
+      ],
+      "truth": "ambiguous",
+      "nextStep": []
+    },
+    {
+      "id": "assisted-02",
+      "story": "First season: equal water, compost spread, prediction 1,900 kg. Read the outcome, tried again and entered the sound plan with an accurate prediction. The second try is assisted practice and does not show whether the equal-shares idea is gone.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 334 }, { "type": "allocate", "fieldId": "B", "liters": 333 }, { "type": "allocate", "fieldId": "C", "liters": 333 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "predict", "metric": "totalYield", "value": 1900 }, { "type": "run" } ] },
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] }
+      ],
+      "truth": "ambiguous",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "assisted-03",
+      "story": "Asked for help, then still shared the water equally (340, 330, 330) and the compost equally, and predicted 1,950 kg.",
+      "steps": [
+        { "helped": true, "run": [
+          { "type": "explain" },
+          { "type": "allocate", "fieldId": "A", "liters": 340 }, { "type": "allocate", "fieldId": "B", "liters": 330 }, { "type": "allocate", "fieldId": "C", "liters": 330 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "predict", "metric": "totalYield", "value": 1950 }, { "type": "run" } ] }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "assisted-04",
+      "story": "Used the hint on the baseline ratio question and answered 150 L; in the crisis shared the water equally (330, 335, 335) and spread the compost, with no prediction.",
+      "steps": [
+        { "answer": "a.harvest.baseline-ratio", "value": 150, "hinted": true },
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 330 }, { "type": "allocate", "fieldId": "B", "liters": 335 }, { "type": "allocate", "fieldId": "C", "liters": 335 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "run" } ] }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "assisted-05",
+      "story": "Shared the water equally in the crisis with no compost and predicted too high; then followed the worked example and answered its check question correctly (200 L). The correct answer came straight after the method was shown.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 333 }, { "type": "allocate", "fieldId": "B", "liters": 334 }, { "type": "allocate", "fieldId": "C", "liters": 333 },
+          { "type": "predict", "metric": "totalYield", "value": 1800 }, { "type": "run" } ] },
+        { "intervention": "worked.proportional", "response": 200 }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "assisted-06",
+      "story": "Asked for help about Terrace B, then still gave it 500 L and no compost and predicted 2,000 kg; chose 'more' on the overflow probe.",
+      "steps": [
+        { "helped": true, "run": [
+          { "type": "explain", "topic": "B" },
+          { "type": "allocate", "fieldId": "A", "liters": 150 }, { "type": "allocate", "fieldId": "B", "liters": 500 }, { "type": "allocate", "fieldId": "C", "liters": 350 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "assisted-07",
+      "story": "Solved the first season alone with an accurate prediction; in the drought retry asked for help before entering 160, 240 and 400 L with 10 compost units on B.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1990 }, { "type": "run" } ] },
+        { "scenario": "harvest-retry", "helped": true, "run": [
+          { "type": "explain" },
+          { "type": "allocate", "fieldId": "A", "liters": 160 }, { "type": "allocate", "fieldId": "B", "liters": 240 }, { "type": "allocate", "fieldId": "C", "liters": 400 },
+          { "type": "compost", "fieldId": "B", "units": 10 }, { "type": "run" } ] }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "assisted-08",
+      "story": "Shared the water by need with no compost and predicted 2,000 kg; chose 75% in the limiting factor lab; later used the hint on the bakery transfer question and answered 120.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "intervention": "lab.limiting-factor", "response": "average" },
+        { "answer": "a.harvest.transfer-bakery", "value": 120, "hinted": true }
+      ],
+      "truth": "h.additive",
+      "nextStep": ["h.additive"]
+    }
+  ]
+}

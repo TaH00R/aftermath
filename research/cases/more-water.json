@@ -1,0 +1,113 @@
+{
+  "category": "more-water",
+  "about": "Authored cases, not people. Each learner here holds the idea that more water always improves growth.",
+  "cases": [
+    {
+      "id": "more-water-01",
+      "story": "Gave Terrace A more than twice its need to be safe (420 L), 290 L each to B and C, used no compost, predicted 2,000 kg, and said on the overflow probe that extra water means extra growth.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 420 }, { "type": "allocate", "fieldId": "B", "liters": 290 }, { "type": "allocate", "fieldId": "C", "liters": 290 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "more-water-02",
+      "story": "Poured 700 L on Lowland C because rice loves water, left 100 and 200 L for A and B, put the compost on B, predicted 2,000 kg; chose 'more' on the overflow probe.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 100 }, { "type": "allocate", "fieldId": "B", "liters": 200 }, { "type": "allocate", "fieldId": "C", "liters": 700 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "more-water-03",
+      "story": "Sent 460 L to Terrace B to help the pale maize catch up and also gave it all the compost, predicted 2,000 kg; in the limiting factor lab chose 100% because the water is fully supplied; chose 'more' on the overflow probe.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 160 }, { "type": "allocate", "fieldId": "B", "liters": 460 }, { "type": "allocate", "fieldId": "C", "liters": 380 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "intervention": "lab.limiting-factor", "response": "max" },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "more-water-04",
+      "story": "Emptied the reservoir onto the two terraces nearest to it (400 L to A, 600 L to B) and left nothing for Lowland C, with no compost and no prediction; chose 'more' on the overflow probe.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 400 }, { "type": "allocate", "fieldId": "B", "liters": 600 },
+          { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "more-water-05",
+      "story": "Topped up the two small terraces to 300 L each and gave the rest to C, composted Terrace B, predicted 1,900 kg, said the task was clear; chose 'more' on the overflow probe.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 300 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 400 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1900 }, { "type": "run" } ] },
+        { "report": "clear" },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "more-water-06",
+      "story": "Saw Terrace A thriving in its panel and doubled its water to 400 L, spread the compost evenly, predicted 2,100 kg; in the limiting factor lab chose 100%.",
+      "steps": [
+        { "run": [
+          { "type": "inspect", "target": "A" },
+          { "type": "allocate", "fieldId": "A", "liters": 400 }, { "type": "allocate", "fieldId": "B", "liters": 250 }, { "type": "allocate", "fieldId": "C", "liters": 350 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "predict", "metric": "totalYield", "value": 2100 }, { "type": "run" } ] },
+        { "intervention": "lab.limiting-factor", "response": "max" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "more-water-07",
+      "story": "Gave every terrace exactly what it needs, skipped the compost because water is what makes plants grow, predicted 1,950 kg; chose 'more' on the overflow probe and 100% in the limiting factor lab.",
+      "steps": [
+        { "run": [
+          { "type": "inspect", "target": "reservoir" },
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "predict", "metric": "totalYield", "value": 1950 }, { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "more" },
+        { "intervention": "lab.limiting-factor", "response": "max" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "more-water-08",
+      "story": "Added a little extra wherever it fitted (250 L to A, 350 L to B, the remaining 400 L to C), used no compost, predicted 2,000 kg, said the task was clear; chose the proportional split in the ratio blocks lab and 'more' on the overflow probe.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 250 }, { "type": "allocate", "fieldId": "B", "liters": 350 }, { "type": "allocate", "fieldId": "C", "liters": 400 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "clear" },
+        { "intervention": "lab.ratio-blocks", "response": "proportional" },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "category": "missing",
+  "about": "Authored cases, not people. Something was not recorded in each: no prediction, no feedback, an unfinished season, or no season at all. Missing evidence is not failure.",
+  "cases": [
+    {
+      "id": "missing-01",
+      "story": "Set an equal split and a prediction, then closed the game before running the season. Nothing was observed.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 333 }, { "type": "allocate", "fieldId": "B", "liters": 333 }, { "type": "allocate", "fieldId": "C", "liters": 333 },
+          { "type": "predict", "metric": "totalYield", "value": 1900 } ] }
+      ],
+      "truth": "ambiguous",
+      "nextStep": []
+    },
+    {
+      "id": "missing-02",
+      "story": "Ran a sound plan with no prediction and skipped the feedback question.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 }, { "type": "run" } ] }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "missing-03",
+      "story": "Stepped through four of the ten ticks of a plan that flooded Terrace B, paused, and left. The season never finished.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 100 }, { "type": "allocate", "fieldId": "B", "liters": 600 }, { "type": "allocate", "fieldId": "C", "liters": 300 },
+          { "type": "step" }, { "type": "step" }, { "type": "step" }, { "type": "step" }, { "type": "pause" } ] }
+      ],
+      "truth": "ambiguous",
+      "nextStep": []
+    },
+    {
+      "id": "missing-04",
+      "story": "Opened the crisis, said the controls were hard, and left without running a season.",
+      "steps": [
+        { "report": "controls-hard" }
+      ],
+      "truth": "h.friction",
+      "nextStep": ["h.friction"]
+    },
+    {
+      "id": "missing-05",
+      "story": "Over-watered Terrace A (350, 300, 350), composted Terrace B, made no prediction and gave no feedback; then said on the overflow probe that extra water means extra growth.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 350 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 350 },
+          { "type": "compost", "fieldId": "B", "units": 15 }, { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "missing-06",
+      "story": "Answered the two baseline questions (the ratio one wrong, the limiting factor one right) and never opened the crisis.",
+      "steps": [
+        { "answer": "a.harvest.baseline-ratio", "value": 100 },
+        { "answer": "a.harvest.baseline-limiting", "value": "min" }
+      ],
+      "truth": "ambiguous",
+      "nextStep": []
+    },
+    {
+      "id": "missing-07",
+      "story": "Shared the water equally and the compost equally, and skipped both the prediction and the feedback question.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 332 }, { "type": "allocate", "fieldId": "B", "liters": 334 }, { "type": "allocate", "fieldId": "C", "liters": 334 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "run" } ] }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "missing-08",
+      "story": "Tried the overflow probe from the menu, chose 'more', and never ran the crisis.",
+      "steps": [
+        { "intervention": "probe.saturation", "response": "more" }
+      ],
+      "truth": "h.more-water",
+      "nextStep": ["h.more-water"]
+    },
+    {
+      "id": "missing-09",
+      "story": "Shared the water by need with no compost; predicted only Terrace B's harvest, expecting the full 600 kg because it had all its water; made no total prediction and gave no feedback.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "predict", "metric": "field:B:yield", "value": 600 }, { "type": "run" } ] }
+      ],
+      "truth": "h.additive",
+      "nextStep": ["h.additive"]
+    },
+    {
+      "id": "missing-10",
+      "story": "Pressed Run on the empty plan, with no water and no compost set, and then left.",
+      "steps": [
+        { "run": [ { "type": "run" } ] }
+      ],
+      "truth": "ambiguous",
+      "nextStep": []
+    }
+  ]
+}

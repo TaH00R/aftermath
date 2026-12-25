@@ -1,0 +1,111 @@
+{
+  "category": "sound",
+  "about": "Authored cases, not people. Each learner here reasons soundly about the model; any shortfall is a slip or a deliberate choice.",
+  "cases": [
+    {
+      "id": "sound-01",
+      "story": "Inspected Terrace B first, shared the water by need, put all 15 compost units on B, predicted 2,000 kg with high confidence, and said the task was clear.",
+      "steps": [
+        { "run": [
+          { "type": "inspect", "target": "B" },
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 2000, "confidence": "high" }, { "type": "run" } ] },
+        { "report": "clear" }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "sound-02",
+      "story": "Shared the water by need and composted Terrace B without a prediction; later opened the ratio blocks lab out of curiosity and chose the proportional split.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 }, { "type": "run" } ] },
+        { "intervention": "lab.ratio-blocks", "response": "proportional" }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "sound-03",
+      "story": "Worked the shares out by hand and rounded them to 195, 305 and 500 L, composted Terrace B, and predicted 1,950 kg.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 195 }, { "type": "allocate", "fieldId": "B", "liters": 305 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1950 }, { "type": "run" } ] }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "sound-04",
+      "story": "Made the right plan but forgot to update the prediction after adding the compost, so it still said 1,700 kg; said the task was clear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "predict", "metric": "totalYield", "value": 1700 },
+          { "type": "compost", "fieldId": "B", "units": 15 }, { "type": "run" } ] },
+        { "report": "clear" }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "sound-05",
+      "story": "Shared the water by need and gave Terrace B 12 compost units, keeping 3 back; predicted 1,940 kg; answered the overflow probe correctly.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 12 },
+          { "type": "predict", "metric": "totalYield", "value": 1940 }, { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "cap" }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "sound-06",
+      "story": "Solved the crisis without a prediction, then solved the drought retry the same way with no help (160, 240 and 400 L, 10 compost units on B, prediction 1,600 kg).",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 500 },
+          { "type": "compost", "fieldId": "B", "units": 15 }, { "type": "run" } ] },
+        { "scenario": "harvest-retry", "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 160 }, { "type": "allocate", "fieldId": "B", "liters": 240 }, { "type": "allocate", "fieldId": "C", "liters": 400 },
+          { "type": "compost", "fieldId": "B", "units": 10 },
+          { "type": "predict", "metric": "totalYield", "value": 1600 }, { "type": "run" } ] }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "sound-07",
+      "story": "Kept 20 L back in the reservoir on purpose (200, 300, 480), composted Terrace B, predicted 1,960 kg with low confidence, and said afterwards they were not sure they had it right.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 480 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1960, "confidence": "low" }, { "type": "run" } ] },
+        { "report": "unsure" }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    },
+    {
+      "id": "sound-08",
+      "story": "Held 40 L in reserve for a dry spell on purpose (200, 300, 460), composted Terrace B, predicted 1,920 kg and got it, and said the task was clear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 200 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 460 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1920 }, { "type": "run" } ] },
+        { "report": "clear" }
+      ],
+      "truth": "h.sound",
+      "nextStep": []
+    }
+  ]
+}

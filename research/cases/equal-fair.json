@@ -1,0 +1,108 @@
+{
+  "category": "equal-fair",
+  "about": "Authored cases, not people. Each learner here holds the idea that equal shares are fair whatever the needs.",
+  "cases": [
+    {
+      "id": "equal-01",
+      "story": "Shared the water three ways and the compost three ways, predicted the full 2,000 kg, and said afterwards that everything was clear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 334 }, { "type": "allocate", "fieldId": "B", "liters": 333 }, { "type": "allocate", "fieldId": "C", "liters": 333 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "predict", "metric": "totalYield", "value": 2000 }, { "type": "run" } ] },
+        { "report": "clear" }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "equal-02",
+      "story": "Gave each terrace a round 300 L so that nobody got less, left 100 L in the reservoir, did not open the compost store and made no prediction.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 300 }, { "type": "allocate", "fieldId": "B", "liters": 300 }, { "type": "allocate", "fieldId": "C", "liters": 300 },
+          { "type": "run" } ] }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "equal-03",
+      "story": "Split the water equally, put all the compost on Terrace B because its soil looked pale, predicted 1,700 kg, then chose '4, 4 and 4' in the ratio blocks lab.",
+      "steps": [
+        { "run": [
+          { "type": "inspect", "target": "B" },
+          { "type": "allocate", "fieldId": "A", "liters": 333 }, { "type": "allocate", "fieldId": "B", "liters": 334 }, { "type": "allocate", "fieldId": "C", "liters": 333 },
+          { "type": "compost", "fieldId": "B", "units": 15 },
+          { "type": "predict", "metric": "totalYield", "value": 1700 }, { "type": "run" } ] },
+        { "intervention": "lab.ratio-blocks", "response": "equal" }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "equal-04",
+      "story": "Rounded an equal split to 330, 330 and 340 L, shared the compost between Terraces A and B (8 and 7 units), and predicted 1,900 kg.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 330 }, { "type": "allocate", "fieldId": "B", "liters": 330 }, { "type": "allocate", "fieldId": "C", "liters": 340 },
+          { "type": "compost", "fieldId": "A", "units": 8 }, { "type": "compost", "fieldId": "B", "units": 7 },
+          { "type": "predict", "metric": "totalYield", "value": 1900 }, { "type": "run" } ] }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "equal-05",
+      "story": "Kept a quarter of the water back for emergencies and gave each terrace 250 L, used no compost, predicted 1,500 kg, and said the task was clear.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 250 }, { "type": "allocate", "fieldId": "B", "liters": 250 }, { "type": "allocate", "fieldId": "C", "liters": 250 },
+          { "type": "predict", "metric": "totalYield", "value": 1500 }, { "type": "run" } ] },
+        { "report": "clear" }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "equal-06",
+      "story": "Split the water equally with no compost and expected about 1,400 kg because the lowland would run short; answered the overflow probe correctly, but chose the equal split in the ratio blocks lab.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 334 }, { "type": "allocate", "fieldId": "B", "liters": 333 }, { "type": "allocate", "fieldId": "C", "liters": 333 },
+          { "type": "predict", "metric": "totalYield", "value": 1400 }, { "type": "run" } ] },
+        { "intervention": "probe.saturation", "response": "cap" },
+        { "intervention": "lab.ratio-blocks", "response": "equal" }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "equal-07",
+      "story": "Split the water and the compost equally and predicted 1,800 kg; after the worked example answered 133 L on its check question, the well divided by three.",
+      "steps": [
+        { "run": [
+          { "type": "allocate", "fieldId": "A", "liters": 335 }, { "type": "allocate", "fieldId": "B", "liters": 335 }, { "type": "allocate", "fieldId": "C", "liters": 330 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "predict", "metric": "totalYield", "value": 1800 }, { "type": "run" } ] },
+        { "intervention": "worked.proportional", "response": 133 }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    },
+    {
+      "id": "equal-08",
+      "story": "Read all three terrace panels, then gave every terrace the same water and the same compost; predicted only Terrace B's harvest (600 kg) and said the task was clear.",
+      "steps": [
+        { "run": [
+          { "type": "inspect", "target": "A" }, { "type": "inspect", "target": "B" }, { "type": "inspect", "target": "C" },
+          { "type": "allocate", "fieldId": "A", "liters": 333 }, { "type": "allocate", "fieldId": "B", "liters": 333 }, { "type": "allocate", "fieldId": "C", "liters": 333 },
+          { "type": "compost", "fieldId": "A", "units": 5 }, { "type": "compost", "fieldId": "B", "units": 5 }, { "type": "compost", "fieldId": "C", "units": 5 },
+          { "type": "predict", "metric": "field:B:yield", "value": 600 }, { "type": "run" } ] },
+        { "report": "clear" }
+      ],
+      "truth": "h.equal-fair",
+      "nextStep": ["h.equal-fair"]
+    }
+  ]
+}
