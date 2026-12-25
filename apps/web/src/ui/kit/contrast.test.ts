@@ -89,8 +89,7 @@ describe("the kit's colour pairings", () => {
     expect(lost.map((m) => `${name(m)} drops from ${ratioText(m.ratio!)}`)).toEqual([]);
   });
 
-  // shortcut: skipped until the kit's README.md is written; turn it back on with the README.
-  it.skip("is printed in README.md with the same numbers", () => {
+  it("is printed in README.md with the same numbers", () => {
     const printed = file("./README.md").split("<!-- contrast:start -->")[1]?.split("<!-- contrast:end -->")[0]?.trim();
     expect(printed).toBe(table());
   });

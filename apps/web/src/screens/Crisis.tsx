@@ -1,7 +1,7 @@
 // The crisis: read the briefing, make a plan on the workbench, predict, run the season, see what happened.
 // Everything here is ordinary DOM and works by keyboard. The district's drawing shows the same state as the text.
 import type { Scenario } from "@aftermath/contracts";
-import { moduleFor, type BaseState, type BlackoutState } from "@aftermath/simulation";
+import { moduleFor, type BaseState } from "@aftermath/simulation";
 import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { webglAvailable } from "../three/support.js";
 import { currentPlay, mainOf, type Play } from "../game/session.js";
@@ -395,13 +395,7 @@ export function Crisis() {
                 {planning ? "Run the season" : "Run to the end"}
               </Button>
               <Button icon="step" onClick={() => season("step")}>
-                {state.kind === "exchange"
-                  ? "Run one market day"
-                  : state.kind === "blackout"
-                    ? (state as BlackoutState).hoursPerTick === 1
-                      ? "Run one hour"
-                      : `Run ${(state as BlackoutState).hoursPerTick} hours`
-                    : "Step one tenth of the season"}
+                {Board?.stepLabel?.(state) ?? "Step one tenth of the season"}
               </Button>
               <Button
                 icon="reset"

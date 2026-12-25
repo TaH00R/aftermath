@@ -250,7 +250,9 @@ export function act(s: Session, action: unknown): ActResult {
   let next: Attempt = { ...attempt, branches: attempt.branches.map((b) => (b.id === branch.id ? { ...b, actions } : b)) };
   let out = s;
   if (!whatIf) {
-    next = { ...next, hash: hashState(r.state) };
+    // Starting over after part of the run was seen: the next plan is made knowing some of the outcome.
+    const sawRun = (action as { type?: unknown }).type === "reset" && state.tick > 0;
+    next = { ...next, hash: hashState(r.state), hinted: next.hinted || sawRun };
     if (r.state.status === "complete" && !attempt.recorded) {
       next = { ...next, recorded: true };
       out = record(out, runObservations(content, scenario, r.state, attempt.id, { seq: nextSeq(s), assisted: attempt.hinted || attempt.n > 1 }));
@@ -376,7 +378,10 @@ export function closeEcho(s: Session): Session {
  */
 export function restore(raw: unknown): Session | null {
   const s = raw as Session | null;
-  if (!s || typeof s !== "object" || s.version !== SESSION_VERSION || !Array.isArray(s.attempts) || !Array.isArray(s.observations)) return null;
+  if (!s || typeof s !== "object" || s.version !== SESSION_VERSION) return null;
+  const lists = [s.attempts, s.observations, s.skipped, s.hints];
+  const maps = [s.labs, s.answers, s.prefs];
+  if (!lists.every(Array.isArray) || !maps.every((m) => m !== null && typeof m === "object" && !Array.isArray(m))) return null;
   try {
     for (const a of s.attempts) {
       const scenario = scenarioById(a.scenarioId);

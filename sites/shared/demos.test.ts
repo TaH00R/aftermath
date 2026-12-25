@@ -5,7 +5,7 @@ import { content, diagnoseDemo, EVIDENCE_OPTIONS, harvestLimits, harvestScenario
 import { STATUS } from "./status.js";
 
 describe("bundled content", () => {
-  it("is exactly what is on disk (no JSON file forgotten in content/index.ts)", () => {
+  it("is exactly what is on disk (the bundler finds every JSON file)", () => {
     const disk = loadContent(resolve(import.meta.dirname, "../../content"));
     expect(disk.errors).toEqual([]);
     expect(content).toEqual(disk.bundle);

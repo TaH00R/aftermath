@@ -345,6 +345,37 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(jsdom@31.3.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16))
 
+  sites/01-reconstruction:
+    dependencies:
+      '@fontsource-variable/inter':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/space-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/ibm-plex-mono':
+        specifier: ^5.3.2
+        version: 5.3.2
+      gsap:
+        specifier: ^3.15.1
+        version: 3.15.1
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.8
+      '@types/three':
+        specifier: ^0.188.0
+        version: 0.188.0
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16)
+
   sites/shared:
     dependencies:
       '@aftermath/contracts':
@@ -360,6 +391,9 @@ importers:
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.8)(jsdom@31.3.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(tsx@4.23.16))
@@ -1123,6 +1157,9 @@ packages:
 
   glsl-noise@0.0.0:
     resolution: {integrity: sha512-b/ZCF6amfAUb7dJM/MxRs7AetQEahYzJ8PtgfrmEdtw6uyGOr+ZSGtgjFm6mfsBkxJ4d2W7kg+Nlqzqvn3Bc0w==}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   hls.js@1.7.5:
     resolution: {integrity: sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==}
@@ -2182,6 +2219,8 @@ snapshots:
     optional: true
 
   glsl-noise@0.0.0: {}
+
+  gsap@3.15.1: {}
 
   hls.js@1.7.5: {}
 

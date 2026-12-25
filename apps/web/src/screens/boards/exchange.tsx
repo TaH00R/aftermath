@@ -131,6 +131,7 @@ const goodOf = (scenario: BoardProps["scenario"], id: unknown) => (moduleFor(sce
 export const exchangeBoard: Board = {
   Scene: ExchangeScene,
   Plan,
+  stepLabel: () => "Run one market day",
   actionWords(a, scenario) {
     if (a.type === "produce") {
       const g = goodOf(scenario, a.goodId);

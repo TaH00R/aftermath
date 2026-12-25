@@ -470,34 +470,48 @@ describe("Blackout descriptions for play without a diagram", () => {
         }
       }
   });
-  it("shows the start as it is: one failed line, two dark yards, and the cause inside each dark load's sentence", () => {
-    const s = blackout.init(S);
+  it("while planning, states only the givens and the switches, never what the plan leads to", () => {
+    expect(statuses(S, blackout.init(S))).toEqual({
+      G1: "● Dispatched", G2: "○ Idle", S1: "○ Planned", S2: "○ Planned", S3: "○ Planned", L1: "● Closed", L2: "▲ Failed", L3: "● Closed", L4: "○ Open",
+      clinic: "● On", pump: "● On", homes: "● On", workshop: "● On", link: "○ Unused",
+    });
+    expect(entity(S, blackout.init(S), "clinic").summary).toBe("Clinic at South yard asks for 15 kW and has priority 1 (critical); it is switched on.");
+    // Changing the plan changes only what was changed.
+    const before = statuses(S, blackout.init(S));
+    for (const [action, id] of [[{ type: "dispatch", generatorId: "G2", kw: 20 }, "G2"], [{ type: "closeLine", lineId: "L4" }, "L4"], [{ type: "bridge", lineId: "L2" }, "L2"], [{ type: "shed", loadId: "homes" }, "homes"]] as const) {
+      const after = statuses(S, play(S, [action]));
+      const changed = Object.keys(after).filter((k) => after[k] !== before[k]);
+      expect(changed.filter((k) => k !== "link"), JSON.stringify(action)).toEqual([id]);
+    }
+  });
+  it("shows the first hour as it is: one failed line, two dark yards, and the cause inside each dark load's sentence", () => {
+    const s = play(S, [STEP]);
     expect(statuses(S, s)).toEqual({
       G1: "● Running", G2: "○ Disconnected", S1: "● Live", S2: "▲ Dark", S3: "▲ Dark", L1: "● Live", L2: "▲ Failed", L3: "○ Dark", L4: "○ Open",
       clinic: "▲ Unserved", pump: "▲ Unserved", homes: "▲ Unserved", workshop: "● Supplied", link: "○ Unused",
     });
     expect(entity(S, s, "clinic").summary).toBe(
-      "Clinic at South yard asks for 15 kW and has priority 1 (critical); it is switched on and gets nothing in the first hour as planned because South yard is dark: " +
+      "Clinic at South yard asks for 15 kW and has priority 1 (critical); it is switched on and gets nothing now because South yard is dark: " +
         "South yard is fed from Mill yard, which is dark too; Mill yard is fed by North to Mill line from North yard, and North to Mill line has failed and carries nothing; " +
-        "the cause is North to Mill line, and everything after it is dark because of it.",
+        "the cause is North to Mill line, and everything after it is dark because of it; so far it has had power for 0 of 1 hour.",
     );
     expect(entity(S, s, "G2").summary).toBe(
-      "Diesel set can make up to 40 kW and feeds North yard through Diesel line; it is dispatched at 0 kW and gives 0 kW in the first hour as planned, from a store that holds 120 of 120 kWh.",
+      "Diesel set can make up to 40 kW and feeds North yard through Diesel line; it is dispatched at 0 kW and gives 0 kW now, from a store that holds 120 of 120 kWh.",
     );
     expect(entity(S, s, "L2").summary).toBe(
-      "North to Mill line runs from North yard to Mill yard and is built for 60 kW; it is closed and has failed, so by itself it carries nothing, and it carries 0 of a possible 0 kW in the first hour as planned.",
+      "North to Mill line runs from North yard to Mill yard and is built for 60 kW; it is closed and has failed, so by itself it carries nothing, and it carries 0 of a possible 0 kW now.",
     );
     expect(entity(S, s, "S2").summary).toBe(
-      "Mill yard is fed by North to Mill line from North yard; it supplies Water pump (25 kW) and passes power on through Mill to South line to South yard, and it is dark in the first hour as planned.",
+      "Mill yard is fed by North to Mill line from North yard; it supplies Water pump (25 kW) and passes power on through Mill to South line to South yard, and it is dark now.",
     );
     expect(entity(S, s, "link").summary).toBe("The spare link can add 45 kW alongside one line, also a failed one; it is not placed.");
     expect(entity(S, s, "clinic").facts).toContainEqual({ label: "Priority", value: "1 (critical)" });
   });
   it("follows the plan and the run", () => {
-    const planned = play(S, PLANS.blackout.sound);
+    const planned = play(S, [...PLANS.blackout.sound, STEP]);
     expect(statuses(S, planned)).toMatchObject({ G2: "● Running", S2: "● Live", S3: "● Live", L2: "● Live", L3: "● Live", L4: "● Live", clinic: "● Supplied", homes: "○ Off", link: "● Placed" });
-    expect(entity(S, planned, "L2").summary).toContain("the spare link adds 45 kW alongside it, and it carries 40 of a possible 45 kW in the first hour as planned");
-    expect(statuses(S, play(S, [{ type: "closeLine", lineId: "L4" }])).G2).toBe("○ Idle");
+    expect(entity(S, planned, "L2").summary).toContain("the spare link adds 45 kW alongside it, and it carries 40 of a possible 45 kW now");
+    expect(statuses(S, play(S, [{ type: "closeLine", lineId: "L4" }, STEP])).G2).toBe("○ Idle");
     const done = play(S, [...PLANS.blackout.energyIsPower, RUN]);
     expect(statuses(S, done)).toMatchObject({ G2: "▲ Empty", workshop: "▲ Unserved", clinic: "● Supplied" });
     expect(entity(S, done, "G2").summary).toContain("gives 0 kW at the end, from a store that holds 0 of 120 kWh");
@@ -505,11 +519,11 @@ describe("Blackout descriptions for play without a diagram", () => {
     // A line that carries all it can is marked as the limit.
     const tight = structuredClone(S);
     (tight.initialState as { lines: { capacityKw: number }[] }).lines[0]!.capacityKw = 50;
-    expect(statuses(tight, blackout.init(tight)).L1).toBe("◆ Full");
+    expect(statuses(tight, play(tight, [STEP])).L1).toBe("◆ Full");
     // A yard that depends on a generator that gives nothing names that generator as the cause.
-    const off = play(S, [{ type: "dispatch", generatorId: "G1", kw: 0 }]);
+    const off = play(S, [{ type: "dispatch", generatorId: "G1", kw: 0 }, STEP]);
     expect(entity(S, off, "workshop").summary).toContain("North yard depends on Hill turbine, which gives nothing (it is dispatched at 0 kW); the cause is Hill turbine");
-    const open = play(R, [{ type: "openLine", lineId: "L2" }]);
+    const open = play(R, [{ type: "openLine", lineId: "L2" }, STEP]);
     expect(entity(R, open, "pump").summary).toContain("Mill yard is fed by North to Mill line from North yard, and North to Mill line is open; the cause is North to Mill line");
   });
   it("explains why each load went without power, traced back to its cause", () => {

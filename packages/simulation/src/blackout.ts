@@ -323,15 +323,98 @@ function whyText(v: BlackoutState, l: BlackoutLoad): string {
   return `${nameOf(v, l.at)} is dark: ${[...steps, root].join("; ")}; the cause is ${nameOf(v, l.cause)}, and everything after it is dark because of it`;
 }
 
+/**
+ * The plan as chosen, before anything runs: the givens and the learner's switches only. Whether a yard is
+ * live or a load gets power is what the learner works out and predicts, so it is never shown here.
+ */
+function planEntities(s: BlackoutState): Entity[] {
+  const out: Entity[] = [];
+  for (const g of s.generators) {
+    const line = lineOf(s, g);
+    out.push({
+      id: g.id, kind: "generator", label: g.name,
+      summary:
+        `${g.name} can make up to ${g.capacityKw} kW and feeds ${nameOf(s, line.to)} through ${line.name}; it is dispatched at ${g.dispatchKw} kW, ` +
+        (g.storeKwh === null ? "with no limit on its energy." : `from a store that holds ${g.storeKwh} kWh.`),
+      ...(g.dispatchKw > 0 ? { status: "ok" as const, statusText: "● Dispatched" } : { status: "inactive" as const, statusText: "○ Idle" }),
+      facts: [
+        { label: "Capacity", value: `${g.capacityKw} kW` },
+        { label: "Dispatch", value: `${g.dispatchKw} kW` },
+        { label: "Store", value: g.storeKwh === null ? "no limit" : `${g.storeKwh} kWh` },
+      ],
+    });
+  }
+  for (const x of s.substations) {
+    const feed = feedOf(s, x.id);
+    const sources = [...s.generators.filter((g) => lineOf(s, g).to === x.id).map((g) => g.name), ...(feed ? [`${feed.name} from ${nameOf(s, feed.from)}`] : [])];
+    const loads = s.loads.filter((l) => l.at === x.id).map((l) => `${l.name} (${l.demandKw} kW)`);
+    out.push({
+      id: x.id, kind: "substation", label: x.name,
+      summary: `${x.name} is fed by ${sources.join(" and ") || "nothing"} and supplies ${loads.join(" and ") || "no loads"}.`,
+      status: "inactive", statusText: "○ Planned",
+      facts: [
+        { label: "Fed by", value: sources.join(", ") || "nothing" },
+        { label: "Loads", value: loads.join(", ") || "none" },
+      ],
+    });
+  }
+  for (const l of s.lines) {
+    const linked = s.link.lineId === l.id;
+    out.push({
+      id: l.id, kind: "line", label: l.name,
+      summary:
+        `${l.name} runs from ${nameOf(s, l.from)} to ${nameOf(s, l.to)} and is built for ${l.capacityKw} kW; it is ${l.closed ? "closed" : "open"}` +
+        `${l.failed ? " and has failed, so by itself it carries nothing" : ""}${linked ? `, and the spare link adds ${s.link.capacityKw} kW alongside it` : ""}.`,
+      ...(!l.closed ? { status: "inactive" as const, statusText: "○ Open" } : l.failed && !linked ? { status: "critical" as const, statusText: "▲ Failed" } : { status: "ok" as const, statusText: "● Closed" }),
+      facts: [
+        { label: "From", value: nameOf(s, l.from) },
+        { label: "To", value: nameOf(s, l.to) },
+        { label: "Built for", value: `${l.capacityKw} kW` },
+        { label: "Switch", value: l.closed ? "closed" : "open" },
+        { label: "Condition", value: l.failed ? (linked ? "failed, bridged by the spare link" : "failed") : "intact" },
+      ],
+    });
+  }
+  for (const l of s.loads) {
+    out.push({
+      id: l.id, kind: "load", label: l.name,
+      summary: `${l.name} at ${nameOf(s, l.at)} asks for ${l.demandKw} kW and has priority ${l.priority}${l.critical ? " (critical)" : ""}; it is switched ${l.on ? "on" : "off"}.`,
+      ...(l.on ? { status: "ok" as const, statusText: "● On" } : { status: "inactive" as const, statusText: "○ Off" }),
+      facts: [
+        { label: "Demand", value: `${l.demandKw} kW` },
+        { label: "Priority", value: `${l.priority}${l.critical ? " (critical)" : ""}` },
+        { label: "Switch", value: l.on ? "on" : "off" },
+      ],
+    });
+  }
+  out.push(linkEntity(s));
+  return out;
+}
+
+function linkEntity(v: BlackoutState): Entity {
+  const on = v.lines.find((l) => l.id === v.link.lineId);
+  return {
+    id: "link", kind: "link", label: "Spare link",
+    summary: `The spare link can add ${v.link.capacityKw} kW alongside one line, also a failed one; it is ${on ? `placed on ${on.name}` : "not placed"}.`,
+    status: on ? "ok" : "inactive",
+    statusText: on ? "● Placed" : "○ Unused",
+    facts: [
+      { label: "Capacity", value: `${v.link.capacityKw} kW` },
+      { label: "Placed on", value: on ? on.name : "nothing" },
+    ],
+  };
+}
+
 function entities(s: BlackoutState): Entity[] {
-  const v = shown(s);
-  const when = s.status === "planning" ? `in ${firstTick(s)} as planned` : s.status === "complete" ? "at the end" : "now";
+  if (s.status === "planning") return planEntities(s);
+  const v = s; // the run as it stands
+  const when = s.status === "complete" ? "at the end" : "now";
   const out: Entity[] = [];
   for (const g of v.generators) {
     const line = lineOf(v, g);
     const connected = usableKw(v, line) > 0;
-    const empty = g.storeLeftKwh !== null && Math.floor(s.generators.find((x) => x.id === g.id)!.storeLeftKwh! / s.hoursPerTick) === 0;
-    const left = s.generators.find((x) => x.id === g.id)!.storeLeftKwh;
+    const empty = g.storeLeftKwh !== null && Math.floor(g.storeLeftKwh! / s.hoursPerTick) === 0;
+    const left = g.storeLeftKwh;
     out.push({
       id: g.id, kind: "generator", label: g.name,
       summary:
@@ -344,7 +427,7 @@ function entities(s: BlackoutState): Entity[] {
         { label: "Dispatch", value: `${g.dispatchKw} kW` },
         { label: "Output", value: `${g.outputKw} kW` },
         { label: "Store", value: g.storeKwh === null ? "no limit" : `${left} of ${g.storeKwh} kWh` },
-        { label: "Energy made", value: `${s.generators.find((x) => x.id === g.id)!.energyKwh} kWh` },
+        { label: "Energy made", value: `${g.energyKwh} kWh` },
       ],
     });
   }
@@ -399,14 +482,13 @@ function entities(s: BlackoutState): Entity[] {
     });
   }
   for (const l of v.loads) {
-    const real = s.loads.find((x) => x.id === l.id)!;
     const served = l.servedKw > 0;
     out.push({
       id: l.id, kind: "load", label: l.name,
       summary:
         `${l.name} at ${nameOf(v, l.at)} asks for ${l.demandKw} kW and has priority ${l.priority}${l.critical ? " (critical)" : ""}; it is switched ${l.on ? "on" : "off"} and ` +
         `${served ? `gets ${l.servedKw} kW` : "gets nothing"} ${when}${served ? "" : ` because ${whyText(v, l)}`}` +
-        `${s.tick > 0 ? `; so far it has had power for ${real.hoursServed} of ${hoursText(s.tick * s.hoursPerTick)}` : ""}.`,
+        `${s.tick > 0 ? `; so far it has had power for ${l.hoursServed} of ${hoursText(s.tick * s.hoursPerTick)}` : ""}.`,
       status: served ? "ok" : l.on ? "critical" : "inactive",
       statusText: served ? "● Supplied" : l.on ? "▲ Unserved" : "○ Off",
       facts: [
@@ -414,22 +496,12 @@ function entities(s: BlackoutState): Entity[] {
         { label: "Priority", value: `${l.priority}${l.critical ? " (critical)" : ""}` },
         { label: "Switch", value: l.on ? "on" : "off" },
         { label: "Power", value: `${l.servedKw} kW` },
-        { label: "Hours with power", value: `${real.hoursServed} of ${s.tick * s.hoursPerTick}` },
-        { label: "Energy received", value: `${real.energyKwh} kWh` },
+        { label: "Hours with power", value: `${l.hoursServed} of ${s.tick * s.hoursPerTick}` },
+        { label: "Energy received", value: `${l.energyKwh} kWh` },
       ],
     });
   }
-  const on = v.lines.find((l) => l.id === v.link.lineId);
-  out.push({
-    id: "link", kind: "link", label: "Spare link",
-    summary: `The spare link can add ${v.link.capacityKw} kW alongside one line, also a failed one; it is ${on ? `placed on ${on.name}` : "not placed"}.`,
-    status: on ? "ok" : "inactive",
-    statusText: on ? "● Placed" : "○ Unused",
-    facts: [
-      { label: "Capacity", value: `${v.link.capacityKw} kW` },
-      { label: "Placed on", value: on ? on.name : "nothing" },
-    ],
-  });
+  out.push(linkEntity(v));
   return out;
 }
 

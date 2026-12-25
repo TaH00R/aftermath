@@ -32,6 +32,8 @@ export interface Board {
   Scene?: ComponentType<SceneProps>;
   /** The objects of the crisis with their controls. It shows the plan while planning and the same objects read-only afterwards. */
   Plan: ComponentType<BoardProps>;
+  /** The words on the button that runs one step, when "Step one tenth of the season" does not fit the district. */
+  stepLabel?(state: BaseState): string;
   /** A domain action in words for the Echo timeline, or null to use the default. */
   actionWords?(action: { type: string; [k: string]: unknown }, scenario: Scenario): string | null;
   /** A metric key in words for comparing timelines, or null to use the default. */

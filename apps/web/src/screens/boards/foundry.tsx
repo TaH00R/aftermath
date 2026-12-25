@@ -246,6 +246,10 @@ const nameIn = (scenario: Scenario, id: unknown) => {
 export const foundryBoard: Board = {
   Scene: FoundryScene,
   Plan,
+  stepLabel: (state) => {
+    const hours = (state as BlackoutState).hoursPerTick;
+    return hours === 1 ? "Run one hour" : `Run ${hours} hours`;
+  },
   actionWords(a, scenario) {
     if (a.type === "dispatch") return `${nameIn(scenario, a.generatorId)} dispatch set to ${String(a.kw)} kW`;
     if (a.type === "closeLine") return `${nameIn(scenario, a.lineId)} closed`;

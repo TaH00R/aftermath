@@ -73,6 +73,18 @@ describe("playing a crisis", () => {
     expect(second.every((o) => o.assisted && !o.independent)).toBe(true);
   });
 
+  it("starting over after part of the run was seen marks the attempt's evidence as assisted", () => {
+    const plan = script("sound").firstSeason.filter((a) => (a as { type: string }).type !== "run");
+    let s = playAll(S.enterDistrict(fresh(), "fields"), [...plan, { type: "step" }, { type: "reset" }]);
+    expect(S.activeAttempt(s)!.hinted).toBe(true);
+    s = playAll(s, script("sound").firstSeason);
+    const evidence = s.observations.filter((o) => o.id.startsWith("harvest#1/"));
+    expect(evidence.length).toBeGreaterThan(0);
+    expect(evidence.every((o) => o.assisted)).toBe(true);
+    // Clearing a plan before anything ran shows nothing, so it changes nothing.
+    expect(S.activeAttempt(playAll(S.enterDistrict(fresh(), "fields"), [...plan, { type: "reset" }]))!.hinted).toBe(false);
+  });
+
   it("asking for help in the independent attempt marks its evidence as assisted", () => {
     let s = S.askForHelp(S.startRetry(firstSeason("sound")));
     s = playAll(s, [{ type: "allocate", fieldId: "A", liters: 160 }, { type: "allocate", fieldId: "B", liters: 240 }, { type: "allocate", fieldId: "C", liters: 400 }, { type: "run" }]);
@@ -204,6 +216,8 @@ describe("saved sessions", () => {
     (tampered.attempts[0]!.branches[0]!.actions[0] as { liters: number }).liters = 200;
     expect(S.restore(tampered)).toBeNull();
     expect(S.restore({ version: 99 })).toBeNull();
+    expect(S.restore({ ...JSON.parse(JSON.stringify(s)), hints: undefined })).toBeNull();
+    expect(S.restore({ ...JSON.parse(JSON.stringify(s)), answers: [] })).toBeNull();
     expect(S.restore(null)).toBeNull();
   });
 });
