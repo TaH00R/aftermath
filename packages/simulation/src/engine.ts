@@ -274,7 +274,7 @@ export function diffStates<S extends BaseState>(mod: ScenarioModule<S>, scenario
     if (!ex) continue;
     for (const f of eb.facts) {
       const fx = ex.facts.find((g) => g.label === f.label);
-      if (fx && fx.value !== f.value) out.push({ label: `${eb.label} — ${f.label}`, a: fx.value, b: f.value, delta: null });
+      if (fx && fx.value !== f.value) out.push({ label: `${eb.label}: ${f.label}`, a: fx.value, b: f.value, delta: null });
     }
   }
   return out;

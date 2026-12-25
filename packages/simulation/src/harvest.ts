@@ -256,7 +256,8 @@ export function harvestSignals(s: HarvestState): GameplaySignal[] {
   const fields = s.fields;
   const total = totalAllocated(s);
   const demandSum = sum(fields.map((f) => f.waterDemand));
-  const usable = Math.min(s.reservoir.volume, demandSum);
+  // The season's starting volume, not what is left: the plan reads the same before, during and after the run.
+  const usable = Math.min(s.reservoir.initial, demandSum);
   const mean = total / fields.length;
   const isEqual = total > 0 && fields.every((f) => Math.abs(f.waterAllocated - mean) <= Math.max(5, mean * 0.03));
   const isProportional = fields.every(

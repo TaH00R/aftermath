@@ -18,7 +18,11 @@ function dupes(ids: string[]): string[] {
   return ids.filter((id) => (seen.has(id) ? true : (seen.add(id), false)));
 }
 
-function checkSignal(where: string, sig: Signal, hypIds: string[] | null, errs: string[]): void {
+function checkSignal(where: string, sig: Signal, hypIds: string[] | null, errs: string[], conceptIds?: ReadonlySet<string>): void {
+  for (const [outcome, m] of Object.entries(sig.mastery ?? {})) {
+    if (!sig.outcomes.includes(outcome)) errs.push(`${where}: mastery evidence for unknown outcome ${outcome}`);
+    for (const c of m.conceptIds) if (conceptIds && !conceptIds.has(c)) errs.push(`${where}: mastery evidence names unknown concept ${c}`);
+  }
   if (new Set(sig.outcomes).size !== sig.outcomes.length) errs.push(`${where}: duplicate outcomes`);
   for (const [h, row] of Object.entries(sig.likelihoods)) {
     if (row.length !== sig.outcomes.length)
@@ -72,7 +76,7 @@ function checkIntervention(i: Intervention, b: ContentBundle, conceptIds: Set<st
   const w = `intervention ${i.id}`;
   for (const c of [...i.targetConcepts, ...i.prerequisites]) if (!conceptIds.has(c)) errs.push(`${w}: unknown concept ${c}`);
   if (!i.representations.includes("text")) errs.push(`${w}: must offer a "text" representation (equivalent access)`);
-  checkSignal(`${w} expectedObservations`, i.expectedObservations, null, errs);
+  checkSignal(`${w} expectedObservations`, i.expectedObservations, null, errs, conceptIds);
   const outcomes = i.expectedObservations.outcomes;
   if (i.kind === "lab") {
     if (!i.lab) errs.push(`${w}: lab interventions need a lab spec`);
@@ -127,7 +131,7 @@ function checkScenario(s: Scenario, b: ContentBundle, conceptIds: Set<string>, e
     } else if (h.misconceptionId) errs.push(`${w}: hypothesis ${h.id} is not a misconception but has a misconceptionId`);
   }
   if (dupes(d.signals.map((g) => g.id)).length) errs.push(`${w}: duplicate signal ids`);
-  for (const g of d.signals) checkSignal(`${w} signal ${g.id}`, g, hypIds, errs);
+  for (const g of d.signals) checkSignal(`${w} signal ${g.id}`, g, hypIds, errs, conceptIds);
 
   for (const id of s.interventionIds) {
     const i = b.interventions.find((x) => x.id === id);
@@ -136,7 +140,7 @@ function checkScenario(s: Scenario, b: ContentBundle, conceptIds: Set<string>, e
       continue;
     }
     for (const h of i.hypothesisIds) if (!hypIds.includes(h)) errs.push(`${w}: intervention ${id} addresses unknown hypothesis ${h}`);
-    checkSignal(`${w} intervention ${id}`, i.expectedObservations, hypIds, errs);
+    checkSignal(`${w} intervention ${id}`, i.expectedObservations, hypIds, errs, conceptIds);
   }
   // Every hypothesis the learner can be told about should have at least one intervention that addresses it.
   for (const h of d.hypotheses.filter((x) => x.kind === "misconception" || x.kind === "barrier")) {

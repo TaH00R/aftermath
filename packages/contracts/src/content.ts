@@ -47,6 +47,11 @@ export interface Signal {
   description: string;
   outcomes: string[];
   likelihoods: Record<Id, number[]>;
+  /**
+   * Mastery evidence carried by an outcome: the concepts it bears on and whether it shows them applied
+   * correctly. Outcomes left out carry none: missing evidence is not failure.
+   */
+  mastery?: Record<string, { conceptIds: Id[]; correct: boolean }>;
 }
 
 export interface DiagnosticModel {

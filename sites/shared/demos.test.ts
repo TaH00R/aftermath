@@ -16,7 +16,7 @@ describe("Harvest demo runs the real reducer", () => {
   it("reports the authored outcomes", () => {
     const equal = runHarvestDemo({ water: [333, 333, 334], compost: [0, 0, 0], prediction: 2000 });
     expect(equal).toMatchObject({ ok: true, totalYield: 1368, runoff: 166, target: 1800, reservoirLeft: 0 });
-    expect(equal.objectives.map((o) => o.met)).toEqual([false, false]);
+    expect(equal.objectives.map((o) => o.met)).toEqual([false, false, false]);
     expect(equal.prediction).toEqual({ value: 2000, actual: 1368, correct: false });
     expect(equal.signals).toEqual([
       { signalId: "harvest.allocation", outcome: "equal" },

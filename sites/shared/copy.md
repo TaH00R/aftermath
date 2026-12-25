@@ -64,7 +64,8 @@ Heading: Share 1,000 litres between three terraces
 > Terrace B is also short of nutrients. It has 15 units and needs 30, and there are 15 units of
 > compost in the store.
 >
-> The settlement needs 1,800 kg to get through the season.
+> The settlement needs 1,800 kg to get through the season, and no crop may fail: every terrace has to
+> reach at least 75% of its potential.
 
 Prompt: Set the water and the compost, guess the harvest, then run the season.
 
@@ -85,7 +86,8 @@ Model note. This must sit next to the instrument, in full:
 
 > This is a teaching model. A field's harvest is its potential multiplied by whichever is scarcer,
 > water or nutrients. Water above what a field needs runs off. Rain, evaporation and soil are left
-> out. It is not a forecast for a real farm.
+> out. A crop below 75% of its potential counts as failed, which is a rule of the game and not agronomy.
+> It is not a forecast for a real farm.
 
 Fingerprint line:
 

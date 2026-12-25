@@ -10,3 +10,4 @@ export * from "./intelligence/bkt.js";
 export * from "./intelligence/hypotheses.js";
 export * from "./intelligence/learner.js";
 export * from "./intelligence/director.js";
+export * from "./intelligence/evidence.js";

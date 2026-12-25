@@ -39,6 +39,8 @@ export function rankInterventions(
   s: LearnerState,
   scenario: Scenario,
   prefs: Pick<AccessibilityPrefs, "renderer">,
+  /** Interventions the learner declined for now. They stay listed but are not recommended. */
+  skipped: readonly string[] = [],
 ): DirectorResult {
   const { post, evidence, probes } = posteriorFor(content, s, scenario);
   const diagnosis = diagnose(scenario.diagnostics, scenario.id, post, evidence);
@@ -64,6 +66,7 @@ export function rankInterventions(
     else if (!suitsPrefs(i, prefs)) excludedReason = "no representation for the chosen access settings";
     else if (weakPrereq) excludedReason = `prerequisite ${weakPrereq} not yet demonstrated`;
     else if (capped && (i.kind === "probe" || i.kind === "lab")) excludedReason = "diagnostic probe limit reached";
+    else if (skipped.includes(i.id)) excludedReason = "skipped for now";
     return { interventionId: i.id, score, expectedInfoGainBits: ig, relevance, burden: i.burden, eligible: !excludedReason, excludedReason };
   });
   ranked.sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.score - a.score || (a.interventionId < b.interventionId ? -1 : 1));

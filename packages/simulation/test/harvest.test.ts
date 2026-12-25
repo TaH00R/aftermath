@@ -15,20 +15,31 @@ describe("Harvest model: authored numbers", () => {
     expect(s.fields.map((f) => f.progress)).toEqual([400, 300, 668]);
     expect(s.fields.map((f) => f.runoff)).toEqual([133, 33, 0]);
     expect(harvest.metrics(s)).toMatchObject({ totalYield: 1368, runoff: 166, reservoirRemaining: 0 });
-    expect(evaluateObjectives(harvest, S, s).map((o) => o.met)).toEqual([false, false]);
+    expect(evaluateObjectives(harvest, S, s).map((o) => o.met)).toEqual([false, false, false]);
   });
   it("proportional split without compost is limited by nutrients on Terrace B (1,700 kg)", () => {
     const s = play(S, [...allocate(200, 300, 500), { type: "run" }]);
     expect(s.fields.map((f) => f.progress)).toEqual([400, 300, 1000]);
     expect(harvest.metrics(s)).toMatchObject({ totalYield: 1700, runoff: 0 });
-    expect(evaluateObjectives(harvest, S, s).map((o) => o.met)).toEqual([false, true]);
+    // Target missed, Terrace B below 75% of its potential, nothing wasted.
+    expect(evaluateObjectives(harvest, S, s).map((o) => o.met)).toEqual([false, false, true]);
   });
-  it("proportional split with compost on the limiting field meets both objectives", () => {
+  it("proportional split with compost on the limiting field meets every objective", () => {
+    // Five units reach the 1,800 kg target but leave Terrace B at 66% of its potential: that crop fails.
     const five = play(S, [...allocate(200, 300, 500), { type: "compost", fieldId: "B", units: 5 }, { type: "run" }]);
     expect(yieldOf(five)).toBe(1800);
-    expect(evaluateObjectives(harvest, S, five).every((o) => o.met)).toBe(true);
+    expect(evaluateObjectives(harvest, S, five).map((o) => [o.id, o.met])).toEqual([["o.feed", true], ["o.every-crop", false], ["o.no-runoff", true]]);
     const all = play(S, [...allocate(200, 300, 500), { type: "compost", fieldId: "B", units: 15 }, { type: "run" }]);
     expect(yieldOf(all)).toBe(2000);
+    expect(evaluateObjectives(harvest, S, all).every((o) => o.met)).toBe(true);
+  });
+  it("in the drought retry, need-based sharing is what keeps every crop alive", () => {
+    const R = scenario("harvest-retry");
+    const met = (water: [number, number, number]) =>
+      evaluateObjectives(harvest, R, play(R, [...allocate(...water), { type: "compost", fieldId: "B", units: 10 }, { type: "run" }])).map((o) => o.met);
+    expect(met([160, 240, 400])).toEqual([true, true, true]); // the same 80% of need for everyone
+    expect(met([200, 100, 500])).toEqual([true, false, true]); // enough food in total, but the maize fails
+    expect(met([266, 267, 267])).toEqual([false, false, false]); // equal shares: runoff on A, rice at 53%
   });
   it("extra water never raises yield beyond the nutrient cap (limiting factor, not additive)", () => {
     const base = play(S, [...allocate(200, 300, 500), { type: "run" }]);
@@ -38,7 +49,7 @@ describe("Harvest model: authored numbers", () => {
   });
   it("accepts more than one valid strategy for the drought retry", () => {
     const proportional = play(RETRY, [...allocate(160, 240, 400), { type: "compost", fieldId: "B", units: 10 }, { type: "run" }]);
-    const alternative = play(RETRY, [...allocate(200, 250, 350), { type: "compost", fieldId: "B", units: 10 }, { type: "run" }]);
+    const alternative = play(RETRY, [...allocate(180, 240, 380), { type: "compost", fieldId: "B", units: 10 }, { type: "run" }]);
     expect(yieldOf(proportional)).toBe(1600);
     expect(yieldOf(alternative)).toBe(1600);
     for (const s of [proportional, alternative]) expect(evaluateObjectives(harvest, RETRY, s).every((o) => o.met)).toBe(true);

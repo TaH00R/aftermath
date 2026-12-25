@@ -27,9 +27,9 @@
     "prompt": "A plant needs 200 mL of water this week. In this model, you pour 300 mL instead. Compared with pouring exactly 200 mL, the plant grows:",
     "rubric": ["Recognises that need is capped", "States that the extra water is not used"],
     "answerValidator": { "type": "choice", "options": [
-      { "id": "more", "label": "More — extra water means extra growth" },
-      { "id": "cap", "label": "The same — the extra 100 mL drains away unused" },
-      { "id": "less", "label": "Less — any extra water stops growth" } ], "correct": "cap" },
+      { "id": "more", "label": "More: extra water means extra growth" },
+      { "id": "cap", "label": "The same: the extra 100 mL drains away unused" },
+      { "id": "less", "label": "Less: any extra water stops growth" } ], "correct": "cap" },
     "diagnostic": { "signalId": "probe.saturation", "outcomes": { "more": "more", "cap": "cap", "less": "less" } },
     "explanation": "In this model a plant uses water only up to its need. The extra 100 mL runs off, so growth is the same. (Real overwatering can also harm roots; the model leaves that out.)"
   },

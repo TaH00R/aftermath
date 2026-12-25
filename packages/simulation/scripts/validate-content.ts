@@ -1,4 +1,4 @@
-// pnpm validate:content — exits non-zero when authored content is invalid. Runs in CI.
+// pnpm validate:content exits non-zero when authored content is invalid. Runs in CI.
 import { resolve } from "node:path";
 import { loadContent } from "../src/content/node-loader.js";
 

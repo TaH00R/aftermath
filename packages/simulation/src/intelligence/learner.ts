@@ -69,10 +69,9 @@ export function applyObservation(content: ContentBundle, state: LearnerState, ob
       };
     }
   }
-  // Exposure is tracked per intervention (labs report their own id; probes report their assessment id).
-  const exposed =
-    obs.source === "lab" ? [obs.refId] : obs.source === "assessment" ? content.interventions.filter((i) => i.assessmentId === obs.refId).map((i) => i.id) : [];
-  for (const id of exposed) next.exposures[id] = (next.exposures[id] ?? 0) + 1;
+  // Exposure is tracked per intervention: it reports under its own id (labs, self-reports) or through its assessment.
+  for (const i of content.interventions)
+    if (i.id === obs.refId || (obs.source === "assessment" && i.assessmentId === obs.refId)) next.exposures[i.id] = (next.exposures[i.id] ?? 0) + 1;
   return next;
 }
 

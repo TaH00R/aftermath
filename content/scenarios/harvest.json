@@ -6,7 +6,7 @@
     "kind": "harvest",
     "district": "fields",
     "title": "Harvest: the dry terraces",
-    "briefing": "The settlement's last reservoir holds 1,000 litres for the growing season. Three terraces need different amounts of water, and one is short of nutrients. Decide how much water and compost each terrace receives, predict the harvest, then run the season. The settlement needs at least 1,800 kg of food, and every litre matters.",
+    "briefing": "The settlement's last reservoir holds 1,000 litres for the growing season. Three terraces need different amounts of water, and one is short of nutrients. Decide how much water and compost each terrace receives, predict the harvest, then run the season. The settlement needs at least 1,800 kg of food, no crop can be allowed to fail, and every litre matters.",
     "initialState": {
       "reservoir": { "capacity": 1000, "volume": 1000 },
       "compost": { "available": 15 },
@@ -32,6 +32,7 @@
     "conceptIds": ["c.ratio", "c.proportional-allocation", "c.equity-equality", "c.limiting-factor", "c.saturation", "c.stock-flow"],
     "objectives": [
       { "id": "o.feed", "description": "Harvest at least 1,800 kg so the settlement eats through winter.", "metric": "totalYield", "op": ">=", "value": 1800, "conceptIds": ["c.proportional-allocation", "c.limiting-factor"] },
+      { "id": "o.every-crop", "description": "Let no crop fail: every terrace reaches at least 75% of its potential.", "metric": "minFieldPct", "op": ">=", "value": 75, "conceptIds": ["c.proportional-allocation", "c.equity-equality"] },
       { "id": "o.no-runoff", "description": "Lose no water to runoff.", "metric": "runoff", "op": "<=", "value": 0, "conceptIds": ["c.saturation"] }
     ],
     "predictionTargets": [
@@ -44,14 +45,15 @@
     "interventionIds": ["lab.ratio-blocks", "lab.limiting-factor", "lab.depletion", "probe.saturation", "clarify.table-view", "clarify.controls", "worked.proportional"],
     "accessibleDescriptions": {
       "scene": "A ruined research terrace above a dry valley. A concrete reservoir sits at the top; pipes run down to three terraces of different sizes. Terrace A is small, Terrace B is medium with pale, nutrient-poor soil, Lowland C is the largest.",
-      "goal": "Share 1,000 litres and 15 compost units among three terraces to harvest at least 1,800 kg with no water wasted.",
+      "goal": "Share 1,000 litres and 15 compost units among three terraces to harvest at least 1,800 kg, keep every terrace above 75% of its potential and waste no water.",
       "controls": "Each terrace has a water amount and a compost amount. Type a number or use the arrow keys. Predictions are optional but help you check your reasoning."
     },
     "simplifications": [
       "Yield is the crop's potential multiplied by the smaller of its water and nutrient satisfaction. This is a teaching model, not an agronomic forecast.",
       "Water above a field's demand runs off and adds no growth; real overwatering can also harm crops.",
       "Evaporation, rainfall and soil storage are ignored.",
-      "Water is delivered evenly across ten ticks in whole litres."
+      "Water is delivered evenly across ten ticks in whole litres.",
+      "A crop below 75% of its potential counts as failed. That threshold is a rule of the game, not agronomy."
     ],
     "diagnostics": {
       "abstainBelow": 0.55,
@@ -79,6 +81,11 @@
             "h.unclear": [0.15, 0.2, 0.15, 0.25, 0.25],
             "h.friction": [0.15, 0.15, 0.1, 0.35, 0.25],
             "h.uncertain": [0.2, 0.2, 0.2, 0.2, 0.2]
+          },
+          "mastery": {
+            "proportional": { "conceptIds": ["c.proportional-allocation", "c.equity-equality"], "correct": true },
+            "equal": { "conceptIds": ["c.proportional-allocation", "c.equity-equality"], "correct": false },
+            "over-demand": { "conceptIds": ["c.proportional-allocation", "c.saturation"], "correct": false }
           }
         },
         {
@@ -93,6 +100,11 @@
             "h.unclear": [0.25, 0.25, 0.3, 0.2],
             "h.friction": [0.25, 0.2, 0.35, 0.2],
             "h.uncertain": [0.25, 0.25, 0.25, 0.25]
+          },
+          "mastery": {
+            "limiting-field": { "conceptIds": ["c.limiting-factor"], "correct": true },
+            "spread": { "conceptIds": ["c.limiting-factor"], "correct": false },
+            "none": { "conceptIds": ["c.limiting-factor"], "correct": false }
           }
         },
         {
@@ -146,11 +158,12 @@
     "rules": { "ticksPerSeason": 10, "harvestTarget": 1550 },
     "objectives": [
       { "id": "o.feed", "description": "Harvest at least 1,550 kg despite the drought.", "metric": "totalYield", "op": ">=", "value": 1550, "conceptIds": ["c.proportional-allocation", "c.limiting-factor"] },
+      { "id": "o.every-crop", "description": "Let no crop fail: every terrace reaches at least 75% of its potential.", "metric": "minFieldPct", "op": ">=", "value": 75, "conceptIds": ["c.proportional-allocation", "c.equity-equality"] },
       { "id": "o.no-runoff", "description": "Lose no water to runoff.", "metric": "runoff", "op": "<=", "value": 0, "conceptIds": ["c.saturation"] }
     ],
     "accessibleDescriptions": {
       "scene": "The same terraces in drought: the reservoir is only 80% full and the soil is cracked.",
-      "goal": "Share 800 litres and 10 compost units to harvest at least 1,550 kg with no water wasted.",
+      "goal": "Share 800 litres and 10 compost units to harvest at least 1,550 kg, keep every terrace above 75% of its potential and waste no water.",
       "controls": "Each terrace has a water amount and a compost amount. Type a number or use the arrow keys."
     }
   }

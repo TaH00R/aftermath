@@ -23,9 +23,9 @@
       "prediction": {
         "prompt": "Twelve blocks, three basins that need 2, 4 and 6. Which split fills every basin with no blocks spilling over?",
         "options": [
-          { "id": "equal", "label": "4, 4 and 4 — the same for everyone" },
-          { "id": "proportional", "label": "2, 4 and 6 — each gets what it needs" },
-          { "id": "other", "label": "6, 6 and 0 — fill the biggest first" }
+          { "id": "equal", "label": "4, 4 and 4: the same for everyone" },
+          { "id": "proportional", "label": "2, 4 and 6: each gets what it needs" },
+          { "id": "other", "label": "6, 6 and 0: fill the biggest first" }
         ],
         "correct": "proportional"
       },
@@ -56,9 +56,9 @@
       "prediction": {
         "prompt": "A seedling receives 100% of the water it needs but only 50% of the nutrients. What share of full growth will it reach?",
         "options": [
-          { "id": "max", "label": "100% — the water is fully supplied" },
-          { "id": "average", "label": "75% — halfway between the two" },
-          { "id": "min", "label": "50% — the scarcer input sets growth" }
+          { "id": "max", "label": "100%, because the water is fully supplied" },
+          { "id": "average", "label": "75%, halfway between the two" },
+          { "id": "min", "label": "50%, because the scarcer input sets growth" }
         ],
         "correct": "min"
       },
