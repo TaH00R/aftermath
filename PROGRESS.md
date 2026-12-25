@@ -142,11 +142,25 @@ Commands and results:
 
 Synthetic evaluation, from its own report (`docs/evaluation/synthetic.md`; every number is synthetic, no learner took part, parameters are authored): on 75 authored cases the authored explanation was ranked first in 55 of 60 single-explanation cases; the model abstained in 13 of 15 cases authored as ambiguous and in 18 of 60 that were not; the director's first offer addressed the case in 49 of 58, against 16 of 58 for a fixed order. Weak points it found: "unclear instructions" is rarely named, six of eleven signal tables barely discriminate, the assisted flag does not change the explanation estimate, and abstention thresholds are fragile. These are open issues, not fixed.
 
-### In progress and not yet verified
+### Fifth slice, same day: every screen on the kit, seven designs
 
-- The screens rebuilt on the kit, one worker per group of screens (crisis with a live schematic; landing, access, awakening and city; review and overlays; labs, items and transfer; Echo and restored).
-- Six design variations for the lab: notebook, blueprint, overgrowth, terminal, signage, studio. Until they land those stops show the default design.
-- Stopped by a usage limit at 15:00 and to be resumed: the five showcase sites, the living-things mascots, the Python service and parity port, Blackout and Exchange, the interface copy, the kit's README, the 3D scenes.
+- **Screens rebuilt on the kit**, each in its own stylesheet that uses role tokens only:
+  - landing, access, the opening and the city, with a drawn plan of the four districts (`screens/cityMap.tsx`);
+  - the crisis as a workbench, with a live drawing of the reservoir and terraces (`boards/harvest-scene.tsx`); crops appear only once the season runs, so nothing shows the outcome while you plan;
+  - the labs with drawn benches (ratio blocks, a limiting-factor barrel, a depletion chart), the items and transfer;
+  - Echo, the restored district, Archive's review and the overlays (earlier commits today).
+- **The first stylesheet is removed** (`screens/screens.css` and the `.old` fence), with the old helpers in `screens/ui.tsx` that no screen used.
+- **Seven designs in the lab:** instrument (default), notebook, blueprint, overgrowth, terminal, signage, studio. Overgrowth changes with the game: its colours move from concrete to moss as `--recovery` rises. Each design file states the contrast pairs its author computed.
+- **Small fixes:** the probability band word wraps in narrow columns; About names the design lab's ten extra fonts (all SIL OFL 1.1, read from their package files); three unused font packages are dropped; `e2e/shots.mjs` no longer crashes without `--designs`; Signage keeps its brand word and titles inside a 320 px screen at 200% text.
+
+Commands and results (clean `git archive HEAD` on the build machine):
+- `pnpm check`: exit 0 (simulation 87, sites/shared 12, apps/web 126 passed and 1 skipped, research 31). Web build: built.
+- `node e2e/play.mjs --designs all`: `PASSED: 17 runs completed by keyboard with equal state hashes`, every run 0 page errors and 0 axe findings, hashes unchanged.
+- `node e2e/shots.mjs --states all --designs instrument,signage --widths 1280,320 --axe`: no findings, no sideways scroll. Signage at 320 px and 200% text: 57 px too wide on every screen before the fix, then 19 px on Review, then none.
+
+Still stopped by the usage limit, to be resumed: the five showcase sites, the living-things mascots, the Python service and parity port, Blackout and Exchange, the interface copy, the kit's README, the 3D scenes.
+
+Not checked: forced-colours mode in a real browser, a screen reader by hand, hover states by eye. The labels inside drawings are in drawing units and do not grow with the text size; the same facts are written in the page.
 
 ### Not done yet
 
@@ -160,5 +174,5 @@ Synthetic evaluation, from its own report (`docs/evaluation/synthetic.md`; every
 
 1. Wire the 3D scenes into the city and the crisis, with the structured view as the fallback.
 2. Review and integrate the parallel work as it lands, rerunning every check.
-3. Review the rebuilt screens and the six designs, run the walk in every design, then pick a default.
+3. Pick a default design with the owner.
 4. Blackout and Exchange into the game, then the Python parity tests and saving to the service.
