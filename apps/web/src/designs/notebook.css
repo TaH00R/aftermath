@@ -1,3 +1,371 @@
-/* notebook: see README.md in this folder for the rules. */
+/*
+ * notebook: a surveyor's level book in daylight. See README.md in this folder for the rules.
+ *
+ * Grey-green rag paper, green-black ink, ink-blue pencil for the model, field-book red only for
+ * what is critical. The one bold move is the page itself: pale ruling, a double margin rule and a
+ * ledger head under every screen title. Everything else is quiet: stamped buttons, underlined
+ * fields, boxed results, column-ruled tables. Colours are role tokens or --nb-* properties that
+ * the contrast modes re-point at the end of this file.
+ *
+ * Contrast pairs (WCAG ratios, computed from the hex values below):
+ *   text       on ground 14.1, plate 15.0, well 15.9, raised 13.3, hover 12.3
+ *   muted      on ground 6.7, plate 7.2, well 7.6, raised 6.4, hover 5.9
+ *   edge       on ground 4.2, plate 4.5, well 4.7, raised 4.0, hover 3.7 (3:1 floor)
+ *   accent-ink on accent 7.6, on accent-hover 9.7; danger-ink on danger 6.3
+ *   fill on well 4.2, fill-met on well 5.4, model on well 6.6 (meter fills on their track)
+ *   warning text on plate 5.6, critical on plate 5.9, danger-text on plate 6.9, model-text on plate 8.5
+ *   focus (copying-pencil violet) on ground 7.2, plate 7.7, well 8.2
+ */
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
 [data-design="notebook"] {
+  color-scheme: light;
+
+  /* Paper, from the page to the pressed-in panel. Plate is a leaf pasted into the book. */
+  --k-surface-well: #fafaf7;
+  --k-surface-ground: #ebede8;
+  --k-surface-plate: #f3f4f0;
+  --k-surface-raised: #e4e7e1;
+  --k-surface-hover: #dadfd8;
+  --k-backdrop: rgb(28 38 32 / 0.5);
+
+  /* Ink. */
+  --k-text: #15211b;
+  --k-text-muted: #47544d;
+  --k-text-disabled: #747f79;
+  --k-link: #22467e;
+  --k-line: #c6ccc5;
+  --k-edge: #66736c;
+
+  /* Recovery green: the primary stamp, what is chosen, a need that is met. */
+  --k-accent: #1f5c3b;
+  --k-accent-hover: #174a2f;
+  --k-accent-ink: #fafaf7;
+  --k-fill: #6f7c75;
+  --k-fill-met: #2c7449;
+
+  /* Status. Field-book red is kept for critical alone. */
+  --k-status-ok: #2c7449;
+  --k-status-warning: #865800;
+  --k-status-critical: #a9342a;
+  --k-status-inactive: #47544d;
+  --k-danger: #a9342a;
+  --k-danger-ink: #fafaf7;
+  --k-danger-text: #9a2c23;
+
+  /* Ink-blue pencil: the model speaking. */
+  --k-model: #2d5a9c;
+  --k-model-text: #22467e;
+
+  /* The focus mark is a copying pencil: violet, a hue no role uses, and heavier than any edge. */
+  --k-focus: #6b2b9e;
+  --k-focus-width: 3px;
+  --k-focus-offset: 2px;
+
+  --k-font-heading: "Fraunces Variable", "Source Serif 4 Variable", Georgia, serif;
+  --k-font-body: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
+  --k-font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
+  --k-size-sm: 0.9375rem;
+  --k-size-md: 1.0625rem;
+  --k-size-lg: 1.25rem;
+  --k-size-xl: 1.5rem;
+  --k-size-2xl: 1.875rem;
+  --k-size-3xl: 2.5rem;
+  --k-weight-medium: 560;
+  --k-weight-strong: 650;
+  --k-weight-heading: 560;
+  --k-leading-heading: 1.15;
+  --k-tracking-heading: -0.015em;
+
+  --k-radius-1: 1px;
+  --k-radius-2: 2px;
+  --k-border-strong: 2px;
+
+  /* Paper does not cast shadows; only a loose sheet (the dialog) lifts. */
+  --k-shadow-plate: none;
+  --k-shadow-well: none;
+  --k-shadow-overlay: 0 22px 48px -14px rgb(21 33 27 / 0.38), 0 2px 5px rgb(21 33 27 / 0.14);
+
+  /* The page: ruling pitch, the ruling, the margin. */
+  --nb-pitch: 1.75rem;
+  --nb-rule: color-mix(in srgb, var(--k-model) 13%, var(--k-surface-ground));
+  --nb-margin-ink: var(--k-edge);
+  --nb-margin: 34px;
+  --nb-caps-gap: 0.06em;
+}
+
+/* ---- The page ---- */
+
+[data-design="notebook"] .frame__bar {
+  gap: var(--k-space-2) var(--k-space-5);
+  padding: var(--k-space-3) var(--k-space-5) var(--k-space-3) calc(var(--nb-margin) + var(--k-space-4));
+  border-block-end: 3px double var(--k-text);
+  /* An ink line along the head grows with the city's recovery. Decoration: the city screen says it in words. */
+  background: linear-gradient(var(--k-accent), var(--k-accent)) left bottom / calc(var(--recovery, 0) * 100%) 3px no-repeat,
+    var(--k-surface-ground);
+}
+[data-design="notebook"] .frame__brand {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  font-style: italic;
+  font-weight: 600;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.01em;
+}
+[data-design="notebook"] .frame__mark {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+}
+
+/* Ruled paper with a double margin rule. The rules are faint; text never depends on them. */
+[data-design="notebook"] .frame__main {
+  padding-inline-start: calc(var(--nb-margin) + var(--k-space-5));
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(var(--nb-margin) - 5px),
+      var(--nb-margin-ink) calc(var(--nb-margin) - 5px) calc(var(--nb-margin) - 4px),
+      transparent calc(var(--nb-margin) - 4px) calc(var(--nb-margin) - 1px),
+      var(--nb-margin-ink) calc(var(--nb-margin) - 1px) var(--nb-margin),
+      transparent var(--nb-margin)
+    ),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--nb-pitch) - 1px), var(--nb-rule) calc(var(--nb-pitch) - 1px) var(--nb-pitch));
+  background-position: 0 var(--k-space-3);
+}
+[data-design="notebook"] .frame__notice {
+  margin-inline-start: calc(var(--nb-margin) + var(--k-space-5));
+}
+
+/* The ledger head: the title on a heavy rule with a hairline under it. */
+[data-design="notebook"] .screen__head {
+  gap: var(--k-space-3);
+  padding-block-end: var(--k-space-4);
+  border-block-end: var(--k-border-strong) solid var(--k-text);
+  box-shadow: 0 3px 0 -2px var(--k-surface-ground), 0 4px 0 -2px var(--k-text);
+}
+[data-design="notebook"] .screen__title {
+  font-size: var(--k-size-3xl);
+  font-weight: 600;
+  font-variation-settings: "SOFT" 50, "WONK" 1;
+  letter-spacing: -0.02em;
+}
+[data-design="notebook"] .screen__lede {
+  color: var(--k-text-muted);
+  font-size: var(--k-size-lg);
+}
+
+/* The running head: the district's stations sit small, so the head stays one line at desktop widths. */
+[data-design="notebook"] .frame__loop .k-step__label {
+  font-size: var(--k-size-sm);
+}
+/* Stacked on a narrow page, the stations sit closer so the head stays short. */
+@container (max-width: 34em) {
+  [data-design="notebook"] .frame__loop .k-step {
+    padding-block-end: var(--k-space-1);
+  }
+}
+[data-design="notebook"] .frame__nav .k-button {
+  padding-inline: var(--k-space-3);
+}
+
+@media (max-width: 40rem) {
+  [data-design="notebook"] {
+    --nb-margin: 12px;
+  }
+  [data-design="notebook"] .frame__bar {
+    padding-inline: calc(var(--nb-margin) + var(--k-space-2)) var(--k-space-3);
+  }
+  [data-design="notebook"] .frame__main {
+    padding-inline: calc(var(--nb-margin) + var(--k-space-2)) var(--k-space-3);
+  }
+  [data-design="notebook"] .frame__notice {
+    margin-inline: calc(var(--nb-margin) + var(--k-space-2)) var(--k-space-3);
+  }
+}
+
+/* ---- Headings and leaves ---- */
+
+[data-design="notebook"] .k-heading {
+  font-variation-settings: "SOFT" 50;
+}
+[data-design="notebook"] .k-panel {
+  border-color: var(--k-line);
+  background: var(--k-surface-plate);
+}
+[data-design="notebook"] .k-panel__head {
+  border-block-end: 3px double var(--k-edge);
+}
+[data-design="notebook"] .k-panel__title {
+  font-size: var(--k-size-xl);
+  font-style: italic;
+  font-weight: 560;
+}
+/* Section and timeline names are the printed column heads of the book: small capitals. */
+[data-design="notebook"] :is(.k-section__title, .k-timeline__name) {
+  color: var(--k-text-muted);
+  font-variant-caps: all-small-caps;
+  font-size: var(--k-size-lg);
+  font-weight: var(--k-weight-strong);
+  letter-spacing: calc(var(--k-letter-gap) + var(--nb-caps-gap));
+}
+[data-design="notebook"] .k-section + .k-section {
+  border-block-start-style: dashed;
+}
+
+/* ---- Stamped buttons ---- */
+
+[data-design="notebook"] .k-button {
+  border: var(--k-border-strong) solid var(--k-edge);
+  background: var(--k-surface-well);
+  box-shadow: inset 0 0 0 2px var(--k-surface-well), inset 0 0 0 3px var(--k-line);
+  font-weight: var(--k-weight-strong);
+  letter-spacing: calc(var(--k-letter-gap) + 0.01em);
+}
+[data-design="notebook"] .k-button:active {
+  box-shadow: inset 0 0 0 2px var(--k-surface-well), inset 0 0 0 3px var(--k-edge);
+}
+[data-design="notebook"] .k-button[data-variant="primary"] {
+  border-color: var(--k-accent);
+  background: var(--k-accent);
+  box-shadow: inset 0 0 0 2px var(--k-accent), inset 0 0 0 3px var(--k-accent-ink);
+  color: var(--k-accent-ink);
+}
+[data-design="notebook"] .k-button[data-variant="danger"] {
+  border-color: var(--k-danger);
+  box-shadow: inset 0 0 0 2px var(--k-surface-well), inset 0 0 0 3px var(--k-danger);
+}
+@media (hover: hover) {
+  [data-design="notebook"] .k-button:hover {
+    border-color: var(--k-text);
+    background: var(--k-surface-hover);
+    box-shadow: inset 0 0 0 2px var(--k-surface-hover), inset 0 0 0 3px var(--k-edge);
+  }
+  [data-design="notebook"] .k-button[data-variant="primary"]:hover {
+    border-color: var(--k-accent-hover);
+    background: var(--k-accent-hover);
+    box-shadow: inset 0 0 0 2px var(--k-accent-hover), inset 0 0 0 3px var(--k-accent-ink);
+  }
+  [data-design="notebook"] .k-button[data-variant="danger"]:hover {
+    border-color: var(--k-danger);
+    background: var(--k-danger);
+    box-shadow: inset 0 0 0 2px var(--k-danger), inset 0 0 0 3px var(--k-danger-ink);
+  }
+}
+[data-design="notebook"] .k-key {
+  background: var(--k-surface-well);
+}
+
+/* ---- Fields: written on a line ---- */
+
+[data-design="notebook"] .k-field .k-input {
+  border-width: 0 0 var(--k-border-strong);
+  border-radius: 0;
+  background: var(--k-surface-well);
+}
+[data-design="notebook"] .k-field .k-input:disabled {
+  border-width: 0 0 var(--k-border-strong);
+}
+[data-design="notebook"] .k-stepper__button {
+  border-width: var(--k-border-strong);
+  border-inline-end-width: 0;
+  background: var(--k-surface-well);
+}
+[data-design="notebook"] .k-stepper__button:last-child {
+  border-inline-width: 0 var(--k-border-strong);
+}
+[data-design="notebook"] .k-stepper .k-input {
+  border-block-start: var(--k-border-strong) solid var(--k-line);
+}
+[data-design="notebook"] .k-range__input::-webkit-slider-thumb {
+  border-radius: 0;
+}
+[data-design="notebook"] .k-range__input::-moz-range-thumb {
+  border-radius: 0;
+}
+
+/* ---- Readings ---- */
+
+/* A result is boxed in a double rule, as a surveyor boxes a reduced level. Fields are underlined, so the two never mix. */
+[data-design="notebook"] .k-readout__window {
+  border: 3px double var(--k-edge);
+  background: var(--k-surface-well);
+}
+[data-design="notebook"] .k-readout__label {
+  font-style: italic;
+}
+[data-design="notebook"] .k-meter__track {
+  background: var(--k-surface-well);
+}
+
+/* Tables: column heads in small capitals over a double rule, and column rules between figures. */
+[data-design="notebook"] .k-table thead th {
+  border-block-end: 3px double var(--k-edge);
+  font-variant-caps: all-small-caps;
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-strong);
+  letter-spacing: calc(var(--k-letter-gap) + var(--nb-caps-gap));
+}
+[data-design="notebook"] .k-table caption {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-lg);
+  font-style: italic;
+}
+@container (min-width: 32.01em) {
+  [data-design="notebook"] .k-table :is(th, td) + :is(th, td) {
+    border-inline-start: var(--k-border) solid var(--k-line);
+    padding-inline-start: var(--k-space-3);
+  }
+}
+
+/* Stations on the district's line are surveyed points: circles. */
+[data-design="notebook"] .k-step__mark {
+  border-width: var(--k-border-strong);
+  border-radius: 50%;
+}
+[data-design="notebook"] .k-step[data-state="current"] .k-step__label {
+  font-style: italic;
+}
+
+/* ---- Notes ---- */
+
+[data-design="notebook"] .k-callout {
+  border-inline-start-width: 4px;
+  background: var(--k-surface-plate);
+}
+/* The model's notes are pencil marginalia: ink blue and in italic. */
+[data-design="notebook"] .k-callout[data-tone="model"] .k-callout__text {
+  font-style: italic;
+}
+[data-design="notebook"] .k-callout[data-tone="model"] .k-callout__label {
+  font-style: normal;
+}
+[data-design="notebook"] .k-state {
+  background: var(--k-surface-plate);
+}
+[data-design="notebook"] .k-tab[aria-selected="true"] {
+  font-style: italic;
+}
+[data-design="notebook"] .k-dialog {
+  border-color: var(--k-edge);
+}
+[data-design="notebook"] .k-dialog__head {
+  border-block-end: 3px double var(--k-edge);
+}
+
+/* ---- Contrast modes: the ruling goes, the scheme turns dark with the high-contrast set ---- */
+
+:root[data-contrast="high"] [data-design="notebook"] {
+  color-scheme: dark;
+  --nb-rule: transparent;
+  --nb-margin-ink: var(--k-edge);
+}
+@media (forced-colors: active) {
+  [data-design="notebook"] {
+    --nb-rule: transparent;
+    --nb-margin-ink: CanvasText;
+  }
 }

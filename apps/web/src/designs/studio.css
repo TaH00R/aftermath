@@ -1,3 +1,636 @@
-/* studio: see README.md in this folder for the rules. */
+/*
+ * Studio: the game as a present-day learning product. A bright, calm page; one strong green; soft
+ * depth that says what you work on. See README.md in this folder for the rules.
+ *
+ * Depth has three steps. The page is a pale ground. A panel you only read sits on it, outlined and
+ * flat. A panel you work in (it holds a field, a slider or a choice) is white and lifted by a layered
+ * shadow. Overlays float above both. Corners follow the same steps: control, panel, overlay.
+ *
+ * Contrast, checked by hand (WCAG 2.2 AA, see the notes at the foot of this file).
+ */
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+
 [data-design="studio"] {
+  color-scheme: light;
+
+  /* Own tones. Shadows are tinted with the ink's hue so depth reads warm, not grey. */
+  --studio-ink: #121c18;
+  --studio-green: #0f7a4c;
+  --studio-green-deep: #0c6a41;
+  --studio-tint-green: #e8f3ec;
+  --studio-tint-caution: #fdf5e8;
+  --studio-tint-critical: #fcefed;
+  --studio-tint-model: #eef4f9;
+  --studio-quiet-head: #4d5a54;
+  --studio-sheen: rgb(255 255 255 / 0.16);
+  --studio-shadow-work:
+    0 0 0 1px rgb(18 40 30 / 0.05), 0 1px 2px rgb(18 40 30 / 0.05), 0 6px 16px -6px rgb(18 40 30 / 0.1),
+    0 24px 48px -24px rgb(18 40 30 / 0.16);
+  --studio-shadow-control: 0 1px 2px rgb(18 40 30 / 0.07), 0 1px 1px rgb(18 40 30 / 0.04);
+  --studio-shadow-primary: 0 1px 2px rgb(12 80 50 / 0.24), 0 4px 12px -4px rgb(12 80 50 / 0.36);
+  --studio-shadow-thumb: 0 1px 3px rgb(18 40 30 / 0.22), 0 0 0 1px rgb(18 40 30 / 0.06);
+
+  /* Surfaces. */
+  --k-surface-ground: #f5f7f4;
+  --k-surface-plate: #ffffff;
+  --k-surface-raised: #ffffff;
+  --k-surface-hover: #eef2ee;
+  --k-surface-well: #eef2ee;
+  --k-backdrop: rgb(18 28 24 / 0.42);
+
+  /* Text. */
+  --k-text: var(--studio-ink);
+  --k-text-muted: #4d5a54;
+  --k-text-disabled: #8a958f;
+  --k-link: #0b6a42;
+
+  /* Lines. */
+  --k-line: #e1e7e2;
+  --k-edge: #7c8882;
+
+  /* The one green. */
+  --k-accent: var(--studio-green);
+  --k-accent-hover: var(--studio-green-deep);
+  --k-accent-ink: #ffffff;
+
+  /* Quantities: a present amount is slate, an amount that meets its need is the green. */
+  --k-fill: #74817b;
+  --k-fill-met: var(--studio-green);
+
+  /* Status. */
+  --k-status-ok: var(--studio-green);
+  --k-status-warning: #9a5800;
+  --k-status-critical: #b42318;
+  --k-status-inactive: #4d5a54;
+  --k-danger: #b42318;
+  --k-danger-ink: #ffffff;
+  --k-danger-text: #b42318;
+
+  /* The model speaking. */
+  --k-model: #1f5f8f;
+  --k-model-text: #1f5f8f;
+
+  /* Focus: an ink ring with a gap of page colour, so it is never confused with the green of a selection. */
+  --k-focus: var(--studio-ink);
+  --k-focus-width: 2px;
+  --k-focus-offset: 2px;
+
+  /* Type. */
+  --k-font-heading: "Geist Variable", "Inter Variable", system-ui, sans-serif;
+  --k-font-body: "Geist Variable", "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --k-size-sm: 0.875rem;
+  --k-size-md: 1rem;
+  --k-size-lg: 1.125rem;
+  --k-size-xl: 1.375rem;
+  --k-size-2xl: 1.75rem;
+  --k-size-3xl: 2.5rem;
+  --k-weight-medium: 500;
+  --k-weight-strong: 600;
+  --k-weight-heading: 600;
+  --k-leading-body: 1.55;
+  --k-leading-heading: 1.15;
+  --k-tracking-heading: -0.025em;
+
+  /* Room. */
+  --k-space-5: 24px;
+  --k-space-6: 40px;
+  --k-space-7: 56px;
+  --k-space-8: 80px;
+
+  /* Corners: a control, an overlay. A panel sits between them (see .k-panel). */
+  --k-radius-1: 10px;
+  --k-radius-2: 24px;
+
+  /* Bars and slider blocks are softer and rounder. */
+  --k-track: 10px;
+  --k-thumb: 22px;
+
+  /* Depth. */
+  --k-shadow-plate: var(--studio-shadow-control);
+  --k-shadow-well: inset 0 1px 2px rgb(18 40 30 / 0.06);
+  --k-shadow-overlay:
+    0 0 0 1px rgb(18 40 30 / 0.06), 0 12px 24px -12px rgb(18 40 30 / 0.18), 0 40px 80px -24px rgb(18 40 30 / 0.3);
+
+  --k-dur-state: 200ms;
+  --k-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* High contrast and forced colours replace the role tokens; these are the design's own tones. */
+:root[data-contrast="high"] [data-design="studio"] {
+  --studio-tint-green: var(--k-surface-raised);
+  --studio-tint-caution: var(--k-surface-plate);
+  --studio-tint-critical: var(--k-surface-plate);
+  --studio-tint-model: var(--k-surface-plate);
+  --studio-quiet-head: var(--k-text-muted);
+  --studio-sheen: transparent;
+  /* Without shadows, a lifted surface keeps its outline. */
+  --studio-shadow-work: 0 0 0 1px var(--k-line);
+  --studio-shadow-control: 0 0 0 1px var(--k-line);
+  --studio-shadow-primary: none;
+  --studio-shadow-thumb: none;
+}
+@media (forced-colors: active) {
+  [data-design="studio"] {
+    --studio-tint-green: Canvas;
+    --studio-tint-caution: Canvas;
+    --studio-tint-critical: Canvas;
+    --studio-tint-model: Canvas;
+    --studio-quiet-head: CanvasText;
+    --studio-sheen: transparent;
+  }
+  /* Shadows are dropped here, so the lifted surfaces take a border. */
+  [data-design="studio"] :is(.crisis__bench, .crisis .crisis__run, .k-panel) {
+    border: var(--k-border) solid var(--k-line);
+  }
+}
+
+/* ---------- The frame ---------- */
+[data-design="studio"] .frame__bar {
+  position: relative;
+  gap: var(--k-space-2) var(--k-space-6);
+  padding: var(--k-space-3) var(--k-space-6);
+  border-block-end: var(--k-border) solid var(--k-line);
+  background: var(--k-surface-plate);
+}
+/* How much of the city is back, as a green hairline along the foot of the bar. Decoration: the city says it in words. */
+[data-design="studio"] .frame__bar::after {
+  content: "";
+  position: absolute;
+  inset-block-end: calc(-1 * var(--k-border));
+  inset-inline-start: 0;
+  inline-size: calc(var(--recovery, 0) * 100%);
+  block-size: var(--k-border-strong);
+  background: var(--k-accent);
+  pointer-events: none;
+}
+[data-design="studio"] .frame__brand {
+  gap: var(--k-space-2);
+  font-size: var(--k-size-lg);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+[data-design="studio"] .frame__mark {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
+[data-design="studio"] .frame__nav {
+  gap: var(--k-space-1) var(--k-target-gap);
+}
+[data-design="studio"] .frame__nav .k-button {
+  border-radius: 999px;
+  padding-inline: var(--k-space-4);
+  font-size: var(--k-size-sm);
+}
+[data-design="studio"] .frame__notice {
+  margin: var(--k-space-5) var(--k-space-6) 0;
+}
+[data-design="studio"] .frame__main {
+  max-inline-size: 76rem;
+  padding: var(--k-space-7) var(--k-space-6) var(--k-space-8);
+}
+@media (max-width: 40rem) {
+  [data-design="studio"] .frame__bar {
+    padding-inline: var(--k-space-4);
+  }
+  [data-design="studio"] .frame__notice {
+    margin-inline: var(--k-space-4);
+  }
+  [data-design="studio"] .frame__main {
+    padding: var(--k-space-6) var(--k-space-4) var(--k-space-7);
+  }
+}
+
+/* ---------- Screen head ---------- */
+[data-design="studio"] .screen {
+  gap: var(--k-space-6);
+}
+[data-design="studio"] .screen__head {
+  gap: var(--k-space-3);
+  max-inline-size: 48rem;
+}
+[data-design="studio"] .screen__title {
+  font-size: var(--k-size-3xl);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+[data-design="studio"] .screen__lede {
+  font-size: var(--k-size-lg);
+  line-height: 1.6;
+}
+
+/* ---------- Panels: a working surface is lifted, a reading surface sits on the page ---------- */
+[data-design="studio"] .k-panel {
+  overflow: clip;
+  border: var(--k-border) solid var(--k-line);
+  border-radius: calc(var(--k-radius-1) + 8px);
+  background: transparent;
+}
+[data-design="studio"] .k-panel__head {
+  padding: var(--k-space-4) var(--k-space-5) var(--k-space-2);
+  border-block-end: 0;
+}
+[data-design="studio"] .k-panel__title {
+  color: var(--studio-quiet-head);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-md);
+  font-weight: var(--k-weight-strong);
+  letter-spacing: -0.005em;
+}
+[data-design="studio"] .k-panel__body {
+  padding: var(--k-space-3) var(--k-space-5) var(--k-space-5);
+}
+[data-design="studio"] .k-panel:has(.k-input, .k-range__input, .k-choice__input, .k-button[data-variant="primary"]) {
+  border-color: transparent;
+  border-radius: calc(var(--k-radius-1) + 10px);
+  background: var(--k-surface-plate);
+  box-shadow: var(--studio-shadow-work);
+}
+[data-design="studio"] .k-panel:has(.k-input, .k-range__input, .k-choice__input, .k-button[data-variant="primary"]) > .k-panel__head {
+  padding-block: var(--k-space-5) var(--k-space-3);
+}
+[data-design="studio"] .k-panel:has(.k-input, .k-range__input, .k-choice__input, .k-button[data-variant="primary"]) .k-panel__title {
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  letter-spacing: -0.02em;
+}
+@media (max-width: 40rem) {
+  [data-design="studio"] .k-panel .k-panel__head,
+  [data-design="studio"] .k-panel .k-panel__body {
+    padding-inline: var(--k-space-4);
+  }
+}
+[data-design="studio"] .k-section + .k-section {
+  margin-block-start: var(--k-space-5);
+  padding-block-start: var(--k-space-5);
+}
+[data-design="studio"] .k-section__title {
+  font-size: var(--k-size-md);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Buttons ---------- */
+[data-design="studio"] .k-button {
+  border-color: var(--k-edge);
+  border-radius: var(--k-radius-1);
+  padding-inline: var(--k-space-4);
+  box-shadow: var(--k-shadow-plate);
+  letter-spacing: -0.005em;
+  transition:
+    background-color var(--k-dur-press) linear,
+    border-color var(--k-dur-press) linear,
+    box-shadow var(--k-dur-state) var(--k-ease-out),
+    transform var(--k-dur-press) var(--k-ease-out);
+}
+[data-design="studio"] .k-button[data-variant="primary"] {
+  border-color: var(--k-accent);
+  box-shadow: inset 0 1px 0 var(--studio-sheen), var(--studio-shadow-primary);
+}
+[data-design="studio"] .k-button:active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+[data-design="studio"] .k-button.k-button[aria-pressed="true"] {
+  border-color: var(--k-accent);
+  background: var(--studio-tint-green);
+  box-shadow: inset 0 0 0 var(--k-border) var(--k-accent);
+}
+[data-design="studio"] .k-button:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) {
+  box-shadow: none;
+}
+@media (hover: hover) {
+  [data-design="studio"] .k-button:hover {
+    border-color: var(--k-text);
+    background: var(--k-surface-hover);
+  }
+  [data-design="studio"] .k-button[data-variant="primary"]:hover {
+    border-color: var(--k-accent-hover);
+    background: var(--k-accent-hover);
+  }
+}
+[data-design="studio"] .k-busy i {
+  border-radius: 999px;
+}
+[data-design="studio"] .k-key {
+  border-color: var(--k-edge);
+  border-radius: 6px;
+  background: var(--k-surface-plate);
+  box-shadow: 0 1px 0 var(--k-line);
+}
+
+/* ---------- Fields ---------- */
+[data-design="studio"] .k-field {
+  gap: var(--k-space-2);
+}
+[data-design="studio"] .k-field .k-input {
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-well);
+  transition: border-color var(--k-dur-press) linear;
+}
+[data-design="studio"] .k-field .k-input[aria-invalid="true"] {
+  background: var(--studio-tint-critical);
+}
+[data-design="studio"] .k-stepper__button {
+  background: var(--k-surface-well);
+}
+[data-design="studio"] .k-stepper__button:first-child {
+  border-radius: var(--k-radius-1) 0 0 var(--k-radius-1);
+}
+[data-design="studio"] .k-stepper__button:last-child {
+  border-radius: 0 var(--k-radius-1) var(--k-radius-1) 0;
+}
+[data-design="studio"] .k-field .k-stepper .k-input {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Range: a rounded track filled in green, and a round white block. */
+[data-design="studio"] .k-range .k-range__input {
+  --block: var(--k-thumb);
+}
+[data-design="studio"] .k-range__input::-webkit-slider-runnable-track {
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--k-accent) calc(var(--k-thumb) / 2 + (100% - var(--k-thumb)) * var(--at)), var(--k-surface-well) 0);
+}
+[data-design="studio"] .k-range__input::-webkit-slider-thumb {
+  border: var(--k-border-strong) solid var(--k-accent);
+  border-radius: 50%;
+  background: var(--k-surface-plate);
+  box-shadow: var(--studio-shadow-thumb);
+}
+[data-design="studio"] .k-range__input::-moz-range-track {
+  border-radius: 999px;
+}
+[data-design="studio"] .k-range__input::-moz-range-progress {
+  border-radius: 999px;
+  background: var(--k-accent);
+}
+[data-design="studio"] .k-range__input::-moz-range-thumb {
+  border: var(--k-border-strong) solid var(--k-accent);
+  border-radius: 50%;
+  background: var(--k-surface-plate);
+  box-shadow: var(--studio-shadow-thumb);
+}
+[data-design="studio"] .k-range__input:disabled::-webkit-slider-thumb {
+  border-color: var(--k-text-disabled);
+  background: var(--k-surface-well);
+}
+[data-design="studio"] .k-range__input:disabled::-moz-range-thumb {
+  border-color: var(--k-text-disabled);
+  background: var(--k-surface-well);
+}
+
+/* ---------- Choices ---------- */
+[data-design="studio"] .k-choices__list {
+  gap: var(--k-space-1);
+  padding: var(--k-space-1);
+  border-color: var(--k-line);
+  border-radius: calc(var(--k-radius-1) + 4px);
+  background: var(--k-surface-ground);
+}
+[data-design="studio"] .k-choices__list > .k-choice {
+  border-radius: var(--k-radius-1);
+}
+[data-design="studio"] .k-choices__list > .k-choice + .k-choice {
+  border-block-start: 0;
+}
+[data-design="studio"] .k-choices__list > .k-choice:has(:checked) {
+  background: var(--k-surface-plate);
+  box-shadow: inset 0 0 0 var(--k-border-strong) var(--k-accent), var(--studio-shadow-control);
+}
+[data-design="studio"] .k-choice__mark {
+  border-radius: 7px;
+  background: var(--k-surface-plate);
+}
+[data-design="studio"] .k-choice[data-kind="switch"] .k-choice__mark,
+[data-design="studio"] .k-choice[data-kind="switch"] .k-choice__mark i {
+  border-radius: 999px;
+}
+@media (hover: hover) {
+  [data-design="studio"] .k-choices__list > .k-choice:hover:not(:has(:disabled, :checked)) {
+    background: var(--k-surface-hover);
+  }
+}
+
+/* ---------- Instruments ---------- */
+[data-design="studio"] .k-meter {
+  gap: var(--k-space-1);
+}
+[data-design="studio"] .k-meter__track {
+  border-radius: 999px;
+}
+[data-design="studio"] .k-meter__fill {
+  border-radius: 999px;
+}
+[data-design="studio"] .k-meter__reading b {
+  font-weight: var(--k-weight-strong);
+}
+[data-design="studio"] .k-meter__target {
+  border-radius: 1px;
+}
+[data-design="studio"] .k-readout__window {
+  padding: var(--k-space-2) var(--k-space-4);
+  border-color: transparent;
+  border-radius: calc(var(--k-radius-1) + 2px);
+  box-shadow: none;
+}
+[data-design="studio"] .k-readout__figure {
+  font-family: var(--k-font-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--k-weight-strong);
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Feedback ---------- */
+[data-design="studio"] .k-callout {
+  --tint: var(--k-surface-plate);
+  gap: var(--k-space-3);
+  padding: var(--k-space-4) var(--k-space-5) var(--k-space-4) var(--k-space-4);
+  border-radius: calc(var(--k-radius-1) + 4px);
+  background: var(--tint);
+}
+[data-design="studio"] .k-callout[data-tone="caution"] {
+  --tint: var(--studio-tint-caution);
+}
+[data-design="studio"] .k-callout[data-tone="model"] {
+  --tint: var(--studio-tint-model);
+}
+[data-design="studio"] .k-state {
+  padding: var(--k-space-5) var(--k-space-6);
+  border-radius: calc(var(--k-radius-1) + 8px);
+}
+[data-design="studio"] .k-state[data-kind="error"] {
+  background: var(--studio-tint-critical);
+}
+[data-design="studio"] .k-state__detail {
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-plate);
+  box-shadow: none;
+}
+
+/* ---------- Dialog ---------- */
+[data-design="studio"] .k-dialog {
+  border-color: transparent;
+  border-radius: var(--k-radius-2);
+}
+/* It rises into place without fading, so its words are at full contrast from the first frame. */
+[data-design="studio"] .k-dialog[open] {
+  animation: studio-dialog-in var(--k-dur-enter) var(--k-ease-out);
+}
+@keyframes studio-dialog-in {
+  from {
+    transform: translateY(var(--k-space-3)) scale(0.985);
+  }
+}
+[data-design="studio"] .k-dialog__head {
+  padding: var(--k-space-4) var(--k-space-4) var(--k-space-2) var(--k-space-6);
+  border-block-end: 0;
+}
+[data-design="studio"] .k-dialog__body {
+  padding: var(--k-space-3) var(--k-space-6) var(--k-space-5);
+}
+[data-design="studio"] .k-dialog__actions {
+  padding: var(--k-space-4) var(--k-space-6);
+  background: var(--k-surface-ground);
+}
+
+/* ---------- Sequence ---------- */
+[data-design="studio"] .k-step__mark {
+  border-radius: 50%;
+  background: var(--k-surface-plate);
+}
+[data-design="studio"] .k-step[data-state="done"] .k-step__mark {
+  border-color: var(--k-accent);
+  background: var(--studio-tint-green);
+}
+[data-design="studio"] .k-step[data-state="current"] .k-step__mark {
+  box-shadow: 0 0 0 4px var(--studio-tint-green);
+}
+[data-design="studio"] .k-step__label {
+  font-size: var(--k-size-sm);
+}
+[data-design="studio"] .k-timeline__outcome::before {
+  border-radius: 50%;
+  background: var(--k-accent);
+}
+
+/* ---------- Tabs and tables ---------- */
+[data-design="studio"] .k-tab {
+  border-block-end-width: var(--k-border-heavy);
+  border-radius: var(--k-radius-1) var(--k-radius-1) 0 0;
+}
+@media (hover: hover) {
+  [data-design="studio"] .k-tab:hover:not([aria-selected="true"]) {
+    background: var(--k-surface-hover);
+  }
+}
+[data-design="studio"] .k-table thead th {
+  border-block-end-color: var(--k-line);
+}
+[data-design="studio"] .k-disclosure > .k-disclosure__summary {
+  border-radius: var(--k-radius-1);
+  padding-inline: var(--k-space-2);
+}
+
+/* The district loop stays a row on a phone, and stacks only when the text is large. */
+@container (max-width: 34em) and (min-width: 19em) {
+  [data-design="studio"] .k-steps {
+    grid-auto-flow: column;
+  }
+  [data-design="studio"] .k-step {
+    grid-template-columns: none;
+    align-items: initial;
+    gap: var(--k-space-1);
+    padding: 0 var(--k-space-1) 0 0;
+  }
+  [data-design="studio"] .k-step::before {
+    inset-block: calc((var(--station) - var(--k-border)) / 2) auto;
+    inset-inline: var(--station) 0;
+    border-inline-start: 0;
+    border-block-start: var(--k-border) solid var(--k-edge);
+  }
+  [data-design="studio"] .k-step:not([data-state="done"])::before {
+    border-block-start-style: dashed;
+  }
+  [data-design="studio"] .k-step__label {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---------- Crisis: the workbench is the one lifted canvas; the steps around it sit on the page ---------- */
+[data-design="studio"] .crisis :is(.crisis__goals, .crisis__outcome, .crisis__predict, .crisis__run, .crisis__plate) {
+  --c: transparent;
+  padding: var(--k-space-5);
+  border-radius: calc(var(--k-radius-1) + 8px);
+  background-color: transparent;
+  box-shadow: none;
+}
+[data-design="studio"] .crisis .crisis__run {
+  border-color: transparent;
+  background-color: var(--k-surface-plate);
+  box-shadow: var(--studio-shadow-control), 0 0 0 1px var(--k-line);
+}
+[data-design="studio"] .crisis__label::after {
+  content: none;
+}
+[data-design="studio"] .crisis__bench {
+  padding: var(--k-space-5);
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-plate);
+  box-shadow: var(--studio-shadow-work);
+}
+@media (max-width: 40rem) {
+  [data-design="studio"] .crisis__bench,
+  [data-design="studio"] .crisis :is(.crisis__goals, .crisis__outcome, .crisis__predict, .crisis__run, .crisis__plate) {
+    padding: var(--k-space-4) var(--k-space-3);
+  }
+}
+[data-design="studio"] .crisis .crisis__schematic {
+  --c: transparent;
+  border-color: transparent;
+  border-radius: calc(var(--k-radius-1) + 8px);
+  box-shadow: none;
+}
+[data-design="studio"] .crisis__goal-list {
+  gap: var(--k-space-2);
+  border: 0;
+  background: none;
+}
+[data-design="studio"] .crisis__goal {
+  border-radius: calc(var(--k-radius-1) + 4px);
+  box-shadow: none;
+}
+[data-design="studio"] .harvest__supply {
+  border-color: transparent;
+  border-radius: calc(var(--k-radius-1) + 6px);
+  box-shadow: none;
+}
+[data-design="studio"] .harvest__field > section {
+  border: var(--k-border) solid var(--k-line);
+  border-radius: calc(var(--k-radius-1) + 6px);
+  background: var(--k-surface-ground);
+}
+[data-design="studio"] .harvest__name {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Icons ---------- */
+[data-design="studio"] .k-icon {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
+ * Contrast pairs (sRGB, computed by hand):
+ *   text #121c18 on ground #f5f7f4 16.2, on white 17.4; muted #4d5a54 on ground 6.7, on well #eef2ee 6.4
+ *   white on accent #0f7a4c 5.4, on accent-hover #0c6a41 6.7; accent as text on white 5.4, on ground 5.0
+ *   link #0b6a42 on ground 6.2; edge #7c8882 on white 3.7, on ground 3.4, on well 3.3
+ *   warning #9a5800 on white 5.6, on its tint 5.2; critical #b42318 on white 6.6, on its tint 5.9
+ *   white on danger #b42318 6.6; model #1f5f8f on white 6.8, on its tint 6.1
+ *   fill #74817b on track #eef2ee 3.6; met #0f7a4c on track 4.8; focus ink on ground 16.2
+ */

@@ -1,3 +1,423 @@
-/* overgrowth: see README.md in this folder for the rules. */
+/*
+ * Overgrowth: the city taken back by plants. The one design that changes with the game.
+ *
+ * Every colour is a mix of two ends, written in terms of --recovery (0 to 1) on the wrapper:
+ * damp concrete when nothing is done, lichen and moss as the learner restores the city. The mix is
+ * sRGB and linear in --recovery. Every pair was computed at 101 values of --recovery from 0 to 1, on
+ * ground, plate, raised, well and hover, and on the ground under the most texture one point can get
+ * (three moss patches, one damp stain and the grit, each at full strength). Worst cases found (need 4.5:1 for text, 3:1 for edges and marks):
+ *   text 9.0, muted 5.0, link 4.65, warning 5.1, danger text 5.0, model text 5.5, met green 4.6,
+ *   accent ink on accent 6.2, danger ink on danger 6.9; edge 3.4, focus 4.0, accent 3.6,
+ *   model 3.8, critical 3.9, fill on its track 3.6, fill on plate 3.2, met fill 5.6.
+ * The strong moss at the very sides (under 10px) carries no text and was not counted.
+ * In each mix the first colour is the restored end and the last the damaged end. README.md has the rules.
+ */
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/figtree/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+
 [data-design="overgrowth"] {
+  color-scheme: light;
+  /* Resolved here, so a screen stylesheet that reuses the name --recovery further down cannot break the mixes. */
+  --og-t: clamp(0, var(--recovery, 0), 1);
+  --og-p: calc(var(--og-t) * 100%);
+
+  /* Surfaces: concrete, then lichen. A well is the lightest: wet paper under glass, not a pit. */
+  --k-surface-ground: color-mix(in srgb, #d6e2cb var(--og-p), #d3d6d2);
+  --k-surface-plate: color-mix(in srgb, #eaf1e1 var(--og-p), #e4e6e2);
+  --k-surface-raised: color-mix(in srgb, #f1f6ea var(--og-p), #e9eae7);
+  --k-surface-well: color-mix(in srgb, #fafcf5 var(--og-p), #f5f5f3);
+  --k-surface-hover: color-mix(in srgb, #c8d8bb var(--og-p), #c3c7c2);
+  --k-backdrop: rgb(28 36 30 / 0.62);
+
+  /* Ink: charcoal on concrete, then the dark green of wet moss. */
+  --k-text: color-mix(in srgb, #12241a var(--og-p), #1a1f1c);
+  --k-text-muted: color-mix(in srgb, #3a4d3f var(--og-p), #424944);
+  --k-text-disabled: color-mix(in srgb, #63745f var(--og-p), #6c726d);
+  --k-link: color-mix(in srgb, #17592f var(--og-p), #1a4f30);
+
+  --k-line: color-mix(in srgb, #adc19f var(--og-p), #b0b4ae);
+  --k-edge: color-mix(in srgb, #50675a var(--og-p), #575d58);
+
+  /* The accent is moss under dust at first and living green at the end. White ink on it throughout. */
+  --k-accent: color-mix(in srgb, #2d6a3c var(--og-p), #45604e);
+  --k-accent-hover: color-mix(in srgb, #22552f var(--og-p), #364d3e);
+  --k-accent-ink: #f8faf5;
+
+  --k-fill: color-mix(in srgb, #5e8a66 var(--og-p), #6f8576);
+  --k-fill-met: color-mix(in srgb, #1f6834 var(--og-p), #2a6340);
+
+  --k-status-ok: color-mix(in srgb, #1a5a2d var(--og-p), #1f4f31);
+  --k-status-warning: #633f00;
+  --k-status-critical: #9e3029;
+  --k-status-inactive: var(--k-text-muted);
+  --k-danger: #9e3029;
+  --k-danger-ink: #fff8f6;
+  --k-danger-text: #84261f;
+
+  --k-model: #2c5d86;
+  --k-model-text: #1d4467;
+
+  /* The index mark: rust, so it is never read as growth or as the model. */
+  --k-focus: #8f3e00;
+  --k-focus-width: 3px;
+
+  /* Type: a grotesque with some ink trap and warmth for names, a round humanist for reading. */
+  --k-font-heading: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --k-font-body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --k-font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --k-weight-heading: 650;
+  --k-weight-medium: 550;
+  --k-weight-strong: 680;
+  --k-tracking-heading: -0.022em;
+  --k-size-3xl: 2.375rem;
+  --k-size-2xl: 1.875rem;
+
+  /* Shape: soft, and softer as the city recovers. Leaf corners use the two radii crosswise. */
+  --k-radius-1: calc(6px + 3px * var(--og-t));
+  --k-radius-2: calc(14px + 8px * var(--og-t));
+  --k-track: 12px;
+
+  --k-shadow-plate: 0 1px 0 rgb(40 52 44 / 0.18), 0 2px 6px -2px rgb(40 52 44 / 0.22);
+  --k-shadow-well: inset 0 1px 2px rgb(40 52 44 / 0.16);
+  --k-shadow-overlay: 0 24px 60px -16px rgb(24 34 26 / 0.45), 0 2px 8px rgb(24 34 26 / 0.18);
+
+  /* Decoration only: the damp stains fade, the moss at the edges comes in. Alphas are the ones the contrast was computed with. */
+  --og-damp: rgb(140 146 141 / calc(0.15 * (1 - var(--og-t))));
+  --og-grit: rgb(80 86 79 / calc(0.08 * (1 - var(--og-t))));
+  --og-moss-edge: rgb(96 140 92 / calc(0.42 * var(--og-t)));
+  --og-moss-tip: rgb(148 181 127 / calc(0.6 * var(--og-t)));
+  --og-moss: rgb(148 181 127 / calc(0.22 * var(--og-t)));
+  --og-moss-deep: rgb(127 162 117 / calc(0.18 * var(--og-t)));
+  --og-vine: var(--k-fill-met);
+  --og-slow: calc(var(--k-dur-enter) * 5);
+  --og-leaf: 0.62em;
+  --og-g: 0.84em;
+}
+
+/* ---- The ground: concrete with damp stains; moss creeps in from the edges as districts recover ---- */
+[data-design="overgrowth"] .frame {
+  background-color: var(--k-surface-ground);
+  /* The strong moss is a strip 10px wide at the sides, where no text sits; the soft patches were in the contrast check. */
+  background-image:
+    linear-gradient(to right, var(--og-moss-edge) 3px, transparent 7px),
+    linear-gradient(to left, var(--og-moss-edge) 3px, transparent 7px),
+    radial-gradient(9px 50% at 0 50%, var(--og-moss-edge) 30%, transparent 100%),
+    radial-gradient(6px 50% at 0 50%, var(--og-moss-tip) 30%, transparent 100%),
+    radial-gradient(9px 50% at 100% 50%, var(--og-moss-edge) 30%, transparent 100%),
+    radial-gradient(6px 50% at 100% 50%, var(--og-moss-tip) 30%, transparent 100%),
+    radial-gradient(60% 40% at 0% 100%, var(--og-moss-deep), transparent 70%),
+    radial-gradient(28% 22% at 100% 0%, var(--og-moss), transparent 72%),
+    radial-gradient(14rem 60% at 0% 30%, var(--og-moss), transparent 70%),
+    radial-gradient(12rem 50% at 100% 70%, var(--og-moss), transparent 70%),
+    radial-gradient(34rem 16rem at 82% 16%, var(--og-damp), transparent 70%),
+    radial-gradient(26rem 18rem at 12% 80%, var(--og-damp), transparent 70%),
+    radial-gradient(circle, var(--og-grit) 0 0.7px, transparent 1.2px),
+    radial-gradient(circle, var(--og-grit) 0 0.6px, transparent 1.1px),
+    radial-gradient(circle, var(--og-grit) 0 1px, transparent 1.5px);
+  background-repeat: no-repeat, no-repeat, repeat-y, repeat-y, repeat-y, repeat-y, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat;
+  background-size: auto, auto, 10px 37px, 7px 23px, 10px 41px, 7px 29px, auto, auto, auto, auto, auto, auto, 17px 19px, 31px 29px, 43px 41px;
+  background-position: 0 0, 0 0, 0 0, 0 9px, 100% 13px, 100% 4px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 5px 9px, 17px 4px;
+  transition: background-color var(--og-slow) ease;
+}
+
+/* ---- The bar: a plate whose lower edge is a growth line, green as far as the city is back ---- */
+[data-design="overgrowth"] .frame__bar {
+  position: relative;
+  margin: var(--k-space-3) var(--k-space-4) 0;
+  padding: var(--k-space-2) var(--k-space-3) var(--k-space-2) var(--k-space-4);
+  border: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-2) var(--k-radius-1);
+  background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-plate);
+  transition: background-color var(--og-slow) ease;
+}
+[data-design="overgrowth"] .frame__bar::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--k-radius-2);
+  inset-block-end: calc(-1 * var(--k-border));
+  block-size: var(--k-border-heavy);
+  border-radius: var(--k-border-heavy);
+  background: linear-gradient(to right, var(--og-vine) var(--og-p), transparent 0);
+}
+[data-design="overgrowth"] .frame__brand {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-xl);
+  font-weight: 700;
+  font-stretch: 88%;
+  letter-spacing: -0.03em;
+}
+[data-design="overgrowth"] .frame__mark {
+  color: var(--k-accent);
+}
+/* One leaf beside the name for each district fully restored: a leaf-cornered square, repeated by its shadow. */
+[data-design="overgrowth"]:not([data-restored="0"]) .frame__brand::after {
+  content: "";
+  flex: none;
+  inline-size: var(--og-leaf);
+  block-size: var(--og-leaf);
+  margin-inline: 0.1em calc((var(--og-leaves, 1) - 1) * var(--og-g));
+  border-radius: 0 var(--og-leaf);
+  background: var(--k-fill-met);
+  box-shadow: var(--og-leaf-shadow, none);
+}
+[data-design="overgrowth"][data-restored="2"] {
+  --og-leaves: 2;
+  --og-leaf-shadow: var(--og-g) 0 0 var(--k-fill-met);
+}
+[data-design="overgrowth"][data-restored="3"] {
+  --og-leaves: 3;
+  --og-leaf-shadow: var(--og-g) 0 0 var(--k-fill-met), calc(2 * var(--og-g)) 0 0 var(--k-fill-met);
+}
+[data-design="overgrowth"][data-restored="4"] {
+  --og-leaves: 4;
+  --og-leaf-shadow: var(--og-g) 0 0 var(--k-fill-met), calc(2 * var(--og-g)) 0 0 var(--k-fill-met), calc(3 * var(--og-g)) 0 0 var(--k-fill-met);
+}
+[data-design="overgrowth"] .frame__nav .k-button {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  [data-design="overgrowth"] .frame__nav .k-button:hover {
+    border-color: var(--k-edge);
+    background: var(--k-surface-raised);
+  }
+}
+
+@media (max-width: 40rem) {
+  [data-design="overgrowth"] .frame__bar {
+    margin-inline: var(--k-space-3);
+  }
+  [data-design="overgrowth"] .frame__nav {
+    flex: 1 1 100%;
+    gap: var(--k-target-gap);
+  }
+  [data-design="overgrowth"] .frame__nav .k-button {
+    flex: 1 1 auto;
+    padding-inline: var(--k-space-2);
+  }
+}
+
+/* ---- Screens ---- */
+[data-design="overgrowth"] .screen__title {
+  font-size: var(--k-size-3xl);
+  font-weight: 700;
+  font-stretch: 92%;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+[data-design="overgrowth"] .screen__lede {
+  font-size: var(--k-size-lg);
+}
+
+/* ---- Plates: leaf corners, a soft lower shadow, and the colour changes slowly when the city does ---- */
+/* Moss settles on the top edge of every plate: a hairline on concrete, a thick green cap when the city is back. */
+[data-design="overgrowth"] .k-panel {
+  border-color: var(--k-line);
+  border-block-start: calc(1px + 3px * var(--og-t)) solid color-mix(in srgb, var(--k-fill-met) var(--og-p), var(--k-line));
+  border-radius: var(--k-radius-2) var(--k-radius-1);
+  box-shadow: var(--k-shadow-plate);
+  transition: background-color var(--og-slow) ease, border-color var(--og-slow) ease;
+}
+[data-design="overgrowth"] .k-panel__head {
+  padding: var(--k-space-4) var(--k-space-5) var(--k-space-3);
+  border-block-end: 0;
+}
+[data-design="overgrowth"] .k-panel__title {
+  font-size: var(--k-size-xl);
+}
+[data-design="overgrowth"] .k-panel__body {
+  padding: var(--k-space-2) var(--k-space-5) var(--k-space-5);
+}
+[data-design="overgrowth"] .k-section__title {
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-lg);
+  font-weight: var(--k-weight-heading);
+  letter-spacing: -0.01em;
+}
+[data-design="overgrowth"] .k-section + .k-section {
+  border-block-start-style: dashed;
+}
+
+/* The city's district cards: leaf corners, and moss on the one that is back. */
+[data-design="overgrowth"] .city__district {
+  border-radius: var(--k-radius-2) var(--k-radius-1);
+}
+[data-design="overgrowth"] .city__district[data-state="restored"] {
+  border-block-start: var(--k-border-heavy) solid var(--k-fill-met);
+}
+
+/* ---- Buttons: a leaf, two round corners crosswise ---- */
+[data-design="overgrowth"] .k-button {
+  border-radius: var(--k-radius-2) var(--k-radius-1);
+  padding-inline: var(--k-space-5);
+}
+[data-design="overgrowth"] .k-button--icon {
+  padding: 0;
+  border-radius: 50%;
+}
+[data-design="overgrowth"] .k-button[data-variant="primary"] {
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--k-accent) 55%, #000), var(--k-shadow-plate);
+}
+[data-design="overgrowth"] .k-button[data-variant="primary"]:active {
+  box-shadow: none;
+}
+[data-design="overgrowth"] .k-key {
+  border-radius: var(--k-radius-1);
+}
+[data-design="overgrowth"] .k-skip {
+  border-radius: var(--k-radius-2) var(--k-radius-1);
+}
+
+/* ---- Fields ---- */
+[data-design="overgrowth"] .k-field .k-input {
+  border-radius: var(--k-radius-1);
+}
+[data-design="overgrowth"] .k-stepper__button {
+  border-radius: var(--k-radius-2) 0 0 var(--k-radius-2);
+}
+[data-design="overgrowth"] .k-stepper__button:last-child {
+  border-radius: 0 var(--k-radius-2) var(--k-radius-2) 0;
+}
+[data-design="overgrowth"] .k-range__input::-webkit-slider-runnable-track {
+  border-radius: var(--k-track);
+}
+[data-design="overgrowth"] .k-range__input::-webkit-slider-thumb {
+  border-radius: 50%;
+  inline-size: calc(var(--k-thumb) + 6px);
+  block-size: calc(var(--k-thumb) + 6px);
+  margin-block-start: calc((var(--k-track) - var(--k-thumb) - 6px) / 2 - var(--k-border));
+  border-color: var(--k-surface-well);
+  background: var(--k-accent);
+  box-shadow: 0 0 0 var(--k-border) var(--k-edge);
+}
+[data-design="overgrowth"] .k-range__input::-moz-range-track {
+  border-radius: var(--k-track);
+}
+[data-design="overgrowth"] .k-range__input::-moz-range-thumb {
+  border-radius: 50%;
+  border-color: var(--k-surface-well);
+  background: var(--k-accent);
+}
+[data-design="overgrowth"] .k-range__input:disabled::-webkit-slider-thumb {
+  background: var(--k-text-disabled);
+}
+
+/* ---- Choices: one soft frame, the chosen row lichen-tinted with a green edge ---- */
+[data-design="overgrowth"] .k-choices__list {
+  border-color: var(--k-edge);
+  border-radius: var(--k-radius-2) var(--k-radius-1);
+  background: var(--k-surface-well);
+  overflow: hidden;
+}
+[data-design="overgrowth"] .k-choices__list > .k-choice:has(:checked) {
+  background: var(--k-surface-raised);
+  box-shadow: inset var(--k-border-heavy) 0 0 var(--k-accent), inset 0 0 0 var(--k-border-strong) var(--k-accent);
+}
+[data-design="overgrowth"] .k-choice__mark {
+  border-radius: calc(var(--k-radius-1) - 2px);
+}
+[data-design="overgrowth"] .k-choice[data-kind="switch"] .k-choice__mark,
+[data-design="overgrowth"] .k-choice[data-kind="switch"] .k-choice__mark i {
+  border-radius: var(--k-mark);
+}
+
+/* ---- Instruments: tracks are stems, rounded at both ends ---- */
+[data-design="overgrowth"] .k-meter__track {
+  border-radius: var(--k-track);
+}
+[data-design="overgrowth"] .k-meter__fill {
+  border-radius: 0 var(--k-track) var(--k-track) 0;
+}
+[data-design="overgrowth"] .k-readout__window {
+  border-color: var(--k-line);
+  border-radius: var(--k-radius-1) var(--k-radius-2);
+  padding-inline: var(--k-space-4);
+}
+[data-design="overgrowth"] .k-readout__label {
+  font-weight: var(--k-weight-strong);
+}
+
+/* ---- Steps: seed pods on a stem ---- */
+[data-design="overgrowth"] .k-step__mark {
+  border-radius: 50%;
+  border-width: var(--k-border-strong);
+  background: var(--k-surface-well);
+}
+[data-design="overgrowth"] .k-step[data-state="current"] .k-step__mark {
+  background: var(--k-accent);
+  border-radius: 50% 50% 50% 12%;
+}
+[data-design="overgrowth"] .k-step::before {
+  border-block-start-width: var(--k-border-strong);
+}
+[data-design="overgrowth"] .k-step[data-state="done"]::before {
+  border-color: var(--k-fill-met);
+}
+
+/* ---- Feedback ---- */
+[data-design="overgrowth"] .k-callout {
+  border-radius: var(--k-radius-1) var(--k-radius-2);
+  border-inline-start-width: calc(2 * var(--k-border-heavy));
+  background: var(--k-surface-plate);
+}
+[data-design="overgrowth"] .k-state {
+  border-radius: var(--k-radius-2) var(--k-radius-1);
+  background: var(--k-surface-plate);
+}
+[data-design="overgrowth"] .k-state__detail {
+  border-radius: var(--k-radius-1);
+}
+
+/* ---- Tabs: the open tab carries a rounded bar, like a new shoot on the rule ---- */
+[data-design="overgrowth"] .k-tab {
+  border-radius: var(--k-radius-1) var(--k-radius-1) 0 0;
+}
+[data-design="overgrowth"] .k-tab[aria-selected="true"] {
+  background: var(--k-surface-raised);
+}
+
+/* ---- Overlays and tables ---- */
+[data-design="overgrowth"] .k-dialog {
+  border-color: var(--k-line);
+  border-radius: var(--k-radius-2);
+}
+[data-design="overgrowth"] .k-dialog__head {
+  border-block-end-style: dashed;
+}
+[data-design="overgrowth"] .k-table thead th {
+  font-family: var(--k-font-heading);
+  letter-spacing: 0;
+}
+[data-design="overgrowth"] .k-disclosure {
+  border-block-style: dashed;
+}
+[data-design="overgrowth"] .k-disclosure > .k-disclosure__summary {
+  border-radius: var(--k-radius-1);
+}
+
+/* ---- Accessibility modes: the modes replace the role tokens; these re-point what the design draws itself ---- */
+:root[data-contrast="high"] [data-design="overgrowth"] {
+  color-scheme: dark;
+  --og-damp: transparent;
+  --og-moss: transparent;
+  --og-moss-deep: transparent;
+}
+:root[data-contrast="high"] [data-design="overgrowth"] .frame {
+  background-image: none;
+}
+:root[data-contrast="high"] [data-design="overgrowth"] .k-button[data-variant="primary"] {
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  [data-design="overgrowth"] .frame {
+    background-image: none;
+  }
+  [data-design="overgrowth"] .frame__bar::after,
+  [data-design="overgrowth"] .frame__brand::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
