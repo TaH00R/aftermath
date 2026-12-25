@@ -11,7 +11,7 @@
   body { margin: 0; padding: 32px; background: var(--obsidian); color: var(--text); font: 16px/1.5 Inter, "Helvetica Neue", Arial, sans-serif; }
   h1 { font-size: 28px; margin: 0 0 4px; }
   h2 { font-size: 20px; margin: 0; }
-  h3 { font-size: 14px; margin: 0 0 8px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--recovery); }
+  h3, h2.section-title { font-size: 14px; margin: 0 0 8px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--recovery); }
   p { margin: 0 0 8px; max-width: 80ch; }
   a { color: var(--recovery); }
   section { margin: 0 0 40px; }
@@ -63,7 +63,7 @@
 <p>Each mark is one hand-written SVG in <code>explorations/</code>. The list, the ideas and the critique are in <code>marks.json</code>. No mark here has had a trademark search or a test with people.</p>
 
 <section>
-  <h3>All marks at 128, 64, 32 and 16 px, and the 16 px rendering enlarged</h3>
+  <h2 class="section-title">All marks at 128, 64, 32 and 16 px, and the 16 px rendering enlarged</h2>
   <div id="sheet"></div>
 </section>
 <section id="finalists"></section>
@@ -118,7 +118,7 @@ const tab = (s, night) => {
     <span class="tabs ${night ? "night" : ""}"><span class="tab"><img src="${uri(fav)}" width="16" height="16" alt="">Aftermath</span></span>
     <img src="${uri(fav)}" width="32" height="32" alt="" style="background:${bg}">${zoom(fav, 16, bg)}${zoom(fav, 32, bg)}</div>`;
 };
-document.querySelector("#finalists").innerHTML = `<h3>The three finished sets</h3>
+document.querySelector("#finalists").innerHTML = `<h2 class="section-title">The three finished sets</h2>
   <p>Every file of a set, as it is on disk. The name is outlines of Space Grotesk, not live text. Notes for each set are in its folder.</p>` + sets.map((s) => `
 <article class="set" id="f-${s.m.id}">
   <header><h2>${esc(s.m.name)}<span class="tag">${esc(s.m.status)}</span></h2><p>${esc(s.m.idea)} <a href="${s.m.id}/NOTES.md">${s.m.id}/NOTES.md</a></p></header>
