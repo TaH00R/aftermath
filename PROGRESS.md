@@ -464,3 +464,5 @@ Next, for a person: screen reader, frame rate on real devices, licence, host and
 - CI publishes the build to <https://tah00r.github.io/aftermath/> after every check passes. `e2e/live.mjs` tests an address.
 - The first deployment was stopped by CI: `shell.mjs` picked nothing in Foundry on desktop. The canvas is 300 x 150 px for a moment before it is fitted to the window, and the check had measured it then. It now waits. The game was not at fault.
 - At the user's request, the co-author line was removed from 13 commits, so their ids changed. The files did not.
+
+CI passed on 02d569e and published the game. `node apps/web/e2e/live.mjs https://tah00r.github.io/aftermath/` passes from this machine too: all three 3D scenes open, a season runs, and it is there after a reload.

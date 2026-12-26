@@ -5,6 +5,8 @@ crisis is a small simulation with real quantities. When an answer goes wrong, th
 explanations (a missing idea, unclear instructions, awkward controls), says when it cannot tell, and
 suggests an experiment that would help separate them.
 
+**[Play it in your browser](https://tah00r.github.io/aftermath/)**
+
 The game runs entirely in the browser. It needs no server, account, API key or `.env` file.
 
 ![The Harvest crisis in 3D, partway through a season: a reservoir and compost store above three terraces, with the briefing open beside them.](docs/screenshots/harvest-3d.png)

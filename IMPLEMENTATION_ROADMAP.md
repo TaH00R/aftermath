@@ -139,9 +139,10 @@ The plan says existing approved content wins. These are the resulting defaults; 
 **Gate:** every failure falls back without losing progress: passed. Measured numbers with a named device: open.
 
 ### Step 11. Release (phase 10): prepared, 26 December
-- The 18-row matrix with evidence is in `docs/acceptance.md`; two rows are only partly met (screen reader; deployment).
+- The 18-row matrix with evidence is in `docs/acceptance.md`; one row is only partly met (screen reader).
 - README, limitations and AI disclosure are up to date. The demo script is `docs/demo.md` and the submission text is a draft in `docs/submission.md`.
-- **Needs a person:** choosing a licence and a host, deploying and testing the live address, and recording the demo.
+- MIT licence added. CI publishes to <https://tah00r.github.io/aftermath/> and tests that address.
+- **Needs a person:** recording the demo.
 
 **Gate:** open until those are done.
 

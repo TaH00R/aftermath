@@ -20,7 +20,7 @@ The 18 rows of the development plan's test matrix, on 26 December 2026. "Passed"
 | Persistence | Passed | Continue, new game and confirmed reset; a version 1 save is upgraded with nothing lost |
 | Resilience | Passed | `faults.mjs` and `modes.mjs` (no WebGL). Light quality is a setting |
 | Content | Passed | `pnpm validate:content`: references, units, actions and cause tests. All three released districts play to the end |
-| Production | **Partly** | A fresh clone installs, builds, passes every test and plays. **Not deployed.** CI results are on the repository's Actions page |
+| Production | Passed | A fresh clone installs, builds, passes every test and plays. CI passed and published <https://tah00r.github.io/aftermath/>; `live.mjs` opens every district there and runs a season |
 | Evaluation | Passed | [Protocol](evaluation/protocol.md), [model card](evaluation/model-card.md) and [synthetic results](evaluation/synthetic.md). No person has taken part, and no effect on learning is claimed |
 
 ## Open, and only a person can close them
@@ -28,6 +28,4 @@ The 18 rows of the development plan's test matrix, on 26 December 2026. "Passed"
 1. Play one crisis with a screen reader (Orca or NVDA).
 2. Listen to read aloud with a real voice.
 3. Measure frame rate on a laptop and a phone.
-4. Choose a host, deploy, and try the live address.
-5. Choose a licence for the repository.
-6. Record the demo from [demo.md](demo.md).
+4. Record the demo from [demo.md](demo.md).

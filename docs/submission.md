@@ -12,4 +12,7 @@
 
 **What we do not claim.** No learner has taken part in a study, so there is no evidence yet that it improves learning. It has not been tested with a screen reader. Built with AI assistance (Claude Code).
 
-Before submitting: add the live address, the video, and the licence.
+**Play it:** https://tah00r.github.io/aftermath/
+**Code:** https://github.com/TaH00R/aftermath (MIT licence; work by other people keeps its own terms)
+
+Before submitting: add the video.
