@@ -206,6 +206,17 @@ def shrub(name: str, rnd: random.Random) -> None:
     m.finish()
 
 
+def shrub_lo(name: str, rnd: random.Random) -> None:
+    """A far or small shrub: four coarse clumps."""
+    m = Model(name)
+    crown_c = Vector((0, 0, 0.3))
+    for i in range(4):
+        a = i / 4 * math.tau + rnd.uniform(-0.4, 0.4)
+        c = Vector((math.cos(a) * 0.22, math.sin(a) * 0.22, rnd.uniform(0.22, 0.4)))
+        clump(m, c, rnd.uniform(0.24, 0.32), 0.8, rnd.uniform(0, 100), 1, crown_c, 0.5, rnd.random())
+    m.finish()
+
+
 def rock(name: str, rnd: random.Random) -> None:
     """A rock: a broken lump, flat underneath, one unit across."""
     m = Model(name)
@@ -240,6 +251,7 @@ def main() -> None:
     for i in range(3):
         broadleaf_lo(f"broadleaf_lo_{i}", rnd)
     conifer_lo("conifer_lo_0", rnd)
+    shrub_lo("shrub_lo_0", rnd)
     snag("snag_0", rnd)
     for i in range(2):
         shrub(f"shrub_{i}", rnd)

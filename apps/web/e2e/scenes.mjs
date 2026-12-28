@@ -48,7 +48,7 @@ try {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-      await page.goto(`${origin}/?${SHOTS[name]}&motion=reduced&bare=1`);
+      await page.goto(`${origin}/?${SHOTS[name]}&motion=reduced&bare=1&quality=full`);
       await page.waitForSelector("canvas", { timeout: 60_000 });
       await page.waitForTimeout(wait);
       await page.screenshot({ path: resolve(out, `${name}.png`) });

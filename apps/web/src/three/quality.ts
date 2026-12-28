@@ -5,12 +5,30 @@ import { create } from "zustand";
 export type Quality = "full" | "light";
 const KEY = "aftermath.scene.v1";
 
-function stored(): Quality {
+/** WebGL drawn by the processor (SwiftShader, llvmpipe): there the full setting makes every frame slow. */
+function software(): boolean {
   try {
-    return localStorage.getItem(KEY) === "light" ? "light" : "full";
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return /swiftshader|llvmpipe|software/i.test(name);
   } catch {
-    return "full";
+    return false;
   }
+}
+
+/** `?quality=full` or `light` in the address wins (for screenshots and films), then the learner's choice, then the device. */
+function stored(): Quality {
+  const asked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("quality");
+  if (asked === "full" || asked === "light") return asked;
+  try {
+    const kept = localStorage.getItem(KEY);
+    if (kept === "full" || kept === "light") return kept;
+  } catch {
+    /* nothing kept */
+  }
+  return typeof document !== "undefined" && software() ? "light" : "full";
 }
 
 /** `fast`: how quickly a season plays. It holds for the visit only. */

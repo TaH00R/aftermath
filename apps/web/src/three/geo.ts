@@ -213,7 +213,7 @@ export function woods(seed: number, bounds: readonly [number, number, number, nu
       if (stand > 0.52) {
         const pine = fbm((x / scale) * 0.03 - 40, (z / scale) * 0.03 + 7) + (y / scale) * 0.02 > 0.55;
         out.push({ kind: pine ? "pine" : "tree", x, y, z, size: ((pine ? 3 : 2.5) + size * 1.6 * r) * scale, turn, lo: scale < 0.6 || Math.hypot(x - cx, z - cz) > near });
-      } else if (stand > 0.44 || roll < 0.12 * r) out.push({ kind: "scrub", x, y, z, size: (0.3 + size * 0.4) * scale, turn });
+      } else if (stand > 0.44 || (scale >= 0.6 && roll < 0.12 * r)) out.push({ kind: "scrub", x, y, z, size: (0.3 + size * 0.4) * scale, turn, lo: scale < 0.6 || Math.hypot(x - cx, z - cz) > near });
     }
   }
   return out;

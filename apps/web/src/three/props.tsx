@@ -5,6 +5,7 @@ import { Geo, part, UNIT_BLOB } from "./geo.js";
 import { Batch } from "./harvestRig.js";
 import { useKit } from "./kit.js";
 import { MAT } from "./materials.js";
+import { useStageQuality } from "./stage.js";
 import { mix, P, TONE } from "./palette.js";
 
 export interface Spot {
@@ -45,6 +46,7 @@ const SHADES = [mix(TONE.mark, TONE.straw, 0.25), mix(TONE.mark, TONE.moss, 0.2)
 /** Every spot as one of a few instanced meshes. They never move. Kit models replace the plain shapes once they arrive. */
 export function Scatter({ spots }: { spots: readonly Spot[] }) {
   const kit = useKit();
+  const light = useStageQuality() === "light";
   const batches = useMemo(() => {
     const groups = new Map<string, Spot[]>();
     for (const s of spots) {
@@ -53,9 +55,9 @@ export function Scatter({ spots }: { spots: readonly Spot[] }) {
         s.kind === "reed" ? "reed"
         : s.kind === "rubble" ? "lump"
         : !kit ? (s.kind === "dead" ? "dead" : s.kind === "rock" || s.kind === "scrub" ? "lump" : "")
-        : s.kind === "tree" ? (s.lo ? `broadleaf_lo_${pick(3)}` : `broadleaf_${pick(3)}`)
-        : s.kind === "pine" ? (s.lo ? "conifer_lo_0" : `conifer_${pick(2)}`)
-        : s.kind === "scrub" ? `shrub_${pick(2)}`
+        : s.kind === "tree" ? (s.lo || light ? `broadleaf_lo_${pick(3)}` : `broadleaf_${pick(3)}`)
+        : s.kind === "pine" ? (s.lo || light ? "conifer_lo_0" : `conifer_${pick(2)}`)
+        : s.kind === "scrub" ? (s.lo || light ? "shrub_lo_0" : `shrub_${pick(2)}`)
         : s.kind === "dead" ? "snag_0"
         : `rock_${pick(3)}`;
       if (key) groups.set(key, [...(groups.get(key) ?? []), s]);
@@ -73,7 +75,7 @@ export function Scatter({ spots }: { spots: readonly Spot[] }) {
       b.end();
       return b;
     });
-  }, [spots, kit]);
+  }, [spots, kit, light]);
   useEffect(() => () => batches.forEach((b) => b.mesh.dispose()), [batches]);
   return (
     <>

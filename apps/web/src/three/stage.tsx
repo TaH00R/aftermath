@@ -33,9 +33,11 @@ interface StageState {
   reducedMotion: boolean;
   onScreen: { current: boolean };
   insets: Insets;
+  quality: Quality;
 }
-const StageContext = createContext<StageState>({ reducedMotion: true, onScreen: { current: true }, insets: NO_INSETS });
+const StageContext = createContext<StageState>({ reducedMotion: true, onScreen: { current: true }, insets: NO_INSETS, quality: "full" });
 export const useReducedMotion = (): boolean => useContext(StageContext).reducedMotion;
+export const useStageQuality = (): Quality => useContext(StageContext).quality;
 
 /** World scale of one CSS pixel for a sprite that keeps its size on screen. */
 export function usePixel(): number {
@@ -93,7 +95,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
     io.observe(host.current);
     return () => io.disconnect();
   }, []);
-  const stage = useMemo(() => ({ reducedMotion, onScreen, insets }), [reducedMotion, insets]);
+  const stage = useMemo(() => ({ reducedMotion, onScreen, insets, quality }), [reducedMotion, insets, quality]);
   const inWords = (why: string) => (
     <p className="am3-note">
       <strong>{why}</strong>

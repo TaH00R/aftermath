@@ -466,3 +466,42 @@ Next, for a person: screen reader, frame rate on real devices, licence, host and
 - At the user's request, the co-author line was removed from 13 commits, so their ids changed. The files did not.
 
 CI passed on 02d569e and published the game. `node apps/web/e2e/live.mjs https://tah00r.github.io/aftermath/` passes from this machine too: all three 3D scenes open, a season runs, and it is there after a reload.
+
+### 29 December: Phase 3, the 3D world as lit, textured miniatures
+
+The scenes were flat-shaded, untextured dioramas. They now render as lit, textured miniatures. The simulation, the
+Notebook mode and every action are unchanged; the state hashes of all 16 play runs are the same as before.
+
+- Light: ACES tone mapping, sky light from two CC0 HDR panoramas (Poly Haven), soft PCF shadows (4096 px on full).
+- Film pass on full quality (`src/three/post.tsx`): ambient occlusion from depth, bloom (strong only at night),
+  a light tilt-shift on wide screens, grading, SMAA. Name plates are drawn after it, on their own layer, so they
+  stay sharp and are still picked by mouse and touch.
+- Surfaces (`src/three/surfaces.ts`): 13 CC0 ambientCG textures in three strips. Each surface takes the layer of
+  the nearest palette tone, projected from three sides (no UVs needed), with weathering on upright faces. The
+  colour still carries the state. The ground is a smooth mesh that blends grass, dirt, gravel and rock.
+- Trees, shrubs and rocks: a kit made in Blender from code (`tools/blender/kit.py`, bpy 5.3.1 on the build
+  machine), with low-detail models for far and small trees. Woods grow around every site and keep off the side
+  the camera looks from.
+- Software WebGL (SwiftShader, llvmpipe) now defaults to the light setting. CI's first run of this work failed:
+  on its two-core software renderer, fields-3d took 325 s and one screenshot and four focus checks timed out.
+  The game state was correct (equal hashes). `?quality=full` in the address forces the full setting for
+  screenshots and films.
+- `e2e/scenes.mjs` photographs each scene; `e2e/reel.mjs` records smooth clips on a virtual clock (each frame
+  is drawn, captured through DevTools, then the clock moves on), so software rendering gives 30 fps video.
+
+```
+pnpm check                                   # pass (302 web tests and the rest)
+node apps/web/e2e/play.mjs --strict --jobs 5 # PASSED: 16 runs, equal state hashes (86 s with the light default)
+node apps/web/e2e/shell.mjs                  # PASSED: every object picked by mouse and touch
+node apps/web/e2e/modes.mjs                  # PASSED: 96 screens in 8 modes
+node apps/web/e2e/faults.mjs                 # PASSED. Full quality: at most 764k triangles (Fields), 724k (Foundry),
+                                             # 436k (Exchange). Light: 510k (city), 137k, 176k, 119k.
+```
+
+A launch film (81 s, 1080p60, a synthetic voice) was made with the launch-film skill from six `reel.mjs` clips and
+real screenshots. It stays out of git (`.local/films/aftermath/film.mp4`). Its numbers come from the game: the
+1,800 kg goal, 1,468 kg from the equal-shares run shown in Echo, and seven explanations weighed by Archive.
+
+Not checked: frame rate on a real laptop or phone GPU, and how the film sounds (it needs a person to listen).
+Next: the city page still frames its 3D map beside a list of cards; a full-screen map with the list as a sheet
+would match the crisis screens.
