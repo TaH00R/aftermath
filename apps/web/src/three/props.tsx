@@ -1,13 +1,14 @@
-// Small things both scenes scatter and mark with: rocks and rubble, dead trees, scrub, selection brackets.
+// Small things every scene scatters and marks with: woods, shrubs, rocks and rubble, dead trees, reeds, selection brackets.
 import { useEffect, useMemo } from "react";
 import type * as THREE from "three";
 import { Geo, part, UNIT_BLOB } from "./geo.js";
 import { Batch } from "./harvestRig.js";
+import { useKit } from "./kit.js";
 import { MAT } from "./materials.js";
 import { mix, P, TONE } from "./palette.js";
 
 export interface Spot {
-  kind: "rock" | "rubble" | "dead" | "scrub" | "reed";
+  kind: "rock" | "rubble" | "dead" | "scrub" | "reed" | "tree" | "pine";
   x: number;
   y: number;
   z: number;
@@ -16,14 +17,13 @@ export interface Spot {
 }
 
 let dead: THREE.BufferGeometry | undefined;
-/** A dead tree of height 1: a leaning trunk and three bare limbs. */
+/** A dead tree of height 1: a leaning trunk and three bare limbs. Stands in until the kit's own arrives. */
 const deadTree = (): THREE.BufferGeometry =>
   (dead ??= part((g) => {
-    const bark = mix(TONE.timber, P.obsidian, 0.45);
-    g.cyl(0.02, 0.07, 1, 0, 0, 0, bark, { rot: [0.06, 0, -0.05], sides: 5 });
-    g.cyl(0.008, 0.03, 0.5, 0.01, 0.45, 0, bark, { rot: [0.2, 0.4, -0.9], sides: 4 });
-    g.cyl(0.008, 0.028, 0.44, 0, 0.6, 0.01, bark, { rot: [-0.3, 2.2, 0.8], sides: 4 });
-    g.cyl(0.006, 0.02, 0.3, -0.02, 0.78, 0, bark, { rot: [0.7, 4, 0.5], sides: 4 });
+    g.cyl(0.02, 0.07, 1, 0, 0, 0, TONE.bark, { rot: [0.06, 0, -0.05], sides: 5 });
+    g.cyl(0.008, 0.03, 0.5, 0.01, 0.45, 0, TONE.bark, { rot: [0.2, 0.4, -0.9], sides: 4 });
+    g.cyl(0.008, 0.028, 0.44, 0, 0.6, 0.01, TONE.bark, { rot: [-0.3, 2.2, 0.8], sides: 4 });
+    g.cyl(0.006, 0.02, 0.3, -0.02, 0.78, 0, TONE.bark, { rot: [0.7, 4, 0.5], sides: 4 });
   }));
 
 let reeds: THREE.BufferGeometry | undefined;
@@ -36,24 +36,42 @@ const reedClump = (): THREE.BufferGeometry =>
     }
   }));
 
-const TINT: Record<Exclude<Spot["kind"], "dead" | "reed">, THREE.Color> = { rock: TONE.rock, rubble: TONE.concrete, scrub: mix(TONE.moss, TONE.ground, 0.35) };
+const TINT: Record<"rock" | "rubble" | "scrub", THREE.Color> = { rock: TONE.rock, rubble: TONE.concrete, scrub: mix(TONE.moss, TONE.ground, 0.35) };
+/** No two trees quite alike: a little more olive or more yellow, lighter or darker. */
+const SHADES = [mix(TONE.mark, TONE.straw, 0.25), mix(TONE.mark, TONE.moss, 0.2), TONE.mark, mix(TONE.mark, P.warning, 0.3), mix(TONE.mark, P.ruins, 0.2)].map((c) => c.clone().multiplyScalar(1 / Math.max(c.r, c.g, c.b)));
 
-/** Rocks, rubble, dead trees, scrub and reeds, as three instanced meshes. They never move. */
+/** Every spot as one of a few instanced meshes. They never move. Kit models replace the plain shapes once they arrive. */
 export function Scatter({ spots }: { spots: readonly Spot[] }) {
+  const kit = useKit();
   const batches = useMemo(() => {
-    const lumps = new Batch(UNIT_BLOB, MAT.tint, spots.length);
-    const trees = new Batch(deadTree(), MAT.matte, spots.length);
-    const rushes = new Batch(reedClump(), MAT.matte, spots.length);
+    const groups = new Map<string, Spot[]>();
     for (const s of spots) {
-      if (s.kind === "dead") trees.put(s.x, s.y - 0.05, s.z, s.size, s.size, s.size, undefined, s.turn);
-      else if (s.kind === "reed") rushes.put(s.x, s.y - 0.05, s.z, s.size, s.size, s.size, undefined, s.turn);
-      else lumps.put(s.x, s.y, s.z, s.size, s.size * (s.kind === "scrub" ? 0.75 : 0.6), s.size * 0.85, TINT[s.kind], s.turn, 0.85 + ((s.turn * 7) % 0.3));
+      const pick = (n: number): number => Math.floor(((s.turn * 977.3) % 1) * n);
+      const key =
+        s.kind === "reed" ? "reed"
+        : s.kind === "rubble" ? "lump"
+        : !kit ? (s.kind === "dead" ? "dead" : s.kind === "rock" || s.kind === "scrub" ? "lump" : "")
+        : s.kind === "tree" ? `broadleaf_${pick(3)}`
+        : s.kind === "pine" ? `conifer_${pick(2)}`
+        : s.kind === "scrub" ? `shrub_${pick(2)}`
+        : s.kind === "dead" ? "snag_0"
+        : `rock_${pick(3)}`;
+      if (key) groups.set(key, [...(groups.get(key) ?? []), s]);
     }
-    lumps.end();
-    trees.end();
-    rushes.end();
-    return [lumps, trees, rushes];
-  }, [spots]);
+    return [...groups].map(([key, list]) => {
+      const model = kit?.get(key);
+      const b = new Batch(key === "reed" ? reedClump() : key === "dead" ? deadTree() : key === "lump" ? UNIT_BLOB : model!, key === "lump" ? MAT.tint : model ? MAT.kit : MAT.matte, list.length);
+      for (const s of list) {
+        const shade = SHADES[Math.floor(((s.turn * 131.7) % 1) * SHADES.length)];
+        if (key === "lump") b.put(s.x, s.y, s.z, s.size, s.size * (s.kind === "scrub" ? 0.75 : 0.6), s.size * 0.85, TINT[s.kind as keyof typeof TINT], s.turn, 0.85 + ((s.turn * 7) % 0.3));
+        else if (s.kind === "rock") b.put(s.x, s.y - s.size * 0.25, s.z, s.size * 2, s.size * 2.2, s.size * 1.8, undefined, s.turn);
+        else if (s.kind === "scrub") b.put(s.x, s.y - 0.05, s.z, s.size * 1.9, s.size * 1.5, s.size * 1.9, shade, s.turn);
+        else b.put(s.x, s.y - 0.08, s.z, s.size, s.size, s.size, s.kind === "tree" || s.kind === "pine" ? shade : undefined, s.turn);
+      }
+      b.end();
+      return b;
+    });
+  }, [spots, kit]);
   useEffect(() => () => batches.forEach((b) => b.mesh.dispose()), [batches]);
   return (
     <>

@@ -2,6 +2,7 @@
 // so a whole structure costs one draw call and needs no textures.
 import * as THREE from "three";
 import { mulberry32 } from "@aftermath/simulation";
+import type { Spot } from "./props.js";
 
 export interface Part {
   /** Euler rotation in radians, about the part's base point. */
@@ -148,8 +149,8 @@ export const smooth = (a: number, b: number, x: number): number => fade(Math.min
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /**
- * A faceted terrain over a rectangle. Cells are jittered so the grid does not show, and every triangle takes
- * one colour, chosen from its height and steepness.
+ * A smooth terrain over a rectangle. Cells are jittered so the grid does not show, and every vertex takes a
+ * colour from its height and steepness; the terrain material turns those colours into grass, dirt and rock.
  */
 export function heightfield(
   x0: number, z0: number, x1: number, z1: number, cell: number,
@@ -158,39 +159,61 @@ export function heightfield(
 ): THREE.BufferGeometry {
   const nx = Math.ceil((x1 - x0) / cell);
   const nz = Math.ceil((z1 - z0) / cell);
-  const at = (i: number, j: number): [number, number, number] => {
-    const edge = i === 0 || j === 0 || i === nx || j === nz;
-    const x = x0 + (i + (edge ? 0 : (hash(i, j) - 0.5) * 0.6)) * cell;
-    const z = z0 + (j + (edge ? 0 : (hash(j + 91, i - 37) - 0.5) * 0.6)) * cell;
-    return [x, height(x, z), z];
-  };
-  const pos: number[] = [];
-  const col: number[] = [];
-  const tri = (a: [number, number, number], b: [number, number, number], c: [number, number, number]): void => {
-    N.subVectors(C.set(...c), B.set(...b)).cross(D.subVectors(A.set(...a), B));
-    const k = color((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3, (a[1] + b[1] + c[1]) / 3, 1 - Math.abs(N.y) / (N.length() || 1));
-    const tone = 0.94 + hash(Math.round(a[0] * 7.1), Math.round(c[2] * 5.3)) * 0.12;
-    pos.push(...a, ...b, ...c);
-    for (let n = 0; n < 3; n++) col.push(k.r * tone, k.g * tone, k.b * tone);
-  };
-  for (let i = 0; i < nx; i++) {
-    for (let j = 0; j < nz; j++) {
-      const p00 = at(i, j);
-      const p10 = at(i + 1, j);
-      const p01 = at(i, j + 1);
-      const p11 = at(i + 1, j + 1);
-      if ((i + j) % 2 === 0) {
-        tri(p00, p01, p11);
-        tri(p00, p11, p10);
-      } else {
-        tri(p00, p01, p10);
-        tri(p10, p01, p11);
-      }
+  const row = nz + 1;
+  const pos = new Float32Array((nx + 1) * row * 3);
+  for (let i = 0; i <= nx; i++) {
+    for (let j = 0; j <= nz; j++) {
+      const edge = i === 0 || j === 0 || i === nx || j === nz;
+      const x = x0 + (i + (edge ? 0 : (hash(i, j) - 0.5) * 0.6)) * cell;
+      const z = z0 + (j + (edge ? 0 : (hash(j + 91, i - 37) - 0.5) * 0.6)) * cell;
+      pos.set([x, height(x, z), z], (i * row + j) * 3);
     }
   }
+  const index: number[] = [];
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < nz; j++) {
+      const [p00, p10, p01, p11] = [i * row + j, (i + 1) * row + j, i * row + j + 1, (i + 1) * row + j + 1];
+      if ((i + j) % 2 === 0) index.push(p00, p01, p11, p00, p11, p10);
+      else index.push(p00, p01, p10, p10, p01, p11);
+    }
+  }
+  // Shared vertices and smooth normals: the ground reads as soil and grass, not as facets.
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setIndex(index);
   g.computeVertexNormals();
+  const nrm = g.getAttribute("normal");
+  const col = new Float32Array(pos.length);
+  for (let k = 0; k < nrm.count; k++) {
+    const c = color(pos[k * 3]!, pos[k * 3 + 2]!, pos[k * 3 + 1]!, 1 - Math.abs(nrm.getY(k)));
+    col.set([c.r, c.g, c.b], k * 3);
+  }
+  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   return g;
+}
+
+/**
+ * Woods on open ground: stands of trees where a slow noise is high, shrubs at their edges, conifers on the higher
+ * ground. `room` says how much may grow at a point, from 0 (a building, a road, the view of the site) to 1.
+ */
+export function woods(seed: number, bounds: readonly [number, number, number, number], height: (x: number, z: number) => number, room: (x: number, z: number) => number, scale = 1): Spot[] {
+  const step = 2.1 * scale;
+  const rand = mulberry32(seed);
+  const [x0, z0, x1, z1] = bounds;
+  const out: Spot[] = [];
+  for (let gx = x0; gx < x1; gx += step) {
+    for (let gz = z0; gz < z1; gz += step) {
+      const x = gx + (rand() - 0.5) * step * 0.9;
+      const z = gz + (rand() - 0.5) * step * 0.9;
+      const [r, roll, size, turn] = [room(x, z), rand(), rand(), rand() * 6.28];
+      if (r <= 0) continue;
+      const stand = fbm((x / scale) * 0.05 + seed, (z / scale) * 0.05 - seed) + (r - 1) * 0.4;
+      const y = height(x, z);
+      if (stand > 0.52) {
+        const pine = fbm((x / scale) * 0.03 - 40, (z / scale) * 0.03 + 7) + (y / scale) * 0.02 > 0.55;
+        out.push({ kind: pine ? "pine" : "tree", x, y, z, size: ((pine ? 3 : 2.5) + size * 1.6 * r) * scale, turn });
+      } else if (stand > 0.44 || roll < 0.12 * r) out.push({ kind: "scrub", x, y, z, size: (0.3 + size * 0.4) * scale, turn });
+    }
+  }
+  return out;
 }

@@ -50,6 +50,7 @@ export const TONE = {
   stone: mix(P.ruins, P.text, 0.8),
   rust: mix(P.critical, P.ruins, 0.5),
   timber: mix(P.warning, P.ruins, 0.55),
+  bark: mix(mix(P.warning, P.ruins, 0.55), P.obsidian, 0.45),
   straw: mix(P.warning, P.moss, 0.45),
   moss: P.moss,
   leaf: mix(P.moss, P.recovery, 0.6),
@@ -61,6 +62,10 @@ export const TONE = {
   mark: P.text,
   lamp: mix(P.warning, P.text, 0.25),
   fog: mix(P.obsidian, P.scientific, 0.3),
+  /** Daylight haze far off: pale sky with a little dust in it. */
+  haze: mix(mix(P.scientific, P.text, 0.5), P.warning, 0.14),
+  /** The cool light of a night sky. */
+  moon: mix(P.scientific, P.text, 0.5),
   mist: mix(P.obsidian, P.text, 0.3),
   sky: mix(P.scientific, P.text, 0.35),
   /** Light that comes back up from the ground, onto faces turned away from the sky. */

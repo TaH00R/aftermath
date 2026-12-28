@@ -8,7 +8,7 @@ import { entitiesOf } from "./crisisModel.js";
 import { shopView, type ShopView } from "./exchangeModel.js";
 import { Flows } from "./flowLines.js";
 import type { Box, V3 } from "./frame.js";
-import { fbm, Geo, heightfield, smooth, UNIT_BOX } from "./geo.js";
+import { fbm, Geo, heightfield, smooth, UNIT_BOX, woods } from "./geo.js";
 import { Batch } from "./harvestRig.js";
 import { Plate } from "./labels.js";
 import { MAT } from "./materials.js";
@@ -106,6 +106,8 @@ function spotsOf(shop: Shop): Spot[] {
     const kind = roll < 0.45 ? "rock" : roll < 0.6 ? "rubble" : roll < 0.78 ? "dead" : "scrub";
     out.push({ kind, x, z, y: ground(shop, x, z), size: kind === "dead" ? 1.2 + rand() * 1.4 : 0.18 + rand() * rand() * 0.8, turn: rand() * 6.28 });
   }
+  const open = (x: number, z: number): number => Math.max(Math.abs(x) - shop.width / 2 - 4, -13 - z, z - RACK.z - 2, 0);
+  out.push(...woods(41, [shop.extent.min[0] - 44, -70, shop.extent.max[0] + 44, RACK.z + 30], (x, z) => ground(shop, x, z), (x, z) => smooth(2, 8, open(x, z)) * (1 - smooth(RACK.z, RACK.z + 14, z) * 0.85)));
   return out;
 }
 
@@ -197,7 +199,7 @@ function World({ start, shape, shop, view, scenario, state, at, changed, selecte
   const narrow = useThree((s) => s.size.width) < 560;
   return (
     <>
-      <mesh geometry={statics.land} material={MAT.matte} receiveShadow dispose={null} />
+      <mesh geometry={statics.land} material={MAT.land} receiveShadow dispose={null} />
       <mesh geometry={statics.mass} material={MAT.matte} castShadow receiveShadow dispose={null} />
       <primitive object={rig.group} />
       <Scatter spots={statics.spots} />

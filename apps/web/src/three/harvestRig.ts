@@ -17,7 +17,7 @@ export class Batch {
   readonly mesh: THREE.InstancedMesh;
   private n = 0;
 
-  constructor(shape: THREE.BufferGeometry, material: THREE.Material, private readonly max: number, castShadow = true) {
+  constructor(shape: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], private readonly max: number, castShadow = true) {
     this.mesh = new THREE.InstancedMesh(shape, material, max);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false; // instances move on every update and the scene is small: always draw
@@ -104,7 +104,7 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
   const rand = mulberry32(41);
   const fields = site.levels.map((L, i) => {
     const slots = slotsFor(L.length);
-    const mesh = new THREE.InstancedMesh(cropShapes()[shapeOf(crops[i] ?? "")], MAT.matte, slots);
+    const mesh = new THREE.InstancedMesh(cropShapes()[shapeOf(crops[i] ?? "")], MAT.leaf, slots);
     mesh.count = 0;
     mesh.frustumCulled = false;
     mesh.castShadow = true;

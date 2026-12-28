@@ -189,3 +189,5 @@ list it. In particular:
 - `sites/01-reconstruction` uses GSAP, which has its own "no charge" licence and is not open source.
 
 The game in `apps/web` uses neither. Its build carries the licence texts of its libraries and typefaces in `licences/`.
+Its surface textures and sky panoramas are CC0 files from ambientCG and Poly Haven, listed in
+[`apps/web/public/assets/NOTICE.md`](apps/web/public/assets/NOTICE.md). Its trees and rocks are made in Blender by `tools/blender/kit.py`.

@@ -5,6 +5,7 @@ import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { HEX } from "./palette.js";
+import { OVERLAY } from "./post.js";
 import { useCursor, usePixel, useShort } from "./stage.js";
 
 /**
@@ -191,8 +192,8 @@ export function Plate({ at, text, status, marks = [], selected = false, fromLeft
     : {};
   if (short && !selected) return null; // the names would cover each other; the object list has them all
   return (
-    <sprite position={[at[0], at[1], at[2]]} scale={[plate.w * unit, plate.h * unit, 1]} center={[fromLeft ? 0 : 0.5, 0]} renderOrder={10} {...click}>
-      <spriteMaterial map={plate.texture} transparent depthTest={false} depthWrite={false} sizeAttenuation={false} fog={false} />
+    <sprite position={[at[0], at[1], at[2]]} scale={[plate.w * unit, plate.h * unit, 1]} center={[fromLeft ? 0 : 0.5, 0]} renderOrder={10} layers={OVERLAY} {...click}>
+      <spriteMaterial map={plate.texture} transparent depthTest={false} depthWrite={false} sizeAttenuation={false} fog={false} toneMapped={false} />
     </sprite>
   );
 }

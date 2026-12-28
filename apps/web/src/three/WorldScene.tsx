@@ -40,7 +40,7 @@ function Valley() {
   useEffect(() => () => land.dispose(), [land]);
   return (
     <>
-      <mesh geometry={land} material={MAT.matte} receiveShadow dispose={null} />
+      <mesh geometry={land} material={MAT.land} receiveShadow dispose={null} />
       <Scatter spots={spots} />
     </>
   );

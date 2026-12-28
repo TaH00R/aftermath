@@ -3,10 +3,13 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
+import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import { closer, fitCamera, ZOOM, type Box, type V3 } from "./frame.js";
 import { clearArea, NO_INSETS, SHORT, type Insets } from "./insets.js";
 import { TONE } from "./palette.js";
+import { OVERLAY, Post } from "./post.js";
 import type { Quality } from "./quality.js";
+import { loadSurfaces, onSurfaces } from "./surfaces.js";
 import "./scene.css";
 
 /** Vertical field of view. Narrow, so the view is close to isometric but keeps some depth. */
@@ -105,12 +108,13 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
           role="img"
           aria-label={description}
           frameloop="demand"
-          flat
           shadows={quality === "full" ? "percentage" : false}
           dpr={quality === "full" ? [1, 1.75] : 1}
-          gl={{ antialias: quality === "full" }}
+          gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.9 }}
           camera={{ manual: true, fov: FOV, near: 1, far: 900, position: [20, 30, 40] }}
-          onCreated={({ gl }) => {
+          onCreated={({ gl, camera, raycaster }) => {
+            camera.layers.enable(OVERLAY);
+            raycaster.layers.enable(OVERLAY);
             gl.shadowMap.autoUpdate = false; // the shadow map is redrawn only when something that casts one changes
             gl.shadowMap.needsUpdate = true;
             gl.domElement.addEventListener("webglcontextlost", (e) => {
@@ -124,7 +128,8 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
           }}
         >
           <StageContext.Provider value={stage}>
-            <Atmosphere box={extent} night={night} />
+            <Atmosphere box={extent} night={night} quality={quality} />
+            {quality === "full" && <Post night={night} />}
             <Rig framing={framing} turn={turn} onTurn={setTurn} zoom={zoom} onZoom={wheel ? zoomBy : null} focus={focus} drift={drift} />
             <Budget />
             {children}
@@ -164,10 +169,25 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
 /** A low sun in the west: tops and west faces are warm and bright, south faces are half lit, and shadows run long to the east. */
 const SUN = new THREE.Vector3(-0.8, 0.52, 0.22).normalize();
 
-/** Sky, fog and the one light that casts shadows. The same in both scenes, so they read as one place. */
-function Atmosphere({ box, night }: { box: Box; night: boolean }) {
+/** Image-based light: a sky panorama, fetched once per visit. CC0, Poly Haven (see tools/assets/fetch_textures.py). */
+const SKY = { day: "sky-kloofendal_48d_partly_cloudy_puresky.hdr", night: "sky-moonless_golf.hdr" };
+const skies = new Map<string, Promise<THREE.DataTexture>>();
+const skyOf = (file: string): Promise<THREE.DataTexture> => {
+  let p = skies.get(file);
+  if (!p) skies.set(file, (p = new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}`)));
+  return p;
+};
+
+/**
+ * Sky, haze and the one light that casts shadows. The same in every scene, so they read as one place.
+ * Until the sky panorama arrives, a hemisphere light stands in for it, so nothing waits and nothing is black.
+ */
+function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality: Quality }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const invalidate = useThree((s) => s.invalidate);
+  const [lit, setLit] = useState(false);
   const [cx, cy, cz, r] = useMemo(() => {
     const [a, b] = [box.min, box.max];
     return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2];
@@ -177,21 +197,54 @@ function Atmosphere({ box, night }: { box: Box; night: boolean }) {
     sun.current?.target.updateMatrixWorld();
     gl.shadowMap.needsUpdate = true;
   }, [cx, cy, cz, r, gl]);
+  // Photographic surfaces: drawn again once their textures arrive.
+  useEffect(() => {
+    loadSurfaces();
+    return onSurfaces(() => {
+      gl.shadowMap.needsUpdate = true;
+      invalidate();
+    });
+  }, [gl, invalidate]);
+  useEffect(() => {
+    let live = true;
+    let env: THREE.Texture | null = null;
+    skyOf(night ? SKY.night : SKY.day)
+      .then((hdr) => {
+        if (!live) return;
+        const pm = new THREE.PMREMGenerator(gl);
+        env = pm.fromEquirectangular(hdr).texture;
+        pm.dispose();
+        scene.environment = env;
+        scene.environmentIntensity = night ? 1.1 : 0.5;
+        setLit(true);
+        invalidate();
+      })
+      .catch(() => {
+        /* the hemisphere light carries on alone */
+      });
+    return () => {
+      live = false;
+      if (scene.environment === env) scene.environment = null;
+      env?.dispose();
+    };
+  }, [gl, scene, night, invalidate]);
+  const haze = night ? TONE.fog : TONE.haze;
   return (
     <>
-      <color attach="background" args={[TONE.fog]} />
-      <fog attach="fog" args={[TONE.fog, 40, 200]} />
-      {/* Cool light from the whole sky, so a face in shadow is blue and dim but never black. */}
-      <hemisphereLight args={[TONE.sky, TONE.bounce, night ? 1.5 : 2.2]} />
+      <color attach="background" args={[haze]} />
+      <fog attach="fog" args={[haze, 40, 200]} />
+      {/* Light from the whole sky, so a face in shadow is cool and dim but never black. Less once the sky panorama lights the scene. */}
+      <hemisphereLight args={[night ? TONE.moon : TONE.sky, TONE.bounce, (night ? 0.9 : 1.6) * (lit ? 0.25 : 1)]} />
       <directionalLight
         ref={sun}
-        color={TONE.sun}
-        intensity={night ? 1.3 : 4.5}
+        color={night ? TONE.moon : TONE.sun}
+        intensity={night ? 0.7 : 3.2}
         position={[cx + SUN.x * r * 2.2, cy + SUN.y * r * 2.2, cz + SUN.z * r * 2.2]}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0006}
-        shadow-normalBias={0.05}
+        shadow-mapSize={quality === "full" ? [4096, 4096] : [1024, 1024]}
+        shadow-radius={2.5}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
       >
         <orthographicCamera attach="shadow-camera" args={[-r, r, r, -r, 0.5, r * 4.4]} />
       </directionalLight>
@@ -260,8 +313,8 @@ function Rig({ framing, turn, onTurn, zoom, onZoom, focus, drift }: RigProps) {
     camera.lookAt(c.t);
     const fog = scene.fog as THREE.Fog | null;
     if (fog) {
-      fog.near = c.d + radius * 0.2;
-      fog.far = c.d + radius * 3.8;
+      fog.near = c.d + radius * 0.5;
+      fog.far = c.d + radius * 5;
     }
     if (c.p.distanceToSquared(goal.position) > 1e-5) invalidate();
   });

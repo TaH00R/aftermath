@@ -3,7 +3,7 @@
 import type * as THREE from "three";
 import { mulberry32, type BlackoutState } from "@aftermath/simulation";
 import type { Box, V3 } from "./frame.js";
-import { fbm, Geo, heightfield, smooth } from "./geo.js";
+import { fbm, Geo, heightfield, smooth, woods } from "./geo.js";
 import { TONE } from "./palette.js";
 import type { Spot } from "./props.js";
 import { landTone } from "./site.js";
@@ -223,5 +223,6 @@ export function groundSpots(site: GridSite): Spot[] {
     const kind = roll < 0.45 ? "rock" : roll < 0.6 ? "rubble" : roll < 0.75 ? "dead" : "scrub";
     out.push({ kind, x, y: ground(site, x, z), z, size: kind === "dead" ? 1.2 + rand() * 1.4 : 0.18 + rand() * rand() * 0.8, turn: rand() * 6.28 });
   }
+  out.push(...woods(23, [a[0] - 46, a[2] - 62, b[0] + 62, b[2] + 30], (x, z) => ground(site, x, z), (x, z) => smooth(2, 7, near(site, x, z)) * (1 - smooth(b[2] - 4, b[2] + 8, z) * 0.9)));
   return out;
 }

@@ -5,7 +5,7 @@ import type * as THREE from "three";
 import { mulberry32 } from "@aftermath/simulation";
 import { APRON_END } from "./crisisModel.js";
 import type { Box, V3 } from "./frame.js";
-import { fbm, Geo, heightfield, lerp, smooth } from "./geo.js";
+import { fbm, Geo, heightfield, lerp, smooth, woods } from "./geo.js";
 import { mix, TONE } from "./palette.js";
 import type { Spot } from "./props.js";
 
@@ -376,6 +376,14 @@ export function siteSpots(site: Site, seed = 9): Spot[] {
     const kind = roll < 0.46 || inBed ? "rock" : roll < 0.7 ? "dead" : "scrub";
     out.push({ kind, x, y: siteHill(site, x, z), z, size: kind === "dead" ? 1.3 + rand() * 1.6 : kind === "rock" ? 0.2 + rand() * rand() * 1.1 : 0.25 + rand() * 0.4, turn: rand() * 6.28 });
   }
+  // Woods behind and beside the site; thinner across the river, where the camera looks from.
+  out.push(
+    ...woods(31, [X0 - 36, -TOP_DEPTH - 36, X1 + 44, site.zEnd + 32], (x, z) => siteHill(site, x, z), (x, z) => {
+      if (taken(x, z) || (z > site.zEnd && Math.abs(z - riverZ(site, x)) < 3.4)) return 0;
+      const d = Math.hypot(Math.max(X0 - x, x - X1, 0), Math.max(-TOP_DEPTH - z, z - site.zEnd, 0));
+      return smooth(1.2, 5, d) * (1 - smooth(site.zEnd, site.zEnd + 12, z) * 0.8);
+    }),
+  );
   const shelves = [{ y: site.topY, z0: -TOP_DEPTH, depth: TOP_DEPTH, from: X0 + 0.3, zc: 99 }, ...site.levels.map((L) => ({ y: L.y, z0: L.z0, depth: LEVEL_DEPTH, from: L.length + 0.7, zc: L.zc }))];
   for (const shelf of shelves) {
     for (let i = 0; i < 14; i++) {

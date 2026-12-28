@@ -210,7 +210,7 @@ function World({ site, view, scenario, state, playing, changed, selected, onSele
   const roomy = width >= 900;
   return (
     <>
-      <mesh geometry={statics.land} material={MAT.matte} receiveShadow dispose={null} />
+      <mesh geometry={statics.land} material={MAT.land} receiveShadow dispose={null} />
       <mesh geometry={statics.mass} material={MAT.matte} castShadow receiveShadow dispose={null} />
       <primitive object={rig.group} />
       <Scatter spots={statics.spots} />
