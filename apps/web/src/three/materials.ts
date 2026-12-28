@@ -2,7 +2,7 @@
 // (surfaces.ts); water is smooth, so it is the surface that mirrors the sky.
 import * as THREE from "three";
 import { TONE } from "./palette.js";
-import { surfaced, terrainMaterial } from "./surfaces.js";
+import { surfaced, terrainMaterial, waterMaterial } from "./surfaces.js";
 
 export const MAT = {
   /** Merged, vertex-coloured structures. */
@@ -19,7 +19,7 @@ export const MAT = {
   ],
   /** The ground around a site: grass, dirt, gravel and rock, blended by the land colour. */
   land: terrainMaterial(),
-  water: new THREE.MeshStandardMaterial({ color: TONE.water, roughness: 0.06, metalness: 0, emissive: TONE.waterDeep, emissiveIntensity: 0.12 }),
+  water: waterMaterial(),
   /** Survey marks and selection brackets: lit, but never lost in shadow. */
   mark: new THREE.MeshLambertMaterial({ color: TONE.mark, emissive: TONE.mark, emissiveIntensity: 0.35 }),
   /** Lamps: unlit and brighter than white, so they glow through the bloom without costing a light. */

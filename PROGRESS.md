@@ -490,6 +490,8 @@ Notebook mode and every action are unchanged; the state hashes of all 16 play ru
   screenshots and films.
 - `e2e/scenes.mjs` photographs each scene; `e2e/reel.mjs` records smooth clips on a virtual clock (each frame
   is drawn, captured through DevTools, then the clock moves on), so software rendering gives 30 fps video.
+- Water: on the full setting it is dark, rippled in place and a strong mirror of the sky. The light setting
+  keeps the plain, lighter tone, because it has no sky to mirror.
 
 ```
 pnpm check                                   # pass (302 web tests and the rest)
@@ -499,6 +501,9 @@ node apps/web/e2e/modes.mjs                  # PASSED: 96 screens in 8 modes
 node apps/web/e2e/faults.mjs                 # PASSED. Full quality: at most 764k triangles (Fields), 724k (Foundry),
                                              # 436k (Exchange). Light: 510k (city), 137k, 176k, 119k.
 ```
+
+GitHub CI passed for `d868b1a` (the check job took 7.5 min; the two runs before it failed), and Pages deployed.
+`node apps/web/e2e/live.mjs https://tah00r.github.io/aftermath/` PASSED, and every 3D asset is served (HTTP 200).
 
 A launch film (81 s, 1080p60, a synthetic voice) was made with the launch-film skill from six `reel.mjs` clips and
 real screenshots. It stays out of git (`.local/films/aftermath/film.mp4`). Its numbers come from the game: the

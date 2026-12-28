@@ -370,3 +370,40 @@ export function terrainMaterial(): THREE.MeshStandardMaterial {
   m.customProgramCacheKey = () => "terrain";
   return track(m);
 }
+
+/** Wave trains at odd angles and lengths, fixed in place, so the reflection breaks up without a regular pattern. */
+const RIPPLE = /* glsl */ `
+#ifdef SURFACE_DETAIL
+if (vWNrm.y > 0.5) {
+  vec2 wp = vWPos.xz;
+  wp += 0.45 * vec2(sin(wp.y * 1.9 + 0.7), sin(wp.x * 1.6 + 2.3)); // bends the crests, so no grid shows
+  vec2 g = vec2(0.0);
+  vec2 d;
+  d = vec2(0.83, 0.56);   g += d * cos(dot(wp, d) * 6.1) * 0.4;
+  d = vec2(-0.47, 0.88);  g += d * cos(dot(wp, d) * 10.3 + 1.3) * 0.3;
+  d = vec2(0.21, -0.98);  g += d * cos(dot(wp, d) * 16.7 + 2.1) * 0.22;
+  d = vec2(-0.93, -0.36); g += d * cos(dot(wp, d) * 25.9 + 0.4) * 0.14;
+  d = vec2(0.6, -0.8);    g += d * cos(dot(wp, d) * 37.3 + 1.9) * 0.08;
+  normal = normalize((viewMatrix * vec4(normalize(vec3(-g.x * 0.2, 1.0, -g.y * 0.2)), 0.0)).xyz);
+}
+#endif
+`;
+
+/**
+ * Open water: smooth, and on the full setting dark, rippled and a strong mirror of the sky, which is how deep water
+ * looks from above. The light setting has no sky to mirror, so there it keeps its plain, lighter tone.
+ */
+export function waterMaterial(): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: TONE.water.clone().lerp(TONE.waterDeep, 0.35), roughness: 0.04, metalness: 0, emissive: TONE.waterDeep, emissiveIntensity: 0.12 });
+  m.onBeforeCompile = (shader) => {
+    const head = "#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;";
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", head).replace("#include <project_vertex>", `#include <project_vertex>\n${WORLD}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", head)
+      .replace("#include <color_fragment>", "#include <color_fragment>\n#ifdef SURFACE_DETAIL\ndiffuseColor.rgb *= 0.45;\n#endif")
+      .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${RIPPLE}`)
+      .replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n#ifdef SURFACE_DETAIL\nradiance *= 3.0;\n#endif");
+  };
+  m.customProgramCacheKey = () => "water";
+  return track(m);
+}
