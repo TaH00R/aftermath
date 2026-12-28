@@ -122,6 +122,33 @@ def broadleaf(name: str, rnd: random.Random) -> None:
     m.finish()
 
 
+def broadleaf_lo(name: str, rnd: random.Random) -> None:
+    """A far or small broadleaf tree: a trunk and seven coarse clumps, about a tenth of the triangles."""
+    m = Model(name)
+    cone(m, Vector((0, 0, -0.04)), Vector((0, 0, 0.42)), 0.045, 0.028, 5)
+    crown_c = Vector((0, 0, 0.64))
+    crown_r = rnd.uniform(0.3, 0.35)
+    for i in range(7):
+        a = i / 6 * math.tau + rnd.uniform(-0.3, 0.3)
+        k = 0.0 if i == 6 else crown_r * 0.55
+        c = crown_c + Vector((math.cos(a) * k, math.sin(a) * k, rnd.uniform(-0.06, 0.1) + (0.08 if i == 6 else 0)))
+        clump(m, c, crown_r * rnd.uniform(0.45, 0.6), 0.85, rnd.uniform(0, 100), 1, crown_c, crown_r, rnd.random())
+    m.finish()
+
+
+def conifer_lo(name: str, rnd: random.Random) -> None:
+    """A far or small conifer: four tiers of seven sides."""
+    m = Model(name)
+    cone(m, Vector((0, 0, -0.04)), Vector((0, 0, 0.3)), 0.035, 0.02, 4)
+    for t in range(4):
+        f = t / 4
+        r = (1 - f) * 0.25 + 0.04
+        before = len(m.bm.verts)
+        bmesh.ops.create_cone(m.bm, cap_ends=True, cap_tris=True, segments=7, radius1=r, radius2=0.0, depth=0.3, matrix=Matrix.Translation((0, 0, 0.2 + f * 0.68 + 0.15)))
+        tag_new(m, before, lambda v: max(0.05, min(1.0, 0.25 + 0.6 * v.co.z)), LEAF, 0.15 + 0.5 * rnd.random())
+    m.finish()
+
+
 def conifer(name: str, rnd: random.Random) -> None:
     """A conifer: a straight trunk and six or seven drooping tiers of needles, narrower towards the top."""
     m = Model(name)
@@ -210,6 +237,9 @@ def main() -> None:
         broadleaf(f"broadleaf_{i}", rnd)
     for i in range(2):
         conifer(f"conifer_{i}", rnd)
+    for i in range(3):
+        broadleaf_lo(f"broadleaf_lo_{i}", rnd)
+    conifer_lo("conifer_lo_0", rnd)
     snag("snag_0", rnd)
     for i in range(2):
         shrub(f"shrub_{i}", rnd)

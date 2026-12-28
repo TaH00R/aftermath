@@ -378,7 +378,7 @@ export function siteSpots(site: Site, seed = 9): Spot[] {
   }
   // Woods behind and beside the site; thinner across the river, where the camera looks from.
   out.push(
-    ...woods(31, [X0 - 36, -TOP_DEPTH - 36, X1 + 44, site.zEnd + 32], (x, z) => siteHill(site, x, z), (x, z) => {
+    ...woods(31, [X0 - 30, -TOP_DEPTH - 30, X1 + 36, site.zEnd + 26], (x, z) => siteHill(site, x, z), (x, z) => {
       if (taken(x, z) || (z > site.zEnd && Math.abs(z - riverZ(site, x)) < 3.4)) return 0;
       const d = Math.hypot(Math.max(X0 - x, x - X1, 0), Math.max(-TOP_DEPTH - z, z - site.zEnd, 0));
       return smooth(1.2, 5, d) * (1 - smooth(site.zEnd, site.zEnd + 12, z) * 0.8);

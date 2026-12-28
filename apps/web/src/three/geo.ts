@@ -200,6 +200,7 @@ export function woods(seed: number, bounds: readonly [number, number, number, nu
   const step = 2.1 * scale;
   const rand = mulberry32(seed);
   const [x0, z0, x1, z1] = bounds;
+  const [cx, cz, near] = [(x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) * 0.22];
   const out: Spot[] = [];
   for (let gx = x0; gx < x1; gx += step) {
     for (let gz = z0; gz < z1; gz += step) {
@@ -211,7 +212,7 @@ export function woods(seed: number, bounds: readonly [number, number, number, nu
       const y = height(x, z);
       if (stand > 0.52) {
         const pine = fbm((x / scale) * 0.03 - 40, (z / scale) * 0.03 + 7) + (y / scale) * 0.02 > 0.55;
-        out.push({ kind: pine ? "pine" : "tree", x, y, z, size: ((pine ? 3 : 2.5) + size * 1.6 * r) * scale, turn });
+        out.push({ kind: pine ? "pine" : "tree", x, y, z, size: ((pine ? 3 : 2.5) + size * 1.6 * r) * scale, turn, lo: scale < 0.6 || Math.hypot(x - cx, z - cz) > near });
       } else if (stand > 0.44 || roll < 0.12 * r) out.push({ kind: "scrub", x, y, z, size: (0.3 + size * 0.4) * scale, turn });
     }
   }

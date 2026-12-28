@@ -57,7 +57,7 @@ export function valleySpots(seed = 21): Spot[] {
     const kind = roll < 0.45 ? "rock" : roll < 0.7 ? "scrub" : "dead";
     out.push({ kind, x, z, y: height(x, z), size: kind === "dead" ? 1.1 + g.rand() * 1.3 : 0.2 + g.rand() * g.rand() * 0.9, turn: g.rand() * 6.28 });
   }
-  out.push(...woods(seed + 5, [-66, -74, 66, 48], height, (x, z) => smooth(1.5, 5, clearOf(x, z)) * (1 - smooth(6, 18, z) * 0.85), 0.42));
+  out.push(...woods(seed + 5, [-56, -60, 56, 40], height, (x, z) => smooth(1.5, 5, clearOf(x, z)) * (1 - smooth(6, 18, z) * 0.85), 0.42));
   return out;
 }
 

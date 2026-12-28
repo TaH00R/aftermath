@@ -14,6 +14,8 @@ export interface Spot {
   z: number;
   size: number;
   turn: number;
+  /** Draw with the low-detail model: a small tree, or one far from the middle of the scene. */
+  lo?: boolean;
 }
 
 let dead: THREE.BufferGeometry | undefined;
@@ -51,8 +53,8 @@ export function Scatter({ spots }: { spots: readonly Spot[] }) {
         s.kind === "reed" ? "reed"
         : s.kind === "rubble" ? "lump"
         : !kit ? (s.kind === "dead" ? "dead" : s.kind === "rock" || s.kind === "scrub" ? "lump" : "")
-        : s.kind === "tree" ? `broadleaf_${pick(3)}`
-        : s.kind === "pine" ? `conifer_${pick(2)}`
+        : s.kind === "tree" ? (s.lo ? `broadleaf_lo_${pick(3)}` : `broadleaf_${pick(3)}`)
+        : s.kind === "pine" ? (s.lo ? "conifer_lo_0" : `conifer_${pick(2)}`)
         : s.kind === "scrub" ? `shrub_${pick(2)}`
         : s.kind === "dead" ? "snag_0"
         : `rock_${pick(3)}`;

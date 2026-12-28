@@ -107,7 +107,7 @@ function spotsOf(shop: Shop): Spot[] {
     out.push({ kind, x, z, y: ground(shop, x, z), size: kind === "dead" ? 1.2 + rand() * 1.4 : 0.18 + rand() * rand() * 0.8, turn: rand() * 6.28 });
   }
   const open = (x: number, z: number): number => Math.max(Math.abs(x) - shop.width / 2 - 4, -13 - z, z - RACK.z - 2, 0);
-  out.push(...woods(41, [shop.extent.min[0] - 44, -70, shop.extent.max[0] + 44, RACK.z + 30], (x, z) => ground(shop, x, z), (x, z) => smooth(2, 8, open(x, z)) * (1 - smooth(RACK.z, RACK.z + 14, z) * 0.85)));
+  out.push(...woods(41, [shop.extent.min[0] - 30, -50, shop.extent.max[0] + 30, RACK.z + 22], (x, z) => ground(shop, x, z), (x, z) => smooth(2, 8, open(x, z)) * (1 - smooth(RACK.z, RACK.z + 14, z) * 0.85)));
   return out;
 }
 
