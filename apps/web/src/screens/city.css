@@ -312,3 +312,85 @@
     position: static;
   }
 }
+
+/* ---------------------------------------------------------------- the city in 3D on a wide window
+ * As in a crisis, the picture fills what the bar leaves of the window. The title floats at the top left and the
+ * list down the right side; World.tsx measures both, and the camera frames what they leave. The layout follows
+ * the width in text units, so a large text size keeps the page layout above. */
+.frame:has(.city[data-view="3d"]) {
+  container: frame / inline-size;
+}
+.city__hint {
+  margin: 0;
+  max-inline-size: var(--k-measure);
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
+}
+@container frame (min-width: 60rem) {
+  .frame:has(.city[data-view="3d"]) .frame__main {
+    display: grid;
+    max-inline-size: none;
+    padding: 0;
+  }
+  .city[data-view="3d"] {
+    position: relative;
+    grid-template: "scene" minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 0;
+    min-block-size: 30rem;
+  }
+  .city[data-view="3d"] .city__body {
+    display: contents;
+  }
+  .city[data-view="3d"] .city__map {
+    grid-area: scene;
+    position: relative;
+    inset: auto; /* the page layout's sticky offset would push the picture down */
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--k-surface-well);
+    box-shadow: none;
+  }
+  .city[data-view="3d"] .city__map .am3-scene {
+    position: absolute;
+    inset: 0;
+    block-size: auto;
+  }
+  .city[data-view="3d"] .city__top {
+    position: absolute;
+    inset-block-start: var(--k-space-3);
+    inset-inline-start: var(--k-space-3);
+    z-index: 1;
+    display: grid;
+    gap: var(--k-space-3);
+    box-sizing: border-box;
+    max-inline-size: 28rem;
+    max-block-size: calc(100% - 2 * var(--k-space-3));
+    overflow: auto;
+    padding: var(--k-space-3) var(--k-space-4);
+    border: var(--k-border) solid var(--k-line);
+    border-radius: var(--k-radius-1);
+    background: var(--k-surface-plate);
+  }
+  .city[data-view="3d"] .city__head {
+    gap: var(--k-space-2);
+  }
+  .city[data-view="3d"] .screen__title {
+    font-size: var(--k-size-2xl);
+  }
+  .city[data-view="3d"] .screen__lede {
+    font-size: var(--k-size-md);
+  }
+  .city[data-view="3d"] .city__districts {
+    position: absolute;
+    inset-block-start: var(--k-space-3);
+    inset-inline-end: var(--k-space-3);
+    z-index: 2;
+    box-sizing: border-box;
+    inline-size: 24rem;
+    max-block-size: calc(100% - 2 * var(--k-space-3));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}

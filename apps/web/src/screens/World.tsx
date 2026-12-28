@@ -1,13 +1,15 @@
 // The city: a drawn plan of the four districts and, beside it, the same districts as a list that does
 // everything. Each district gives its state in a symbol and a word, what is done there and what is open.
+// In 3D on a wide window the picture fills the screen, and the title and the list float over it (city.css).
 import { MILESTONE_WORDS, RECOVERY_WORDS, DISTRICTS } from "./places.js";
 import { cityRecovery, milestones, planFor } from "../game/session.js";
 import { useGame } from "../game/store.js";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { DistrictId } from "@aftermath/contracts";
 import { Button, Readout, StatusTag } from "../ui/kit/index.js";
 import { CityScene, useCity3d } from "./CityScene.js";
 import { CityMap, districtStatus } from "./cityMap.js";
+import { NO_INSETS, type Insets } from "../three/insets.js";
 import "./entry.css";
 
 /** How long the camera travels before the district opens. */
@@ -15,12 +17,39 @@ const TRAVEL = 700;
 
 const TONE = { ok: "ok", warning: "warning", critical: "critical" } as const;
 
+const over = (a: DOMRect, b: DOMRect): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/** How much of the picture the title and the list cover where they float over it, so the camera frames the rest. */
+function useCover(map: RefObject<HTMLElement | null>, top: RefObject<HTMLElement | null>, side: RefObject<HTMLElement | null>): Insets {
+  const [insets, setInsets] = useState<Insets>(NO_INSETS);
+  useLayoutEffect(() => {
+    const measure = (): void => {
+      const m = map.current?.getBoundingClientRect();
+      if (!m) return;
+      const t = top.current?.getBoundingClientRect();
+      const s = side.current?.getBoundingClientRect();
+      const next: Insets = { top: t && over(t, m) ? Math.round(t.bottom - m.top) : 0, right: s && over(s, m) ? Math.round(m.right - s.left) : 0, bottom: 0, left: 0 };
+      setInsets((was) => (was.top === next.top && was.right === next.right ? was : next));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    for (const el of [map.current, top.current, side.current]) if (el) ro.observe(el);
+    return () => ro.disconnect();
+  }, [map, top, side]);
+  return insets;
+}
+
 export function World() {
   const session = useGame((g) => g.session);
   const enterDistrict = useGame((g) => g.enterDistrict);
   const in3d = useCity3d();
   const [selected, setSelected] = useState<DistrictId | null>(null);
   const [going, setGoing] = useState<DistrictId | null>(null);
+  const map = useRef<HTMLElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLUListElement>(null);
+  const insets = useCover(map, top, side);
   // In the scene the camera travels to the district first. With reduced motion, or without the scene, it opens at once.
   const enter = (id: DistrictId): void => (in3d && !session.prefs.reducedMotion ? setGoing(id) : enterDistrict(id));
   useEffect(() => {
@@ -33,14 +62,15 @@ export function World() {
   const playable = new Intl.ListFormat("en").format(open.map((d) => d.name));
   const marks = open.flatMap((d) => milestones(session, d.id));
   return (
-    <div className="screen city">
-      <div className="city__top">
+    <div className="screen city" data-view={in3d ? "3d" : undefined}>
+      <div className="city__top" ref={top}>
       <header className="screen__head city__head">
         <p className="entry__kicker">Survey of the city</p>
         <h1 className="screen__title" tabIndex={-1}>
           The city
         </h1>
         <p className="screen__lede">The city stopped working. Each district comes back when you understand what went wrong in it.</p>
+        {in3d && <p className="city__hint">Select a district in the picture to look closer, and select it again to enter. The list gives each district's state in words.</p>}
       </header>
       <div className="city__readouts">
         <Readout label="Districts restored" value={`${restored} of ${open.length}`} />
@@ -48,13 +78,17 @@ export function World() {
       </div>
       </div>
       <div className="city__body">
-        <figure className="city__map" data-view={in3d ? "3d" : undefined}>
-          {in3d ? <CityScene selected={going ?? selected} onSelect={setSelected} onEnter={enter} near={going ? [going] : undefined} fallback={<CityMap session={session} />} /> : <CityMap session={session} />}
-          <figcaption className="city__caption">
-            {in3d ? "The city as it stands: the station and the four districts. Select a district to look closer, and select it again to enter." : "Plan of the city: the reservoir, the four districts and the conduits that meet at the Nexus."} The list gives each district's state in words.
-          </figcaption>
+        <figure className="city__map" data-view={in3d ? "3d" : undefined} ref={map}>
+          {in3d ? (
+            <CityScene selected={going ?? selected} onSelect={setSelected} onEnter={enter} near={going ? [going] : undefined} insets={insets} fallback={<CityMap session={session} />} />
+          ) : (
+            <>
+              <CityMap session={session} />
+              <figcaption className="city__caption">Plan of the city: the reservoir, the four districts and the conduits that meet at the Nexus. The list gives each district's state in words.</figcaption>
+            </>
+          )}
         </figure>
-        <ul className="city__districts" aria-label="Districts">
+        <ul className="city__districts" aria-label="Districts" ref={side}>
           {DISTRICTS.map((d) => {
             const plan = planFor(d.id);
             const status = districtStatus(session, d.id);

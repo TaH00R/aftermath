@@ -510,5 +510,9 @@ real screenshots. It stays out of git (`.local/films/aftermath/film.mp4`). Its n
 1,800 kg goal, 1,468 kg from the equal-shares run shown in Echo, and seven explanations weighed by Archive.
 
 Not checked: frame rate on a real laptop or phone GPU, and how the film sounds (it needs a person to listen).
-Next: the city page still frames its 3D map beside a list of cards; a full-screen map with the list as a sheet
-would match the crisis screens.
+The city page in 3D now works like a crisis screen on a wide window: the map fills the screen, the title floats
+at the top left and the district list down the right side, and the camera frames what they leave (World.tsx
+measures both). Narrow windows, large text sizes and the 2D plan keep the page layout. After this change, on the
+build machine: `pnpm check` pass (302 web tests), `play.mjs --strict --jobs 2` PASSED with equal hashes,
+`shell.mjs` PASSED (every district picked by mouse and by finger), `modes.mjs` PASSED (96 screens, no focus
+covered), `faults.mjs` PASSED.

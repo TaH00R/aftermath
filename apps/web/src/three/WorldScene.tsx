@@ -16,13 +16,13 @@ import { describeScene, LEVEL, shownAs, type District, type Shown, type WorldSce
 const ANGLES = { wide: { azimuth: 12, elevation: 34 }, tall: { azimuth: 30, elevation: 50 }, turn: 40 };
 const STATUS = { dormant: "inactive", damaged: "critical", stabilizing: "warning", restored: "ok" } as const;
 
-export default function WorldScene({ districts, selected, onSelect, onEnter, reducedMotion, near = [], calm = false }: WorldSceneProps) {
+export default function WorldScene({ districts, selected, onSelect, onEnter, reducedMotion, near = [], calm = false, insets }: WorldSceneProps) {
   const quality = useQuality((q) => q.quality);
   const key = near.join();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for `near`
   const framing = useMemo<Framing>(() => ({ points: pointsOf(near), ...ANGLES, turn: calm ? 0 : ANGLES.turn }), [key, calm]);
   return (
-    <Stage description={describeScene(districts, selected)} reducedMotion={reducedMotion} framing={framing} extent={EXTENT} quality={quality} focus={selected ? [PLACES[selected].x, 0.5, PLACES[selected].z] : null}>
+    <Stage description={describeScene(districts, selected)} reducedMotion={reducedMotion} framing={framing} extent={EXTENT} quality={quality} insets={insets} focus={selected ? [PLACES[selected].x, 0.5, PLACES[selected].z] : null}>
       <Valley />
       <PlaceView id="station" shown="dormant" />
       {districts.map((d) => (

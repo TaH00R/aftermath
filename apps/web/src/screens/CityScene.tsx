@@ -13,12 +13,12 @@ const WorldScene = lazy(() => import("../three/WorldScene.js"));
 export const useCity3d = (): boolean => useGame((g) => g.session.prefs.renderer) === "3d" && webglAvailable();
 
 const nothing = (): void => {};
-export function CityScene({ selected = null, onSelect = nothing, onEnter = nothing, near, calm, fallback }: Partial<Pick<WorldSceneProps, "near" | "calm">> & { selected?: DistrictId | null; onSelect?: WorldSceneProps["onSelect"]; onEnter?: WorldSceneProps["onEnter"]; fallback: ReactNode }) {
+export function CityScene({ selected = null, onSelect = nothing, onEnter = nothing, near, calm, insets, fallback }: Partial<Pick<WorldSceneProps, "near" | "calm" | "insets">> & { selected?: DistrictId | null; onSelect?: WorldSceneProps["onSelect"]; onEnter?: WorldSceneProps["onEnter"]; fallback: ReactNode }) {
   const session = useGame((g) => g.session);
   const districts = DISTRICTS.map((d) => ({ id: d.id, label: d.name, available: planFor(d.id) !== null, recovery: recoveryOf(session, d.id) }));
   return (
     <SceneSlot fallback={fallback}>
-      <WorldScene districts={districts} selected={selected} onSelect={onSelect} onEnter={onEnter} reducedMotion={session.prefs.reducedMotion} {...(near && { near })} {...(calm && { calm })} />
+      <WorldScene districts={districts} selected={selected} onSelect={onSelect} onEnter={onEnter} reducedMotion={session.prefs.reducedMotion} {...(near && { near })} {...(calm && { calm })} {...(insets && { insets })} />
     </SceneSlot>
   );
 }

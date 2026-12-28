@@ -1,4 +1,5 @@
 // The city scene's props and its description in words. No three.js here.
+import type { Insets } from "./insets.js";
 import type { DistrictId } from "@aftermath/contracts";
 import type { Recovery } from "../game/session.js";
 
@@ -22,6 +23,8 @@ export interface WorldSceneProps {
   near?: readonly (DistrictId | "station")[];
   /** A picture only: no names, nothing to pick, no view controls. */
   calm?: boolean;
+  /** Edges of the picture that the screen covers, so the camera frames what is left. */
+  insets?: Insets;
 }
 
 export const LEVEL: Record<Recovery, 0 | 1 | 2> = { damaged: 0, stabilizing: 1, restored: 2 };
