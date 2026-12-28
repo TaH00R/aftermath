@@ -1,18 +1,25 @@
 // How much the 3D scenes draw. A property of the device, not of the learner or the session, so it has its own key.
 import { create } from "zustand";
 
-/** full: shadows, smooth edges, up to 1.75 pixels per CSS pixel. light: none of these. The state shown is the same. */
+/**
+ * full: photographic surfaces, sky light, shadows, the film pass, up to 1.75 pixels per CSS pixel.
+ * light: plain colours, simple light and coarse trees, for slow devices. The state shown is the same.
+ */
 export type Quality = "full" | "light";
 const KEY = "aftermath.scene.v1";
 
 /** WebGL drawn by the processor (SwiftShader, llvmpipe): there the full setting makes every frame slow. */
 function software(): boolean {
   try {
+    // A context that refuses a "major performance caveat" is not given where WebGL runs on the processor.
+    const fast = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    fast?.getExtension("WEBGL_lose_context")?.loseContext();
     const gl = document.createElement("canvas").getContext("webgl2");
-    const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    const name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return /swiftshader|llvmpipe|software/i.test(name);
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = `${String(gl.getParameter(gl.RENDERER))} ${info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ""}`;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !fast || /swiftshader|llvmpipe|software/i.test(name);
   } catch {
     return false;
   }

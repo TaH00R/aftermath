@@ -9,7 +9,7 @@ import { clearArea, NO_INSETS, SHORT, type Insets } from "./insets.js";
 import { TONE } from "./palette.js";
 import { OVERLAY, Post } from "./post.js";
 import type { Quality } from "./quality.js";
-import { loadSurfaces, onSurfaces } from "./surfaces.js";
+import { loadSurfaces, onSurfaces, setDetail } from "./surfaces.js";
 import "./scene.css";
 
 /** Vertical field of view. Narrow, so the view is close to isometric but keeps some depth. */
@@ -199,15 +199,19 @@ function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality
     sun.current?.target.updateMatrixWorld();
     gl.shadowMap.needsUpdate = true;
   }, [cx, cy, cz, r, gl]);
-  // Photographic surfaces: drawn again once their textures arrive.
+  // Photographic surfaces and sky light only on full: on a slow device they would hold up every frame.
+  const full = quality === "full";
+  useLayoutEffect(() => setDetail(full), [full]); // before the first frame, so no shader is built twice
   useEffect(() => {
+    if (!full) return;
     loadSurfaces();
     return onSurfaces(() => {
       gl.shadowMap.needsUpdate = true;
       invalidate();
     });
-  }, [gl, invalidate]);
+  }, [gl, invalidate, full]);
   useEffect(() => {
+    if (!full) return;
     let live = true;
     let env: THREE.Texture | null = null;
     skyOf(night ? SKY.night : SKY.day)
@@ -228,8 +232,9 @@ function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality
       live = false;
       if (scene.environment === env) scene.environment = null;
       env?.dispose();
+      setLit(false);
     };
-  }, [gl, scene, night, invalidate]);
+  }, [gl, scene, night, invalidate, full]);
   const haze = night ? TONE.fog : TONE.haze;
   return (
     <>

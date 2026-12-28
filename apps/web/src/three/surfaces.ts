@@ -60,6 +60,26 @@ export function onSurfaces(cb: () => void): () => void {
   return () => listeners.delete(cb);
 }
 
+/** Every material made here, so the light setting can compile them without the photographic detail. */
+const made: THREE.Material[] = [];
+let detail = true;
+/** On the light setting the shaders are built without any texture work, which slow devices cannot afford. */
+export function setDetail(on: boolean): void {
+  if (on === detail) return;
+  detail = on;
+  for (const m of made) mark(m);
+}
+// The standard material has defines of its own (STANDARD), so this one is added and removed beside them.
+const mark = (m: THREE.Material): void => {
+  const { SURFACE_DETAIL: _, ...rest } = m.defines ?? {};
+  m.defines = detail ? { ...rest, SURFACE_DETAIL: "" } : rest;
+  m.needsUpdate = true;
+};
+const track = <M extends THREE.Material>(m: M): M => {
+  mark(m);
+  made.push(m);
+  return m;
+};
 let started = false;
 /** Fetch the texture strips once. Safe to call from every scene; failures leave the flat tiles in place. */
 export function loadSurfaces(base = import.meta.env.BASE_URL): void {
@@ -171,6 +191,7 @@ const WORLD = /* glsl */ `
 
 /** Triplanar samples of one layer: colour as detail, a bumped normal, and roughness. */
 const SAMPLE = /* glsl */ `
+#ifdef SURFACE_DETAIL
 vec3 tpW = pow(abs(normalize(vWNrm)), vec3(4.0));
 tpW /= (tpW.x + tpW.y + tpW.z);
 float tpL = vLayer;
@@ -191,9 +212,11 @@ float tpG = texture(uAlbedo, vec3(vWPos.xz * 0.045 + vWPos.y * 0.02, 4.0)).r / m
 float tpR = texture(uAlbedo, vec3(dot(vWPos.xz, vec2(0.7071)) * 0.9, vWPos.y * 0.07, 1.0)).r / max(uMean[1].r, 0.004);
 float tpWear = clamp(0.62 + 0.3 * tpG, 0.55, 1.05) * mix(1.0, clamp(0.68 + 0.3 * tpR, 0.55, 1.05), 1.0 - tpW.y);
 diffuseColor.rgb *= mix(1.0, tpWear, uWear * uDetail);
+#endif
 `;
 
 const BUMP = /* glsl */ `
+#ifdef SURFACE_DETAIL
 if (uDetail > 0.0) {
   vec3 n0 = normalize(vWNrm);
   vec3 nx = texture(uNormal, vec3(tpX, tpL)).xyz * 2.0 - 1.0;
@@ -205,13 +228,16 @@ if (uDetail > 0.0) {
   vec3 wN = normalize(nx.zyx * tpW.x + ny.xzy * tpW.y + nz.xyz * tpW.z);
   normal = normalize((viewMatrix * vec4(normalize(mix(n0, wN, 0.85 * uDetail)), 0.0)).xyz);
 }
+#endif
 `;
 
 const ROUGH = /* glsl */ `
+#ifdef SURFACE_DETAIL
 {
   float tr = texture(uRough, vec3(tpX, tpL)).r * tpW.x + texture(uRough, vec3(tpY, tpL)).r * tpW.y + texture(uRough, vec3(tpZ, tpL)).r * tpW.z;
   roughnessFactor = clamp(mix(roughnessFactor, tr, 0.6 * uDetail), 0.05, 1.0);
 }
+#endif
 `;
 
 /** A standard (PBR) material whose surfaces are picked from vertex or instance colours. `fixed` forces one layer. */
@@ -232,7 +258,7 @@ export function surfaced(params: THREE.MeshStandardMaterialParameters, fixed?: L
       .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${BUMP}`);
   };
   m.customProgramCacheKey = () => `surfaced-${fixed ?? "auto"}`; // uPhoto and uWear are uniforms: one program serves every amount
-  return m;
+  return track(m);
 }
 
 // ---------------------------------------------------------------- terrain
@@ -243,6 +269,7 @@ const LAND: [THREE.Color, Layer][] = [
 ];
 
 const TERRAIN_FRAG = /* glsl */ `
+#ifdef SURFACE_DETAIL
 vec4 tW = vSplat;
 vec2 tUV = vWPos.xz;
 vec3 tN0 = normalize(vWNrm);
@@ -277,14 +304,19 @@ tD = clamp(mix(vec3(dot(tD, vec3(0.2126, 0.7152, 0.0722))), tD, 0.7), 0.0, 2.6);
 float tBig = mix(0.86, 1.1, clamp(texture(uAlbedo, vec3(tUV * 0.031, 4.0)).g / max(uMean[4].g, 0.004) * 0.5, 0.0, 1.0));
 // Half the land colour with the photograph as detail, half the photograph's own colour: natural, but still the state.
 diffuseColor.rgb = mix(vColor.rgb, mix(vColor.rgb * tD, tA, 0.5) * tBig, uDetail);
+#else
+diffuseColor.rgb *= vColor.rgb;
+#endif
 `;
 
 const TERRAIN_BUMP = /* glsl */ `
+#ifdef SURFACE_DETAIL
 if (uDetail > 0.0) {
   vec3 tn = normalize(tNrm);
   vec3 wN = normalize(vec3(tn.x, 0.0, -tn.y) * 0.9 + tN0 * max(tn.z, 0.2));
   normal = normalize((viewMatrix * vec4(normalize(mix(tN0, wN, uDetail)), 0.0)).xyz);
 }
+#endif
 `;
 
 const TERRAIN_VERT = /* glsl */ `
@@ -332,9 +364,9 @@ export function terrainMaterial(): THREE.MeshStandardMaterial {
       .replace("#include <common>", `#include <common>\n${COMMON}\nvarying vec4 vSplat;`)
       .replace("#include <map_fragment>", `#include <map_fragment>\n${TERRAIN_FRAG.replace("__LAND_IDS__", slots.join(", "))}`)
       .replace("#include <color_fragment>", "")
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(mix(roughnessFactor, tR, 0.6 * uDetail), 0.3, 1.0);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n#ifdef SURFACE_DETAIL\nroughnessFactor = clamp(mix(roughnessFactor, tR, 0.6 * uDetail), 0.3, 1.0);\n#endif")
       .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${TERRAIN_BUMP}`);
   };
   m.customProgramCacheKey = () => "terrain";
-  return m;
+  return track(m);
 }

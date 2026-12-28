@@ -482,9 +482,11 @@ Notebook mode and every action are unchanged; the state hashes of all 16 play ru
 - Trees, shrubs and rocks: a kit made in Blender from code (`tools/blender/kit.py`, bpy 5.3.1 on the build
   machine), with low-detail models for far and small trees. Woods grow around every site and keep off the side
   the camera looks from.
-- Software WebGL (SwiftShader, llvmpipe) now defaults to the light setting. CI's first run of this work failed:
-  on its two-core software renderer, fields-3d took 325 s and one screenshot and four focus checks timed out.
-  The game state was correct (equal hashes). `?quality=full` in the address forces the full setting for
+- Software WebGL (SwiftShader, llvmpipe) now defaults to the light setting. CI's first two runs of this work
+  failed: on its two-core software renderer, fields-3d took 325 s, then 284 s, and focus checks timed out.
+  The game state was correct (equal hashes). Light is now really light: no textures are fetched, the shaders
+  are built without texture work, and there is no sky panorama, film pass or shadow. fields-3d takes 24 s on
+  the build machine (63 s before this phase). `?quality=full` in the address forces the full setting for
   screenshots and films.
 - `e2e/scenes.mjs` photographs each scene; `e2e/reel.mjs` records smooth clips on a virtual clock (each frame
   is drawn, captured through DevTools, then the clock moves on), so software rendering gives 30 fps video.
