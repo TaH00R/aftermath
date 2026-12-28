@@ -242,7 +242,14 @@ export function buildSite(site: Site, scale: number, dock: { slots: number; goal
     const y = siteHill(site, x, z) - 0.5;
     const put = (part: (t: { rot: [number, number, number] }) => void): void => part({ rot: [0, turn, 0] });
     put((t) => g.box(w, h + 0.5, dp, x, y, z, TONE.concreteLight, { ...t, vary: 0.08 }));
-    put((t) => g.wedge(w + 0.24, 0.5, dp + 0.24, x, y + h + 0.5, z, TONE.rust, { ...t, vary: 0.1 }));
+    // A gable roof of clay tiles: two slopes meeting over the middle, and a chimney through one of them.
+    const along = (a: number): [number, number] => [x + Math.cos(turn) * a, z - Math.sin(turn) * a];
+    const [rx, rz] = along(w / 4 + 0.06);
+    const [lx, lz] = along(-w / 4 - 0.06);
+    g.wedge(w / 2 + 0.12, 0.62, dp + 0.3, rx, y + h + 0.5, rz, TONE.tile, { rot: [0, turn, 0], vary: 0.1 });
+    g.wedge(w / 2 + 0.12, 0.62, dp + 0.3, lx, y + h + 0.5, lz, TONE.tile, { rot: [0, turn + Math.PI, 0], vary: 0.1 });
+    const [cx, cz] = along(w * 0.22);
+    g.box(0.2, 0.75, 0.2, cx, y + h + 0.5, cz, TONE.concreteDark, { rot: [0, turn, 0], vary: 0.05 });
     const front = (along: number, up: number, ww: number, hh: number, tone: THREE.Color): void =>
       void g.box(ww, hh, 0.04, x + Math.sin(turn) * (dp / 2) + Math.cos(turn) * along, y + up, z + Math.cos(turn) * (dp / 2) - Math.sin(turn) * along, tone, { rot: [0, turn, 0], vary: 0 });
     front(-w * 0.22, 0.5, 0.3, 0.6, TONE.timber);

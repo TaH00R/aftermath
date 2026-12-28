@@ -51,6 +51,8 @@ export const TONE = {
   rust: mix(P.critical, P.ruins, 0.5),
   timber: mix(P.warning, P.ruins, 0.55),
   bark: mix(mix(P.warning, P.ruins, 0.55), P.obsidian, 0.45),
+  /** Fired clay roof tiles: more orange than rust, so they wear the tile texture. */
+  tile: mix(mix(P.critical, P.warning, 0.35), P.ruins, 0.3),
   straw: mix(P.warning, P.moss, 0.45),
   moss: P.moss,
   leaf: mix(P.moss, P.recovery, 0.6),

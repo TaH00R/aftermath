@@ -21,7 +21,7 @@ const WEARS: [THREE.Color, Layer][] = [
   [TONE.concrete, "concrete"], [TONE.concreteLight, "concrete"], [TONE.concreteDark, "concrete"], [TONE.pit, "concrete"],
   [TONE.stone, "plaster"], [TONE.rock, "rock"], [TONE.ground, "dirt"], [TONE.groundDry, "dirt"], [TONE.mossy, "grass"],
   [TONE.earthDark, "soil"], [TONE.gravel, "gravel"], [TONE.soil, "soil"], [TONE.soilPale, "soil"], [TONE.soilDamp, "soil"],
-  [TONE.compost, "soil"], [TONE.crack, "soil"], [TONE.rust, "metal"], [TONE.timber, "wood"], [TONE.bark, "bark"], [TONE.straw, "wood"],
+  [TONE.compost, "soil"], [TONE.crack, "soil"], [TONE.rust, "metal"], [TONE.timber, "wood"], [TONE.bark, "bark"], [TONE.tile, "roof"], [TONE.straw, "wood"],
   [TONE.moss, "foliage"], [TONE.leaf, "foliage"], [TONE.leafLight, "foliage"], [TONE.sprout, "foliage"], [TONE.panel, "metal"],
   [TONE.mark, "plaster"], [TONE.water, "concrete"], [TONE.waterDeep, "concrete"],
 ];
