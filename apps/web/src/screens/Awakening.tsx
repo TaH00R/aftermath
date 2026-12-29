@@ -1,10 +1,11 @@
-// The opening: a short captioned sequence that never advances by itself and can be skipped, then the
+// The opening: how the city fell (Fall.tsx), a short captioned sequence that never advances by itself, then the
 // research terminal with the consent choice and two optional starting questions.
 import { useState } from "react";
 import { assessmentById, districtPlans } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Button, ChoiceList, Panel } from "../ui/kit/index.js";
 import { CityScene, useCity3d } from "./CityScene.js";
+import { Fall } from "./Fall.js";
 import { Item } from "./Item.js";
 import { useFocusWhen } from "./ui.js";
 import "./entry.css";
@@ -24,12 +25,16 @@ export function Awakening() {
   const setConsent = useGame((g) => g.setConsent);
   const goTo = useGame((g) => g.goTo);
   const in3d = useCity3d();
+  const [fell, setFell] = useState(false);
   const [line, setLine] = useState(0);
   // The starting questions of the first district. Other districts ask theirs when they open.
   const baseline = (districtPlans()[0]?.main.assessmentIds ?? []).filter((id) => assessmentById(id)?.role === "baseline");
   const atTerminal = line >= LINES.length;
   const terminal = useFocusWhen<HTMLHeadingElement>(atTerminal);
 
+  const awake = useFocusWhen<HTMLHeadingElement>(fell);
+
+  if (!fell) return <Fall onDone={() => setFell(true)} />;
   if (!atTerminal) {
     const last = line + 1 === LINES.length;
     return (
@@ -41,7 +46,7 @@ export function Awakening() {
         )}
         <div className="awakening__console">
           <div className="awakening__bar">
-            <h1 className="screen__title awakening__title" tabIndex={-1}>
+            <h1 className="screen__title awakening__title" tabIndex={-1} ref={awake}>
               Awakening
             </h1>
             <p className="awakening__count">

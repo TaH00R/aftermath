@@ -559,6 +559,13 @@ node apps/web/e2e/modes.mjs                  # PASSED in parts: 96 screens in 8 
 `modes.mjs --only` with a wrong name used to pass with 0 screens; it now stops with an error. `reel.mjs` now turns
 the view with the buttons, as its slider is gone; no full clip has been filmed with it since.
 
+**The intro.** Before the player wakes up, a 45 s film in the 3D city shows how it fell: drought in the Fields, a power
+line in the Foundry, the empty market, then the whole city. It is the same loop the finale repairs. It comes after the
+access settings, has captions, a pause and a way past it, and never flashes. With reduced motion it is seven stills moved
+on by hand; in the Notebook it is a short text. Code: `screens/Fall.tsx`, `fallStory.ts`, `three/FallScene.tsx`;
+`e2e/intro.mjs` films it. The dust is drawn in code, so there are no new assets.
+`pnpm test` in apps/web: 318 pass. `play.mjs --strict` (16 walks), `modes.mjs` (96 screens), `shell.mjs` and `faults.mjs`: PASSED.
+
 Not done: Hindi (optional; it needs a reviewer who reads it). Needs a person: a screen reader, frame rate on real
 devices, how the sound and read aloud sound, the pilot. The five other designs of the design lab
 were not walked again after the new look.

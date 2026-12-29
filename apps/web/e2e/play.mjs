@@ -322,6 +322,8 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
       await look("access-large-text");
     }
     await press(page, /^Continue$/);
+    await screen(/How the city fell/, "fall");
+    await press(page, view === "structured" ? /^Go on$/ : /^Skip the intro$/);
     await screen(/Awakening/, "awakening");
     await press(page, /^Skip the opening$/);
     await screen(/Research terminal/, "terminal");

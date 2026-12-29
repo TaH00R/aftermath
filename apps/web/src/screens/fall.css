@@ -1,0 +1,121 @@
+/*
+ * The intro (Fall.tsx).
+ *   .screen.fall     .fall__title .fall__scene .fall__words > .fall__caption .fall__actions
+ *   .screen.fall-text           .fall-text__story
+ * The film fills the window, over the frame's bar, with a dark band above and below it like a cinema screen.
+ */
+.frame:has(.fall) .frame__bar {
+  display: none;
+}
+.fall {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  grid-template: clamp(2.5rem, 6vh, 4rem) minmax(8rem, 1fr) auto / minmax(max-content, 1fr) minmax(0, 46rem) minmax(max-content, 1fr);
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  overflow: auto;
+  background: var(--k-surface-well);
+}
+.fall__title {
+  grid-column: 1 / -1;
+  place-self: center start;
+  margin: 0 var(--k-space-5);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-body);
+  font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-medium);
+}
+.fall__scene {
+  grid-column: 1 / -1;
+  position: relative;
+  min-block-size: 0;
+}
+.fall__scene .am3-scene {
+  position: absolute;
+  inset: 0;
+  block-size: auto;
+  border-radius: 0;
+}
+.fall__words {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  box-sizing: border-box;
+  grid-column: 2;
+  grid-row: 3;
+  min-block-size: 7rem;
+  padding: var(--k-space-3) var(--k-space-4);
+}
+.fall__caption {
+  max-inline-size: 48ch;
+  margin: 0;
+  color: var(--k-text);
+  font-family: var(--k-font-heading);
+  font-size: var(--k-size-2xl);
+  line-height: var(--k-leading-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+.fall__actions {
+  grid-column: 3;
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: end;
+  gap: var(--k-target-gap);
+  padding: var(--k-space-3) var(--k-space-5);
+}
+.fall-text__story {
+  display: grid;
+  gap: var(--k-space-3);
+  max-inline-size: var(--k-measure);
+  margin-block-end: var(--k-space-5);
+}
+.fall-text > .k-button {
+  justify-self: start;
+}
+.fall-text__story p {
+  margin: 0;
+}
+/* Without room at the side, the buttons go under the words. */
+@media (max-width: 75rem) {
+  .fall {
+    grid-template: clamp(2.5rem, 6vh, 4rem) minmax(8rem, 1fr) auto auto / minmax(0, 1fr);
+  }
+  .fall__words,
+  .fall__actions {
+    grid-column: 1;
+  }
+  .fall__actions {
+    grid-row: 4;
+  }
+  .fall__words {
+    padding-block-end: 0;
+  }
+  .fall__actions {
+    justify-content: center;
+    padding-block-end: var(--k-space-4);
+  }
+}
+/* The same with large text, at any width. */
+:root:is([data-text-scale="1.5"], [data-text-scale="2"]) .fall {
+  grid-template: auto minmax(8rem, 1fr) auto auto / minmax(0, 1fr);
+}
+:root:is([data-text-scale="1.5"], [data-text-scale="2"]) :is(.fall__words, .fall__actions) {
+  grid-column: 1;
+  min-block-size: 0;
+}
+:root:is([data-text-scale="1.5"], [data-text-scale="2"]) .fall__actions {
+  grid-row: 4;
+  justify-content: center;
+}
+@media (max-width: 40rem) {
+  .fall__caption {
+    font-size: var(--k-size-xl);
+  }
+}

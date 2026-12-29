@@ -31,5 +31,6 @@ The 320 px screenshots showed the city picture covering the list of districts. T
 - Sound is off until turned on, with separate volumes for effects and wind. Every sound repeats something written on the screen.
 - The slider under each amount is for the pointer only and hidden from assistive technology; the number field beside it does the same.
 - The map of the ideas is a picture for sighted use. The list under it gives every idea and its evidence in words.
+- The intro plays by itself for 45 s, so it has Pause and Skip buttons (WCAG 2.2.2), captions that say everything the picture does, and no flashes. With reduced motion it is stills with a Next button. The access settings come before it.
 - Turning the view has buttons; dragging is never needed.
 - Still not tested: any screen reader, and read aloud with a real voice.

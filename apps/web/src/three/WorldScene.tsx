@@ -39,7 +39,7 @@ export default function WorldScene({ districts, selected, onSelect, onEnter, red
   );
 }
 
-function Valley() {
+export function Valley() {
   const land = useMemo(buildValley, []);
   const spots = useMemo(() => valleySpots(), []);
   useEffect(() => () => land.dispose(), [land]);
@@ -51,7 +51,7 @@ function Valley() {
   );
 }
 
-function PlaceView({ id, shown }: { id: PlaceId; shown: Shown }) {
+export function PlaceView({ id, shown }: { id: PlaceId; shown: Shown }) {
   const built = useMemo(() => buildPlace(id, shown), [id, shown]);
   useEffect(() => () => [built.solid, built.glow, built.water].forEach((g) => g?.dispose()), [built]);
   const p = PLACES[id];
@@ -80,7 +80,7 @@ function Town({ districts }: { districts: readonly District[] }) {
   );
 }
 
-function Mills({ shown }: { shown: Shown }) {
+export function Mills({ shown }: { shown: Shown }) {
   const level = shown === "dormant" ? 0 : LEVEL[shown];
   const blades = useMemo(() => {
     const g = new Geo(2);

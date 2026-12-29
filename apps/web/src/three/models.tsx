@@ -39,6 +39,9 @@ const load = (): Promise<Pack> =>
     return (loaded = { shapes, origins, material: new THREE.MeshStandardMaterial({ map, roughness: 0.85, metalness: 0 }) });
   }));
 
+/** The pack has arrived, so a scene can start with its buildings in place. */
+export const modelsHere = (): boolean => loaded !== null;
+
 function usePack(): Pack | null {
   const [pack, setPack] = useState<Pack | null>(loaded);
   const gl = useThree((s) => s.gl);

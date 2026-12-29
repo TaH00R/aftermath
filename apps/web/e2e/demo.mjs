@@ -33,6 +33,8 @@ const SCENES = {
       await d.wait(1.2);
       await d.click("Continue");
       await d.wait(0.6);
+      await d.click("Skip the intro");
+      await d.wait(0.6);
       await d.click("Skip the opening");
     },
   },

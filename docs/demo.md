@@ -10,6 +10,8 @@ node apps/web/e2e/demo.mjs --join --out shots/demo      # demo.mp4 and demo.srt
 
 The scenes: the title and how to play; a season with equal shares (1,468 kg, no goal met); Archive's review and the ratio blocks lab; Rewind with shares by need (2,000 kg, every goal met); the finale in the Nexus; the restored city, My progress and the Notebook.
 
+`node apps/web/e2e/intro.mjs` films the game's intro by itself (45 s).
+
 # Script for a demo by hand
 
 

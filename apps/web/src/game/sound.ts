@@ -2,7 +2,7 @@
 // Off until the player turns it on. Every sound only repeats what the screen already shows in words.
 import { useControls } from "./controls.js";
 
-type Cue = "press" | "accept" | "refuse" | "run" | "tick" | "met" | "missed";
+type Cue = "press" | "accept" | "refuse" | "run" | "tick" | "met" | "missed" | "fall";
 /** Notes of each cue: [pitch in Hz, start in seconds, length in seconds]. */
 const CUES: Record<Cue, { wave: OscillatorType; level: number; notes: readonly (readonly [number, number, number])[] }> = {
   press: { wave: "triangle", level: 0.16, notes: [[520, 0, 0.05]] },
@@ -12,6 +12,7 @@ const CUES: Record<Cue, { wave: OscillatorType; level: number; notes: readonly (
   tick: { wave: "sine", level: 0.1, notes: [[660, 0, 0.05]] },
   met: { wave: "triangle", level: 0.26, notes: [[523, 0, 0.14], [659, 0.12, 0.14], [784, 0.24, 0.14], [1047, 0.36, 0.42]] },
   missed: { wave: "sine", level: 0.24, notes: [[440, 0, 0.18], [392, 0.16, 0.3]] },
+  fall: { wave: "triangle", level: 0.5, notes: [[82, 0, 1.4], [61, 0.12, 2], [46, 0.3, 2.6]] },
 };
 
 let audio: AudioContext | null = null;

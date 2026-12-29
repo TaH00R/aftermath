@@ -61,7 +61,7 @@ Rewind lets you change one decision and compare. A second try with other numbers
 setting follow, and the district comes back in the city. **Practise** gives any crisis again with new numbers.
 
 You choose how to play before anything else: how much help you want, and the 3D world or the Notebook, which has the same
-controls as text, lists and tables. The 3D view needs WebGL2; without it, the Notebook opens. Progress is
+controls as text, lists and tables. A short intro then shows how the city fell; it can be paused or skipped. The 3D view needs WebGL2; without it, the Notebook opens. Progress is
 saved in your browser only.
 
 **Controls.** Click or tap things in the world, or use the numbered tools along the bottom. Nothing needs a drag, and

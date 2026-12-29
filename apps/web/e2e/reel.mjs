@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { CLOCK } from "./clock.mjs";
 import { serve } from "../../../tools/serve.mjs";
 
 const here = import.meta.dirname;
@@ -28,43 +29,6 @@ const CLIPS = {
   "exchange-day": { at: "scene=crisis&scenario=exchange&plan=need&tick=0", secs: 7, turn: [15, -20], press: [1, 2, 3, 4, 5].map((t) => [t, "Step"]) },
   "city-restored": { at: "scene=world&all=restored", secs: 8, turn: [-30, 30], press: [] },
   "city-damaged": { at: "scene=world&all=damaged", secs: 6, turn: [25, -10], press: [] },
-};
-
-// The virtual clock. Timers, animation frames, performance.now and Date.now all follow it.
-const CLOCK = () => {
-  let now = 0;
-  let seq = 0;
-  const start = Date.now();
-  const timers = new Map();
-  let frames = [];
-  performance.now = () => now;
-  Date.now = () => start + now;
-  window.requestAnimationFrame = (cb) => (frames.push([++seq, cb]), seq);
-  window.cancelAnimationFrame = (id) => void (frames = frames.filter(([i]) => i !== id));
-  window.setTimeout = (fn, ms = 0, ...args) => (typeof fn === "function" && timers.set(++seq, { at: now + Math.max(0, ms), fn, args }), seq);
-  window.setInterval = (fn, ms = 0, ...args) => (timers.set(++seq, { at: now + Math.max(1, ms), fn, args, every: Math.max(1, ms) }), seq);
-  window.clearTimeout = window.clearInterval = (id) => void timers.delete(id);
-  window.__advance = (ms) => {
-    const end = now + ms;
-    for (;;) {
-      let next = null;
-      for (const entry of timers) if (entry[1].at <= end && (!next || entry[1].at < next[1].at)) next = entry;
-      if (!next) break;
-      const [id, t] = next;
-      now = Math.max(now, t.at);
-      if (t.every) t.at += t.every;
-      else timers.delete(id);
-      try {
-        t.fn(...t.args);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    now = end;
-    const run = frames;
-    frames = [];
-    for (const [, cb] of run) cb(now);
-  };
 };
 
 const only = arg("only", "").split(",").filter(Boolean);
