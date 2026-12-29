@@ -11,6 +11,12 @@ Read this first:
 - An AI agent drew the marks as SVG code and judged them from screenshots. No person has reviewed
   them yet.
 
+## The logo in use
+
+`site/` holds the logo the game uses: the Therefore mark in gold (`mark.svg`), beside the name in Bricolage Grotesque
+(`logo-on-dark.svg`, `logo-on-light.svg`, letters as outlines), and as an icon (`icon.svg`, `icon-square.svg`). The web app's
+favicon, touch icon and link picture (`apps/web/public`) are made from these and from a picture of the game.
+
 ## How to see the work
 
 The gallery is `index.html`. It shows the three finished sets, every mark at 256, 64, 32 and 16 px

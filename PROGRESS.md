@@ -566,6 +566,9 @@ on by hand; in the Notebook it is a short text. Code: `screens/Fall.tsx`, `fallS
 `e2e/intro.mjs` films it. The dust is drawn in code, so there are no new assets.
 `pnpm test` in apps/web: 318 pass. `play.mjs --strict` (16 walks), `modes.mjs` (96 screens), `shell.mjs` and `faults.mjs`: PASSED.
 
+**Logo.** The mark in the game (the Therefore finalist in `brand/logo`) now has finished files in `brand/logo/site`, and the
+site has a favicon, a touch icon and a picture for shared links. No trademark search has been done.
+
 Not done: Hindi (optional; it needs a reviewer who reads it). Needs a person: a screen reader, frame rate on real
 devices, how the sound and read aloud sound, the pilot. The five other designs of the design lab
 were not walked again after the new look.
