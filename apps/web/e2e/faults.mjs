@@ -81,8 +81,8 @@ async function badSaves() {
   for (const [what, save] of [["cut off in the middle", JSON.stringify(good).slice(0, 900)], ["not a session", '{"hello":1}'], ["with a changed command", JSON.stringify({ ...good, attempts: good.attempts.map((a) => ({ ...a, branches: a.branches.map((b) => ({ ...b, actions: [{ type: "nonsense" }, ...b.actions] })) })) })]]) {
     const { context, page, errors } = await open(save);
     await page.locator("h1").first().waitFor({ timeout: 5000 }).catch(() => {});
-    const buttons = await page.getByRole("button", { name: /^(Begin|Continue)$/ }).count();
-    if (buttons) await page.getByRole("button", { name: /^(Begin|Continue)$/ }).first().click();
+    const buttons = await page.getByRole("button", { name: /^(Play|Continue)$/ }).count();
+    if (buttons) await page.getByRole("button", { name: /^(Play|Continue)$/ }).first().click();
     await page.waitForTimeout(300);
     check(buttons === 1 && errors.length === 0 && (await page.locator("#main h1").count()) === 1, `a save that is ${what} does not stop the game${errors[0] ? `: ${errors[0]}` : ""}`);
     await context.close();
@@ -134,11 +134,10 @@ async function cost(name, save, enter) {
   await page.waitForTimeout(1500);
   // One frame: ask for one by turning the view, with the counters cleared.
   const frame = await page.evaluate(async () => {
-    const turn = document.querySelector(".am3-turn input");
+    const turn = [...document.querySelectorAll(".am3-view button")].find((b) => b.getAttribute("aria-label") === "Turn the view right");
     const next = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.drawn = { calls: 0, triangles: 0 };
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(turn, "5");
-    turn.dispatchEvent(new Event("input", { bubbles: true }));
+    turn.click();
     for (let i = 0; i < 10 && window.drawn.calls === 0; i++) await next();
     return window.drawn;
   });

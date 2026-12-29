@@ -113,10 +113,11 @@ const claimClinic = async (page) => {
     await tabTo(page, /^Object$/);
     await page.keyboard.type(name);
   };
-  await panel(page, "Objects");
+  await panel(page, "Plan");
   await open("North to Mill line");
   await press(page, /^Take readings from North to Mill line$/);
   await open("Clinic");
+  await press(page, /^Work out what holds Clinic back/);
   await tabTo(page, /^What holds Clinic back/);
   await page.keyboard.type("A line on the way to it has");
   await press(page, /^Readings from other objects$/);
@@ -126,7 +127,7 @@ const claimClinic = async (page) => {
 
 /** Blankets before the market opens: at the opening price each one sells for less than it costs. */
 const claimBlankets = async (page) => {
-  await panel(page, "Objects");
+  await panel(page, "Plan");
   if (await inShell(page)) await press(page, /^Blankets$/);
   else {
     await tabTo(page, /^Object$/);
@@ -142,7 +143,7 @@ const claimBlankets = async (page) => {
 
 /** Lowland C under equal shares: read it, claim that it is short of water, and cite the two readings that show it. */
 const claimLowland = async (page) => {
-  if (await inShell(page)) await panel(page, "Objects");
+  if (await inShell(page)) await panel(page, "Plan");
   else {
     await tabTo(page, /^Object$/);
     await page.keyboard.type("Lowland C");
@@ -157,7 +158,7 @@ const claimLowland = async (page) => {
 };
 
 const harvestPlan = async (page, water, compost) => {
-  await panel(page, "Objects");
+  await panel(page, "Plan");
   for (const [i, name] of ["Terrace A", "Terrace B", "Lowland C"].entries()) {
     if (await inShell(page)) await press(page, new RegExp(`^${name}$`));
     await fill(page, new RegExp(`^Water for ${name}$`), water[i]);
@@ -166,7 +167,7 @@ const harvestPlan = async (page, water, compost) => {
 };
 /** From the start of a night: connect the stored generator, leave the homes off, and place the spare link. */
 const foundryPlan = async (page, { generator, line, kw, link }) => {
-  await panel(page, "Objects");
+  await panel(page, "Plan");
   await object(page, generator);
   await fill(page, new RegExp(`^${generator} dispatch`), kw);
   await object(page, line);
@@ -177,7 +178,7 @@ const foundryPlan = async (page, { generator, line, kw, link }) => {
   await pick(page, /^Place the spare link on/, link);
 };
 const exchangePlan = async (page, percent, [bread, candles, blankets]) => {
-  await panel(page, "Objects");
+  await panel(page, "Plan");
   await object(page, "Bread");
   await fill(page, /^Bread to make/, bread);
   await object(page, "Candles");
@@ -204,7 +205,7 @@ const DISTRICTS = {
     lab: [/^4, 4 and 4/, 1],
     branch: /^Branch from here: Predicted total harvest/,
     whatIf: async (page) => {
-      await panel(page, "Objects");
+      await panel(page, "Plan");
       await press(page, /^Clear the plan$/);
       await harvestPlan(page, [200, 300, 500], [0, 15, 0]);
     },
@@ -231,7 +232,7 @@ const DISTRICTS = {
     lab: [/^The link from Relay B/, 1],
     branch: /^Branch from here: Predicted energy delivered/i,
     whatIf: async (page) => {
-      await panel(page, "Objects");
+      await panel(page, "Plan");
       await object(page, "Spare link");
       await pick(page, /^Place the spare link on/, "North");
     },
@@ -256,7 +257,7 @@ const DISTRICTS = {
     lab: [/^80 credits/, 1],
     branch: /^Branch from here: Predicted profit/i,
     whatIf: async (page) => {
-      await panel(page, "Objects");
+      await panel(page, "Plan");
       await object(page, "Market");
       await fill(page, /^Price change from day/, 25);
     },
@@ -271,8 +272,7 @@ const DISTRICTS = {
   },
 };
 
-async function play(browser, origin, { name: run, district = "fields", view, width = 1280, text = null, motion = null, query = "lab=off", save = false, from = null }) {
-  const d = DISTRICTS[district];
+async function play(browser, origin, { name: run, district = "fields", view, width = 1280, text = null, motion = null, query = "lab=off", save = false, from = null, all = null }) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -308,12 +308,13 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
   } else {
     await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
     await look("landing");
-    await press(page, /^Begin$/);
-    await screen(/How do you want to work/, "access");
+    await press(page, /^Play$/);
+    await screen(/How do you want to play/, "access");
     if (view === "structured") {
-      await tabTo(page, /^3D scene/);
+      await tabTo(page, /^3D world/);
       await page.keyboard.press("ArrowDown");
     }
+    if (motion || text) await press(page, /^More options/);
     if (motion === "reduced") await press(page, /^Reduce motion/, "Space");
     if (text) {
       await tabTo(page, /^Text size/);
@@ -327,105 +328,132 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
     await press(page, /^Go to the city$/);
     await screen(/The city/, "city");
   }
-  await press(page, new RegExp(`^Enter ${d.name}$`));
-
-  // First season: a plan that holds one misconception.
-  await screen(d.crisis, "crisis-plan");
-  const shell = await inShell(page);
+  const restoredSoFar = from ? ["Fields"] : [];
   let claimed = null;
-  await d.first(page);
-  if (await inShell(page)) await look("crisis-objects");
-  if (d.claim) {
-    await d.claim(page);
-    claimed = await page.locator('[data-walk="claim"]').innerText();
-    if (!/^Supported\./.test(claimed)) throw new Error(`the claim was not judged as supported: ${claimed}`);
-    await look("crisis-claim");
-  }
-  if (shell) {
-    await panel(page, "Basin");
-    await look("crisis-basin");
-  }
-  await panel(page, "Predict");
-  await fill(page, ...d.predict);
-  await press(page, /^Record prediction$/);
-  await runSeason(page);
-  await focusIs(page, "h2", /The (season|night) is over/);
-  await look("crisis-outcome");
-  await press(page, /^See what Archive noticed$/);
+  let shell, suggested, compared;
+  for (const key of all ?? [district]) {
+    const d = DISTRICTS[key];
+    await press(page, new RegExp(`^Enter ${d.name}$`));
 
-  await screen(/Archive's review/, "review");
-  const suggested = await page.locator('[data-walk="suggested"]').first().innerText();
-  await press(page, /^Start this$/);
-  await screen(/./, "lab-predict");
-  await choose(page, ...d.lab);
-  await press(page, /^Lock in my prediction$/);
-  await page.waitForSelector('[data-walk="bench"]');
-  await look("lab-bench");
-  await press(page, /^Back to Archive's review$/);
-  await screen(/Archive's review/, "review-after-lab");
+    // First season: a plan that holds one misconception.
+    await screen(d.crisis, "crisis-plan");
+    shell = await inShell(page);
+    await d.first(page);
+    if (await inShell(page)) await look("crisis-objects");
+    if (d.claim) {
+      await d.claim(page);
+      claimed = await page.locator('[data-walk="claim"]').innerText();
+      if (!/^Supported\./.test(claimed)) throw new Error(`the claim was not judged as supported: ${claimed}`);
+      await look("crisis-claim");
+    }
+    if (shell) {
+      await panel(page, "Flow map");
+      await look("crisis-basin");
+    }
+    await panel(page, "Predict");
+    await fill(page, ...d.predict);
+    await press(page, /^Record prediction$/);
+    await runSeason(page);
+    await focusIs(page, "h2", /The (season|night) is over/);
+    await look("crisis-outcome");
+    await press(page, /^See what Archive noticed$/);
 
-  // Echo: branch from the finished plan, correct the decision that went wrong, compare.
-  await press(page, /^Go back and change one decision$/);
-  await screen(/^Echo$/, "echo");
-  await press(page, d.branch);
-  await screen(d.crisis, "what-if");
-  await d.whatIf(page);
-  await runSeason(page);
-  await focusIs(page, "h2", /The (season|night) is over/);
-  await press(page, /^Back to Echo$/);
-  await screen(/^Echo$/, "echo-compare");
-  const compared = await page.locator('[data-walk="compare"]').count();
-  // Both timelines in one picture: switch to the what-if, and go back to the two plans.
-  const echoShows = () => page.locator('[data-walk="echo-view"]').innerText();
-  await press(page, /^Show What-if 1$/);
-  if (!/^What-if 1, step (\d+) of \1$/.test(await echoShows())) throw new Error(`Echo shows ${await echoShows()}`);
-  await tabTo(page, /^Step of the (season|night)/);
-  await page.keyboard.press("Home");
-  if ((await echoShows()) !== "What-if 1, the plan") throw new Error(`Echo shows ${await echoShows()} at step 0`);
-  await look("echo-plans");
-  await press(page, /^Return to your own (season|night)$/);
-  await screen(/Archive's review/, "review-after-echo");
+    await screen(/Archive's review/, "review");
+    suggested = await page.locator('[data-walk="suggested"]').first().innerText();
+    await press(page, /^Start this$/);
+    await screen(/./, "lab-predict");
+    await choose(page, ...d.lab);
+    await press(page, /^Lock in my prediction$/);
+    await page.waitForSelector('[data-walk="bench"]');
+    await look("lab-bench");
+    await press(page, /^Back to Archive's review$/);
+    await screen(/Archive's review/, "review-after-lab");
 
-  // The retry season, on your own.
-  await press(page, /^Go on to the /);
-  await screen(d.retry, "retry-plan");
-  await d.second(page);
-  await runSeason(page);
-  await focusIs(page, "h2", /The (season|night) is over/);
-  await look("retry-outcome");
-  await press(page, /^Go to the transfer problems$/);
+    // Rewind: branch from the finished plan, correct the decision that went wrong, compare.
+    await press(page, /^Go back and change one decision$/);
+    await screen(/^Rewind$/, "echo");
+    await press(page, d.branch);
+    await screen(d.crisis, "what-if");
+    await d.whatIf(page);
+    await runSeason(page);
+    await focusIs(page, "h2", /The (season|night) is over/);
+    await press(page, /^Back to Rewind$/);
+    await screen(/^Rewind$/, "echo-compare");
+    compared = await page.locator('[data-walk="compare"]').count();
+    // Both timelines in one picture: switch to the what-if, and go back to the two plans.
+    const echoShows = () => page.locator('[data-walk="echo-view"]').innerText();
+    await press(page, /^Show What-if 1$/);
+    if (!/^What-if 1, step (\d+) of \1$/.test(await echoShows())) throw new Error(`Echo shows ${await echoShows()}`);
+    await tabTo(page, /^Step of the (season|night)/);
+    await page.keyboard.press("Home");
+    if ((await echoShows()) !== "What-if 1, the plan") throw new Error(`Echo shows ${await echoShows()} at step 0`);
+    await look("echo-plans");
+    await press(page, /^Return to your own (season|night)$/);
+    await screen(/Archive's review/, "review-after-echo");
 
-  await screen(/The same ideas, somewhere else/, "transfer");
-  await d.transfer(page);
-  await look("transfer-answered");
-  await press(page, /^See the district$/);
-  await screen(new RegExp(`${d.name} is restored`), "restored");
-  await press(page, /^Back to the city$/);
-  await screen(/The city/, "city-restored");
+    // The retry season, on your own.
+    await press(page, /^Go on to the /);
+    await screen(d.retry, "retry-plan");
+    await d.second(page);
+    await runSeason(page);
+    await focusIs(page, "h2", /The (season|night) is over/);
+    await look("retry-outcome");
+    await press(page, /^Go to the new problems$/);
 
-  // The city shows it, and still does after the page is closed and opened again.
-  const cityShows = async () => {
-    if (view !== "3d") return;
-    const picture = page.locator('.city__map [role="img"]');
-    await picture.waitFor();
-    const said = await picture.getAttribute("aria-label");
-    for (const name of from ? ["Fields", d.name] : [d.name]) if (!new RegExp(`${name} \\([^)]*\\) is restored`).test(said)) throw new Error(`the city does not show ${name} as restored: ${said}`);
-  };
-  await cityShows();
-  if (from) {
-    await page.goto("about:blank");
-    await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
-    await press(page, /^Continue$/);
-    await screen(/The city/, "city-resumed");
+    await screen(/The same ideas, somewhere else/, "transfer");
+    await d.transfer(page);
+    await look("transfer-answered");
+    await press(page, /^See the district$/);
+    await screen(new RegExp(`${d.name} is restored`), "restored");
+    await press(page, /^Back to the city$/);
+    await screen(/The city/, "city-restored");
+
+    // The city shows it, and still does after the page is closed and opened again.
+    const cityShows = async () => {
+      if (view !== "3d") return;
+      const picture = page.locator('.city__map [role="img"]');
+      await picture.waitFor();
+      const said = await picture.getAttribute("aria-label");
+      for (const name of [...restoredSoFar, d.name]) if (!new RegExp(`${name} \\([^)]*\\) is restored`).test(said)) throw new Error(`the city does not show ${name} as restored: ${said}`);
+    };
     await cityShows();
+    restoredSoFar.push(d.name);
+    if (from) {
+      await page.goto("about:blank");
+      await page.goto(`${origin}/?${query}`, { waitUntil: "load" });
+      await press(page, /^Continue$/);
+      await screen(/The city/, "city-resumed");
+      await cityShows();
+    }
+  }
+
+  // The finale: one plan for the whole city, week by week, opened by the three districts.
+  if (all) {
+    await press(page, /^Enter Nexus$/);
+    await screen(/./, "nexus-plan");
+    await panel(page, "Plan");
+    await object(page, "Fields");
+    await fill(page, /^Power for the pump/, 25);
+    await object(page, "Exchange");
+    await fill(page, /^Power for the market/, 10);
+    await object(page, "Foundry");
+    await fill(page, /^Lines to repair each week/, 2);
+    await look("nexus-set");
+    await press(page, /^Run one week$/);
+    await press(page, /^Run to the end$/);
+    await focusIs(page, "h2", /is over/);
+    await look("nexus-outcome");
+    await press(page, /^City$/);
+    await screen(/The city/, "city-whole");
+    if (!/Restored/.test(await page.locator('.city__district[data-district="nexus"]').innerText())) throw new Error("the finale did not restore the Nexus");
   }
 
   // An overlay: opens over the screen, traps focus, closes on Escape and gives focus back.
-  await press(page, /^Mirror$/);
+  await press(page, /^My progress$/);
   await page.waitForFunction(() => document.activeElement?.closest("dialog[open]") !== null);
   await look("mirror");
   await page.keyboard.press("Escape");
-  await focusIs(page, "button", /^Mirror$/);
+  await focusIs(page, "button", /^My progress$/);
 
   const session = await page.evaluate(() => JSON.parse(localStorage.getItem("aftermath.session.v1")));
   await context.close();
@@ -439,8 +467,8 @@ async function play(browser, origin, { name: run, district = "fields", view, wid
     claimed,
     shell,
     phase: session.phase,
-    from,
-    hashes: session.attempts.filter((a) => a.scenarioId.startsWith(d.kind)).map((a) => [a.id, a.hash]),
+    from: from ?? (all && "the start, through every district"),
+    hashes: session.attempts.filter((a) => a.scenarioId.startsWith(DISTRICTS[district].kind)).map((a) => [a.id, a.hash]),
     evidence: session.observations.map((o) => [o.id, o.outcome ?? o.correct, o.assisted, o.independent]),
     errors,
     axe,
@@ -459,6 +487,7 @@ const planned = [
     { name: `${district}-3d`, district, view: "3d" },
     { name: `${district}-narrow`, district, view: "structured", width: 320 },
   ]),
+  ...(districts.length === 3 ? [{ name: "whole-game", district: "exchange", view: "structured", all: districts }] : []),
   ...(districts.includes("exchange") ? [{ name: "exchange-3d-phone", district: "exchange", view: "3d", width: 390 }] : []),
   ...(districts.includes("foundry") ? [
         { name: "foundry-3d-phone", district: "foundry", view: "3d", width: 390 },

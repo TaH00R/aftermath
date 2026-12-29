@@ -5,7 +5,7 @@
   max-block-size: calc(100dvh - 2 * var(--k-space-4));
   margin: auto;
   padding: 0;
-  border: var(--k-border) solid var(--k-edge);
+  border: var(--k-border) solid var(--k-button-line);
   border-radius: var(--k-radius-2);
   background: var(--k-surface-plate);
   box-shadow: var(--k-shadow-overlay);
@@ -40,7 +40,6 @@
   justify-content: space-between;
   gap: var(--k-space-3);
   padding: var(--k-space-3) var(--k-space-3) var(--k-space-3) var(--k-space-5);
-  border-block-end: var(--k-border) solid var(--k-line);
   background: var(--k-surface-plate);
 }
 .k-dialog__title {

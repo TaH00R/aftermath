@@ -76,7 +76,7 @@
 }
 .harvest__potential b {
   color: var(--k-text);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-weight: var(--k-weight-medium);
 }
 .harvest__controls {
@@ -110,7 +110,7 @@
 }
 .harvest__facts dd {
   margin: 0;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 .harvest__words {
@@ -140,11 +140,10 @@
 }
 .hs text {
   fill: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
 }
 .hs .hs-caption {
   font-size: 12px;
-  letter-spacing: 0.12em;
 }
 /* The key: real text, so it stays readable when the drawing is small. */
 .hs-key {

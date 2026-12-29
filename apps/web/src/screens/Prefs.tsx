@@ -1,10 +1,11 @@
 // How you want to work. Every option can be combined with every other, none is asked about,
 // and none is ever treated as evidence about you. Used by the Access screen and by Settings.
 import type { AccessibilityPrefs } from "@aftermath/contracts";
+import { useControls } from "../game/controls.js";
 import { canSpeak } from "../game/speech.js";
 import { useGame } from "../game/store.js";
 import { useQuality } from "../three/quality.js";
-import { ChoiceList, SelectField, Switch } from "../ui/kit/index.js";
+import { ChoiceList, Disclosure, SelectField, Switch } from "../ui/kit/index.js";
 import "./entry.css";
 
 export { applyPrefs } from "../ui/kit/index.js";
@@ -41,24 +42,16 @@ const SCALES = [
   { value: "2", label: "200%" },
 ] as const;
 
-export function PrefsForm() {
+/** `first`: before the game starts, only the two choices that shape it stand open; the rest waits behind one row. */
+export function PrefsForm({ first = false }: { first?: boolean }) {
+  const support = useControls((c) => c.support);
+  const setControls = useControls((c) => c.set);
   const prefs = useGame((g) => g.session.prefs);
   const setPrefs = useGame((g) => g.setPrefs);
   const quality = useQuality((q) => q.quality);
   const setQuality = useQuality((q) => q.set);
-  return (
-    <form className="prefs" onSubmit={(e) => e.preventDefault()}>
-      <ChoiceList
-        className="prefs__view"
-        legend="View"
-        hint="Both views show the same state and have the same controls, goals and results."
-        value={prefs.renderer}
-        onChange={(renderer) => setPrefs({ renderer })}
-        options={[
-          { value: "3d", label: "3D scene, with controls over it", description: "The district fills the window. Select things in it or from a list. Where 3D graphics do not work, the Notebook opens instead." },
-          { value: "structured", label: "Notebook, no 3D scene", description: "The same controls and readings on one page, as text, lists and tables, with a flat drawing." },
-        ]}
-      />
+  const more = (
+    <div className="prefs__more">
       {prefs.renderer === "3d" && (
         <SelectField
           label="3D detail"
@@ -111,6 +104,34 @@ export function PrefsForm() {
           )}
         </fieldset>
       ))}
+    </div>
+  );
+  return (
+    <form className="prefs" onSubmit={(e) => e.preventDefault()}>
+      <ChoiceList
+        className="prefs__view"
+        legend="View"
+        hint="Both have the same controls, goals and results. You can switch at any time."
+        value={prefs.renderer}
+        onChange={(renderer) => setPrefs({ renderer })}
+        options={[
+          { value: "3d", label: "3D world", description: "Pick things in the city. Every control also works from the keyboard." },
+          { value: "structured", label: "Notebook, no 3D", description: "The same game on one page, as text, lists and tables with a flat drawing." },
+        ]}
+      />
+      <ChoiceList
+        className="prefs__view"
+        legend="How much help?"
+        hint="The goals and the results are the same in all three."
+        value={support}
+        onChange={(value) => setControls({ support: value })}
+        options={[
+          { value: "guided", label: "Guide me", description: "A line on screen always says what to do next." },
+          { value: "independent", label: "Hints when I ask", description: "No running advice. The Hint tool is there when you want it." },
+          { value: "open", label: "Leave me to it", description: "Only the goals and the controls, and practice seasons with other numbers." },
+        ]}
+      />
+      {first ? <Disclosure summary="More options: text size, contrast, motion, reading aloud">{more}</Disclosure> : more}
     </form>
   );
 }

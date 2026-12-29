@@ -16,5 +16,5 @@ export function ReadAloud({ screen }: { screen: string }) {
     setOn(true);
     stop.current = speak(sentencesOf(root), () => setOn(false));
   };
-  return <Button onClick={toggle}>{on ? "Stop reading" : "Read aloud"}</Button>;
+  return <Button icon="sound" onClick={toggle}>{on ? "Stop reading" : "Read aloud"}</Button>;
 }

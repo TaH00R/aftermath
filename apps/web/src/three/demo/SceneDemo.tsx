@@ -16,6 +16,7 @@ import { describeScene as describeWorld, type District, type Shown } from "../wo
 
 const CrisisScene = lazy(() => import("../CrisisScene.js"));
 const WorldScene = lazy(() => import("../WorldScene.js"));
+const ModelSheet = lazy(() => import("./ModelSheet.js"));
 
 type SceneId = "world" | "crisis";
 type PlanId = "none" | "equal" | "need" | "over";
@@ -139,6 +140,11 @@ function Symbol({ glyph }: { glyph: Glyph }) {
 }
 
 export default function SceneDemo() {
+  if (new URLSearchParams(location.search).get("scene") === "models") return <main className="demo demo-bare"><Suspense fallback={null}><ModelSheet /></Suspense></main>;
+  return <Scenes />;
+}
+
+function Scenes() {
   const [view, setView] = useState(readAddress);
   const set = (patch: Partial<View>): void => setView((v) => ({ ...v, ...patch }));
   useEffect(() => writeAddress(view), [view]);

@@ -1,7 +1,8 @@
 // Fields. The water and compost still to assign, then each terrace: its givens and its two amounts while
 // planning, its state in the engine's words once the season runs. The schematic is in harvest-scene.tsx.
 import { moduleFor, totalAllocated, totalCompost, type BaseState, type Entity, type Field, type HarvestState } from "@aftermath/simulation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import "./amount.css";
 import { Button, Disclosure, Meter, Readout, StatusTag, Stepper } from "../../ui/kit/index.js";
 import type { Act } from "../Thing.js";
 import { announce } from "../ui.js";
@@ -19,6 +20,11 @@ interface AmountProps {
   step: number;
   /** Lowest amount the box takes. 0 unless said otherwise. */
   min?: number;
+  /** The far end of the slider, and the amount that is needed, marked on it. Without a top there is no slider. */
+  top?: number;
+  need?: number;
+  /** The most that can be given now: the slider stops there. */
+  most?: number;
   /** Sends the finished edit to the engine. Returns the engine's reason when it is refused, or null. */
   send(value: number): string | null;
   onInvalid(id: string, invalid: boolean): void;
@@ -28,7 +34,7 @@ interface AmountProps {
  * The kit's Stepper, held to the engine: one action per finished edit, the engine's refusal under the
  * box, and the screen told whenever the box shows an amount the engine does not hold.
  */
-export function Amount({ id, label, unit, unitLabel, hint, value, step, min = 0, send, onInvalid }: AmountProps) {
+export function Amount({ id, label, unit, unitLabel, hint, value, step, min = 0, top, need, most = Infinity, send, onInvalid }: AmountProps) {
   const [draft, setDraft] = useState<number | null>(value);
   const [error, setError] = useState<string | undefined>();
   useEffect(() => {
@@ -40,7 +46,16 @@ export function Amount({ id, label, unit, unitLabel, hint, value, step, min = 0,
   }, [value]);
   // A box that is gone holds nothing: the engine's value stands.
   useEffect(() => () => onInvalid(id, false), [id, onInvalid]);
-  return (
+  const commit = (next: number | null): void => {
+    const problem = next === null ? (min === 0 ? "Enter a whole number, 0 or more." : `Enter a whole number, ${min} or more.`) : next === value ? null : send(next);
+    setError(problem ?? undefined);
+    onInvalid(id, problem !== null);
+  };
+  const at = (x: number): string => String((x - min) / Math.max(1, (top ?? 0) - min));
+  const release = (): void => {
+    if (draft !== null && draft !== value) commit(draft);
+  };
+  const box = (
     <Stepper
       id={id}
       label={label}
@@ -56,12 +71,36 @@ export function Amount({ id, label, unit, unitLabel, hint, value, step, min = 0,
         setError(undefined);
         onInvalid(id, next !== value);
       }}
-      onCommit={(next) => {
-        const problem = next === null ? (min === 0 ? "Enter a whole number, 0 or more." : `Enter a whole number, ${min} or more.`) : next === value ? null : send(next);
-        setError(problem ?? undefined);
-        onInvalid(id, problem !== null);
-      }}
+      onCommit={commit}
     />
+  );
+  if (top === undefined) return box;
+  return (
+    <div className="amount">
+      {box}
+      {/* A second way to set the same amount, for a pointer. The box above is the one the keyboard and screen readers use. */}
+      <div className="amount__slide" aria-hidden="true" style={{ "--at": at(Math.min(top, draft ?? value)) } as CSSProperties}>
+        <input
+          type="range"
+          tabIndex={-1}
+          min={min}
+          max={top}
+          step={step}
+          value={Math.min(top, draft ?? value)}
+          onChange={(e) => {
+            const next = Math.min(Math.max(min, most), Number(e.target.value));
+            setDraft(next);
+            setError(undefined);
+            onInvalid(id, next !== value);
+          }}
+          onPointerUp={release}
+          onPointerCancel={release}
+          onKeyUp={release}
+          onBlur={release}
+        />
+        {need !== undefined && need > min && need <= top && <i className="amount__need" style={{ "--at": at(need) } as CSSProperties} />}
+      </div>
+    </div>
   );
 }
 
@@ -95,6 +134,9 @@ function FieldPlan({ f, entity, state, act, onInvalid }: { f: Field; entity: Ent
           unitLabel="litres"
           step={10}
           value={f.waterAllocated}
+          top={Math.ceil((f.waterDemand * 1.25) / 10) * 10}
+          need={f.waterDemand}
+          most={f.waterAllocated + waterLeft}
           onInvalid={onInvalid}
           send={(liters) => {
             const refused = act({ type: "allocate", fieldId: f.id, liters });
@@ -109,6 +151,9 @@ function FieldPlan({ f, entity, state, act, onInvalid }: { f: Field; entity: Ent
           unit="units"
           step={1}
           value={f.compostAllocated}
+          top={Math.max(4, Math.ceil((f.nutrientNeed - f.nutrientBase) * 1.25), f.compostAllocated)}
+          need={f.nutrientNeed - f.nutrientBase}
+          most={f.compostAllocated + compostLeft}
           onInvalid={onInvalid}
           send={(units) => {
             const refused = act({ type: "compost", fieldId: f.id, units });

@@ -4,6 +4,7 @@ import type { LabSpec } from "@aftermath/contracts";
 import { useState } from "react";
 import { Button, RangeField, Readout, SelectField, StatusTag, formatNumber } from "../../ui/kit/index.js";
 import type { Bench } from "./index.js";
+import { Apparatus } from "./Apparatus.js";
 import "./benches.css";
 
 const nums = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number) : []);
@@ -32,6 +33,7 @@ function PowerEnergy({ params }: { params: LabSpec["params"] }) {
   const need = draw * hours;
   return (
     <div className="bench bench--energy">
+      <Apparatus max={Math.max(store, need)} columns={[{ label: "In store", value: store, words: `${store} kWh` }, { label: `Needed for ${hours} h`, value: need, words: `${formatNumber(need)} kWh`, need: store, mark: need > store ? "critical" : "ok" }]} />
       <div className="bench__controls">
         <SelectField
           label="Power drawn"
@@ -67,6 +69,7 @@ function DependencyTrace({ params }: { params: LabSpec["params"] }) {
   const lit = nodes.map((_, i) => broken === 0 || i < broken);
   return (
     <div className="bench bench--trace">
+      <Apparatus max={1} columns={nodes.map((n, i) => ({ label: n, value: lit[i] ? 1 : 0, words: lit[i] ? "lit" : "dark", mark: lit[i] ? "ok" : "critical" }))} />
       <div className="bench__controls">
         <SelectField
           label="Broken link"
@@ -105,6 +108,7 @@ function Bottleneck({ params }: { params: LabSpec["params"] }) {
   const label = (i: number) => labels[i] ?? `Line ${i + 1}`;
   return (
     <div className="bench bench--bottleneck">
+      <Apparatus max={Math.max(gen, ...caps)} columns={[{ label: "Generator", value: gen, words: `${gen} kW` }, ...caps.map((c, i) => ({ label: label(i), value: Math.min(end, c), words: `carries ${Math.min(end, c)} of ${c} kW`, need: c, ...(i === narrow && c === end && { mark: "warning" as const }) })), { label: "The end", value: end, words: `${end} kW`, mark: "ok" as const }]} />
       <div className="bench__controls">
         <RangeField label="Generator" unit="kW" unitLabel="kilowatts" min={0} max={Math.max(150, raised)} step={5} value={gen} onChange={setGen} />
         {caps.map((c, i) => (

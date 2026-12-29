@@ -1,4 +1,4 @@
-/* Button: a raised plate. It has a lower edge, and it drops by a hairline when pressed. */
+/* Button: a thick key. It stands on a lip and drops onto it when pressed. */
 .k-button {
   display: inline-flex;
   align-items: center;
@@ -8,14 +8,14 @@
   min-inline-size: var(--k-target);
   margin: 0;
   padding: var(--k-space-2) var(--k-space-4);
-  border: var(--k-border) solid var(--k-edge);
+  border: var(--k-border) solid var(--k-button-line);
   border-radius: var(--k-radius-1);
   background: var(--k-surface-raised);
-  box-shadow: var(--k-shadow-plate);
+  box-shadow: 0 var(--k-lip) 0 var(--k-lip-quiet);
   color: var(--k-text);
   font-family: var(--k-font-body);
   font-size: var(--k-size-md);
-  font-weight: var(--k-weight-medium);
+  font-weight: var(--k-weight-strong);
   line-height: var(--k-leading-tight);
   text-align: center;
   text-decoration: none;
@@ -30,13 +30,17 @@
 }
 .k-button:active {
   box-shadow: none;
-  transform: translateY(var(--k-border));
+  transform: translateY(var(--k-lip));
 }
 .k-button[data-variant="primary"] {
   border-color: var(--k-accent);
   background: var(--k-accent);
+  box-shadow: 0 var(--k-lip) 0 var(--k-lip-primary);
   color: var(--k-accent-ink);
-  font-weight: var(--k-weight-strong);
+  font-weight: var(--k-weight-heading);
+}
+.k-button[data-variant="primary"]:active {
+  box-shadow: none;
 }
 .k-button[data-variant="danger"] {
   border-color: var(--k-danger);
@@ -49,7 +53,7 @@
 
 @media (hover: hover) {
   .k-button:hover {
-    border-color: var(--k-text);
+    border-color: var(--k-button-line);
     background: var(--k-surface-hover);
   }
   .k-button[data-variant="primary"]:hover {
@@ -134,7 +138,7 @@
   padding: var(--k-space-0) var(--k-space-2);
   border: var(--k-border) solid var(--k-edge);
   border-block-end-width: var(--k-border-strong);
-  border-radius: var(--k-radius-1);
+  border-radius: var(--k-radius-small);
   background: var(--k-surface-raised);
   color: var(--k-text);
   font-family: var(--k-font-mono);

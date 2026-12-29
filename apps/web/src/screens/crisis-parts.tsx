@@ -3,7 +3,7 @@
 import type { Scenario } from "@aftermath/contracts";
 import { moduleFor, type BaseState } from "@aftermath/simulation";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { currentPlay, mainOf, type Play } from "../game/session.js";
+import { currentPlay, isEvidence, mainOf, type Play } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Button, Callout, DataTable, Disclosure, Icon, NumberField, SelectField, StatusTag } from "../ui/kit/index.js";
 import "./crisis.css";
@@ -155,10 +155,12 @@ export function Outcome({ play, headingRef }: { play: Play; headingRef: React.Re
   const selfReport = useGame((g) => g.selfReport);
   const leaveOutcome = useGame((g) => g.leaveOutcome);
   const tryAgain = useGame((g) => g.tryAgain);
+  const startPractice = useGame((g) => g.startPractice);
+  const counts = isEvidence(scenario);
   const lines = moduleFor(scenario).explain(state, scenario);
   const notes = lines.filter((l) => l.startsWith("Model note: ")).map((l) => l.slice("Model note: ".length));
   const met = objectives.filter((o) => o.met).length;
-  const canSay = !whatIf && !scenario.independent && crisis.diagnostics.signals.some((s) => s.id === "self.clarity");
+  const canSay = counts && !whatIf && !scenario.independent && crisis.diagnostics.signals.some((s) => s.id === "self.clarity");
   return (
     <section className="crisis__outcome" aria-labelledby="outcome-h">
       <header className="crisis__outcome-head">
@@ -220,11 +222,16 @@ export function Outcome({ play, headingRef }: { play: Play; headingRef: React.Re
       {canSay && <SelfReport said={said} onSay={(id) => selfReport(crisis.id, "self.clarity", id)} />}
       <div className="crisis__next">
         <Button variant="primary" icon="run" onClick={leaveOutcome}>
-          {whatIf ? "Back to Echo" : scenario.independent ? "Go to the transfer problems" : "See what Archive noticed"}
+          {whatIf ? "Back to Rewind" : !counts ? "Back to the city" : scenario.independent ? "Go to the new problems" : "See what Archive noticed"}
         </Button>
-        {!whatIf && scenario.independent && met < objectives.length && (
+        {!whatIf && (scenario.independent || !counts) && met < objectives.length && (
           <Button icon="reset" onClick={tryAgain}>
             {inTerms(scenario, "Try this season again")}
+          </Button>
+        )}
+        {!whatIf && !counts && scenario.kind !== "nexus" && (
+          <Button icon="step" onClick={() => startPractice(scenario.district)}>
+            Practise with other numbers
           </Button>
         )}
       </div>

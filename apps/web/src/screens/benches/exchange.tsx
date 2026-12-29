@@ -4,6 +4,7 @@ import type { LabSpec } from "@aftermath/contracts";
 import { useState } from "react";
 import { Button, RangeField, Readout, StatusTag, Stepper, formatNumber } from "../../ui/kit/index.js";
 import type { Bench } from "./index.js";
+import { Apparatus } from "./Apparatus.js";
 import "./benches.css";
 
 const nums = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number) : []);
@@ -33,6 +34,7 @@ function PercentChange({ params }: { params: LabSpec["params"] }) {
   const back = low > 0 ? ((startPrice - low) / low) * 100 : null;
   return (
     <div className="bench bench--percent">
+      <Apparatus max={Math.max(startPrice, end)} columns={[{ label: "Start", value: startPrice, words: money(startPrice) }, { label: "After the cut", value: low, words: money(low), need: startPrice }, { label: "After the rise", value: end, words: money(end), need: startPrice, mark: end === startPrice ? "ok" : "warning" }]} />
       <div className="bench__controls">
         <RangeField label="Cut" unit="%" unitLabel="percent" min={0} max={90} step={5} value={v.cut} onChange={(n) => setV((x) => ({ ...x, cut: n }))} />
         <RangeField label="Rise after the cut" unit="%" unitLabel="percent" min={0} max={200} step={5} value={v.rise} onChange={(n) => setV((x) => ({ ...x, rise: n }))} />
@@ -69,6 +71,7 @@ function SupplyDemand({ params }: { params: LabSpec["params"] }) {
   });
   return (
     <div className="bench bench--supply">
+      <Apparatus max={Math.max(stock, ...wanted)} columns={rows.map((r) => ({ label: `At ${r.p}`, value: r.sold, words: `${r.sold} sold of ${r.w} wanted`, need: r.w, mark: r.without === 0 ? "ok" : "warning" }))} />
       <div className="bench__controls">
         <Stepper
           label="On the shelf"
@@ -136,6 +139,7 @@ function BudgetTradeoff({ params }: { params: LabSpec["params"] }) {
   const over = cost > budget;
   return (
     <div className="bench bench--budget">
+      <Apparatus max={Math.max(budget, cost, profit)} columns={[{ label: "Cost", value: cost, words: `${cost} credits`, need: budget, mark: over ? "critical" : "ok" }, ...(over ? [] : [{ label: "Profit", value: profit, words: `${profit} credits` }])]} />
       <div className="bench__controls">
         {costs.map((c, i) => {
           const label = labels[i] ?? `Good ${i + 1}`;

@@ -6,6 +6,8 @@ export * from "./harvest.js";
 export * from "./blackout.js";
 export * from "./exchange.js";
 export * from "./registry.js";
+export * from "./nexus.js";
+export * from "./variants.js";
 export * from "./objects.js";
 export * from "./content/resolve.js";
 export * from "./content/validate.js";

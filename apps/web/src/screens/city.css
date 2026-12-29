@@ -23,7 +23,7 @@
   display: block;
   inline-size: 100%;
   block-size: auto;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   fill: none;
   stroke-linejoin: round;
   stroke-linecap: square;
@@ -31,7 +31,6 @@
 .city-map text {
   stroke: none;
   font-size: 13px;
-  letter-spacing: 0.08em;
 }
 .city-map__ticks {
   stroke: var(--k-edge);
@@ -175,16 +174,10 @@
 .city__map {
   position: sticky;
   inset-block-start: var(--k-space-5);
-  --grid: color-mix(in srgb, var(--k-line) 45%, transparent);
   margin: 0;
   padding: var(--k-space-4);
-  border: var(--k-border) solid var(--k-line);
-  border-radius: var(--k-radius-1);
-  background:
-    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
-    var(--k-surface-well);
-  box-shadow: var(--k-shadow-well);
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-well);
 }
 .city__caption {
   margin-block-start: var(--k-space-3);
@@ -206,26 +199,16 @@
   display: grid;
   gap: var(--k-space-2);
   padding: var(--k-space-4);
-  border: var(--k-border) solid var(--k-line);
-  border-inline-start: var(--k-border-heavy) solid var(--k-edge);
-  border-radius: var(--k-radius-1);
+  border: var(--k-border) solid var(--k-button-line);
+  border-radius: var(--k-radius-2);
   background: var(--k-surface-plate);
   box-shadow: var(--k-shadow-plate);
-}
-.city__district[data-state="damaged"] {
-  border-inline-start-color: var(--k-status-critical);
-}
-.city__district[data-state="stabilizing"] {
-  border-inline-start-color: var(--k-status-warning);
-}
-.city__district[data-state="restored"] {
-  border-inline-start-color: var(--k-status-ok);
 }
 /* Not open: a dashed outline, like everything not in service yet, and no plate. */
 .city__district[data-state="closed"] {
   border-style: dashed;
-  border-inline-start: var(--k-border) dashed var(--k-edge);
-  background: transparent;
+  border-color: var(--k-edge);
+  background: var(--k-surface-ground);
   box-shadow: none;
 }
 .city__district-head {
@@ -239,7 +222,7 @@
   font-size: var(--k-size-xl);
 }
 .city__district-head .k-status {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   white-space: normal;
 }
@@ -260,42 +243,59 @@
 .city__district-label {
   margin-inline-end: var(--k-space-2);
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .city__district-restored {
   color: var(--k-status-ok);
   font-weight: var(--k-weight-medium);
 }
 .city__milestones {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1) var(--k-space-4);
   margin: 0;
-  padding: var(--k-space-1) var(--k-space-3);
+  padding: 0;
   list-style: none;
-  border-radius: var(--k-radius-1);
-  background: var(--k-surface-well);
-  box-shadow: var(--k-shadow-well);
 }
 .city__milestone {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  gap: var(--k-space-3);
-  padding-block: var(--k-space-2);
+  display: flex;
+  gap: var(--k-space-1);
+  align-items: center;
+  color: var(--k-text-muted);
   font-size: var(--k-size-sm);
 }
-.city__milestone + .city__milestone {
-  border-block-start: var(--k-border) solid var(--k-line);
+.city__milestone .k-icon {
+  inline-size: 1.1em;
+  block-size: 1.1em;
 }
-.city__milestone .k-status {
-  font-family: var(--k-font-mono);
+.city__milestone[data-done] {
+  color: var(--k-status-ok);
 }
-@media (max-width: 30rem) {
-  .city__milestone {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
+/* In the scene only the chosen district, or the next one, is spelled out; the others keep to one line of stars. */
+.city[data-view="3d"] .city__district:not([data-open]) .city__milestone > span,
+.city[data-view="3d"] .city__district[data-state]:not([data-open]) :is(.city__district-about, .city__district-closed) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.city__progress,
+.city__next {
+  margin: 0;
+}
+.city__progress {
+  color: var(--k-text-muted);
+  font-weight: var(--k-weight-strong);
+}
+.city__next strong {
+  color: var(--k-accent);
+}
+.city__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-target-gap);
 }
 .city__enter {
   justify-self: start;
@@ -365,13 +365,14 @@
     display: grid;
     gap: var(--k-space-3);
     box-sizing: border-box;
-    max-inline-size: 28rem;
+    max-inline-size: 21rem;
     max-block-size: calc(100% - 2 * var(--k-space-3));
     overflow: auto;
-    padding: var(--k-space-3) var(--k-space-4);
-    border: var(--k-border) solid var(--k-line);
-    border-radius: var(--k-radius-1);
+    padding: var(--k-space-3) var(--k-space-5) var(--k-space-4);
+    border: var(--k-border) solid var(--k-button-line);
+    border-radius: var(--k-radius-2);
     background: var(--k-surface-plate);
+    box-shadow: var(--k-shadow-plate);
   }
   .city[data-view="3d"] .city__head {
     gap: var(--k-space-2);
@@ -388,7 +389,7 @@
     inset-inline-end: var(--k-space-3);
     z-index: 2;
     box-sizing: border-box;
-    inline-size: 24rem;
+    inline-size: 21rem;
     max-block-size: calc(100% - 2 * var(--k-space-3));
     overflow: auto;
     overscroll-behavior: contain;

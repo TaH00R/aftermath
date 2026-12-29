@@ -27,6 +27,8 @@ const MODES = {
   "no-webgl": { prefs: { renderer: "3d" }, blind: true },
 };
 const only = arg("only", "").split(",").filter(Boolean);
+const unknown = only.filter((m) => !(m in MODES));
+if (unknown.length) throw new Error(`no such mode: ${unknown.join(", ")}. Modes: ${Object.keys(MODES).join(", ")}`);
 const problems = [];
 let looked = 0;
 
@@ -92,5 +94,5 @@ const worker = async () => {
 };
 await Promise.all(Array.from({ length: Math.min(5, Math.max(1, Math.floor(availableParallelism() / 2))) }, worker));
 close();
-console.log(problems.length ? `FAILED\n- ${[...new Set(problems)].join("\n- ")}` : `PASSED: ${looked} screens in ${Object.keys(MODES).length} modes`);
+console.log(problems.length ? `FAILED\n- ${[...new Set(problems)].join("\n- ")}` : `PASSED: ${looked} screens in ${looked / SCREENS.length} modes`);
 process.exit(problems.length ? 1 : 0);

@@ -4,9 +4,9 @@
   block-size: var(--k-icon);
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .k-symbol {
   flex: none;
@@ -34,7 +34,7 @@
   gap: var(--k-space-2);
   min-block-size: calc(1em * var(--k-leading-tight));
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-variant-numeric: tabular-nums;
   line-height: var(--k-leading-tight);

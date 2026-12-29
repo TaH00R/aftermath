@@ -5,6 +5,7 @@ import { mulberry32, type BlackoutState } from "@aftermath/simulation";
 import type { Box, V3 } from "./frame.js";
 import { fbm, Geo, heightfield, smooth, woods } from "./geo.js";
 import { TONE } from "./palette.js";
+import type { Put } from "./models.js";
 import type { Spot } from "./props.js";
 import { landTone } from "./site.js";
 
@@ -74,7 +75,7 @@ export function layoutGrid(s: BlackoutState): GridSite {
     const n = used.get(l.at) ?? 0;
     used.set(l.at, n + 1);
     const side = n % 2 ? -1 : 1; // the first load behind the yard, the next in front of it
-    nodes.push({ id: l.id, look: lookOf(l.name), x: yard.x + side * 3.3, z: yard.z - side * 5.2, half: 1.6, tall: 2.4 });
+    nodes.push({ id: l.id, look: lookOf(l.name), x: yard.x + side * 3.3, z: yard.z - side * 5.2, half: 1.6, tall: lookOf(l.name) === "homes" || lookOf(l.name) === "pump" ? 2.4 : 3 });
   }
   const between = (id: string, from: Node, to: Node, kw: number, failed: boolean): Duct => {
     const [dx, dz] = [to.x - from.x, to.z - from.z];
@@ -104,10 +105,10 @@ export function layoutGrid(s: BlackoutState): GridSite {
 
 const PANES: Record<Look, Pane[]> = {
   wind: [], engine: [], battery: [],
-  clinic: [{ x: -0.8, y: 0.6, z: 1.02, w: 0.42, h: 0.5 }, { x: 0.8, y: 0.6, z: 1.02, w: 0.42, h: 0.5 }, { x: 0, y: 0.1, z: 1.02, w: 0.46, h: 0.9 }],
+  clinic: [{ x: -0.62, y: 1.4, z: 1.02, w: 0.4, h: 0.5 }, { x: 0, y: 1.4, z: 1.02, w: 0.4, h: 0.5 }, { x: 0.62, y: 1.4, z: 1.02, w: 0.4, h: 0.5 }, { x: 0, y: 0.1, z: 1.2, w: 1.5, h: 0.6 }],
   pump: [{ x: 0.75, y: 0.5, z: 0.82, w: 0.5, h: 0.4 }],
-  homes: [{ x: -0.95, y: 0.4, z: 0.32, w: 0.34, h: 0.34 }, { x: 0.65, y: 0.4, z: -0.28, w: 0.34, h: 0.34 }, { x: 0.45, y: 0.4, z: 1.42, w: 0.34, h: 0.34 }],
-  workshop: [{ x: -1, y: 0.55, z: 1.12, w: 0.6, h: 0.5 }, { x: 0, y: 0.55, z: 1.12, w: 0.6, h: 0.5 }, { x: 1, y: 0.55, z: 1.12, w: 0.6, h: 0.5 }],
+  homes: [{ x: -0.95, y: 0.4, z: 0.36, w: 0.4, h: 0.4 }, { x: 0.75, y: 0.4, z: -0.24, w: 0.4, h: 0.4 }, { x: 0.45, y: 0.4, z: 1.5, w: 0.4, h: 0.4 }],
+  workshop: [{ x: -0.85, y: 1.45, z: 0.98, w: 0.45, h: 0.5 }, { x: 0, y: 1.45, z: 0.98, w: 0.45, h: 0.5 }, { x: 0.85, y: 1.45, z: 0.98, w: 0.45, h: 0.5 }, { x: 0.5, y: 0.35, z: 0.98, w: 1, h: 0.5 }],
 };
 const MOSSY = { top: TONE.moss, topShare: 0.4 };
 
@@ -135,21 +136,19 @@ export function buildGrid(site: GridSite, view: { generators: { id: string; capa
         g.cyl(0.08, 0.08, 0.9, x - 0.8, 0.95, z - 0.6, TONE.concreteDark);
       } else for (let i = 0; i < 4; i++) g.box(0.34, 1, 1, x - 1 + i * 0.4, 0.1, z - 0.5, TONE.panel, { top: TONE.concreteLight, vary: 0.05 });
     } else if (n.look === "clinic") {
-      g.box(2.6, 1.5, 2, x, 0.1, z, TONE.concreteLight, { vary: 0.06, top: TONE.concrete });
-      g.box(0.9, 0.05, 0.28, x, 1.62, z, TONE.mark, { vary: 0 });
-      g.box(0.28, 0.05, 0.9, x, 1.62, z, TONE.mark, { vary: 0 });
+      g.box(1.7, 2.1, 1.8, x, 0.1, z, TONE.concreteLight, { vary: 0.06, top: TONE.concrete });
+      g.box(0.9, 0.05, 0.28, x, 2.5, z, TONE.mark, { vary: 0 });
+      g.box(0.28, 0.05, 0.9, x, 2.5, z, TONE.mark, { vary: 0 });
     } else if (n.look === "pump") {
       g.cyl(0.8, 0.85, 1.7, x - 0.6, 0.1, z - 0.3, TONE.panel, { sides: 10 });
       g.box(1.2, 1.1, 1.2, x + 0.75, 0.1, z + 0.2, TONE.concrete, MOSSY);
       g.cyl(0.1, 0.1, 1.3, x - 0.1, 0.5, z + 0.5, TONE.rust, { rot: [0, 0, Math.PI / 2] });
     } else if (n.look === "homes") {
       for (const [dx, dz, h] of [[-0.95, -0.25, 0.95], [0.65, -0.85, 1.1], [0.45, 0.85, 0.9]] as const) {
-        g.box(1.15, h, 1.1, x + dx, 0.1, z + dz, TONE.concreteLight, { vary: 0.08 });
-        g.wedge(1.3, 0.45, 1.25, x + dx, 0.1 + h, z + dz, TONE.rust, { vary: 0.1 });
+        g.box(0.8, h * 0.8, 0.8, x + dx, 0.1, z + dz, TONE.concreteLight, { vary: 0.08 });
       }
     } else {
-      g.box(3.1, 1.3, 2.2, x, 0.1, z, TONE.concrete, { vary: 0.1 });
-      for (const dx of [-1.03, 0, 1.03]) g.wedge(1.03, 0.6, 2.2, x + dx, 1.4, z, TONE.concreteDark, { vary: 0.08 });
+      g.box(2.4, 2, 1.8, x, 0.1, z, TONE.concrete, { vary: 0.1 });
     }
     for (const p of site.panes.get(n.id) ?? []) g.box(p.w, p.h, 0.04, p.x, p.y + 0.1, p.z - 0.02, TONE.pit, { vary: 0 });
     const gen = view.generators.find((v) => v.id === n.id);
@@ -219,10 +218,28 @@ export function groundSpots(site: GridSite): Spot[] {
     const x = a[0] - 16 + rand() * (b[0] - a[0] + 32);
     const z = a[2] - 16 + rand() * (b[2] - a[2] + 28);
     const roll = rand();
-    if (near(site, x, z) < 1.6) continue;
+    if (near(site, x, z) < 1.6 || TOWN.some(([, a, c, size]) => Math.hypot(x - a, z - c) < size * 1.1)) continue;
     const kind = roll < 0.45 ? "rock" : roll < 0.6 ? "rubble" : roll < 0.75 ? "dead" : "scrub";
     out.push({ kind, x, y: ground(site, x, z), z, size: kind === "dead" ? 1.2 + rand() * 1.4 : 0.18 + rand() * rand() * 0.8, turn: rand() * 6.28 });
   }
-  out.push(...woods(23, [a[0] - 30, a[2] - 40, b[0] + 40, b[2] + 22], (x, z) => ground(site, x, z), (x, z) => smooth(2, 7, near(site, x, z)) * (1 - smooth(b[2] - 4, b[2] + 8, z) * 0.9)));
+  out.push(...woods(23, [a[0] - 30, a[2] - 40, b[0] + 40, b[2] + 22], (x, z) => ground(site, x, z), (x, z) => (TOWN.some(([, a, c, size]) => Math.hypot(x - a, z - c) < size * 1.3) ? 0 : 1) * smooth(2, 7, near(site, x, z)) * (1 - smooth(b[2] - 4, b[2] + 8, z) * 0.9)));
   return out;
+}
+
+/** The buildings that use power, dressed as houses and shops over the plain blocks, and the dark town behind them: [model, x, z, size, turn]. */
+const ON: Partial<Record<Look, readonly (readonly [string, number, number, number, number])[]>> = {
+  clinic: [["block_a", 0, 0, 1.5, 0]],
+  workshop: [["block_b", 0, 0, 1.65, 0]],
+  homes: [["home_a", -0.95, -0.25, 1.5, 0], ["home_c", 0.75, -0.85, 1.6, 0], ["home_b", 0.45, 0.85, 1.25, 0]],
+};
+const TOWN = [
+  ["block_h", 13.5, -8.5, 2, -10], ["block_c", 18, -7, 2, -10], ["block_f", 22.5, -4.5, 2, -15], ["block_e", 26.5, -1, 2, -20], ["block_d", 8, -11.5, 2, 0],
+  ["home_b", -2.5, 11, 2, 40], ["home_a", 0.4, 13.4, 2, 20], ["home_d", 3.6, 15.4, 1.9, 30], ["watertower", 24, 6, 5, 0], ["wagon", 10.5, 11.4, 1.6, 30], ["dumpster", -8.8, 0.6, 1.6, 20],
+] as const;
+export function gridModels(site: GridSite): Put[] {
+  const put = (m: string, x: number, y: number, z: number, size: number, deg: number): Put => ({ m, x, y, z, size, turn: (deg * Math.PI) / 180 });
+  return [
+    ...site.nodes.flatMap((n) => (n.look === "yard" ? [] : (ON[n.look] ?? [])).map(([m, dx, dz, size, deg]) => put(m, n.x + dx, m.startsWith("block") ? -0.04 : 0.1, n.z + dz, size, deg))),
+    ...TOWN.filter(([, x, z]) => near(site, x, z) > 1.5).map(([m, x, z, size, deg]) => put(m, x, ground(site, x, z) - 0.25, z, size, deg)),
+  ];
 }

@@ -44,9 +44,9 @@
   inline-size: var(--station);
   block-size: var(--station);
   border: var(--k-border) solid var(--k-edge);
-  border-radius: var(--k-radius-1);
+  border-radius: 50%;
   color: var(--k-text);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-weight: var(--k-weight-medium);
   line-height: 1;

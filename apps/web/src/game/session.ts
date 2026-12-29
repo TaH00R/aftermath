@@ -5,25 +5,33 @@ import {
   answerObservation,
   causesFor,
   checkpoints,
+  cityId,
   claimObservation,
   evaluateObjectives,
   fork,
   hashState,
+  isPractice,
   judgeClaim,
   labObservation,
+  LOWEST_START,
+  masteryOf,
   learnerFromLog,
   moduleFor,
   objectsOf,
   rankInterventions,
   replay,
   rootBranch,
+  RELEASED_SEEDS,
   runObservations,
   selfReportObservation,
+  startFrom,
   transition,
+  variantId,
   type AnswerResult,
   type BaseState,
   type Branch,
   type Checkpoint,
+  type CityStart,
   type Confidence,
   type DirectorResult,
   type Judgement,
@@ -194,6 +202,17 @@ export function learnerOf(s: Session): LearnerState {
 /** What the director would do next for this crisis, given the evidence so far and what was declined. */
 export const directorFor = (s: Session, scenario: Scenario): DirectorResult => rankInterventions(content, learnerOf(s), scenario, s.prefs, s.skipped);
 
+/**
+ * What there is to say about one idea on the map: nothing yet, some evidence, evidence that it can be used, or that it
+ * was used unaided in a problem about something else. It names evidence, never a level of ability.
+ */
+export type ConceptState = "none" | "some" | "shown" | "transfer";
+export function conceptState(s: Session, conceptId: string): ConceptState {
+  const carried = content.assessments.some((a) => a.role === "transfer" && a.conceptIds.includes(conceptId) && s.answers[a.id]?.correct === true && s.answers[a.id]?.assisted === false && s.answers[a.id]?.tries === 1);
+  const m = masteryOf(content, learnerOf(s), conceptId);
+  return carried ? "transfer" : m.n === 0 ? "none" : m.p >= 0.6 ? "shown" : "some";
+}
+
 export type MilestoneId = "solved" | "retry" | "transfer";
 export interface Milestone {
   id: MilestoneId;
@@ -201,15 +220,35 @@ export interface Milestone {
 }
 export type Recovery = "damaged" | "stabilizing" | "restored";
 
-const solvedIn = (s: Session, scenario: Scenario): boolean =>
-  s.attempts
-    .filter((a) => a.scenarioId === scenario.id)
-    .some((a) =>
-      a.branches.some((b) => {
+/** The end of the first line of a crisis that met every goal, if there is one. */
+function solution(s: Session, scenario: Scenario): BaseState | null {
+  for (const a of s.attempts)
+    if (a.scenarioId === scenario.id)
+      for (const b of a.branches) {
         const st = branchState(scenario, b);
-        return st.status === "complete" && evaluateObjectives(moduleFor(scenario), scenario, st).every((o) => o.met);
-      }),
-    );
+        if (st.status === "complete" && evaluateObjectives(moduleFor(scenario), scenario, st).every((o) => o.met)) return st;
+      }
+  return null;
+}
+const solvedIn = (s: Session, scenario: Scenario): boolean => solution(s, scenario) !== null;
+
+/** The districts whose crisis still has to be solved before the finale opens. Practice never counts, here or there. */
+export const beforeFinale = (s: Session): DistrictId[] => districtPlans().filter((p) => !solvedIn(s, p.main)).map((p) => p.district);
+
+/** What the city starts the finale with: the learner's own results in the three districts, inside the model's bounds. */
+export function finaleStart(s: Session): CityStart {
+  const result = (district: DistrictId): Record<string, number> => {
+    const main = planFor(district)?.main;
+    const end = main && solution(s, main);
+    return end ? moduleFor(main).metrics(end) : {};
+  };
+  const [fields, foundry, exchange] = [result("fields"), result("foundry"), result("exchange")];
+  const hours = Number(planFor("foundry")?.main.rules.ticks ?? 1) * Number(planFor("foundry")?.main.rules.hoursPerTick ?? 1);
+  return startFrom({ harvestKg: fields.totalYield ?? 0, servedKw: (foundry.servedKwh ?? 0) / hours, profit: exchange.profit ?? 0 });
+}
+
+const inFinale = (a: Attempt): boolean => a.scenarioId.startsWith("city~") && !isPractice(a.scenarioId);
+export const finaleSolved = (s: Session): boolean => s.attempts.filter(inFinale).some((a) => solvedIn(s, scenarioById(a.scenarioId)));
 
 /**
  * What a district's recovery rests on: a plan that meets every objective, the same in the independent
@@ -225,6 +264,7 @@ export function milestones(s: Session, district: DistrictId): Milestone[] {
 }
 
 export function recoveryOf(s: Session, district: DistrictId): Recovery {
+  if (district === "nexus") return finaleSolved(s) ? "restored" : s.attempts.some(inFinale) ? "stabilizing" : "damaged";
   const m = milestones(s, district);
   const done = m.filter((x) => x.done).length;
   return m.length > 0 && done === m.length ? "restored" : done > 0 ? "stabilizing" : "damaged";
@@ -273,6 +313,26 @@ export function enterDistrict(s: Session, district: DistrictId): Session {
   return latest ? { ...s, district, activeAttemptId: latest.id, selectedId: null, phase: "crisis" } : startAttempt(s, plan.main.id);
 }
 
+/** Open the finale, or go on with the one that is open. It cannot be opened before the three crises are solved. */
+export function startFinale(s: Session): Session {
+  if (beforeFinale(s).length > 0) return s;
+  const open = [...s.attempts].reverse().find(inFinale);
+  if (open && branchState(scenarioById(open.scenarioId), mainBranch(open)).status !== "complete") return { ...s, district: "nexus", activeAttemptId: open.id, selectedId: null, phase: "crisis" };
+  return startAttempt(s, cityId(finaleStart(s), false));
+}
+
+/** Practise: the finale from its lowest start, or a district's crisis with the next set of other numbers. */
+export function startPractice(s: Session, district: DistrictId): Session {
+  if (district === "nexus") return startAttempt(s, cityId(LOWEST_START, true));
+  const plan = planFor(district);
+  if (!plan) return s;
+  const played = s.attempts.filter((a) => a.scenarioId.startsWith(`${plan.main.id}~`)).length;
+  return startAttempt(s, variantId(plan.main.id, (played % RELEASED_SEEDS) + 1));
+}
+
+/** Practice and the finale say nothing about the learner: no evidence is taken from them. */
+export const isEvidence = (scenario: Scenario): boolean => scenario.kind !== "nexus" && !isPractice(scenario.id);
+
 export interface ActResult {
   session: Session;
   /** The engine's reason when it rejects an action. The session is unchanged in that case. */
@@ -298,7 +358,7 @@ export function act(s: Session, action: unknown): ActResult {
     // Starting over after part of the run was seen: the next plan is made knowing some of the outcome.
     const sawRun = (action as { type?: unknown }).type === "reset" && state.tick > 0;
     next = { ...next, hash: hashState(r.state), hinted: next.hinted || sawRun };
-    if (r.state.status === "complete" && !attempt.recorded) {
+    if (r.state.status === "complete" && !attempt.recorded && isEvidence(scenario)) {
       next = { ...next, recorded: true };
       out = record(out, runObservations(content, scenario, r.state, attempt.id, { seq: nextSeq(s), assisted: attempt.hinted || attempt.n > 1 }));
       const claims = s.claims.filter((c) => c.attemptId === attempt.id).flatMap((c) => c.versions.filter((v) => v.tick === 0).slice(-1).map((v) => judgeVersion(s, c.objectId, v).support));
@@ -382,6 +442,7 @@ export function leaveOutcome(s: Session): Session {
   const play = currentPlay(s);
   if (!play || play.state.status !== "complete") return s;
   if (play.whatIf) return { ...s, phase: "echo" };
+  if (!isEvidence(play.scenario)) return { ...s, phase: "world" };
   return { ...s, phase: play.scenario.independent ? "transfer" : "review" };
 }
 
@@ -456,18 +517,23 @@ export function startRetry(s: Session): Session {
 
 export const openEcho = (s: Session): Session => (activeAttempt(s) ? { ...s, phase: "echo" } : s);
 
-/** A line's season at one step, from the plan it ran with. Step 0 is that plan. The line itself is not touched. */
+/** A line's season at one step, with what was set at the time. Step 0 is the plan it ran with. The line itself is not touched. */
 export function seasonAt(scenario: Scenario, branch: Branch, step: number): BaseState {
   const mod = moduleFor(scenario);
   const apply = (state: BaseState, action: unknown): BaseState => transition(mod, scenario, state, action).state;
   let state: BaseState = mod.init(scenario);
-  let plan = state;
+  /** The last state seen at each step. Starting over drops the steps after it. */
+  let seen = [state];
+  const note = (next: BaseState): void => {
+    state = next;
+    seen = [...seen.slice(0, state.tick), state];
+  };
   for (const action of branch.actions) {
-    state = apply(state, action);
-    if (state.status === "planning") plan = state;
+    if ((action as { type?: unknown }).type === "run") while (state.status !== "complete") note(apply(state, { type: "step" }));
+    else note(apply(state, action));
   }
-  for (let i = 0; i < step; i++) plan = apply(plan, { type: "step" });
-  return plan;
+  while (seen.length <= step && state.status !== "complete") note(apply(state, { type: "step" }));
+  return seen[Math.min(step, seen.length - 1)]!;
 }
 
 export interface ObjectDiff {
@@ -489,8 +555,8 @@ export function objectDiffs(scenario: Scenario, a: BaseState, b: BaseState): Obj
   });
 }
 
-/** The decisions of a line, and then the season as one entry however it was stepped: a plan is fixed once it runs. */
-export const decisions = <P extends { status: string }>(points: readonly P[]): P[] => points.filter((p, i) => p.status === "planning" || i === points.length - 1);
+/** The decisions of a line, and then the season as one entry however it was stepped: a plan is fixed once it runs. In the finale it is not, so every week stands. */
+export const decisions = <P extends { status: string }>(points: readonly P[], weekly = false): P[] => points.filter((p, i) => p.status === "planning" || weekly || i === points.length - 1);
 
 /** Fork the learner's own line at a checkpoint and step into the what-if. */
 export function forkAt(s: Session, index: number, label: string): Session {
@@ -513,7 +579,7 @@ export function closeEcho(s: Session): Session {
   if (!a) return s;
   const scenario = scenarioById(a.scenarioId);
   const done = branchState(scenario, mainBranch(a)).status === "complete";
-  return { ...withAttempt(s, { ...a, activeBranchId: mainBranch(a).id }), phase: done ? (scenario.independent ? "transfer" : "review") : "crisis" };
+  return { ...withAttempt(s, { ...a, activeBranchId: mainBranch(a).id }), phase: done && isEvidence(scenario) ? (scenario.independent ? "transfer" : "review") : "crisis" };
 }
 
 // ---------------------------------------------------------------- loading a saved session

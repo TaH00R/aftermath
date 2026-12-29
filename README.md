@@ -9,16 +9,17 @@ suggests an experiment that would help separate them.
 
 The game runs entirely in the browser. It needs no server, account, API key or `.env` file.
 
-![The Harvest crisis in 3D, partway through a season: a reservoir and compost store above three terraces, with the briefing open beside them.](docs/screenshots/harvest-3d.png)
+![The Harvest crisis after a season: terraces of crops at different heights below an empty reservoir, a village with a windmill, and the goals in the corner.](docs/screenshots/harvest-3d.jpg)
 
 ## Screenshots
 
 | | |
 | --- | --- |
-| ![Foundry at night: lit ducts carry power from a turbine past a broken line, bridged by a spare link, to a lit clinic.](docs/screenshots/foundry-3d.png) **Foundry: where the power goes** | ![Exchange on its first market day: three stalls with price posts, crates sold and wanted, and a rack of credits.](docs/screenshots/exchange-3d.png) **Exchange: stock, prices and cash** |
-| ![The city with Fields and Foundry restored, green and lit, and Exchange still in ruins.](docs/screenshots/city-3d.png) **The city after two districts** | ![Harvest drawn as a flat diagram on a light, ruled-paper page.](docs/screenshots/harvest-notebook.png) **Harvest without 3D, in the Notebook design** |
-| ![The landing screen, with a line drawing of the city's four districts.](docs/screenshots/landing.png) **Landing screen** | ![Archive's review, listing three pieces of evidence, the explanation that fits best and a suggested lab.](docs/screenshots/review.png) **Archive's review: what might explain the result** |
-| ![The ratio blocks lab: three basins given four blocks each, one spilling, one full and one short.](docs/screenshots/lab.png) **A lab that tests one idea** | ![Echo, showing the steps of a season beside a what-if version that branches from it.](docs/screenshots/echo.png) **Echo: replay a decision and compare** |
+| ![The title screen: the word Aftermath and a Play button over the 3D city.](docs/screenshots/landing.jpg) **Title screen** | ![The city from above, with Fields restored and green, and Foundry and Exchange in ruins.](docs/screenshots/city-3d.jpg) **The city after one district** |
+| ![Foundry at dusk: generators, yards, a clinic, homes and a workshop joined by power lines, one of them failed.](docs/screenshots/foundry-3d.jpg) **Foundry: where the power goes** | ![Exchange before it opens: three stalls with price posts and a rack of credits.](docs/screenshots/exchange-3d.jpg) **Exchange: stock, prices and cash** |
+| ![The Nexus practice run: four districts joined by dotted lines, with the goals for six weeks.](docs/screenshots/nexus-3d.jpg) **Nexus: the whole city as one system** | ![A lab: three glass columns with rings at the level each needs.](docs/screenshots/lab.jpg) **A lab that tests one idea** |
+| ![Archive's review: three pieces of evidence, the explanation that fits best and a suggested lab.](docs/screenshots/review.jpg) **Archive's review: what might explain the result** | ![Rewind: the steps of a season beside a what-if that branches from it.](docs/screenshots/echo.jpg) **Rewind: change one decision and compare** |
+| ![My progress: a map of the ideas in each district, some with a star.](docs/screenshots/progress.jpg) **My progress: a map of the ideas** | ![Harvest as a flat drawing with number fields beside it.](docs/screenshots/harvest-notebook.jpg) **Harvest in the Notebook, without 3D** |
 
 The screenshots come from a scripted play-through, not from a real learner.
 
@@ -52,24 +53,35 @@ The build is a static site in `apps/web/dist`, and it can be hosted under any pa
 | Harvest | Sharing water and compost between terraces |
 | Foundry (Blackout) | Deciding which loads on a power grid get electricity |
 | Exchange | Prices, budget and profit in a market |
+| Nexus (the finale) | The whole city for six weeks: power, water, food and credits feed each other. Opens when the other three are solved |
 
-Each crisis runs the same way: read the briefing, inspect objects, claim what holds something back and cite
-the readings that show it, make a plan, predict, and run it. Archive then weighs what might explain the
-result and suggests a lab. Echo lets you change one decision and compare. A second attempt and a transfer
-problem in another setting follow, and the district comes back in the city.
+Each district runs the same way: read the mission, make a plan, predict what will happen if you like, and run it.
+A line on the screen says what to do next. Archive then weighs what might explain the result and suggests a lab.
+Rewind lets you change one decision and compare. A second try with other numbers and two problems in another
+setting follow, and the district comes back in the city. **Practise** gives any crisis again with new numbers.
 
-You choose access settings before anything else, including the 3D view or the Notebook, which has the same
+You choose how to play before anything else: how much help you want, and the 3D world or the Notebook, which has the same
 controls as text, lists and tables. The 3D view needs WebGL2; without it, the Notebook opens. Progress is
 saved in your browser only.
 
-**Controls.** Everything works with Tab, Enter, Space and the arrow keys. In the 3D view you can also click or
-tap objects, drag to turn, and use the wheel or the buttons to move closer. Nothing needs a drag, and nothing
-is timed.
+**Controls.** Click or tap things in the world, or use the numbered tools along the bottom. Nothing needs a drag, and
+nothing is timed. Everything also works with Tab, Enter and the arrow keys.
+
+| Key | Does |
+| --- | --- |
+| `1` to `7` | Open a tool |
+| `Space` | Run or pause |
+| `N` | Select the next thing in the scene |
+| `W` `A` `S` `D` | Move the view |
+| `Q` `E`, `+` `-`, `R` | Turn, move closer or farther, reset |
+| `Esc` | Close |
+
+The shortcuts can be turned off in Settings. Sound is off until you turn it on there.
 
 ### What the simulations leave out
 
 They are small models with whole numbers, made for teaching. Harvest has no weather, Foundry no losses or
-voltage, and Exchange no competitors. They are not advice about farming, power systems or money.
+voltage, and Exchange no competitors. [docs/CITY_SYSTEM.md](docs/CITY_SYSTEM.md) gives the rules and limits of the finale. They are not advice about farming, power systems or money.
 
 ### How Archive decides
 
@@ -87,7 +99,7 @@ pnpm check    # validates the content, then type checks and unit tests every pac
 ```
 
 The end-to-end test plays all three districts from start to finish in Chromium, using only the keyboard,
-in both views and at phone width. It runs automated accessibility checks on each screen:
+in both views and at phone width, and one game from the first crisis to the finale. It runs automated accessibility checks on each screen:
 
 ```sh
 pnpm exec playwright install chromium    # once
@@ -157,6 +169,7 @@ This tests the learning model on authored cases and simulated learners, not on p
 | `sites` | The showcase sites |
 | `brand` | Logo and mascot candidates |
 | `docs/acceptance.md` | What is checked, by what, and what is still open |
+| `docs/CITY_SYSTEM.md` | The rules of the finale and of the practice crises |
 | `docs/evaluation` | Model card, study protocol and synthetic results |
 | `docs/screenshots` | The images in this README |
 
@@ -169,10 +182,11 @@ This is a work in progress, built with AI assistance.
   It has not been tested with a screen reader, and no conformance is claimed. [ACCESSIBILITY.md](ACCESSIBILITY.md)
   lists the results and the known limits.
 - Frame rate has not been measured on a real graphics card or a real phone.
-- The Nexus district has no crisis. It is shown as closed, and it does not count towards the city's recovery.
+- The finale and the practice crises are in the TypeScript engine only, not in the Python port.
+- The game is in English only.
 
-**What comes next:** [AFTERMATH_UPGRADE_PLAN.md](AFTERMATH_UPGRADE_PLAN.md) is the plan for the next phase. It is a direction, not
-a list of finished features.
+**The plan:** [AFTERMATH_UPGRADE_PLAN.md](AFTERMATH_UPGRADE_PLAN.md) is the plan this version was built from.
+[docs/acceptance.md](docs/acceptance.md) says which of its release gates pass and which need a person.
 
 [PROGRESS.md](PROGRESS.md) records what is done, what was checked and what comes next.
 [PLAN.md](PLAN.md) and [ARCHITECTURE.md](ARCHITECTURE.md) describe the intended design, including parts
@@ -189,5 +203,7 @@ list it. In particular:
 - `sites/01-reconstruction` uses GSAP, which has its own "no charge" licence and is not open source.
 
 The game in `apps/web` uses neither. Its build carries the licence texts of its libraries and typefaces in `licences/`.
-Its surface textures and sky panoramas are CC0 files from ambientCG and Poly Haven, listed in
+Its buildings, food and props are from [Kay Lousberg's KayKit packs](https://www.kaylousberg.com) (City Builder Bits, Medieval
+Hexagon Pack, Restaurant Bits), its surface textures from [ambientCG](https://ambientcg.com) and its skies from
+[Poly Haven](https://polyhaven.com). All are CC0 1.0. The sources are listed in
 [`apps/web/public/assets/NOTICE.md`](apps/web/public/assets/NOTICE.md). Its trees and rocks are made in Blender by `tools/blender/kit.py`.

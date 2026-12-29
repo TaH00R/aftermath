@@ -123,3 +123,11 @@ textarea {
   outline-offset: var(--k-focus-offset);
   box-shadow: 0 0 0 var(--k-focus-offset) var(--k-surface-ground);
 }
+
+/* The other designs of the design lab draw a button's outline and set readings in their mono face, as before. */
+[data-design]:not([data-design="instrument"]) {
+  --k-button-line: var(--k-edge);
+  --k-lip: 0rem;
+  --k-font-number: var(--k-font-mono);
+  --k-radius-small: var(--k-radius-1);
+}

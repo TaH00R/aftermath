@@ -11,6 +11,8 @@ export interface District {
   /** false: the district is shown dormant and cannot be entered. */
   available: boolean;
   recovery: Recovery;
+  /** The symbol on its name plate, when it is not the recovery's. */
+  mark?: "ok" | "warning" | "critical" | "inactive";
 }
 
 export interface WorldSceneProps {
@@ -25,6 +27,12 @@ export interface WorldSceneProps {
   calm?: boolean;
   /** Edges of the picture that the screen covers, so the camera frames what is left. */
   insets?: Insets;
+  /** The wheel moves the view closer. */
+  wheel?: boolean;
+  /** Another text equivalent, when the city is shown for something else than its recovery. */
+  description?: string;
+  /** Lines between districts: full where something moved last week, dotted where nothing did. */
+  flows?: readonly { id: string; from: string; to: string; known: "observed" | "inferred" | "uncertain" }[];
 }
 
 export const LEVEL: Record<Recovery, 0 | 1 | 2> = { damaged: 0, stabilizing: 1, restored: 2 };

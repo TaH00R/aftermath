@@ -2,30 +2,33 @@
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type * as THREE from "three";
-import { SETTLEMENT, type BlackoutState, type Entity, type ExchangeState, type HarvestState } from "@aftermath/simulation";
+import { SETTLEMENT, type BlackoutState, type Entity, type ExchangeState, type HarvestState, type NexusState } from "@aftermath/simulation";
 import { describeScene, entitiesOf, harvestView, isHarvest, type CrisisSceneProps, type FieldView, type HarvestView } from "./crisisModel.js";
 import type { V3 } from "./frame.js";
+import { City } from "./NexusWorld.js";
 import { Shopfront } from "./ExchangeWorld.js";
 import { Flows } from "./flowLines.js";
 import { Grid } from "./FoundryWorld.js";
 import { createHarvestRig } from "./harvestRig.js";
 import { Plate, type Glyph } from "./labels.js";
 import { MAT } from "./materials.js";
+import { Models, Sails, useUnitModels } from "./models.js";
 import { TONE } from "./palette.js";
 import { Brackets, Scatter } from "./props.js";
-import { buildSite, buildSiteTerrain, dockAt, layoutSite, siteSpots, X0, type Rect, type Site } from "./site.js";
+import { buildSite, buildSiteTerrain, dockAt, layoutSite, siteModels, siteSpots, X0, type Rect, type Site } from "./site.js";
 import { Stage, useCursor, useEased, useIdle, type Framing } from "./stage.js";
 
 export { describeScene } from "./crisisModel.js";
 export type { CrisisSceneProps } from "./crisisModel.js";
 
-const ANGLES = { wide: { azimuth: 27, elevation: 33 }, tall: { azimuth: 12, elevation: 44 }, turn: 40 };
+const ANGLES = { wide: { azimuth: 27, elevation: 33 }, tall: { azimuth: 12, elevation: 44 }, turn: 60 };
 
 export default function CrisisScene(props: CrisisSceneProps) {
   const { scenario, state } = props;
   const description = describeScene(scenario, state, props.selected);
   if (scenario.kind === "blackout" && state.kind === "blackout") return <Grid {...props} state={state as BlackoutState} description={description} />;
   if (scenario.kind === "exchange" && state.kind === "exchange") return <Shopfront {...props} state={state as ExchangeState} description={description} />;
+  if (state.kind === "nexus") return <City {...props} state={state as NexusState} description={description} />;
   return isHarvest(scenario, state) ? <Terraces {...props} state={state} description={description} /> : null;
 }
 
@@ -61,6 +64,9 @@ const dockCentre = (site: Site, slots: number): V3 => {
 /** The symbols after a terrace's name. None while planning: the plan view gives no verdict. */
 const marksOf = (f: FieldView): Glyph[] => [...(f.limiting === "water" ? (["water"] as const) : f.limiting === "nutrients" ? (["nutrients"] as const) : []), ...(f.runoff ? (["runoff"] as const) : [])];
 
+/** What fills the crates on the dock. */
+const HARVEST = ["lettuce_crate", "carrot_crate", "potato_crate", "tomato_crate"] as const;
+
 interface TerraceWorldProps {
   site: Site;
   view: HarvestView;
@@ -76,8 +82,9 @@ function TerraceWorld({ site, view, state, playing, changed, selected, onSelect,
   const crops = view.fields.map((f) => f.crop).join();
   const mounds = Math.min(60, state.compost.initial); // shortcut: at most 60 heaps are drawn; raise it if a scenario has more compost units
   const { slots, goal } = view.dock;
-  const statics = useMemo(() => ({ mass: buildSite(site, view.scale, { slots, goal }), land: buildSiteTerrain(site), spots: siteSpots(site) }), [site, view.scale, slots, goal]);
-  const rig = useMemo(() => createHarvestRig(site, crops.split(","), mounds, slots, true), [site, crops, mounds, slots]);
+  const statics = useMemo(() => ({ mass: buildSite(site, view.scale, { slots, goal }), land: buildSiteTerrain(site), spots: siteSpots(site), models: siteModels(site) }), [site, view.scale, slots, goal]);
+  const food = useUnitModels(HARVEST);
+  const rig = useMemo(() => createHarvestRig(site, crops.split(","), mounds, slots, true, food), [site, crops, mounds, slots, food]);
   useEffect(() => () => void (statics.mass.dispose(), statics.land.dispose()), [statics]);
   useEffect(() => () => rig.dispose(), [rig]);
 
@@ -103,6 +110,8 @@ function TerraceWorld({ site, view, state, playing, changed, selected, onSelect,
       <mesh geometry={statics.mass} material={MAT.matte} castShadow receiveShadow dispose={null} />
       <primitive object={rig.group} />
       <Scatter spots={statics.spots} />
+      <Models list={statics.models} />
+      <Sails list={statics.models} turning={playing} />
       {places.map(({ id, rect, plate, height }) => {
         const entity = entities.find((e) => e.id === id);
         const field = view.fields.find((f) => f.id === id);

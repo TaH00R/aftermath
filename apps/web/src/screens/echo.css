@@ -25,10 +25,8 @@
 .echo__kicker {
   margin: 0;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .echo__layout {
   display: grid;
@@ -108,7 +106,7 @@
   background: var(--k-surface-well);
   box-shadow: var(--k-shadow-well);
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -125,9 +123,8 @@
   margin-block-start: var(--k-space-1);
   /* Not the accent: an accent is a fill and need not hold 4.5:1 as text (light designs). */
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  letter-spacing: 0.04em;
 }
 .echo-station__branch {
   grid-area: action;
@@ -190,7 +187,7 @@
 .echo-fork__note {
   margin-inline-start: var(--k-space-2);
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-weight: var(--k-weight-regular);
 }
@@ -227,10 +224,9 @@
 }
 .echo-rail__end-label {
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-weight: var(--k-weight-regular);
-  letter-spacing: 0.04em;
 }
 
 /* ---- The comparison ---- */
@@ -251,11 +247,10 @@
   font-weight: var(--k-weight-strong);
 }
 .echo__compare .k-timeline__outcome .k-timeline__detail {
-  font-family: var(--k-font-mono);
-  letter-spacing: 0.04em;
+  font-family: var(--k-font-number);
 }
 .echo-figure {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
 }
 .echo-goal {
@@ -310,7 +305,7 @@
   grid-area: delta;
   align-self: center;
   min-inline-size: 4.5ch;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-lg);
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -373,7 +368,7 @@
 }
 .echo-view__now {
   margin-block-end: 0;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
 }
 .echo-view__scene {
   position: relative;

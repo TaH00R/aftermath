@@ -24,9 +24,8 @@
 }
 .restored__kicker {
   margin: 0;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  letter-spacing: 0.04em;
 }
 .restored__layout {
   display: grid;
@@ -147,7 +146,7 @@
   border: var(--k-border) dashed var(--k-edge);
   border-radius: var(--k-radius-1);
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   line-height: 1;
 }

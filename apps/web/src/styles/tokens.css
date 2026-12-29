@@ -35,6 +35,29 @@
   --k-color-scientific-light: #94b6ca; /* scientific 70, text 30 */
   --k-color-index: #e4c18e; /* warning 70, white 30 */
 
+  /* The game's own tones: a night-blue interface over a bright city, cream words, and gold for the next thing to do. */
+  --k-color-night-deep: #0a1620;
+  --k-color-night: #10212d;
+  --k-color-night-plate: #18303f;
+  --k-color-night-raised: #26475a;
+  --k-color-night-hover: #315a70;
+  --k-color-night-line: #25404f;
+  --k-color-night-edge: #93b1c0;
+  --k-color-cream: #fff8e7;
+  --k-color-cream-soft: #cfdfe3;
+  --k-color-night-off: #8299a5;
+  --k-color-gold: #ffc84a;
+  --k-color-gold-light: #ffdb85;
+  --k-color-gold-deep: #a86f12;
+  --k-color-gold-ink: #2b1d02;
+  --k-color-leaf: #5da05f;
+  --k-color-leaf-light: #93dc7f;
+  --k-color-coral: #f27a69;
+  --k-color-coral-light: #ffa497;
+  --k-color-sky: #74bfec;
+  --k-color-sky-light: #a3d8f7;
+  --k-color-ring: #b9edff;
+
   /* Tones used only by the high-contrast mode. */
   --k-color-black: #000000;
   --k-color-white: #ffffff;
@@ -48,54 +71,62 @@
   --k-color-scrim-strong: rgb(0 0 0 / 0.92);
 
   /* Surfaces, darkest to lightest. A well is recessed and holds a reading; a raised plate takes a press. */
-  --k-surface-well: var(--k-color-well);
-  --k-surface-ground: var(--k-color-obsidian);
-  --k-surface-plate: var(--k-color-plate);
-  --k-surface-raised: var(--k-color-ruins);
-  --k-surface-hover: var(--k-color-hover);
+  --k-surface-well: var(--k-color-night-deep);
+  --k-surface-ground: var(--k-color-night);
+  --k-surface-plate: var(--k-color-night-plate);
+  --k-surface-raised: var(--k-color-night-raised);
+  --k-surface-hover: var(--k-color-night-hover);
   --k-backdrop: var(--k-color-scrim);
 
   /* Text. */
-  --k-text: var(--k-color-text);
-  --k-text-muted: var(--k-color-text-muted);
-  --k-text-disabled: var(--k-color-text-disabled);
-  --k-link: var(--k-color-scientific-light);
+  --k-text: var(--k-color-cream);
+  --k-text-muted: var(--k-color-cream-soft);
+  --k-text-disabled: var(--k-color-night-off);
+  --k-link: var(--k-color-sky-light);
+
+  /* What a button is outlined with. Its fill, its lip and its words say it is a button; high contrast and forced colours draw the line too. */
+  --k-button-line: transparent;
+  /* The lip under a button, which it drops onto when pressed. */
+  --k-lip: 3px;
+  --k-lip-quiet: var(--k-color-night-deep);
+  --k-lip-primary: var(--k-color-gold-deep);
 
   /* Lines. `line` only separates; `edge` is the boundary of something you can use, so it keeps 3:1. */
-  --k-line: var(--k-color-line);
-  --k-edge: var(--k-color-edge);
+  --k-line: var(--k-color-night-line);
+  --k-edge: var(--k-color-night-edge);
 
-  /* Recovery: the primary action, what is selected, a need that is met. */
-  --k-accent: var(--k-color-recovery);
-  --k-accent-hover: var(--k-color-recovery-light);
-  --k-accent-ink: var(--k-color-obsidian);
+  /* Gold: the primary action, and what is selected. */
+  --k-accent: var(--k-color-gold);
+  --k-accent-hover: var(--k-color-gold-light);
+  --k-accent-ink: var(--k-color-gold-ink);
 
-  /* Quantities. Moss is an amount that is present; recovery is an amount that meets its target. */
-  --k-fill: var(--k-color-moss);
-  --k-fill-met: var(--k-color-recovery);
+  /* Quantities. The darker green is an amount that is present; the lighter one meets its target. */
+  --k-fill: var(--k-color-leaf);
+  --k-fill-met: var(--k-color-leaf-light);
 
   /* Status, always shown with a symbol and a word. */
-  --k-status-ok: var(--k-color-recovery);
-  --k-status-warning: var(--k-color-warning);
-  --k-status-critical: var(--k-color-critical-light);
-  --k-status-inactive: var(--k-color-text-muted);
-  --k-danger: var(--k-color-critical);
-  --k-danger-ink: var(--k-color-obsidian);
-  --k-danger-text: var(--k-color-critical-light);
+  --k-status-ok: var(--k-color-leaf-light);
+  --k-status-warning: var(--k-color-gold);
+  --k-status-critical: var(--k-color-coral-light);
+  --k-status-inactive: var(--k-color-cream-soft);
+  --k-danger: var(--k-color-coral);
+  --k-danger-ink: var(--k-color-night-deep);
+  --k-danger-text: var(--k-color-coral-light);
 
-  /* Scientific blue is the model speaking: estimates and model notes. */
-  --k-model: var(--k-color-scientific);
-  --k-model-text: var(--k-color-scientific-light);
+  /* Sky blue is the model speaking: estimates and model notes. */
+  --k-model: var(--k-color-sky);
+  --k-model-text: var(--k-color-sky-light);
 
   /* The index mark: where the keyboard is. */
-  --k-focus: var(--k-color-index);
-  --k-focus-width: 2px;
+  --k-focus: var(--k-color-ring);
+  --k-focus-width: 3px;
   --k-focus-offset: 2px;
 
-  /* Type. Mono is for readings only: a number with its unit, a key, a fingerprint. */
-  --k-font-heading: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
-  --k-font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Type. Mono is for keys and fingerprints. */
+  --k-font-heading: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --k-font-body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --k-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --k-font-number: var(--k-font-body); /* readings: figures of one width in the body face */
   --k-font-readable: "Atkinson Hyperlegible", system-ui, sans-serif; /* the "readable" font mode */
   --k-size-sm: 0.875rem;
   --k-size-md: 1rem;
@@ -106,11 +137,11 @@
   --k-weight-regular: 400;
   --k-weight-medium: 500;
   --k-weight-strong: 600;
-  --k-weight-heading: 500;
+  --k-weight-heading: 700;
   --k-leading-body: 1.5;
   --k-leading-tight: 1.25;
   --k-leading-heading: 1.2;
-  --k-tracking-heading: -0.01em;
+  --k-tracking-heading: -0.015em;
   --k-letter-gap: 0em;
   --k-word-gap: 0em;
   --k-paragraph-gap: 0.75em;
@@ -139,9 +170,10 @@
   --k-target: 44px;
   --k-target-gap: 8px;
 
-  /* Shape: machined corners. A control, and an overlay. */
-  --k-radius-1: 2px;
-  --k-radius-2: 4px;
+  /* Shape: soft corners. A control, and an overlay or a floating panel. */
+  --k-radius-1: 12px;
+  --k-radius-2: 22px;
+  --k-radius-small: 6px; /* a check box, a key */
 
   /* Borders: a hairline, the strong line of a mark or a ring, the heavy bar of a selection. */
   --k-border: 1px;
@@ -155,9 +187,9 @@
   --k-tick: 8px; /* the length of a major tick on the graduated line */
   --k-thumb: 20px; /* the width of a slider's index block */
 
-  /* Depth. Only an overlay floats; a plate has a lower edge and a well has an upper one. */
-  --k-shadow-plate: 0 1px 0 rgb(0 0 0 / 0.55);
-  --k-shadow-well: inset 0 1px 0 rgb(0 0 0 / 0.5);
+  /* Depth. A panel floats over the city; a well is pressed in. */
+  --k-shadow-plate: 0 2px 10px rgb(4 12 18 / 0.28);
+  --k-shadow-well: inset 0 2px 5px rgb(0 0 0 / 0.28);
   --k-shadow-overlay: 0 18px 48px -8px rgb(0 0 0 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4);
 
   /* Motion answers an action and then stops. `cycle` is one turn of the busy mark. */

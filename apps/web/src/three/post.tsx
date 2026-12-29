@@ -218,9 +218,9 @@ export function Post({ night }: { night: boolean }) {
     parts.composer.setPixelRatio(dpr);
     parts.composer.setSize(size.width, size.height);
     parts.finish.uniforms.uSize!.value.set(size.width * dpr, size.height * dpr);
-    parts.finish.uniforms.uBlur!.value = lens ? 1 : 0;
-    parts.finish.uniforms.uVignette!.value = lens ? 0.32 : 0.18;
-  }, [parts, size.width, size.height, dpr, lens]);
+    parts.finish.uniforms.uBlur!.value = lens ? 0.45 : 0;
+    parts.finish.uniforms.uVignette!.value = night ? 0.22 : 0.1;
+  }, [parts, size.width, size.height, dpr, lens, night]);
   useEffect(() => () => parts.composer.dispose(), [parts]);
   useFrame(() => {
     const all = camera.layers.mask;

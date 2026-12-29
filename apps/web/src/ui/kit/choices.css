@@ -17,7 +17,8 @@
 }
 .k-choices__list {
   display: grid;
-  border: var(--k-border) solid var(--k-line);
+  gap: var(--k-space-1);
+  border: var(--k-border) solid transparent;
   border-radius: var(--k-radius-1);
 }
 .k-choices:has(> .k-field__error) .k-choices__list {
@@ -64,7 +65,7 @@
   block-size: var(--k-mark);
   margin-block-start: calc((1em * var(--k-leading-body) - var(--k-mark)) / 2);
   border: var(--k-border-strong) solid var(--k-edge);
-  border-radius: var(--k-radius-1);
+  border-radius: var(--k-radius-small);
   background: var(--k-surface-well);
   color: transparent;
   pointer-events: none;
@@ -111,6 +112,7 @@
 
 /* Switch: a slide in a track. Left and dim is off; right and filled is on; the word says which. */
 .k-choice[data-kind="switch"] .k-choice__mark {
+  border-radius: var(--k-radius-1);
   --slide: calc(var(--k-mark) * 2 / 3);
   --track: calc(var(--k-mark) * 11 / 6);
   --travel: calc((var(--track) - var(--slide)) / 2 - var(--k-border-strong) - var(--k-space-0));
@@ -144,11 +146,7 @@
 /* In a list the rows share one frame, and the chosen row is framed in the accent. */
 .k-choices__list > .k-choice {
   padding-inline: var(--k-space-3);
-  border-radius: 0;
   --k-focus-offset: calc(-1 * var(--k-focus-width));
-}
-.k-choices__list > .k-choice + .k-choice {
-  border-block-start: var(--k-border) solid var(--k-line);
 }
 .k-choices__list > .k-choice:has(:checked) {
   background: var(--k-surface-raised);

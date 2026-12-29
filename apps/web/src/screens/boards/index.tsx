@@ -8,6 +8,7 @@ import type { Act } from "../Thing.js";
 import { exchangeBoard } from "./exchange.js";
 import { foundryBoard } from "./foundry.js";
 import { harvestBoard } from "./harvest.js";
+import { nexusBoard } from "./nexus.js";
 
 export interface BoardProps {
   scenario: Scenario;
@@ -36,6 +37,8 @@ export interface Board {
   Detail?: ComponentType<BoardProps & { id: string }>;
   /** What one run is called, when it is not a season. */
   run?: string;
+  /** Settings can be changed between steps, so running one step is the main button. */
+  weekly?: boolean;
   /** The engine has a command that empties the plan and keeps the predictions. */
   canClear?: boolean;
   /** The words on the button that runs one step, when "Step one tenth of the season" does not fit the district. */
@@ -50,4 +53,5 @@ export const BOARDS: Partial<Record<ScenarioKind, Board>> = {
   harvest: harvestBoard,
   exchange: exchangeBoard,
   blackout: foundryBoard,
+  nexus: nexusBoard,
 };

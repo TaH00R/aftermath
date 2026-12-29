@@ -6,3 +6,6 @@ Landing: full-bleed city, Begin/Continue/Accessibility/About. Awakening: skippab
 
 ## Art production
 Use procedural geometry and licensed low-poly assets; consistent scale, palette, lighting, silhouette and material roughness. Create asset manifest with source/license. Use instancing, LOD, baked or cheap lighting, limited shadows, compressed textures, lazy loading, adaptive DPR and WebGL fallback. World states: damaged, stabilizing, restored; communicate changes with text too. Cinematic and sound optional, no flashing, reduced-motion static alternative. Mobile layout prioritizes controls and text; no hover-only interaction. Empty/loading/error states must be actionable. Test on modest laptop and narrow viewport. Do not use unlicensed scraped artwork.
+
+## Since 29 December 2026
+The interface is a game's: the 3D world fills the screen, the mission card and next step stand in a corner, tools sit in a numbered bar along the foot, and buttons are rounded and raised. Colours are night blue, cream and gold; headings are Bricolage Grotesque and text is Figtree. `apps/web/src/styles/tokens.css` holds the values and replaces the colours and typefaces named above for the interface. Buildings and props are CC0 KayKit models. Sound is made in code, off by default, and never the only sign of anything.

@@ -119,6 +119,7 @@ function pieces({ scenario, state: base, act, onInvalid }: BoardProps) {
             unitLabel="kilowatts"
             step={5}
             value={g.dispatchKw}
+            top={g.capacityKw}
             onInvalid={onInvalid}
             send={(kw) => {
               const refused = act({ type: "dispatch", generatorId: g.id, kw });

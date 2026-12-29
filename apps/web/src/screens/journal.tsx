@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { causes } from "../content.js";
 import { claimFor, interventionById, judgeVersion, latestReadings, type Play, type Reading } from "../game/session.js";
 import { useGame } from "../game/store.js";
-import { Button, Callout, CheckField, DataTable, Disclosure, SelectField } from "../ui/kit/index.js";
+import { Button, Callout, CheckField, DataTable, Disclosure, SelectField, TextField } from "../ui/kit/index.js";
 import "./journal.css";
 import { announce } from "./ui.js";
 
@@ -81,7 +81,11 @@ export function ObjectJournal({ play, id }: { play: Play; id: string }) {
         </dl>
       )}
       {stale.length > 0 && <p className="journal__none">Take the readings again to bring them up to date.</p>}
-      {can.length > 0 && <ClaimForm key={id} play={play} id={id} name={object.label} latest={latest} nameOf={(x) => objects.find((o) => o.id === x)?.label ?? x} />}
+      {can.length > 0 && (
+        <Disclosure key={`${id}/${own.length > 0}`} summary={`Work out what holds ${object.label} back (optional)`} defaultOpen={own.length > 0}>
+          <ClaimForm key={id} play={play} id={id} name={object.label} latest={latest} nameOf={(x) => objects.find((o) => o.id === x)?.label ?? x} />
+        </Disclosure>
+      )}
     </section>
   );
 }
@@ -186,6 +190,52 @@ export function BasinTable({ play }: { play: Play }) {
   );
 }
 
+const KEEP = { all: "All readings", current: "Still true", old: "Changed since", cited: "Used in a claim" } as const;
+/** Every reading of this attempt, with a search box and a filter. Choosing an object opens it. */
+export function Readings({ play, onPick }: { play: Play; onPick?: (id: string) => void }) {
+  const session = useGame((g) => g.session);
+  const [words, setWords] = useState("");
+  const [keep, setKeep] = useState<keyof typeof KEEP>("all");
+  const latest = latestReadings(session);
+  if (latest.length === 0) return <p className="journal__none">No readings yet. Open something under Plan and take its readings, and they are listed here.</p>;
+  const objects = objectsOf(play.scenario, play.state);
+  const cited = new Set(session.claims.filter((c) => c.attemptId === session.activeAttemptId).flatMap((c) => c.versions.at(-1)?.readingIds ?? []));
+  const rows = latest.map((r) => {
+    const object = objects.find((o) => o.id === r.objectId);
+    return { r, name: object?.label ?? r.objectId, current: object?.facts.find((f) => f.label === r.label)?.value === r.value };
+  });
+  const wanted = words.trim().toLowerCase();
+  const shown = rows.filter(({ r, name, current }) => (keep === "all" || (keep === "cited" ? cited.has(r.id) : (keep === "current") === current)) && `${name} ${r.label} ${r.value}`.toLowerCase().includes(wanted));
+  return (
+    <div className="journal__find">
+      <div className="journal__find-by">
+        <TextField label="Find a reading" value={words} onChange={(e) => setWords(e.target.value)} hint="An object, a measure or a number." />
+        <SelectField label="Show" options={(Object.keys(KEEP) as (keyof typeof KEEP)[]).map((k) => ({ value: k, label: KEEP[k] }))} value={keep} onChange={setKeep} />
+      </div>
+      <p className="journal__none" role="status">
+        {shown.length} of {rows.length} readings
+      </p>
+      {shown.length > 0 && (
+        <ul className="journal__found">
+          {shown.map(({ r, name, current }) => (
+            <li key={r.id}>
+              <span>
+                <strong>{name}</strong>, {r.label}: {r.value}
+                {!current && <span className="journal__old"> (has changed since)</span>}
+              </span>
+              {onPick && (
+                <Button aria-label={`Open ${name}, for its ${r.label}`} onClick={() => onPick(r.objectId)}>
+                  Open
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** The labs that belong to the crisis. They open after the season, so that the plan itself is the learner's own. */
 export const labsOf = (scenario: Scenario) => scenario.interventionIds.map(interventionById).filter((i) => i?.lab !== undefined).map((i) => i!);
 export function Labs({ scenario }: { scenario: Scenario }) {
@@ -214,13 +264,16 @@ export function JournalSection({ play }: { play: Play }) {
     <section className="crisis__predict journal-section" aria-labelledby="journal-h">
       <div className="crisis__step-head">
         <h2 id="journal-h" className="crisis__label">
-          Archive journal
+          Investigate
         </h2>
         <p className="crisis__note">Take readings, then say what you think holds {{ blackout: "a load", exchange: "a good" }[play.scenario.kind as string] ?? "a terrace"} back and which readings show it. This is optional. Archive says whether the readings support your claim, not whether it is right.</p>
       </div>
       <SelectField label="Object" options={[{ value: "", label: "Choose an object" }, ...objects.map((o) => ({ value: o.id, label: o.label }))]} value={selected ?? ""} onChange={(id) => select(id === "" ? null : id)} />
       {selected && <ObjectJournal play={play} id={selected} />}
-      <Disclosure summary="Basin: what flows where">
+      <Disclosure summary="All readings">
+        <Readings play={play} />
+      </Disclosure>
+      <Disclosure summary="Flow map: what flows where">
         <BasinTable play={play} />
       </Disclosure>
     </section>

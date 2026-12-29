@@ -112,7 +112,7 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
               <p>
                 <strong>This is a what-if.</strong> It is a copy of your {inTerms(scenario, "season")} from an earlier point. Change anything and run it. It is never counted as evidence about you.
               </p>
-              <Button onClick={() => goTo("echo")}>Back to Echo</Button>
+              <Button onClick={() => goTo("echo")}>Back to Rewind</Button>
             </Callout>
           )}
         </header>
@@ -152,12 +152,19 @@ function Notebook({ play, onOpenScene }: { play: Play; onOpenScene?: () => void 
           </h2>
           <div className="crisis__run-body">
             <Toolbar label={inTerms(scenario, "Season controls")} className="crisis__controls">
-              <Button variant="primary" icon="run" onClick={() => season("run")}>
+              {Board?.weekly && (
+                <Button variant="primary" icon="step" onClick={() => season("step")}>
+                  Run one week
+                </Button>
+              )}
+              <Button variant={Board?.weekly ? "quiet" : "primary"} icon="run" onClick={() => season("run")}>
                 {planning ? inTerms(scenario, "Run the season") : "Run to the end"}
               </Button>
-              <Button icon="step" onClick={() => season("step")}>
-                {Board?.stepLabel?.(state) ?? "Step one tenth of the season"}
-              </Button>
+              {!Board?.weekly && (
+                <Button icon="step" onClick={() => season("step")}>
+                  {Board?.stepLabel?.(state) ?? "Step one tenth of the season"}
+                </Button>
+              )}
               <Button
                 icon="reset"
                 onClick={startOver}

@@ -92,13 +92,13 @@ try {
     }
     // Hide the review page's own controls; they stay in the page, so they can still be pressed.
     await page.addStyleTag({ content: ".demo { display: block !important; } .demo-stage { height: 100dvh; } .demo-panel { position: absolute !important; left: -9999px; width: 20rem; } .am3-view { visibility: hidden !important; }" });
-    const turnTo = (deg) =>
-      page.evaluate((d) => {
-        const el = document.querySelector(".am3-turn input");
-        if (!el) return;
-        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, String(d));
-        el.dispatchEvent(new Event("input", { bubbles: true }));
-      }, deg);
+    // The scene turns 15 degrees at a press, and eases into it.
+    let steps = 0;
+    const turnTo = async (deg) => {
+      const want = Math.round(deg / 15);
+      for (; steps !== want; steps += Math.sign(want - steps))
+        await page.evaluate((side) => document.querySelector(`button[aria-label^="Turn the view ${side}"]`)?.click(), want > steps ? "right" : "left");
+    };
     const press = (text) => page.evaluate((t) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === t)?.click(), text);
     // Let textures, sky and the kit arrive, with the clock running, before the first frame.
     await turnTo(clip.turn[0]);

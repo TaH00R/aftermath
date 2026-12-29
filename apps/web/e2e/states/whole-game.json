@@ -1,0 +1,1174 @@
+{
+ "version": 2,
+ "id": "835f74ce-8921-4ef2-b78b-c87d75b0f8cd",
+ "phase": "world",
+ "prefs": {
+  "renderer": "structured",
+  "highContrast": false,
+  "reducedMotion": false,
+  "enhancedFocus": false,
+  "patient": false,
+  "textScale": 1,
+  "lineSpacing": "normal",
+  "font": "default",
+  "captions": true,
+  "readAloud": false
+ },
+ "consent": false,
+ "district": "nexus",
+ "attempts": [
+  {
+   "id": "harvest#1",
+   "scenarioId": "harvest",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "A",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 334
+      },
+      {
+       "type": "compost",
+       "fieldId": "C",
+       "units": 5
+      },
+      {
+       "type": "predict",
+       "metric": "totalYield",
+       "value": 1900
+      },
+      {
+       "type": "run"
+      }
+     ]
+    },
+    {
+     "id": "echo-1",
+     "parentId": "main",
+     "forkIndex": 7,
+     "label": "What-if 1, from: Predicted total harvest: 1900 kg",
+     "actions": [
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "A",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 333
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 5
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 334
+      },
+      {
+       "type": "compost",
+       "fieldId": "C",
+       "units": 5
+      },
+      {
+       "type": "predict",
+       "metric": "totalYield",
+       "value": 1900
+      },
+      {
+       "type": "clear"
+      },
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 200
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 300
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 15
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 500
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "8a24c0092baee20d",
+   "forkHashes": {
+    "echo-1": "5ac5c5e50124ae4f"
+   },
+   "hinted": false,
+   "recorded": true
+  },
+  {
+   "id": "harvest-retry#1",
+   "scenarioId": "harvest-retry",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "allocate",
+       "fieldId": "A",
+       "liters": 160
+      },
+      {
+       "type": "allocate",
+       "fieldId": "B",
+       "liters": 240
+      },
+      {
+       "type": "compost",
+       "fieldId": "B",
+       "units": 10
+      },
+      {
+       "type": "allocate",
+       "fieldId": "C",
+       "liters": 400
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "6be8dad289150453",
+   "forkHashes": {},
+   "hinted": false,
+   "recorded": true
+  },
+  {
+   "id": "blackout#1",
+   "scenarioId": "blackout",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "dispatch",
+       "generatorId": "G2",
+       "kw": 20
+      },
+      {
+       "type": "closeLine",
+       "lineId": "L4"
+      },
+      {
+       "type": "shed",
+       "loadId": "homes"
+      },
+      {
+       "type": "bridge",
+       "lineId": "L3"
+      },
+      {
+       "type": "predict",
+       "metric": "servedKwh",
+       "value": 420
+      },
+      {
+       "type": "run"
+      }
+     ]
+    },
+    {
+     "id": "echo-1",
+     "parentId": "main",
+     "forkIndex": 5,
+     "label": "What-if 1, from: Predicted energy delivered to the loads: 420 kWh",
+     "actions": [
+      {
+       "type": "dispatch",
+       "generatorId": "G2",
+       "kw": 20
+      },
+      {
+       "type": "closeLine",
+       "lineId": "L4"
+      },
+      {
+       "type": "shed",
+       "loadId": "homes"
+      },
+      {
+       "type": "bridge",
+       "lineId": "L3"
+      },
+      {
+       "type": "predict",
+       "metric": "servedKwh",
+       "value": 420
+      },
+      {
+       "type": "bridge",
+       "lineId": "none"
+      },
+      {
+       "type": "bridge",
+       "lineId": "L2"
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "d16ab64f3cff520e",
+   "forkHashes": {
+    "echo-1": "8d30c975de6f200b"
+   },
+   "hinted": false,
+   "recorded": true
+  },
+  {
+   "id": "blackout-retry#1",
+   "scenarioId": "blackout-retry",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "dispatch",
+       "generatorId": "G2",
+       "kw": 30
+      },
+      {
+       "type": "closeLine",
+       "lineId": "L5"
+      },
+      {
+       "type": "shed",
+       "loadId": "homes"
+      },
+      {
+       "type": "bridge",
+       "lineId": "L3"
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "48bc7d51fc697214",
+   "forkHashes": {},
+   "hinted": false,
+   "recorded": true
+  },
+  {
+   "id": "exchange#1",
+   "scenarioId": "exchange",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "produce",
+       "goodId": "bread",
+       "units": 60
+      },
+      {
+       "type": "produce",
+       "goodId": "candles",
+       "units": 22
+      },
+      {
+       "type": "reprice",
+       "percent": 20
+      },
+      {
+       "type": "predict",
+       "metric": "profit",
+       "value": 1100
+      },
+      {
+       "type": "run"
+      }
+     ]
+    },
+    {
+     "id": "echo-1",
+     "parentId": "main",
+     "forkIndex": 4,
+     "label": "What-if 1, from: Predicted profit over the season: 1100 credits",
+     "actions": [
+      {
+       "type": "produce",
+       "goodId": "bread",
+       "units": 60
+      },
+      {
+       "type": "produce",
+       "goodId": "candles",
+       "units": 22
+      },
+      {
+       "type": "reprice",
+       "percent": 20
+      },
+      {
+       "type": "predict",
+       "metric": "profit",
+       "value": 1100
+      },
+      {
+       "type": "reprice",
+       "percent": 25
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "1e1160d810ab6c5d",
+   "forkHashes": {
+    "echo-1": "cd11725600b4236e"
+   },
+   "hinted": false,
+   "recorded": true
+  },
+  {
+   "id": "exchange-retry#1",
+   "scenarioId": "exchange-retry",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "produce",
+       "goodId": "bread",
+       "units": 60
+      },
+      {
+       "type": "produce",
+       "goodId": "candles",
+       "units": 12
+      },
+      {
+       "type": "reprice",
+       "percent": 100
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "9c1b1b04cb33f7ba",
+   "forkHashes": {},
+   "hinted": false,
+   "recorded": true
+  },
+  {
+   "id": "city~1000~50~110#1",
+   "scenarioId": "city~1000~50~110",
+   "n": 1,
+   "branches": [
+    {
+     "id": "main",
+     "parentId": null,
+     "forkIndex": 0,
+     "label": "Original timeline",
+     "actions": [
+      {
+       "type": "share",
+       "to": "pump",
+       "kw": 25
+      },
+      {
+       "type": "share",
+       "to": "market",
+       "kw": 10
+      },
+      {
+       "type": "repairs",
+       "lines": 2
+      },
+      {
+       "type": "step"
+      },
+      {
+       "type": "run"
+      }
+     ]
+    }
+   ],
+   "activeBranchId": "main",
+   "hash": "e4a969cd9bf1668f",
+   "forkHashes": {},
+   "hinted": false,
+   "recorded": false
+  }
+ ],
+ "activeAttemptId": "city~1000~50~110#1",
+ "interventionId": null,
+ "skipped": [],
+ "labs": {
+  "lab.ratio-blocks": {
+   "choice": "proportional",
+   "done": true
+  },
+  "lab.dependency-trace": {
+   "choice": "first-dark-link",
+   "done": true
+  },
+  "lab.percent-change": {
+   "choice": "lower",
+   "done": true
+  }
+ },
+ "hints": [],
+ "answers": {
+  "a.harvest.transfer-power": {
+   "assessmentId": "a.harvest.transfer-power",
+   "answer": [
+    10,
+    20,
+    50
+   ],
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  },
+  "a.harvest.transfer-bakery": {
+   "assessmentId": "a.harvest.transfer-bakery",
+   "answer": 120,
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  },
+  "a.blackout.transfer-water-trace": {
+   "assessmentId": "a.blackout.transfer-water-trace",
+   "answer": "pipe-1",
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  },
+  "a.blackout.transfer-water-rate": {
+   "assessmentId": "a.blackout.transfer-water-rate",
+   "answer": 150,
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  },
+  "a.exchange.transfer-budgets": {
+   "assessmentId": "a.exchange.transfer-budgets",
+   "answer": "pump-lamps",
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  },
+  "a.exchange.transfer-percent": {
+   "assessmentId": "a.exchange.transfer-percent",
+   "answer": 90,
+   "correct": true,
+   "assisted": false,
+   "tries": 1
+  }
+ },
+ "observations": [
+  {
+   "refId": "harvest",
+   "scenarioId": "harvest",
+   "assisted": false,
+   "independent": false,
+   "id": "harvest#1/signal/harvest.allocation",
+   "source": "gameplay-signal",
+   "signalId": "harvest.allocation",
+   "outcome": "equal",
+   "conceptIds": [
+    "c.proportional-allocation",
+    "c.equity-equality"
+   ],
+   "correct": false,
+   "seq": 0
+  },
+  {
+   "refId": "harvest",
+   "scenarioId": "harvest",
+   "assisted": false,
+   "independent": false,
+   "id": "harvest#1/signal/harvest.compost",
+   "source": "gameplay-signal",
+   "signalId": "harvest.compost",
+   "outcome": "spread",
+   "conceptIds": [
+    "c.limiting-factor"
+   ],
+   "correct": false,
+   "seq": 1
+  },
+  {
+   "refId": "harvest",
+   "scenarioId": "harvest",
+   "assisted": false,
+   "independent": false,
+   "id": "harvest#1/prediction/totalYield",
+   "source": "prediction",
+   "conceptIds": [
+    "c.proportional-allocation",
+    "c.limiting-factor"
+   ],
+   "correct": false,
+   "signalId": "harvest.prediction",
+   "outcome": "over",
+   "seq": 2
+  },
+  {
+   "id": "harvest#1/signal/harvest.claim",
+   "source": "gameplay-signal",
+   "refId": "harvest",
+   "scenarioId": "harvest",
+   "conceptIds": [],
+   "signalId": "harvest.claim",
+   "outcome": "supported",
+   "assisted": false,
+   "independent": false,
+   "seq": 3
+  },
+  {
+   "id": "lab/lab.ratio-blocks",
+   "source": "lab",
+   "refId": "lab.ratio-blocks",
+   "conceptIds": [
+    "c.ratio",
+    "c.proportional-allocation",
+    "c.equity-equality"
+   ],
+   "correct": true,
+   "assisted": false,
+   "independent": false,
+   "seq": 4,
+   "scenarioId": "harvest",
+   "signalId": "lab.ratio",
+   "outcome": "proportional"
+  },
+  {
+   "refId": "harvest-retry",
+   "scenarioId": "harvest-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "harvest-retry#1/signal/harvest.allocation",
+   "source": "gameplay-signal",
+   "signalId": "harvest.allocation",
+   "outcome": "proportional",
+   "conceptIds": [
+    "c.proportional-allocation",
+    "c.equity-equality"
+   ],
+   "correct": true,
+   "seq": 5
+  },
+  {
+   "refId": "harvest-retry",
+   "scenarioId": "harvest-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "harvest-retry#1/signal/harvest.compost",
+   "source": "gameplay-signal",
+   "signalId": "harvest.compost",
+   "outcome": "limiting-field",
+   "conceptIds": [
+    "c.limiting-factor"
+   ],
+   "correct": true,
+   "seq": 6
+  },
+  {
+   "id": "answer/a.harvest.transfer-power",
+   "source": "assessment",
+   "refId": "a.harvest.transfer-power",
+   "conceptIds": [
+    "c.ratio",
+    "c.proportional-allocation"
+   ],
+   "correct": true,
+   "answer": [
+    10,
+    20,
+    50
+   ],
+   "assisted": false,
+   "independent": true,
+   "seq": 7
+  },
+  {
+   "id": "answer/a.harvest.transfer-bakery",
+   "source": "assessment",
+   "refId": "a.harvest.transfer-bakery",
+   "conceptIds": [
+    "c.limiting-factor"
+   ],
+   "correct": true,
+   "answer": 120,
+   "assisted": false,
+   "independent": true,
+   "seq": 8
+  },
+  {
+   "refId": "blackout",
+   "scenarioId": "blackout",
+   "assisted": false,
+   "independent": false,
+   "id": "blackout#1/signal/blackout.reroute",
+   "source": "gameplay-signal",
+   "signalId": "blackout.reroute",
+   "outcome": "symptom",
+   "conceptIds": [
+    "c.dependency-trace"
+   ],
+   "correct": false,
+   "seq": 9
+  },
+  {
+   "refId": "blackout",
+   "scenarioId": "blackout",
+   "assisted": false,
+   "independent": false,
+   "id": "blackout#1/signal/blackout.dispatch",
+   "source": "gameplay-signal",
+   "signalId": "blackout.dispatch",
+   "outcome": "sustained",
+   "conceptIds": [
+    "c.power-energy",
+    "c.energy-budget"
+   ],
+   "correct": true,
+   "seq": 10
+  },
+  {
+   "refId": "blackout",
+   "scenarioId": "blackout",
+   "assisted": false,
+   "independent": false,
+   "id": "blackout#1/signal/blackout.balance",
+   "source": "gameplay-signal",
+   "signalId": "blackout.balance",
+   "outcome": "excess",
+   "conceptIds": [],
+   "seq": 11
+  },
+  {
+   "refId": "blackout",
+   "scenarioId": "blackout",
+   "assisted": false,
+   "independent": false,
+   "id": "blackout#1/prediction/servedKwh",
+   "source": "prediction",
+   "conceptIds": [
+    "c.power-energy",
+    "c.energy-budget"
+   ],
+   "correct": false,
+   "signalId": "blackout.prediction",
+   "outcome": "over",
+   "seq": 12
+  },
+  {
+   "id": "blackout#1/signal/blackout.claim",
+   "source": "gameplay-signal",
+   "refId": "blackout",
+   "scenarioId": "blackout",
+   "conceptIds": [],
+   "signalId": "blackout.claim",
+   "outcome": "supported",
+   "assisted": false,
+   "independent": false,
+   "seq": 13
+  },
+  {
+   "id": "lab/lab.dependency-trace",
+   "source": "lab",
+   "refId": "lab.dependency-trace",
+   "conceptIds": [
+    "c.dependency-trace"
+   ],
+   "correct": true,
+   "assisted": false,
+   "independent": false,
+   "seq": 14,
+   "scenarioId": "blackout",
+   "signalId": "lab.trace",
+   "outcome": "first-dark-link"
+  },
+  {
+   "refId": "blackout-retry",
+   "scenarioId": "blackout-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "blackout-retry#1/signal/blackout.reroute",
+   "source": "gameplay-signal",
+   "signalId": "blackout.reroute",
+   "outcome": "root-cause",
+   "conceptIds": [
+    "c.dependency-trace"
+   ],
+   "correct": true,
+   "seq": 15
+  },
+  {
+   "refId": "blackout-retry",
+   "scenarioId": "blackout-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "blackout-retry#1/signal/blackout.dispatch",
+   "source": "gameplay-signal",
+   "signalId": "blackout.dispatch",
+   "outcome": "sustained",
+   "conceptIds": [
+    "c.power-energy",
+    "c.energy-budget"
+   ],
+   "correct": true,
+   "seq": 16
+  },
+  {
+   "refId": "blackout-retry",
+   "scenarioId": "blackout-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "blackout-retry#1/signal/blackout.balance",
+   "source": "gameplay-signal",
+   "signalId": "blackout.balance",
+   "outcome": "matched",
+   "conceptIds": [
+    "c.supply-demand-balance"
+   ],
+   "correct": true,
+   "seq": 17
+  },
+  {
+   "id": "answer/a.blackout.transfer-water-trace",
+   "source": "assessment",
+   "refId": "a.blackout.transfer-water-trace",
+   "conceptIds": [
+    "c.dependency-trace",
+    "c.connectivity"
+   ],
+   "correct": true,
+   "answer": "pipe-1",
+   "assisted": false,
+   "independent": true,
+   "seq": 18
+  },
+  {
+   "id": "answer/a.blackout.transfer-water-rate",
+   "source": "assessment",
+   "refId": "a.blackout.transfer-water-rate",
+   "conceptIds": [
+    "c.energy-budget",
+    "c.bottleneck"
+   ],
+   "correct": true,
+   "answer": 150,
+   "assisted": false,
+   "independent": true,
+   "seq": 19
+  },
+  {
+   "refId": "exchange",
+   "scenarioId": "exchange",
+   "assisted": false,
+   "independent": false,
+   "id": "exchange#1/signal/exchange.pricing",
+   "source": "gameplay-signal",
+   "signalId": "exchange.pricing",
+   "outcome": "same-percent",
+   "conceptIds": [
+    "c.percent-reversal"
+   ],
+   "correct": false,
+   "seq": 20
+  },
+  {
+   "refId": "exchange",
+   "scenarioId": "exchange",
+   "assisted": false,
+   "independent": false,
+   "id": "exchange#1/signal/exchange.spending",
+   "source": "gameplay-signal",
+   "signalId": "exchange.spending",
+   "outcome": "other",
+   "conceptIds": [],
+   "seq": 21
+  },
+  {
+   "refId": "exchange",
+   "scenarioId": "exchange",
+   "assisted": false,
+   "independent": false,
+   "id": "exchange#1/prediction/profit",
+   "source": "prediction",
+   "conceptIds": [
+    "c.revenue-cost-profit"
+   ],
+   "correct": true,
+   "signalId": "exchange.prediction",
+   "outcome": "accurate",
+   "seq": 22
+  },
+  {
+   "id": "exchange#1/signal/exchange.claim",
+   "source": "gameplay-signal",
+   "refId": "exchange",
+   "scenarioId": "exchange",
+   "conceptIds": [],
+   "signalId": "exchange.claim",
+   "outcome": "supported",
+   "assisted": false,
+   "independent": false,
+   "seq": 23
+  },
+  {
+   "id": "lab/lab.percent-change",
+   "source": "lab",
+   "refId": "lab.percent-change",
+   "conceptIds": [
+    "c.percent-change",
+    "c.percent-reversal"
+   ],
+   "correct": true,
+   "assisted": false,
+   "independent": false,
+   "seq": 24,
+   "scenarioId": "exchange",
+   "signalId": "lab.percent",
+   "outcome": "lower"
+  },
+  {
+   "refId": "exchange-retry",
+   "scenarioId": "exchange-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "exchange-retry#1/signal/exchange.pricing",
+   "source": "gameplay-signal",
+   "signalId": "exchange.pricing",
+   "outcome": "restored",
+   "conceptIds": [
+    "c.percent-change",
+    "c.percent-reversal"
+   ],
+   "correct": true,
+   "seq": 25
+  },
+  {
+   "refId": "exchange-retry",
+   "scenarioId": "exchange-retry",
+   "assisted": false,
+   "independent": true,
+   "id": "exchange-retry#1/signal/exchange.spending",
+   "source": "gameplay-signal",
+   "signalId": "exchange.spending",
+   "outcome": "ranked",
+   "conceptIds": [
+    "c.budget-constraint",
+    "c.opportunity-cost"
+   ],
+   "correct": true,
+   "seq": 26
+  },
+  {
+   "id": "answer/a.exchange.transfer-budgets",
+   "source": "assessment",
+   "refId": "a.exchange.transfer-budgets",
+   "conceptIds": [
+    "c.budget-constraint",
+    "c.opportunity-cost"
+   ],
+   "correct": true,
+   "answer": "pump-lamps",
+   "assisted": false,
+   "independent": true,
+   "seq": 27
+  },
+  {
+   "id": "answer/a.exchange.transfer-percent",
+   "source": "assessment",
+   "refId": "a.exchange.transfer-percent",
+   "conceptIds": [
+    "c.percent-change",
+    "c.percent-reversal"
+   ],
+   "correct": true,
+   "answer": 90,
+   "assisted": false,
+   "independent": true,
+   "seq": 28
+  }
+ ],
+ "selectedId": null,
+ "readings": [
+  {
+   "id": "harvest#1/r1",
+   "attemptId": "harvest#1",
+   "branchId": "main",
+   "objectId": "C",
+   "label": "Water allocated",
+   "value": "334 L",
+   "tick": 0
+  },
+  {
+   "id": "harvest#1/r2",
+   "attemptId": "harvest#1",
+   "branchId": "main",
+   "objectId": "C",
+   "label": "Water demand",
+   "value": "500 L",
+   "tick": 0
+  },
+  {
+   "id": "harvest#1/r3",
+   "attemptId": "harvest#1",
+   "branchId": "main",
+   "objectId": "C",
+   "label": "Nutrients",
+   "value": "55 / 50 units",
+   "tick": 0
+  },
+  {
+   "id": "harvest#1/r4",
+   "attemptId": "harvest#1",
+   "branchId": "main",
+   "objectId": "C",
+   "label": "Full harvest",
+   "value": "1000 kg",
+   "tick": 0
+  },
+  {
+   "id": "blackout#1/r1",
+   "attemptId": "blackout#1",
+   "branchId": "main",
+   "objectId": "L2",
+   "label": "From",
+   "value": "North yard",
+   "tick": 0
+  },
+  {
+   "id": "blackout#1/r2",
+   "attemptId": "blackout#1",
+   "branchId": "main",
+   "objectId": "L2",
+   "label": "To",
+   "value": "Mill yard",
+   "tick": 0
+  },
+  {
+   "id": "blackout#1/r3",
+   "attemptId": "blackout#1",
+   "branchId": "main",
+   "objectId": "L2",
+   "label": "Built for",
+   "value": "60 kW",
+   "tick": 0
+  },
+  {
+   "id": "blackout#1/r4",
+   "attemptId": "blackout#1",
+   "branchId": "main",
+   "objectId": "L2",
+   "label": "Switch",
+   "value": "closed",
+   "tick": 0
+  },
+  {
+   "id": "blackout#1/r5",
+   "attemptId": "blackout#1",
+   "branchId": "main",
+   "objectId": "L2",
+   "label": "Condition",
+   "value": "failed",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r1",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "List price",
+   "value": "100 credits",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r2",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "Opening price",
+   "value": "80 credits on days 1 and 2",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r3",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "Cost to make",
+   "value": "90 credits per blanket",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r4",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "On the shelf from",
+   "value": "day 3",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r5",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "Wanted each day",
+   "value": "4 at the opening price, 2 at the list price",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r6",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "Price response",
+   "value": "2 a day at the list price; 1 more for every 10 credits off, 1 fewer for every 10 credits on; never under 0 or over 4 a day",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r7",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "Order",
+   "value": "0 blankets for 0 credits",
+   "tick": 0
+  },
+  {
+   "id": "exchange#1/r8",
+   "attemptId": "exchange#1",
+   "branchId": "main",
+   "objectId": "blankets",
+   "label": "On the shelf",
+   "value": "0 blankets",
+   "tick": 0
+  }
+ ],
+ "claims": [
+  {
+   "attemptId": "harvest#1",
+   "objectId": "C",
+   "versions": [
+    {
+     "causeId": "harvest.water-short",
+     "readingIds": [
+      "harvest#1/r1",
+      "harvest#1/r2"
+     ],
+     "confidence": null,
+     "tick": 0
+    }
+   ]
+  },
+  {
+   "attemptId": "blackout#1",
+   "objectId": "clinic",
+   "versions": [
+    {
+     "causeId": "blackout.cut-off",
+     "readingIds": [
+      "blackout#1/r5"
+     ],
+     "confidence": null,
+     "tick": 0
+    }
+   ]
+  },
+  {
+   "attemptId": "exchange#1",
+   "objectId": "blankets",
+   "versions": [
+    {
+     "causeId": "exchange.no-gain",
+     "readingIds": [
+      "exchange#1/r2",
+      "exchange#1/r3"
+     ],
+     "confidence": null,
+     "tick": 0
+    }
+   ]
+  }
+ ]
+}

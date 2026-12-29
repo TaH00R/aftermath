@@ -26,7 +26,7 @@
   margin: 0;
 }
 .bench__count {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
   color: var(--k-text-muted);
 }
@@ -80,12 +80,12 @@
 }
 .bench__label {
   fill: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: 11px;
 }
 .bench__figure {
   fill: var(--k-text);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: 12px;
   font-weight: 500;
 }
@@ -159,7 +159,7 @@
 }
 .ratio__reading {
   grid-area: reading;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
   font-size: var(--k-size-sm);
   color: var(--k-text-muted);
@@ -323,7 +323,7 @@
 .depletion__table td {
   padding: var(--k-space-1) var(--k-space-2);
   border-block-end: var(--k-border) solid var(--k-line);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
   font-weight: var(--k-weight-regular);
   text-align: end;
@@ -403,4 +403,16 @@
   .depletion__empty text {
     fill: CanvasText;
   }
+}
+
+/* The apparatus in 3D: a window over the controls. */
+.bench__apparatus {
+  position: relative;
+  block-size: clamp(14rem, 38dvh, 22rem);
+  overflow: hidden;
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+}
+.bench__apparatus .am3-view {
+  flex-direction: row;
 }

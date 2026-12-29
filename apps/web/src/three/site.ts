@@ -7,6 +7,7 @@ import { APRON_END } from "./crisisModel.js";
 import type { Box, V3 } from "./frame.js";
 import { fbm, Geo, heightfield, lerp, smooth, woods } from "./geo.js";
 import { mix, TONE } from "./palette.js";
+import type { Put } from "./models.js";
 import type { Spot } from "./props.js";
 
 /** Height between terraces, and a terrace's depth from its back wall to its front edge. */
@@ -205,16 +206,6 @@ export function buildSite(site: Site, scale: number, dock: { slots: number; goal
   for (const x of [s.x0, s.x1]) g.box(0.14, 1.35, 0.14, x, s.y, s.z1, TONE.timber);
   for (const x of [s.x0, (s.x0 + s.x1) / 2, s.x1]) g.box(0.08, 0.08, sd + 0.5, x, s.y + 1.52, (s.z0 + s.z1) / 2, TONE.timber, { rot: [0.15, 0, 0] });
 
-  // Tools left by the store: a wheelbarrow, two crates and a spade.
-  const tx = s.x0 - 1.1;
-  const tz = s.z1 + 0.9;
-  g.box(0.62, 0.2, 0.42, tx, s.y + 0.22, tz, TONE.rust, { rot: [0, 0.5, 0.12] });
-  g.cyl(0.14, 0.14, 0.06, tx + 0.34, s.y + 0.14, tz - 0.19, TONE.pit, { rot: [Math.PI / 2, 0.5, 0], sides: 7 });
-  for (const side of [-0.16, 0.16]) g.box(0.5, 0.03, 0.03, tx - 0.42 + side * 0.5, s.y + 0.3, tz + 0.23 + side, TONE.timber, { rot: [0, 0.5, 0.1] });
-  g.box(0.4, 0.3, 0.4, s.x1 + 0.6, s.y + 0.05, s.z1 - 0.3, TONE.timber, { rot: [0, 0.3, 0], vary: 0.14 });
-  g.box(0.36, 0.26, 0.36, s.x1 + 0.7, s.y + 0.35, s.z1 - 0.34, TONE.timber, { rot: [0, -0.2, 0], vary: 0.14 });
-  g.box(0.03, 0.8, 0.03, tx + 0.9, s.y + 0.05, tz + 0.5, TONE.timber, { rot: [0.12, 0, 0.1] });
-
   // The dock: a slab with a line for every fifth crate, and a flagged post where the harvest meets the goal.
   const d0 = dockAt(site, 0);
   const dockLength = dock.slots * CRATE.pitch;
@@ -234,35 +225,8 @@ export function buildSite(site: Site, scale: number, dock: { slots: number; goal
     g.box(0.16, 0.1, 0.02, 0.32, L.y + 0.9, L.fz0 - 0.15, TONE.panel, { vary: 0 });
   }
 
-  // Scenery: the road past the dock, the settlement it leads to, and a dry water tower on the hill.
+  // Scenery: the road past the dock, which leads to the settlement.
   for (const [x, z, turn] of roadSlabs(site)) if (g.rand() < 0.9) g.box(0.92, 0.5, 1.15, x, siteHill(site, x, z) - 0.42, z, g.rand() < 0.3 ? mix(TONE.concrete, TONE.moss, 0.5) : TONE.concrete, { rot: [0, turn, 0], vary: 0.1 });
-  for (const [dx, dz, w, dp, h, turn] of HOUSES) {
-    const x = SETTLEMENT.x + dx;
-    const z = SETTLEMENT.z + dz;
-    const y = siteHill(site, x, z) - 0.5;
-    const put = (part: (t: { rot: [number, number, number] }) => void): void => part({ rot: [0, turn, 0] });
-    put((t) => g.box(w, h + 0.5, dp, x, y, z, TONE.concreteLight, { ...t, vary: 0.08 }));
-    // A gable roof of clay tiles: two slopes meeting over the middle, and a chimney through one of them.
-    const along = (a: number): [number, number] => [x + Math.cos(turn) * a, z - Math.sin(turn) * a];
-    const [rx, rz] = along(w / 4 + 0.06);
-    const [lx, lz] = along(-w / 4 - 0.06);
-    g.wedge(w / 2 + 0.12, 0.62, dp + 0.3, rx, y + h + 0.5, rz, TONE.tile, { rot: [0, turn, 0], vary: 0.1 });
-    g.wedge(w / 2 + 0.12, 0.62, dp + 0.3, lx, y + h + 0.5, lz, TONE.tile, { rot: [0, turn + Math.PI, 0], vary: 0.1 });
-    const [cx, cz] = along(w * 0.22);
-    g.box(0.2, 0.75, 0.2, cx, y + h + 0.5, cz, TONE.concreteDark, { rot: [0, turn, 0], vary: 0.05 });
-    const front = (along: number, up: number, ww: number, hh: number, tone: THREE.Color): void =>
-      void g.box(ww, hh, 0.04, x + Math.sin(turn) * (dp / 2) + Math.cos(turn) * along, y + up, z + Math.cos(turn) * (dp / 2) - Math.sin(turn) * along, tone, { rot: [0, turn, 0], vary: 0 });
-    front(-w * 0.22, 0.5, 0.3, 0.6, TONE.timber);
-    front(w * 0.2, 0.85, 0.32, 0.26, TONE.lamp);
-  }
-  const wx = X1 + 2.6;
-  const wz = -TOP_DEPTH - 0.6;
-  const wy = siteHill(site, wx, wz) - 0.3;
-  for (const dx of [-0.6, 0.6]) for (const dz of [-0.6, 0.6]) g.box(0.12, 3, 0.12, wx + dx, wy, wz + dz, TONE.rust);
-  for (const h of [1, 2]) for (const dz of [-0.6, 0.6]) g.box(1.3, 0.07, 0.07, wx, wy + h, wz + dz, TONE.rust);
-  g.cyl(0.95, 0.95, 1.3, wx, wy + 3, wz, TONE.concreteDark, { sides: 9, vary: 0.14 });
-  g.cyl(0.1, 1.05, 0.5, wx, wy + 4.3, wz, TONE.rust, { sides: 9 });
-
   // What is left of the research station: an instrument mast, broken walls with their rebar, a fallen slab.
   const mx = 4.5;
   const mz = -0.9;
@@ -285,14 +249,20 @@ export function buildSite(site: Site, scale: number, dock: { slots: number; goal
 }
 
 const SETTLEMENT = { x: -8.6, z: 5.6 } as const;
-/** Houses: offset from the settlement's middle, width, depth, height, turn. */
-const HOUSES = [
-  [-1.7, -1.8, 1.7, 1.3, 1, 0.5],
-  [0.7, -1.2, 1.4, 1.2, 1.25, 0.25],
-  [-3.2, 0.5, 1.5, 1.3, 1.1, 0.8],
-  [-0.9, 1.3, 1.9, 1.3, 1, 0.35],
-  [1.6, 1.4, 1.2, 1.1, 0.9, 0.1],
+/** Homes, a windmill and a water tower around the site, and tools on its top shelf: [model, x, z, size, turn]. */
+const AROUND = [
+  ["home_b", -10.3, 3.8, 1.9, 40], ["home_a", -7.9, 4.4, 2, 25], ["home_c", -11.8, 6.1, 2, 55], ["home_d", -9.5, 6.9, 1.9, 30], ["home_a", -7, 7, 1.9, 10], ["well", -8.4, 9, 1.9, 0],
+  ["windmill", -11.5, -1.6, 3.2, 40], ["grain", -15.4, 1.6, 2, 20], ["lumbermill", -14.8, 8.6, 2, 60], ["watertower", 13.7, -6, 5.4, 0], ["home_b", 15.2, 3.4, 1.9, -30], ["home_c", 17, 6, 1.9, -20], ["wagon", 14, 9.6, 1.7, 100],
 ] as const;
+const TOOLS = [["wheelbarrow", 4.6, -0.9, 1.9, 60], ["crate_big", 9.6, -2.1, 2.2, 15], ["crate_open", 9.7, -3, 2, 80], ["sack", 9.4, -1.4, 3, 20], ["barrel", 4.9, -3.4, 2.4, 0], ["bucket", 4.6, -2.6, 2.4, 0]] as const;
+export function siteModels(site: Site): Put[] {
+  const turned = (deg: number): number => (deg * Math.PI) / 180;
+  const foot = (x: number, z: number, r: number): number => Math.min(...[-r, r].flatMap((dx) => [-r, r].map((dz) => siteHill(site, x + dx, z + dz))));
+  return [
+    ...AROUND.map(([m, x, z, size, turn]) => ({ m, x, y: foot(x, z, size * 0.35) - 0.03, z, size, turn: turned(turn) })),
+    ...TOOLS.map(([m, x, z, size, turn]) => ({ m, x, y: site.topY + 0.05, z, size, turn: turned(turn) })),
+  ];
+}
 
 /** The road: slabs from the settlement down to the dock and on along the valley, each [x, z, turn]. */
 function roadSlabs(site: Site): [number, number, number][] {
@@ -365,7 +335,7 @@ export function siteSpots(site: Site, seed = 9): Spot[] {
   const rand = mulberry32(seed);
   const out: Spot[] = [];
   const road = roadSlabs(site);
-  const taken = (x: number, z: number): boolean => Math.hypot(x - SETTLEMENT.x + 0.8, z - SETTLEMENT.z) < 4.4 || road.some(([a, b]) => Math.hypot(x - a, z - b) < 1.3) || (x > -0.8 && x < X1 && z > site.zEnd && z < site.zEnd + 2.2);
+  const taken = (x: number, z: number): boolean => Math.hypot(x - SETTLEMENT.x + 0.8, z - SETTLEMENT.z) < 4.8 || AROUND.some(([, a, b, size]) => Math.hypot(x - a, z - b) < size * 0.8) || road.some(([a, b]) => Math.hypot(x - a, z - b) < 1.3) || (x > -0.8 && x < X1 && z > site.zEnd && z < site.zEnd + 2.2);
   // Reeds stand in clumps along both edges of the old riverbed.
   for (let i = 0; i < 90; i++) {
     const clump = X0 - 12 + (i % 15) * 2.6;

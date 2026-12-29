@@ -20,7 +20,7 @@
 /* A reading: mono, the measured figure in full strength and its scale quieter. */
 .k-meter__reading {
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
 }
 .k-meter__reading b {
@@ -42,7 +42,7 @@
   gap: var(--k-space-1);
   max-inline-size: none;
   margin: 0;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
   font-weight: var(--k-weight-medium);
 }
@@ -145,11 +145,10 @@
   gap: 0 0.4em;
   max-inline-size: 100%;
   padding: var(--k-space-1) var(--k-space-3);
-  border: var(--k-border) solid var(--k-line);
+  border: var(--k-border) solid transparent;
   border-radius: var(--k-radius-1);
   background: var(--k-surface-well);
-  box-shadow: var(--k-shadow-well);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
 }
 .k-readout__figure {

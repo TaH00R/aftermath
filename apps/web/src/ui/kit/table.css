@@ -49,7 +49,7 @@
   text-align: end;
 }
 .k-table td[data-numeric] {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
 }
 

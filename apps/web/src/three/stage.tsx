@@ -4,7 +4,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Component, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { closer, fitCamera, ZOOM, type Box, type V3 } from "./frame.js";
+import { gameKey } from "../game/controls.js";
+import { basis, closer, fitCamera, ZOOM, type Box, type V3 } from "./frame.js";
 import { clearArea, NO_INSETS, SHORT, type Insets } from "./insets.js";
 import { TONE } from "./palette.js";
 import { OVERLAY, Post } from "./post.js";
@@ -82,10 +83,77 @@ export interface StageProps {
   children: ReactNode;
 }
 
+type Pan = readonly [number, number];
+const HOME: Pan = [0, 0];
+/** In half-widths of what is framed: the site never leaves the picture. */
+const clampPan = (x: number): number => Math.min(0.8, Math.max(-0.8, x));
+
+interface ViewMoves {
+  turnBy(degrees: number): void;
+  zoomBy(steps: number): void;
+  panBy(x: number, z: number): void;
+  resetView(): void;
+}
+const MOVES: Record<string, readonly [number, number, number]> = { w: [0, -1, 0], s: [0, 1, 0], a: [-1, 0, 0], d: [1, 0, 0], q: [0, 0, -1], e: [0, 0, 1] };
+/** The keys of the view: held ones move it a little every frame, as in any game. The buttons do the same. */
+function useViewKeys(active: boolean, moves: ViewMoves): void {
+  const now = useRef(moves);
+  now.current = moves;
+  useEffect(() => {
+    if (!active) return;
+    const held = new Set<string>();
+    let frame = 0;
+    let last = 0;
+    const move = (t: number): void => {
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      const [x, z, turn] = ([0, 1, 2] as const).map((i) => [...held].reduce((sum, k) => sum + MOVES[k]![i], 0)) as [number, number, number];
+      if (x || z) now.current.panBy(x * dt * 0.9, z * dt * 0.9);
+      if (turn) now.current.turnBy(turn * dt * 70);
+      frame = held.size ? requestAnimationFrame(move) : 0;
+    };
+    const down = (e: globalThis.KeyboardEvent): void => {
+      const key = gameKey(e);
+      if (key === null) return;
+      if (key in MOVES) {
+        held.add(key);
+        if (!frame) {
+          last = performance.now();
+          frame = requestAnimationFrame(move);
+        }
+      } else if (key === "+" || key === "=") now.current.zoomBy(1);
+      else if (key === "-") now.current.zoomBy(-1);
+      else if (key === "r") now.current.resetView();
+      else return;
+      e.preventDefault();
+    };
+    const up = (e: globalThis.KeyboardEvent): void => void held.delete(e.key.toLowerCase());
+    const drop = (): void => held.clear();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", drop);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", drop);
+    };
+  }, [active]);
+}
+
 export function Stage({ description, reducedMotion, framing, extent, drift = false, insets = NO_INSETS, focus = null, quality = "full", wheel = false, night = false, children }: StageProps) {
   const [turn, setTurn] = useState(0);
   const [zoom, setZoom] = useState<number>(ZOOM.min);
   const zoomBy = (steps: number): void => setZoom((z) => Math.min(ZOOM.max, Math.max(ZOOM.min, z + steps * ZOOM.step)));
+  const turnBy = (degrees: number): void => setTurn((t) => Math.min(framing.turn, Math.max(-framing.turn, t + degrees)));
+  /** How far the view has been moved over the ground: right, and towards the camera. */
+  const [pan, setPan] = useState<Pan>(HOME);
+  const resetView = (): void => {
+    setTurn(0);
+    setZoom(ZOOM.min);
+    setPan(HOME);
+  };
+  useViewKeys(framing.turn > 0, { turnBy, zoomBy, panBy: (x, z) => setPan((p) => [clampPan(p[0] + x), clampPan(p[1] + z)]), resetView });
   const [lost, setLost] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const onScreen = useRef(true);
@@ -112,7 +180,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
           frameloop="demand"
           shadows={quality === "full" ? "percentage" : false}
           dpr={quality === "full" ? [1, 1.75] : 1}
-          gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.9 }}
+          gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.98 }}
           camera={{ manual: true, fov: FOV, near: 1, far: 900, position: [20, 30, 40] }}
           onCreated={({ gl, camera, raycaster }) => {
             camera.layers.enable(OVERLAY);
@@ -132,7 +200,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
           <StageContext.Provider value={stage}>
             <Atmosphere box={extent} night={night} quality={quality} />
             {quality === "full" && <Post night={night} />}
-            <Rig framing={framing} turn={turn} onTurn={setTurn} zoom={zoom} onZoom={wheel ? zoomBy : null} focus={focus} drift={drift} />
+            <Rig framing={framing} turn={turn} onTurn={setTurn} zoom={zoom} onZoom={wheel ? zoomBy : null} focus={focus} drift={drift} pan={pan} />
             <Budget />
             {children}
           </StageContext.Provider>
@@ -141,27 +209,22 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
       {lost && inWords("The 3D view stopped. In words, it showed this.")}
       {framing.turn > 0 && (
         <div className="am3-view" role="group" aria-label="View of the scene">
-          <label className="am3-turn">
-            Turn view
-            <input type="range" min={-framing.turn} max={framing.turn} step={5} value={turn} onChange={(e) => setTurn(Number(e.target.value))} />
-          </label>
           {/* aria-disabled, so a press that reaches the limit does not lose the keyboard's place. */}
-          <button type="button" className="am3-button" aria-label="Move the view farther" aria-disabled={zoom <= ZOOM.min || undefined} onClick={() => zoomBy(-1)}>
-            −
-          </button>
-          <button type="button" className="am3-button" aria-label="Move the view closer" aria-disabled={zoom >= ZOOM.max || undefined} onClick={() => zoomBy(1)}>
-            +
-          </button>
-          <button
-            type="button"
-            className="am3-button"
-            onClick={() => {
-              setTurn(0);
-              setZoom(ZOOM.min);
-            }}
-          >
-            Reset view
-          </button>
+          {(
+            [
+              ["Turn the view left", "Q", <path key="p" d="M4.5 9.5a6 6 0 1 1 1.7 4.7M4 5v4.5h4.5" />, turn <= -framing.turn, () => turnBy(-15)],
+              ["Turn the view right", "E", <path key="p" d="M15.5 9.5a6 6 0 1 0-1.7 4.7M16 5v4.5h-4.5" />, turn >= framing.turn, () => turnBy(15)],
+              ["Move the view closer", "+", <path key="p" d="M10 4v12M4 10h12" />, zoom >= ZOOM.max, () => zoomBy(1)],
+              ["Move the view farther", "-", <path key="p" d="M4 10h12" />, zoom <= ZOOM.min, () => zoomBy(-1)],
+              ["Reset view", "R", <path key="p" d="M4 9V4h5M16 11v5h-5M4 4l5 5M16 16l-5-5" />, turn === 0 && zoom === ZOOM.min && pan === HOME, resetView],
+            ] as const
+          ).map(([label, key, icon, stopped, press]) => (
+            <button key={label} type="button" className="am3-button" aria-label={label} title={`${label} (${key})`} aria-disabled={stopped || undefined} onClick={() => !stopped && press()}>
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                {icon}
+              </svg>
+            </button>
+          ))}
         </div>
       )}
     </div>
@@ -221,7 +284,7 @@ function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality
         env = pm.fromEquirectangular(hdr).texture;
         pm.dispose();
         scene.environment = env;
-        scene.environmentIntensity = night ? 1.1 : 0.5;
+        scene.environmentIntensity = night ? 1.8 : 0.7;
         setLit(true);
         invalidate();
       })
@@ -241,11 +304,11 @@ function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality
       <color attach="background" args={[haze]} />
       <fog attach="fog" args={[haze, 40, 200]} />
       {/* Light from the whole sky, so a face in shadow is cool and dim but never black. Less once the sky panorama lights the scene. */}
-      <hemisphereLight args={[night ? TONE.moon : TONE.sky, TONE.bounce, (night ? 0.9 : 1.6) * (lit ? 0.25 : 1)]} />
+      <hemisphereLight args={[night ? TONE.moon : TONE.sky, TONE.bounce, (night ? 1.5 : 1.9) * (lit ? 0.25 : 1)]} />
       <directionalLight
         ref={sun}
         color={night ? TONE.moon : TONE.sun}
-        intensity={night ? 0.7 : 3.2}
+        intensity={night ? 1.6 : 3.4}
         position={[cx + SUN.x * r * 2.2, cy + SUN.y * r * 2.2, cz + SUN.z * r * 2.2]}
         castShadow
         shadow-mapSize={quality === "full" ? [4096, 4096] : [1024, 1024]}
@@ -268,8 +331,9 @@ interface RigProps {
   onZoom: ((steps: number) => void) | null;
   focus: V3 | null;
   drift: boolean;
+  pan: Pan;
 }
-function Rig({ framing, turn, onTurn, zoom, onZoom, focus, drift }: RigProps) {
+function Rig({ framing, turn, onTurn, zoom, onZoom, focus, drift, pan }: RigProps) {
   const { reducedMotion, insets } = useContext(StageContext);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const gl = useThree((s) => s.gl);
@@ -283,17 +347,21 @@ function Rig({ framing, turn, onTurn, zoom, onZoom, focus, drift }: RigProps) {
     camera.setViewOffset(clear.width, clear.height, -insets.left, -insets.top, size.width, size.height);
     invalidate();
   }, [camera, clear.width, clear.height, insets.left, insets.top, size.width, size.height, invalidate]);
-  const focusKey = focus?.join() ?? "";
-  const goal = useMemo(() => {
-    const angle = aspect < 0.9 ? framing.tall : framing.wide;
-    const at = focusKey ? (focusKey.split(",").map(Number) as unknown as V3) : null;
-    return closer(fitCamera(framing.points, angle.azimuth + turn, angle.elevation, FOV, aspect), at && clear.height < SHORT ? Math.max(zoom, 2) : zoom, at);
-  }, [framing, turn, aspect, zoom, focusKey, clear.height]);
   // Half the size of what is framed: the fog begins in front of it and closes behind it.
   const radius = useMemo(() => {
     const span = [0, 1, 2].map((i) => Math.max(...framing.points.map((p) => p[i]!)) - Math.min(...framing.points.map((p) => p[i]!)));
     return Math.hypot(...span) / 2;
   }, [framing.points]);
+  const focusKey = focus?.join() ?? "";
+  const goal = useMemo(() => {
+    const angle = aspect < 0.9 ? framing.tall : framing.wide;
+    const at = focusKey ? (focusKey.split(",").map(Number) as unknown as V3) : null;
+    const shot = closer(fitCamera(framing.points, angle.azimuth + turn, angle.elevation, FOV, aspect), at && clear.height < SHORT ? Math.max(zoom, 2) : zoom, at);
+    if (pan === HOME) return shot;
+    const { out, right } = basis(angle.azimuth + turn, 0);
+    const by = right.clone().multiplyScalar(pan[0] * radius).addScaledVector(out, pan[1] * radius);
+    return { ...shot, position: shot.position.clone().add(by), target: shot.target.clone().add(by) };
+  }, [framing, turn, aspect, zoom, focusKey, clear.height, pan, radius]);
   const now = useRef<{ p: THREE.Vector3; t: THREE.Vector3; d: number } | null>(null);
   const snap = useRef(true);
   const lastAspect = useRef(aspect);

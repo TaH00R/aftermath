@@ -3,10 +3,10 @@ import type { DistrictId } from "@aftermath/contracts";
 import type { MilestoneId, Recovery } from "../game/session.js";
 
 export const DISTRICTS: readonly { id: DistrictId; name: string; about: string }[] = [
-  { id: "fields", name: "Fields", about: "Terraces below the last reservoir. Water, nutrients, and who gets how much." },
-  { id: "foundry", name: "Foundry", about: "Generators, substations and everything that depends on them." },
-  { id: "exchange", name: "Exchange", about: "The market hall. Budgets, prices, and what a choice costs." },
-  { id: "nexus", name: "Nexus", about: "Where water, energy and budget have to be planned together." },
+  { id: "fields", name: "Fields", about: "Grow enough food with the water that is left." },
+  { id: "foundry", name: "Foundry", about: "Bring the lights back without overloading the lines." },
+  { id: "exchange", name: "Exchange", about: "Run the market on a small budget." },
+  { id: "nexus", name: "Nexus", about: "Run water, power and money as one city." },
 ];
 
 export const RECOVERY_WORDS: Record<Recovery, { tone: "ok" | "warning" | "critical"; text: string }> = {
@@ -17,6 +17,9 @@ export const RECOVERY_WORDS: Record<Recovery, { tone: "ok" | "warning" | "critic
 
 /** What a district calls its independent retry season. */
 export const RETRY_NAME: Partial<Record<DistrictId, string>> = { fields: "drought season", exchange: "season after the frost", foundry: "long night" };
+
+/** The same in a few words, for the city's cards. */
+export const MILESTONE_SHORT: Record<MilestoneId, string> = { solved: "Solve the crisis", retry: "Solve it with new numbers", transfer: "Answer the new problems" };
 
 export const MILESTONE_WORDS: Record<MilestoneId, string> = {
   solved: "A plan that meets every goal of the crisis.",

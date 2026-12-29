@@ -1,10 +1,11 @@
 // What the crisis scene draws, as plain numbers, and the same thing in words. No three.js here, so the app can
 // use the description without loading the 3D code, and the mapping can be tested in Node.
 import type { Scenario } from "@aftermath/contracts";
-import { limitingFactor, moduleFor, projectedYield, totalAllocated, type BaseState, type BlackoutState, type Entity, type ExchangeState, type Flow, type HarvestState } from "@aftermath/simulation";
+import { limitingFactor, moduleFor, projectedYield, totalAllocated, type BaseState, type BlackoutState, type Entity, type ExchangeState, type Flow, type HarvestState, type NexusState } from "@aftermath/simulation";
 import { describeShop } from "./exchangeModel.js";
 import { describeGrid } from "./foundryModel.js";
 import type { Insets } from "./insets.js";
+import { describeCity } from "./nexusModel.js";
 import type { Quality } from "./quality.js";
 
 export interface CrisisSceneProps {
@@ -145,6 +146,7 @@ export function describeScene(scenario: Scenario, state: BaseState, selected: st
   const entities = entitiesOf(scenario, state);
   const chosen = entities.find((e) => e.id === selected);
   const tail = chosen ? ` ${chosen.label} is selected.` : "";
+  if (state.kind === "nexus") return describeCity(state as NexusState) + tail;
   if (state.kind === "blackout") return describeGrid(scenario, state as BlackoutState) + tail;
   if (state.kind === "exchange") return describeShop(scenario, state as ExchangeState) + tail;
   if (!isHarvest(scenario, state)) {

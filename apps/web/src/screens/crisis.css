@@ -17,7 +17,6 @@
  *   Shared: .crisis__plate (a machined plate), .crisis__label (a section label with its rule), .crisis__note.
  */
 .crisis {
-  --crisis-corner: 10px;
   container: crisis / inline-size;
   gap: var(--k-space-5);
 }
@@ -33,30 +32,19 @@
   }
 }
 
-/* A plate with machined corners: four index marks inside a hairline. Decoration only. */
+/* A soft plate. */
 .crisis :is(.crisis__goals, .crisis__outcome, .crisis__predict, .crisis__run, .crisis__plate) {
-  --c: var(--k-edge);
-  --l: var(--crisis-corner);
   position: relative;
   min-inline-size: 0;
   margin: 0;
   padding: var(--k-space-4) var(--k-space-5);
-  border: var(--k-border) solid var(--k-line);
-  border-radius: var(--k-radius-1);
-  background:
-    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) top left / var(--k-border) var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / var(--k-border) var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / var(--k-border) var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / var(--k-border) var(--l) no-repeat,
-    var(--k-surface-plate);
+  border: var(--k-border) solid transparent;
+  border-radius: var(--k-radius-2);
+  background: var(--k-surface-plate);
   box-shadow: var(--k-shadow-plate);
 }
 
-/* A section's label: small, set in the heading face, with a hairline running out to the edge. */
+/* A section's label: small, set in the heading face. */
 .crisis__label {
   display: flex;
   align-items: center;
@@ -66,12 +54,6 @@
   font-family: var(--k-font-heading);
   font-size: var(--k-size-lg);
   font-weight: var(--k-weight-heading);
-}
-.crisis__label::after {
-  content: "";
-  flex: 1 1 auto;
-  min-inline-size: var(--k-space-5);
-  border-block-start: var(--k-border) solid var(--k-line);
 }
 .crisis__note,
 .crisis__how {
@@ -132,7 +114,7 @@
 .crisis__goal-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: var(--k-border);
+  gap: var(--k-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -143,15 +125,12 @@
   align-content: start;
   gap: var(--k-space-1) var(--k-space-3);
   padding: var(--k-space-3);
-  outline: var(--k-border) solid var(--k-line);
+  border-radius: var(--k-radius-1);
   background: var(--k-surface-well);
-  box-shadow: var(--k-shadow-well);
 }
 .crisis__goal .k-status {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 .crisis__goal-text,
 .crisis__goal-result {
@@ -167,15 +146,15 @@
 }
 .crisis__goal-result {
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 /* After the run a met goal carries a bar in the met colour, one not met a bar in the critical colour. The word says it too. */
 .crisis__goal[data-met] {
-  border-block-start: var(--k-border-heavy) solid var(--k-status-critical);
+  border-inline-start: var(--k-border-heavy) solid var(--k-status-critical);
 }
 .crisis__goal[data-met="true"] {
-  border-block-start-color: var(--k-status-ok);
+  border-inline-start-color: var(--k-status-ok);
 }
 /* Inside the outcome the goals are part of the result, not a plate of their own. */
 .crisis__outcome .crisis__goals {
@@ -206,8 +185,6 @@
   }
 }
 .crisis .crisis__schematic {
-  --c: var(--k-edge);
-  --l: var(--crisis-corner);
   display: grid;
   gap: var(--k-space-3);
   min-inline-size: 0;
@@ -215,16 +192,7 @@
   padding: var(--k-space-3);
   border: var(--k-border) solid var(--k-line);
   border-radius: var(--k-radius-1);
-  background:
-    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) top left / var(--k-border) var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / var(--k-border) var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / var(--k-border) var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--k-border) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / var(--k-border) var(--l) no-repeat,
-    var(--k-surface-well);
+  background: var(--k-surface-well);
   box-shadow: var(--k-shadow-well);
 }
 .crisis__caption {
@@ -273,13 +241,13 @@
   gap: var(--k-space-1);
   align-items: center;
   color: var(--k-status-ok);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 .crisis__predicted {
   margin: 0;
   padding-inline-start: 1.25em;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 
@@ -310,8 +278,6 @@
   flex-wrap: wrap;
   gap: var(--k-space-2) var(--k-space-4);
   align-items: center;
-  padding-block-start: var(--k-space-3);
-  border-block-start: var(--k-border) solid var(--k-line);
 }
 .crisis__archive .crisis__lines {
   margin-block-start: var(--k-space-2);
@@ -323,7 +289,6 @@
   display: grid;
   gap: var(--k-space-5);
   padding-block: var(--k-space-5);
-  border-block-start: var(--k-border-heavy) solid var(--k-accent);
 }
 /* Wide: predictions against results beside the reasons. Everything else spans the plate. */
 .crisis__outcome-grid {
@@ -347,7 +312,7 @@
 }
 .crisis__tally {
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
 }
 .crisis__resolved .k-table-wrap {
   max-inline-size: var(--k-width-wide);
@@ -376,8 +341,6 @@
   gap: var(--k-target-gap);
 }
 .crisis__next {
-  padding-block-start: var(--k-space-4);
-  border-block-start: var(--k-border) solid var(--k-line);
 }
 
 /* The fallback for a district without a board. */
@@ -416,7 +379,7 @@
 }
 .thing__facts dd {
   margin: 0;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
 }
 
 @media (max-width: 40rem) {

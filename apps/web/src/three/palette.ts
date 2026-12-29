@@ -10,6 +10,11 @@ export const HEX = {
   critical: "#CB6262",
   scientific: "#739FBD",
   text: "#E0ECE7",
+  grass: "#6B9A45",
+  /* The name plates wear the interface's colours (tokens.css). */
+  gold: "#FFC84A",
+  night: "#10212D",
+  nightEdge: "#5F8092",
 } as const;
 
 export const mix = (a: Color, b: Color, t: number): Color => a.clone().lerp(b, t);
@@ -23,20 +28,21 @@ export const P = {
   critical: new Color(HEX.critical),
   scientific: new Color(HEX.scientific),
   text: new Color(HEX.text),
+  grass: new Color(HEX.grass),
 };
 
 const soil = mix(P.ruins, P.warning, 0.4);
-const ground = mix(mix(P.ruins, P.warning, 0.22), P.moss, 0.35);
+const ground = mix(mix(mix(P.ruins, P.warning, 0.22), P.moss, 0.35), P.grass, 0.6);
 
 /** Material tones, each a named mix of two palette colours. */
 export const TONE = {
-  concrete: mix(P.ruins, P.text, 0.4),
-  concreteLight: mix(P.ruins, P.text, 0.62),
-  concreteDark: mix(P.ruins, P.text, 0.16),
+  concrete: mix(P.ruins, P.text, 0.52),
+  concreteLight: mix(P.ruins, P.text, 0.72),
+  concreteDark: mix(P.ruins, P.text, 0.28),
   /** Recesses: gauge slots, drains, the inside of dark things. */
   pit: mix(P.obsidian, P.ruins, 0.5),
   rock: mix(P.ruins, P.text, 0.26),
-  /** Open land: a dull olive earth. Moss and dry patches are mixes of it, so the land never breaks into two colours. */
+  /** Open land: grass over olive earth. Moss and dry patches are mixes of it, so the land never breaks into two colours. */
   ground,
   groundDry: mix(ground, P.warning, 0.2),
   mossy: mix(ground, P.moss, 0.62),
@@ -55,8 +61,8 @@ export const TONE = {
   tile: mix(mix(P.critical, P.warning, 0.35), P.ruins, 0.3),
   straw: mix(P.warning, P.moss, 0.45),
   moss: P.moss,
-  leaf: mix(P.moss, P.recovery, 0.6),
-  leafLight: P.recovery,
+  leaf: mix(mix(P.moss, P.recovery, 0.6), P.grass, 0.45),
+  leafLight: mix(P.recovery, P.grass, 0.35),
   sprout: mix(P.recovery, P.warning, 0.3),
   water: P.scientific,
   waterDeep: mix(P.scientific, P.obsidian, 0.5),

@@ -7,17 +7,18 @@ import { moduleFor, type BlackoutState } from "@aftermath/simulation";
 import { entitiesOf, type CrisisSceneProps } from "./crisisModel.js";
 import { Flows } from "./flowLines.js";
 import { gridView, type GridView } from "./foundryModel.js";
-import { buildGrid, buildGround, CELL, GAUGE, groundSpots, KW, layoutGrid, STORE_HEIGHT, type Duct, type GridSite } from "./foundrySite.js";
+import { buildGrid, buildGround, CELL, GAUGE, gridModels, groundSpots, KW, layoutGrid, STORE_HEIGHT, type Duct, type GridSite } from "./foundrySite.js";
 import type { V3 } from "./frame.js";
 import { Geo, UNIT_BOX } from "./geo.js";
 import { Batch } from "./harvestRig.js";
 import { Plate } from "./labels.js";
 import { MAT } from "./materials.js";
+import { Models } from "./models.js";
 import { TONE } from "./palette.js";
 import { Brackets, Scatter } from "./props.js";
 import { Stage, useCursor, useEased, useIdle, type Framing } from "./stage.js";
 
-const ANGLES = { wide: { azimuth: 24, elevation: 38 }, tall: { azimuth: 42, elevation: 48 }, turn: 40 };
+const ANGLES = { wide: { azimuth: 24, elevation: 38 }, tall: { azimuth: 42, elevation: 48 }, turn: 60 };
 const NONE: readonly string[] = [];
 
 type Props = Omit<CrisisSceneProps, "state"> & { state: BlackoutState; description: string };
@@ -195,7 +196,7 @@ type WorldProps = Pick<Props, "scenario" | "state" | "selected" | "onSelect"> & 
 
 function World({ site, view, scenario, state, playing, changed, selected, onSelect }: WorldProps) {
   const shape = useMemo(() => gridView(scenario, moduleFor(scenario).init(scenario) as BlackoutState), [scenario]);
-  const statics = useMemo(() => ({ mass: buildGrid(site, shape), land: buildGround(site), spots: groundSpots(site) }), [site, shape]);
+  const statics = useMemo(() => ({ mass: buildGrid(site, shape), land: buildGround(site), spots: groundSpots(site), models: gridModels(site) }), [site, shape]);
   const rig = useMemo(() => createGridRig(site, shape), [site, shape]);
   useEffect(() => () => void (statics.mass.dispose(), statics.land.dispose()), [statics]);
   useEffect(() => () => rig.dispose(), [rig]);
@@ -206,6 +207,7 @@ function World({ site, view, scenario, state, playing, changed, selected, onSele
 
   const cursor = useCursor();
   const width = useThree((s) => s.size.width);
+  // A line is thin under a finger, so on a small canvas it can be picked a little beside itself.
   // Fourteen names do not fit a small canvas: there, lines and yards are named when they matter. The list has them all.
   const roomy = width >= 900;
   return (
@@ -214,6 +216,7 @@ function World({ site, view, scenario, state, playing, changed, selected, onSele
       <mesh geometry={statics.mass} material={MAT.matte} castShadow receiveShadow dispose={null} />
       <primitive object={rig.group} />
       <Scatter spots={statics.spots} />
+      <Models list={statics.models} />
       {entitiesOf(scenario, state).map((e) => {
         const spot = placeOf(site, view, e.id);
         if (!spot) return null;
@@ -229,7 +232,7 @@ function World({ site, view, scenario, state, playing, changed, selected, onSele
         return (
           <group key={e.id}>
             <mesh position={[spot[0], duct ? 0.3 : (node?.tall ?? 0.9) / 2, spot[2]]} rotation-y={duct?.turn ?? 0} visible={false} onClick={pick} {...cursor}>
-              <boxGeometry args={duct ? [duct.length, 0.6, Math.max(1.1, duct.width + 0.4)] : [half * 2, node?.tall ?? 0.9, half * 2]} />
+              <boxGeometry args={duct ? (roomy ? [duct.length, 0.6, Math.max(1.1, duct.width + 0.4)] : [duct.length, 1, 2.4]) : [half * 2, node?.tall ?? 0.9, half * 2]} />
             </mesh>
             {selected === e.id && <Brackets x0={spot[0] - half - 0.2} x1={spot[0] + half + 0.2} z0={spot[2] - half - 0.2} z1={spot[2] + half + 0.2} y={0.16} />}
             {named && <Plate at={node ? [spot[0], node.tall + 0.5, spot[2]] : (nameOf(site, view, e.id) ?? [spot[0], 0.1, spot[2] + 1.7])} text={e.label} status={e.status} marks={differs ? ["differs"] : []} selected={selected === e.id} onClick={() => onSelect(e.id)} />}

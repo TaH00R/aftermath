@@ -45,10 +45,8 @@
   gap: var(--k-space-3);
   margin: 0;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .experiment__kicker::after,
 .transfer__kicker::after {
@@ -108,7 +106,7 @@
   block-size: 1.6em;
   border: var(--k-border) dashed var(--k-edge);
   border-radius: var(--k-radius-1);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
 }
 .experiment__protocol-mark svg {
@@ -151,10 +149,8 @@
 }
 .experiment__locked-label {
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .experiment__locked-choice {
   font-family: var(--k-font-heading);
@@ -259,7 +255,7 @@
   block-size: auto;
   background: none;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
 }
 .experiment__check,
 .experiment__try {

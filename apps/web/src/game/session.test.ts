@@ -383,3 +383,41 @@ describe("Echo in the world", () => {
     expect(S.restore(JSON.parse(JSON.stringify(after)))).toEqual(after);
   });
 });
+
+describe("practice and the finale", () => {
+  const solve: Record<string, unknown[]> = {
+    fields: [["A", 200], ["B", 300], ["C", 500]].map(([fieldId, liters]) => ({ type: "allocate", fieldId, liters })).concat([{ type: "compost", fieldId: "B", units: 15 } as never]),
+  };
+  const play = (s: S.Session, actions: readonly unknown[]): S.Session => [...actions, { type: "run" }].reduce<S.Session>((x, a) => {
+    const r = S.act(x, a);
+    expect(r.error).toBeNull();
+    return r.session;
+  }, s);
+  it("takes no evidence and no milestone from practice, and survives a reload", () => {
+    let s = S.startPractice(S.newSession("t"), "fields");
+    expect(S.currentPlay(s)!.scenario.id).toBe("harvest~1");
+    s = play(s, []);
+    expect(s.observations).toEqual([]);
+    expect(S.milestones(s, "fields").every((m) => !m.done)).toBe(true);
+    expect(S.restore(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(S.leaveOutcome(s).phase).toBe("world");
+    expect(S.currentPlay(S.startPractice(s, "fields"))!.scenario.id).toBe("harvest~2");
+  });
+  it("keeps the finale closed until the three crises are solved, with practice open", () => {
+    const s = S.newSession("t");
+    expect([...S.beforeFinale(s)].sort()).toEqual(["exchange", "fields", "foundry"]);
+    expect(S.startFinale(s)).toBe(s);
+    expect(S.beforeFinale(play(S.enterDistrict(s, "fields"), solve.fields!)).sort()).toEqual(["exchange", "foundry"]);
+    const practice = S.startPractice(s, "nexus");
+    expect(S.currentPlay(practice)!.scenario.id).toBe("city~600~40~50~practice");
+    expect(S.finaleSolved(practice)).toBe(false);
+  });
+  it("replays a run whose settings changed between weeks", () => {
+    let s = S.startPractice(S.newSession("t"), "nexus");
+    for (const a of [{ type: "share", to: "pump", kw: 30 }, { type: "step" }, { type: "share", to: "pump", kw: 10 }, { type: "step" }]) s = S.act(s, a).session;
+    const { scenario, branch, state } = S.currentPlay(s)!;
+    expect(S.seasonAt(scenario, branch, 2)).toEqual(state);
+    expect(S.seasonAt(scenario, branch, 1)).toMatchObject({ tick: 1, waterL: 1700 });
+    expect(S.restore(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+});

@@ -35,7 +35,7 @@
 }
 .journal__readings dd {
   margin: 0;
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 .journal__old {
@@ -70,4 +70,27 @@
 }
 .journal__labs :is(h3, p) {
   margin: 0 0 var(--k-space-2);
+}
+
+.journal__find,
+.journal__find-by {
+  display: grid;
+  gap: var(--k-space-3);
+}
+.journal__found {
+  display: grid;
+  gap: var(--k-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journal__found li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--k-space-3);
+  padding: var(--k-space-2) var(--k-space-3);
+  border-radius: var(--k-radius-1);
+  background: var(--k-surface-well);
+  font-size: var(--k-size-sm);
 }

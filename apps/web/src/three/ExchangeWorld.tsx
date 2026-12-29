@@ -12,12 +12,13 @@ import { fbm, Geo, heightfield, smooth, UNIT_BOX, woods } from "./geo.js";
 import { Batch } from "./harvestRig.js";
 import { Plate } from "./labels.js";
 import { MAT } from "./materials.js";
+import { Models, useUnitModels, type Put, type UnitModel } from "./models.js";
 import { TONE } from "./palette.js";
 import { Brackets, Scatter, type Spot } from "./props.js";
 import { landTone } from "./site.js";
 import { Stage, useCursor, useEased, type Framing } from "./stage.js";
 
-const ANGLES = { wide: { azimuth: 16, elevation: 36 }, tall: { azimuth: 46, elevation: 48 }, turn: 40 };
+const ANGLES = { wide: { azimuth: 16, elevation: 36 }, tall: { azimuth: 46, elevation: 48 }, turn: 60 };
 const NONE: readonly string[] = [];
 const STALL = 7.6;
 const CRATE = 0.4;
@@ -102,23 +103,37 @@ function spotsOf(shop: Shop): Spot[] {
   const out: Spot[] = [];
   for (let i = 0; i < 230; i++) {
     const [x, z, roll] = [(rand() - 0.5) * (shop.width + 44), rand() * 46 - 28, rand()];
+    if (Math.abs(x) < shop.width / 2 + 9 && z < 5 && z > -21) continue;
     if (Math.abs(x) < shop.width / 2 + 4 && z > -13 && z < RACK.z + 2) continue;
     const kind = roll < 0.45 ? "rock" : roll < 0.6 ? "rubble" : roll < 0.78 ? "dead" : "scrub";
     out.push({ kind, x, z, y: ground(shop, x, z), size: kind === "dead" ? 1.2 + rand() * 1.4 : 0.18 + rand() * rand() * 0.8, turn: rand() * 6.28 });
   }
-  const open = (x: number, z: number): number => Math.max(Math.abs(x) - shop.width / 2 - 4, -13 - z, z - RACK.z - 2, 0);
+  const open = (x: number, z: number): number => Math.max(Math.abs(x) - shop.width / 2 - 8, -19 - z, z - RACK.z - 2, 0);
   out.push(...woods(41, [shop.extent.min[0] - 30, -50, shop.extent.max[0] + 30, RACK.z + 22], (x, z) => ground(shop, x, z), (x, z) => smooth(2, 8, open(x, z)) * (1 - smooth(RACK.z, RACK.z + 14, z) * 0.85)));
   return out;
 }
 
 const pack = (v: ShopView): number[] => [v.cash.now, ...v.goods.flatMap((g) => [g.price, g.shelf, g.coming, g.away, g.sold, g.unmet])];
 
-function createShopRig(shop: Shop, goods: number) {
-  const crates = new Batch(UNIT_BOX, MAT.tint, goods * MOST * 3);
+/** The market town around the hall. */
+function townOf(shop: Shop): Put[] {
+  const side = shop.width / 2 + 4.6;
+  const rows: [string, number, number, number, number][] = [
+    ["block_e", -side + 1, -16.5, 2.4, 0], ["block_c", -side + 7, -17.5, 2.4, 0], ["block_g", 0, -17, 2.4, 0], ["block_d", side - 6.4, -17.5, 2.4, 0], ["block_h", side - 1, -16.5, 2.4, 0],
+    ["tavern", -side - 1.6, -5.6, 2.6, 60], ["market", -side - 1.4, -0.4, 2.4, 60], ["hall", side + 1.4, -6.4, 2.8, -50], ["smithy", side + 1.6, -1.4, 2.5, -60], ["home_b", side + 1.6, 3.6, 2.2, -70],
+    ["barrel", -side + 1.4, 1.8, 2.8, 0], ["barrel", -side + 1.9, 2.3, 2.8, 30], ["wagon", side - 1.2, -11, 1.9, 90], ["streetlight", -side + 2.2, 6.2, 2.4, 90], ["streetlight", side - 2.4, 6.2, 2.4, 90], ["bench", side - 1.6, 3, 2.6, 90],
+  ];
+  return rows.map(([m, x, z, size, deg]) => ({ m, x, y: ground(shop, x, z) - 0.05, z, size, turn: (deg * Math.PI) / 180 }));
+}
+/** The crate or box a good is packed in. */
+const packed = (name: string): string => (/bread|loaf|bun/i.test(name) ? "bread_crate" : /candle|jar|oil|soap/i.test(name) ? "jar" : /potato|veg|root/i.test(name) ? "potato_crate" : "carton");
+
+function createShopRig(shop: Shop, goods: number, boxes: readonly UnitModel[] | null) {
+  const crates = Array.from({ length: goods }, (_, i) => new Batch(boxes?.[i]?.shape ?? UNIT_BOX, boxes?.[i]?.material ?? MAT.tint, MOST * 3));
   const marks = new Batch(UNIT_BOX, MAT.mark, goods * (MOST * 4 + 2), false);
   const coins = new Batch(UNIT_BOX, MAT.glow, 80, false);
   const group = new THREE.Group();
-  group.add(crates.mesh, marks.mesh, coins.mesh);
+  group.add(...crates.map((c) => c.mesh), marks.mesh, coins.mesh);
   /** A pile that fills by row and then by layer. The last crate is as full as its share. */
   const pile = (n: number, x: number, y: number, z: number, rows: number, put: (x: number, y: number, z: number, fill: number) => void): void => {
     for (let k = 0; k < Math.min(MOST, Math.ceil(n - 1e-6)); k++) {
@@ -130,7 +145,7 @@ function createShopRig(shop: Shop, goods: number) {
   return {
     group,
     update(v: ArrayLike<number>): void {
-      for (const b of [crates, marks, coins]) b.begin();
+      for (const b of [...crates, marks, coins]) b.begin();
       let k = 0;
       const next = (): number => v[k++]!;
       const cash = next();
@@ -140,7 +155,7 @@ function createShopRig(shop: Shop, goods: number) {
         const [price, shelf, coming, away, sold, unmet] = [next(), next(), next(), next(), next(), next()];
         marks.put(x - 2.5, price * shop.credit - 0.09, 0.34, 0.7, 0.2, 0.08);
         coins.put(x - 2.95, 0.02, 0.34, 0.12, price * shop.credit, 0.06);
-        const box = (color: THREE.Color) => (cx: number, cy: number, cz: number, fill: number) => crates.put(cx, cy, cz, CRATE, CRATE * fill, CRATE, color);
+        const box = (color: THREE.Color) => (cx: number, cy: number, cz: number, fill: number) => crates[i]!.put(cx, cy, cz, CRATE, CRATE * fill, CRATE, boxes ? undefined : color);
         pile(shelf, x + 0.5, 0.5, -1.5, 3, box(TONE.straw));
         pile(coming, x + 0.5, 0.02, ROAD - 0.5 - away * DAY, 3, box(TONE.timber));
         pile(sold, x + 0.5, 0.06, 0.85, 3, box(TONE.leaf));
@@ -153,9 +168,9 @@ function createShopRig(shop: Shop, goods: number) {
           }
         });
       }
-      for (const b of [crates, marks, coins]) b.end();
+      for (const b of [...crates, marks, coins]) b.end();
     },
-    dispose: (): void => [crates, marks, coins].forEach((b) => void b.mesh.dispose()),
+    dispose: (): void => [...crates, marks, coins].forEach((b) => void b.mesh.dispose()),
   };
 }
 
@@ -186,10 +201,12 @@ function World({ start, shape, shop, view, scenario, state, at, changed, selecte
       mass: buildShop(shop, start, shape),
       land: heightfield(shop.extent.min[0] - 44, -70, shop.extent.max[0] + 44, RACK.z + 30, 1.7, (x, z) => ground(shop, x, z), (x, z, _y, steep) => landTone(x, z, steep)),
       spots: spotsOf(shop),
+      models: townOf(shop),
     }),
     [shop, start, shape],
   );
-  const rig = useMemo(() => createShopRig(shop, start.goods.length), [shop, start]);
+  const boxes = useUnitModels(start.goods.map((g) => packed(g.name)));
+  const rig = useMemo(() => createShopRig(shop, start.goods.length, boxes), [shop, start, boxes]);
   useEffect(() => () => void (statics.mass.dispose(), statics.land.dispose()), [statics]);
   useEffect(() => () => rig.dispose(), [rig]);
   const ticks = useRef({ last: state.tick, moved: 1 });
@@ -203,6 +220,7 @@ function World({ start, shape, shop, view, scenario, state, at, changed, selecte
       <mesh geometry={statics.mass} material={MAT.matte} castShadow receiveShadow dispose={null} />
       <primitive object={rig.group} />
       <Scatter spots={statics.spots} />
+      <Models list={statics.models} />
       {entitiesOf(scenario, state).map((e) => {
         const p = at(e.id);
         if (!p) return null;

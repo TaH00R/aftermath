@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The 3D shell with a mouse, a finger and a wheel, which the keyboard walk does not use: picking an object in the
 // picture, closing in, dragging, leaving a refused amount, and changing view in the middle of a plan.
-//   node apps/web/e2e/shell.mjs [--shots DIR]
+//   node apps/web/e2e/shell.mjs [--shots DIR] [--only visit,visitFoundry,pickFoundry,visitExchange,visitCity]
 import { mkdirSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
@@ -60,7 +60,7 @@ async function visit(browser, origin, { name, width, height, touch }) {
   await press(button("Continue"));
   await page.locator(".am3-scene canvas").waitFor();
   await shot("brief");
-  await press(button("Close briefing"));
+  await press(button("Close mission"));
   await shot("scene");
 
   // Tap across the picture until each terrace has been picked: the whole of the visible scene is searched.
@@ -74,7 +74,7 @@ async function visit(browser, origin, { name, width, height, touch }) {
       const id = (await session()).selectedId;
       if (id && !found.has(id)) {
         found.add(id);
-        const close = button("Close objects");
+        const close = button("Close plan");
         if (await close.count()) await press(close);
         await page.waitForTimeout(600); // the camera eases back
       }
@@ -82,7 +82,7 @@ async function visit(browser, origin, { name, width, height, touch }) {
   }
   check(["A", "B", "C"].every((id) => found.has(id)), `${name}: every terrace can be picked in the picture (${[...found].join(", ")})`);
 
-  if (!(await button("Close objects").count())) await press(button("Objects"));
+  if (!(await button("Close plan").count())) await press(button("Plan"));
   await press(button("Terrace B"));
   await shot("object");
   const water = amount("Terrace B");
@@ -106,7 +106,7 @@ async function visit(browser, origin, { name, width, height, touch }) {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.6, { steps: 5 });
     await page.mouse.up();
-    check((await page.getByLabel("Turn view").inputValue()) !== "0", `${name}: a drag turns the view`);
+    check((await page.getByRole("button", { name: "Reset view", exact: true }).getAttribute("aria-disabled")) !== "true", `${name}: a drag turns the view`);
     await press(button("Reset view"));
   }
 
@@ -162,7 +162,7 @@ async function openFoundry(browser, origin, { name, width, height, touch }, redu
   await page.locator('.city__map [role="img"]').waitFor();
   await press(button("Enter Foundry"));
   await page.locator(".am3-scene canvas").waitFor();
-  await press(button("Close briefing"));
+  await press(button("Close mission"));
   return { context, page, button, press, session };
 }
 
@@ -188,7 +188,7 @@ async function pickFoundry(browser, origin, size) {
       const p = [box.x + box.width * x, box.y + box.height * y];
       if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName !== "CANVAS", p)) continue;
       await (size.touch ? page.touchscreen.tap(...p) : page.mouse.click(...p));
-      const close = button("Close objects");
+      const close = button("Close plan");
       if ((await close.count()) === 0) continue;
       found.add((await session()).selectedId);
       await press(close);
@@ -207,16 +207,16 @@ async function visitFoundry(browser, origin, size) {
     await page.screenshot({ path: resolve(shots, `${name}-${id}.png`) });
   };
   await shot("scene");
-  if (!(await button("Close objects").count())) await press(button("Objects"));
+  if (!(await button("Close plan").count())) await press(button("Plan"));
   await press(button("Spare link"));
   await page.getByLabel("Place the spare link on").selectOption({ label: "North to Mill line" });
   await press(button("Homes"));
   await press(page.getByRole("switch", { name: "Supply Homes" }));
   await shot("object");
   await press(button("Take readings from Homes"));
-  await press(button("Basin"));
+  await press(button("Flow map"));
   await shot("basin");
-  await press(button("Close basin"));
+  await press(button("Close flow map"));
   await press(button("Run the night"));
   await press(button("Pause"));
   await shot("paused");
@@ -258,10 +258,10 @@ async function visitExchange(browser, origin, { name: size, width, height, touch
   check((await page.evaluate(() => window.said.length)) === 0, `${name}: nothing is read before the button is pressed`);
   await press(button("Read aloud"));
   const said = await page.evaluate(() => window.said);
-  check(said.length > 3 && !said.some((x) => /Close briefing|undefined/.test(x)), `${name}: the briefing is read, ${said.length} sentences, from "${said[0]}"`);
+  check(said.length > 3 && !said.some((x) => /Close mission|undefined/.test(x)), `${name}: the briefing is read, ${said.length} sentences, from "${said[0]}"`);
   await press(button("Stop reading"));
   check(await button("Read aloud").isVisible(), `${name}: reading can be stopped`);
-  await press(button("Close briefing"));
+  await press(button("Close mission"));
   const box = await canvasBox(page);
   const wanted = ["budget", "market", "bread", "candles", "blankets"];
   const found = new Set();
@@ -270,19 +270,19 @@ async function visitExchange(browser, origin, { name: size, width, height, touch
       const p = [box.x + box.width * x, box.y + box.height * y];
       if (await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.tagName !== "CANVAS", p)) continue;
       await (touch ? page.touchscreen.tap(...p) : page.mouse.click(...p));
-      if ((await button("Close objects").count()) === 0) continue;
+      if ((await button("Close plan").count()) === 0) continue;
       found.add((await session()).selectedId);
-      await press(button("Close objects"));
+      await press(button("Close plan"));
     }
   check(wanted.every((id) => found.has(id)), `${name}: every object can be picked in the picture (missing: ${wanted.filter((id) => !found.has(id)).join(", ") || "none"})`);
-  await press(button("Objects"));
+  await press(button("Plan"));
   for (const [good, units] of [["Bread", "50"], ["Candles", "20"], ["Blankets", "2"]]) {
     await press(button(good));
     const field = page.getByRole("spinbutton", { name: `${good} to make`, exact: true });
     await field.fill(units);
     await field.press("Enter");
   }
-  await press(button("Close objects"));
+  await press(button("Close plan"));
   await shot("plan");
   await press(button("Run one market day"));
   await shot("day-1");
@@ -341,7 +341,8 @@ const sizes = [
   { name: "phone", width: 390, height: 844, touch: true },
 ];
 // As many browsers as the machine can draw for: a starved software renderer misses steps that play by the clock.
-const queue = [visit, visitFoundry, pickFoundry, visitExchange, visitCity].flatMap((go) => sizes.map((size) => [size, go])).values();
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : null;
+const queue = [visit, visitFoundry, pickFoundry, visitExchange, visitCity].filter((go) => !only || only.includes(go.name)).flatMap((go) => sizes.map((size) => [size, go])).values();
 const worker = async () => {
   for (const [size, go] of queue) {
     const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });

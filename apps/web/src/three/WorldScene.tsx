@@ -4,31 +4,36 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { DistrictId } from "@aftermath/contracts";
 import { buildPlace, buildValley, EXTENT, MILLS, PLACES, pointsOf, valleySpots, type PlaceId } from "./citySite.js";
+import { Flows } from "./flowLines.js";
 import { Geo } from "./geo.js";
 import { Plate } from "./labels.js";
 import { MAT } from "./materials.js";
+import { Models, Sails } from "./models.js";
 import { TONE } from "./palette.js";
+import { cityModels } from "./places.js";
 import { Brackets, Scatter } from "./props.js";
 import { useQuality } from "./quality.js";
 import { Stage, useCursor, useIdle, type Framing } from "./stage.js";
 import { describeScene, LEVEL, shownAs, type District, type Shown, type WorldSceneProps } from "./worldModel.js";
 
-const ANGLES = { wide: { azimuth: 12, elevation: 34 }, tall: { azimuth: 30, elevation: 50 }, turn: 40 };
+const ANGLES = { wide: { azimuth: 12, elevation: 34 }, tall: { azimuth: 30, elevation: 50 }, turn: 60 };
 const STATUS = { dormant: "inactive", damaged: "critical", stabilizing: "warning", restored: "ok" } as const;
 
-export default function WorldScene({ districts, selected, onSelect, onEnter, reducedMotion, near = [], calm = false, insets }: WorldSceneProps) {
+export default function WorldScene({ districts, selected, onSelect, onEnter, reducedMotion, near = [], calm = false, insets, wheel, description, flows }: WorldSceneProps) {
   const quality = useQuality((q) => q.quality);
   const key = near.join();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for `near`
   const framing = useMemo<Framing>(() => ({ points: pointsOf(near), ...ANGLES, turn: calm ? 0 : ANGLES.turn }), [key, calm]);
   return (
-    <Stage description={describeScene(districts, selected)} reducedMotion={reducedMotion} framing={framing} extent={EXTENT} quality={quality} insets={insets} focus={selected ? [PLACES[selected].x, 0.5, PLACES[selected].z] : null}>
+    <Stage description={description ?? describeScene(districts, selected)} wheel={wheel} reducedMotion={reducedMotion} framing={framing} extent={EXTENT} quality={quality} insets={insets} focus={selected ? [PLACES[selected].x, 0.5, PLACES[selected].z] : null}>
       <Valley />
       <PlaceView id="station" shown="dormant" />
       {districts.map((d) => (
         <PlaceView key={d.id} id={d.id} shown={shownAs(d)} />
       ))}
       <Mills shown={districts.map((d) => [d.id, shownAs(d)] as const).find(([id]) => id === "foundry")?.[1] ?? "dormant"} />
+      <Town districts={districts} />
+      {flows && <Flows flows={flows} at={(id) => (id in PLACES ? [PLACES[id as DistrictId].x, 1.2, PLACES[id as DistrictId].z] : null)} />}
       {!calm && districts.map((d) => <Pick key={d.id} district={d} selected={selected === d.id} onSelect={onSelect} onEnter={onEnter} />)}
     </Stage>
   );
@@ -60,6 +65,17 @@ function PlaceView({ id, shown }: { id: PlaceId; shown: Shown }) {
           <circleGeometry args={[p.half, 24]} />
         </mesh>
       )}
+    </>
+  );
+}
+
+function Town({ districts }: { districts: readonly District[] }) {
+  const key = districts.map((d) => `${d.id}:${shownAs(d)}`).join();
+  const list = useMemo(() => [...cityModels("station", "restored"), ...key.split(",").flatMap((k) => cityModels(...(k.split(":") as [DistrictId, Shown])))], [key]);
+  return (
+    <>
+      <Models list={list} />
+      <Sails list={list} turning />
     </>
   );
 }
@@ -97,7 +113,7 @@ function Pick({ district, selected, onSelect, onEnter }: { district: District; s
         <boxGeometry args={[p.half * 2, p.tall, p.half * 2]} />
       </mesh>
       {selected && <Brackets x0={p.x - p.half - 0.4} x1={p.x + p.half + 0.4} z0={p.z - p.half - 0.4} z1={p.z + p.half + 0.4} y={0.05} />}
-      <Plate at={[p.x, p.tall + 0.6, p.z]} text={district.label} status={STATUS[shownAs(district)]} selected={selected} onClick={go} />
+      <Plate at={[p.x, p.tall + 0.6, p.z]} text={district.label} status={district.mark ?? STATUS[shownAs(district)]} selected={selected} onClick={go} />
     </group>
   );
 }

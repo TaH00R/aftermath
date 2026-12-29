@@ -20,12 +20,10 @@
 .evidence__source,
 .verdict__label,
 .explanations__kind {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-weight: var(--k-weight-medium);
-  letter-spacing: 0.06em;
   line-height: var(--k-leading-tight);
-  text-transform: uppercase;
 }
 
 /* Evidence */
@@ -55,7 +53,7 @@
   content: counter(evidence, decimal-leading-zero) / "";
   grid-area: n;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   line-height: inherit;
 }
@@ -70,7 +68,7 @@
 .evidence__reading {
   grid-area: reading;
   color: var(--k-text);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-weight: var(--k-weight-medium);
 }
 .evidence__reading::before {
@@ -121,7 +119,7 @@
   gap: 0 var(--k-space-3);
   margin: 0;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
 }
 .verdict__reading b {

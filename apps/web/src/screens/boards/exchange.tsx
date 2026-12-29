@@ -51,6 +51,8 @@ function pieces({ scenario, state: base, act, onInvalid }: BoardProps) {
               unit={g.units}
               step={1}
               value={g.ordered}
+              top={Math.max(1, Math.floor(state.budget.initial / g.unitCost))}
+              most={g.ordered + Math.floor(left / g.unitCost)}
               onInvalid={onInvalid}
               send={(units) => {
                 const refused = act({ type: "produce", goodId: g.id, units });
@@ -84,6 +86,7 @@ function pieces({ scenario, state: base, act, onInvalid }: BoardProps) {
             step={5}
             min={market.minChangePct}
             value={market.changePct}
+            top={market.maxChangePct}
             onInvalid={onInvalid}
             send={(percent) => {
               const refused = act({ type: "reprice", percent });

@@ -3,6 +3,7 @@
 import { activeAttempt, directorFor, interventionById, learnerOf, mainOf, planFor } from "../game/session.js";
 import { scenarioById } from "../content.js";
 import { useEffect, useRef } from "react";
+import { forPilot, pilotVersion } from "../game/export.js";
 import { useGame } from "../game/store.js";
 import { Button, Callout, Disclosure, EmptyState, Heading, Icon, Panel, Readout, Toolbar } from "../ui/kit/index.js";
 import { EvidenceList, Explanations, Verdict } from "./mirror-parts.js";
@@ -46,7 +47,9 @@ export function Review() {
     );
   }
   const crisis = mainOf(scenarioById(attempt.scenarioId));
-  const d = directorFor(session, crisis);
+  const pilot = pilotVersion();
+  const advised = directorFor(session, crisis);
+  const d = pilot ? forPilot(advised, session, crisis, pilot) : advised;
   const seen = (learnerOf(session).hypotheses[crisis.id]?.evidence ?? []).flatMap((e) => session.observations.filter((o) => o.id === e.obsId));
   const leading = !d.diagnosis.abstain && d.diagnosis.leading !== null;
   const suggested = d.ranked.find((r) => r.interventionId === d.recommended);
@@ -105,7 +108,7 @@ export function Review() {
               <p className="suggestion__summary">{step.summary}</p>
               <div className="suggestion__why">
                 <p className="suggestion__why-label">Why this one</p>
-                <p>{whySuggested(suggested, leading)}</p>
+                <p>{pilot === "static" ? "It is the next one in a fixed order. This version does not choose from what you did." : whySuggested(suggested, leading)}</p>
               </div>
               <Toolbar label="This suggestion" className="suggestion__actions">
                 <Button variant="primary" onClick={() => openIntervention(step.id)}>
@@ -152,7 +155,7 @@ export function Review() {
           )}
           <Button onClick={openEcho}>Go back and change one decision</Button>
           <Button onClick={tryAgain}>{inTerms(crisis, "Run this season again")}</Button>
-          <Button onClick={() => open("mirror")}>Open Mirror</Button>
+          <Button onClick={() => open("mirror")}>See my progress</Button>
         </Toolbar>
         <p className="review__onward-note">
           The {retryName} is on your own: different numbers, and no help unless you ask. Running this {inTerms(crisis, "season")} again counts as assisted, because you have seen its numbers.

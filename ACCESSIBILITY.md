@@ -25,3 +25,11 @@ The 320 px screenshots showed the city picture covering the list of districts. T
 - In forced colours two pairs of patterns in the Harvest drawing's key look alike. Every number in the drawing is also written beside it.
 - Name plates in the 3D scene do not grow with the text size. The Objects list has the same names as text that does.
 - English only. Firefox and Safari have not been tried.
+
+## Added on 29 December 2026
+- Single-key shortcuts repeat buttons on the screen, never act while typing, and can be turned off in Settings (WCAG 2.1.4).
+- Sound is off until turned on, with separate volumes for effects and wind. Every sound repeats something written on the screen.
+- The slider under each amount is for the pointer only and hidden from assistive technology; the number field beside it does the same.
+- The map of the ideas is a picture for sighted use. The list under it gives every idea and its evidence in words.
+- Turning the view has buttons; dragging is never needed.
+- Still not tested: any screen reader, and read aloud with a real voice.

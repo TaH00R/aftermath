@@ -11,6 +11,7 @@ export const OBJECT_ACTIONS: Partial<Record<ScenarioKind, Readonly<Record<string
   harvest: { field: ["allocate", "compost"] },
   blackout: { generator: ["dispatch"], line: ["openLine", "closeLine", "bridge"], load: ["serve", "shed"] },
   exchange: { good: ["produce"], market: ["reprice"] },
+  nexus: { pump: ["share"], market: ["share"], grid: ["repairs"] },
 };
 
 export interface CrisisObject extends Entity {

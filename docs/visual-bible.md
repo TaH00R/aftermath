@@ -9,6 +9,10 @@ The rules for every 3D scene. `DESIGN.md` sets the art direction; this file says
 - One low, warm sun in the west with long shadows, and cool light from the sky. Faces in shadow stay readable (`stage.tsx`).
 - A narrow lens, close to isometric.
 
+## Scenery models
+
+Homes, town buildings, vehicles, food and props are KayKit models (CC0, Kay Lousberg), placed by `places.ts` and drawn by `models.tsx` with one shared material. They are scenery: none shows a value, and a scene without them is complete. The parts that carry state (terraces, stalls, lines, yards) stay our own.
+
 ## Colour
 
 Every scene colour is a `DESIGN.md` colour or a named mix of two, defined in `palette.ts`. Do not write a new hex value in a scene.

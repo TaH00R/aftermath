@@ -9,24 +9,22 @@ export function Access() {
   return (
     <div className="screen access">
       <header className="screen__head access__head">
-        <p className="entry__kicker">Your setup</p>
         <h1 className="screen__title" tabIndex={-1}>
-          How do you want to work?
+          How do you want to play?
         </h1>
-        <p className="screen__lede">Set this up before anything moves or makes a sound. Nobody asks why, and you can change any of it at any time from Settings.</p>
+        <p className="screen__lede">Pick a view and how much help you want. You can change both at any time.</p>
         <ul className="access__promises">
-          <li>Every option works with every other.</li>
-          <li>None of it is ever treated as evidence about you.</li>
+          <li>None of this counts for or against you.</li>
           <li>Each change takes effect at once, here on this page.</li>
         </ul>
       </header>
       <div className="access__form">
-        <PrefsForm />
+        <PrefsForm first />
         <div className="access__go">
           <Button variant="primary" onClick={() => goTo("awakening")}>
             Continue
           </Button>
-          <p className="access__later">Settings stays in the bar at the top of every screen.</p>
+          <p className="access__later">Settings is always in the bar at the top.</p>
         </div>
       </div>
     </div>

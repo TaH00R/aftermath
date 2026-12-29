@@ -19,7 +19,7 @@ const wordsFor = (scenario: Scenario, branch: Branch, p: Checkpoint): string => 
 
 /** The steps of one line that changed something, in words, numbered from 1. */
 function stepsOf(scenario: Scenario, branch: Branch): TimelineEntry[] {
-  return decisions(checkpoints(moduleFor(scenario), scenario, branch.actions))
+  return decisions(checkpoints(moduleFor(scenario), scenario, branch.actions), scenario.kind === "nexus")
     .slice(1)
     .map((p) => ({ label: wordsFor(scenario, branch, p) }));
 }
@@ -46,14 +46,14 @@ export function Echo() {
         <h1 className="screen__title" tabIndex={-1}>
           Nothing to go back to yet
         </h1>
-        <EmptyState title="No season has run" next="Echo opens after a season has run." action={<Button variant="primary" onClick={() => goTo("world")}>Go to the city</Button>} />
+        <EmptyState title="No season has run" next="Rewind opens after a season has run." action={<Button variant="primary" onClick={() => goTo("world")}>Go to the city</Button>} />
       </div>
     );
   }
   const scenario = scenarioById(attempt.scenarioId);
   const mod = moduleFor(scenario);
   const main = mainBranch(attempt);
-  const points = decisions(echoCheckpoints(attempt));
+  const points = decisions(echoCheckpoints(attempt), scenario.kind === "nexus");
   const lastPlan = [...points].reverse().find((p) => p.status === "planning");
   const primary = scenario.predictionTargets[0];
 
@@ -108,9 +108,8 @@ export function Echo() {
   return (
     <div className="screen echo">
       <header className="screen__head echo__head">
-        <p className="echo__kicker">Replay and what-if</p>
         <h1 className="screen__title" tabIndex={-1}>
-          Echo
+          Rewind
         </h1>
         <p className="screen__lede">Go back to a decision, change it, and see what would have happened. What you try here is never counted as evidence about you.</p>
       </header>
@@ -131,7 +130,7 @@ export function Echo() {
                     <VisuallyHidden>Step {i}: </VisuallyHidden>
                     {words}.{p === lastPlan && p.index > 0 && <span className="echo-station__tag"> Your finished plan</span>}
                   </p>
-                  {p.status === "planning" && branchButton(p.index, words, branchIsMain && p === lastPlan)}
+                  {(p.status === "planning" || (scenario.kind === "nexus" && p.status === "running")) && branchButton(p.index, words, branchIsMain && p === lastPlan)}
                   {forks.length > 0 && (
                     <ul className="echo-forks" aria-label={`What-ifs that branch from step ${i}`}>
                       {forks.map((l) => (
@@ -256,7 +255,7 @@ export function Echo() {
         </Section>
       </div>
 
-      <Toolbar label="Leave Echo" className="echo__actions">
+      <Toolbar label="Leave Rewind" className="echo__actions">
         <Button variant={branchIsMain ? "quiet" : "primary"} onClick={closeEcho}>
           {inTerms(scenario, "Return to your own season")}
         </Button>

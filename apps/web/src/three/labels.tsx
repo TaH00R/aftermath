@@ -1,6 +1,6 @@
 // Name plates: a name with status symbols, drawn to a small canvas and shown as a sprite of constant screen size.
 // The symbols are shapes first; their colour only repeats what the shape says.
-import "@fontsource-variable/space-grotesk/wght.css";
+import "@fontsource-variable/figtree/index.css";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
@@ -94,7 +94,7 @@ export function drawGlyph(c: CanvasRenderingContext2D, glyph: Glyph, x: number, 
   c.restore();
 }
 
-const FACE = '"Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif';
+const FACE = '"Figtree Variable", Figtree, ui-sans-serif, system-ui, sans-serif';
 
 interface Drawn {
   texture: THREE.CanvasTexture;
@@ -103,13 +103,13 @@ interface Drawn {
 }
 
 function drawPlate(text: string, status: Glyph | undefined, marks: readonly Glyph[], selected: boolean, px: number): Drawn {
-  const pad = Math.round(px * 0.6);
+  const pad = Math.round(px * 0.85);
   const gap = Math.round(px * 0.45);
   const box = px + 1;
   const h = px + 14;
   const canvas = document.createElement("canvas");
   const c = canvas.getContext("2d")!;
-  const font = `600 ${px}px ${FACE}`;
+  const font = `700 ${px}px ${FACE}`;
   c.font = font;
   const w = Math.ceil(pad * 2 + c.measureText(text).width + (status ? box + gap : 0) + marks.length * (box + gap));
   const res = 2; // drawn at twice the size so the plate stays sharp on dense screens
@@ -117,11 +117,11 @@ function drawPlate(text: string, status: Glyph | undefined, marks: readonly Glyp
   canvas.height = h * res;
   c.scale(res, res);
   const ink = selected ? HEX.obsidian : HEX.text;
-  c.fillStyle = selected ? HEX.text : "rgb(16 23 25 / 0.9)";
-  c.strokeStyle = selected ? HEX.obsidian : HEX.moss;
+  c.fillStyle = selected ? HEX.gold : HEX.night;
+  c.strokeStyle = selected ? HEX.obsidian : HEX.nightEdge;
   c.lineWidth = selected ? 2 : 1;
   c.beginPath();
-  c.roundRect(1, 1, w - 2, h - 2, 3);
+  c.roundRect(1, 1, w - 2, h - 2, (h - 2) / 2);
   c.fill();
   c.stroke();
   let x = pad;
@@ -151,7 +151,7 @@ function useFace(): number {
   const [ready, setReady] = useState(0);
   useEffect(() => {
     let live = true;
-    void document.fonts?.load(`600 14px ${FACE}`).then(() => live && setReady(1), () => undefined);
+    void document.fonts?.load(`700 14px ${FACE}`).then(() => live && setReady(1), () => undefined);
     return () => void (live = false);
   }, []);
   return ready;

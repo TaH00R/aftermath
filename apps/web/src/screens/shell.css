@@ -1,11 +1,11 @@
 /*
- * The 3D shell: the scene fills what the bar leaves of the window. Role tokens only.
+ * The 3D shell: the scene fills what the bar leaves of the window, and the interface floats over it. Role tokens only.
  *
  *   .shell[data-status][data-panel]
  *     .shell__scene                        the canvas, under everything
- *     .shell__brief  .shell__title .shell__goal  .shell__status .shell__clock
+ *     .shell__brief  .shell__title .shell__goals .shell__clock  .shell__coach   the mission, upper left
  *     .shell__panel[data-panel]            one at a time: at the side when wide, a sheet from below when narrow
- *     .shell__tools  .shell__run           the strip under the scene
+ *     .shell__dock   .shell__tools  .shell__run                                 the tools and the season, along the foot
  */
 /* The layout follows the width in text units, so a large text size gets the narrow layout on a wide window too. */
 .frame:has(.shell) {
@@ -19,14 +19,15 @@
 .crisis.shell {
   position: relative;
   display: grid;
-  grid-template: "scene scene" minmax(0, 1fr) "problem problem" auto "tools run" auto / 1fr auto;
+  grid-template: "scene" minmax(0, 1fr) "problem" auto / minmax(0, 1fr);
   gap: 0;
   min-block-size: 26rem;
-  /* The strip and the panels size themselves; a container on the shell would stop the panel being one. */
+  /* The bar and the panels size themselves; a container on the shell would stop the panel being one. */
   container: none;
 }
 .shell__scene,
 .shell__brief,
+.shell__dock,
 .shell__panel {
   grid-area: scene;
 }
@@ -41,69 +42,109 @@
 }
 .shell__brief {
   z-index: 1;
-  display: flex;
-  gap: var(--k-space-3);
-  align-items: flex-start;
+  display: grid;
+  gap: var(--k-space-2);
   align-self: start;
-  justify-content: space-between;
-  padding: var(--k-space-3);
-  pointer-events: none;
+  justify-self: start;
+  inline-size: 20rem;
+  max-inline-size: calc(100% - 2 * var(--k-space-3));
+  margin: var(--k-space-3);
 }
 .shell__title,
-.shell__status {
-  pointer-events: auto;
-  border: var(--k-border) solid var(--k-line);
-  border-radius: var(--k-radius-1);
+.shell__coach {
+  border: var(--k-border) solid var(--k-button-line);
+  border-radius: var(--k-radius-2);
   background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-plate);
 }
 .shell__title {
   display: grid;
   gap: var(--k-space-1);
-  max-inline-size: 28rem;
-  padding: var(--k-space-2) var(--k-space-3);
+  padding: var(--k-space-3) var(--k-space-4);
 }
 .shell__title .screen__title {
   font-size: var(--k-size-xl);
 }
-.shell__goal {
-  margin: 0;
-  color: var(--k-text-muted);
-  font-size: var(--k-size-sm);
-}
-.shell__status {
-  display: flex;
-  flex-wrap: wrap;
-  padding: var(--k-space-1);
-}
 .shell__clock {
   margin: 0;
-  font-family: var(--k-font-mono);
+  color: var(--k-text-muted);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
+  font-weight: var(--k-weight-strong);
+}
+.shell__goals {
+  display: grid;
+  gap: var(--k-space-1);
+  margin: var(--k-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--k-size-sm);
+  line-height: var(--k-leading-tight);
+}
+.shell__goals li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--k-space-2);
+}
+.shell__goals .k-icon {
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  color: var(--k-text-muted);
+}
+.shell__goals [data-met="true"] .k-icon {
+  color: var(--k-status-ok);
+}
+.shell__goals [data-met="false"] .k-icon {
+  color: var(--k-status-critical);
+}
+/* The coach: what comes next, with a pointer up to the mission it belongs to. */
+.shell__coach {
+  display: grid;
+  gap: var(--k-space-2);
+  justify-items: start;
+  padding: var(--k-space-3) var(--k-space-4);
+  border-inline-start: var(--k-border-heavy) solid var(--k-accent);
+}
+.shell__coach p {
+  margin: 0;
+  font-size: var(--k-size-sm);
+  line-height: var(--k-leading-tight);
+}
+.shell__coach strong {
+  color: var(--k-accent);
 }
 
 .shell__panel {
   z-index: 2;
   position: absolute;
-  inset-block: 5rem var(--k-space-3);
+  inset-block-start: var(--k-space-3);
   inset-inline-end: var(--k-space-3);
   display: flex;
   flex-direction: column;
   gap: var(--k-space-4);
   box-sizing: border-box;
-  inline-size: 24rem;
+  inline-size: 23rem;
   max-inline-size: calc(100% - 2 * var(--k-space-3));
   block-size: fit-content;
-  max-block-size: calc(100% - 5rem - var(--k-space-3));
-  padding: var(--k-space-3) var(--k-space-4) var(--k-space-4);
+  max-block-size: calc(100% - 7.5rem);
+  padding: var(--k-space-3) var(--k-space-5) var(--k-space-5);
   overflow: auto;
   overscroll-behavior: contain;
-  border: var(--k-border) solid var(--k-edge);
-  border-radius: var(--k-radius-1);
+  border: var(--k-border) solid var(--k-button-line);
+  border-radius: var(--k-radius-2);
   background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-overlay);
   scroll-padding-block: 4rem var(--k-space-4);
+  animation: shell-panel var(--k-dur-enter) var(--k-ease-out);
+}
+@keyframes shell-panel {
+  from {
+    opacity: 0;
+    transform: translateY(var(--k-space-3));
+  }
 }
 .shell__panel[data-panel="results"] {
-  inline-size: 30rem;
+  inline-size: 28rem;
 }
 .shell__panel > * {
   flex: none;
@@ -117,14 +158,24 @@
   align-items: center;
   justify-content: space-between;
   margin-block-start: calc(-1 * var(--k-space-3));
-  padding-block: var(--k-space-1);
+  padding-block: var(--k-space-2);
   background: var(--k-surface-plate);
 }
 .shell__panel-head .k-button {
   margin-inline-start: auto;
 }
+/* The results bring their own heading, so the button to close them stands beside it. */
+.shell__panel[data-panel="results"] .shell__panel-head {
+  block-size: 0;
+  padding: 0;
+  overflow: visible;
+  align-items: start;
+}
+.shell__panel[data-panel="results"] .crisis__outcome > :first-child {
+  padding-inline-end: 3.75rem;
+}
 .shell__panel-title {
-  font-size: var(--k-size-lg);
+  font-size: var(--k-size-xl);
 }
 /* The panel is the plate, so the parts inside it drop theirs. */
 .crisis.shell .shell__panel :is(.crisis__goals, .crisis__outcome) {
@@ -132,6 +183,30 @@
   border: 0;
   background: none;
   box-shadow: none;
+}
+/* Wide, the mission card at the left already lists the goals. */
+@container frame (min-width: 48rem) {
+  .shell__panel[data-panel="brief"] .crisis__goals {
+    display: none;
+  }
+}
+/* One object at a time needs no frame of its own. */
+.crisis.shell .shell__panel .harvest__field {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.shell__objects .k-button {
+  padding-inline: var(--k-space-3);
+  font-size: var(--k-size-sm);
+}
+.frame:has(.shell) .k-step {
+  gap: var(--k-space-0);
+}
+.frame:has(.shell) .k-step__label {
+  font-size: var(--k-size-sm);
+  white-space: nowrap;
 }
 .shell__panel .crisis__goal-list {
   grid-template-columns: minmax(0, 1fr);
@@ -143,38 +218,90 @@
   padding: 0;
   list-style: none;
 }
-.shell__objects [aria-pressed="true"] {
-  border-color: var(--k-accent);
-  box-shadow: inset 0 0 0 var(--k-border) var(--k-accent);
+/* Chosen: outlined in gold with a brighter fill; the attribute says it too. */
+.shell__objects [aria-pressed="true"],
+.shell__run [aria-pressed="true"],
+.shell__tools [aria-expanded="true"] {
+  background: var(--k-surface-hover);
+  box-shadow: inset 0 0 0 var(--k-border-strong) var(--k-accent);
 }
 .shell__object-status {
   color: var(--k-text-muted);
   font-size: var(--k-size-sm);
 }
-.shell__clear {
+.shell__clear,
+.shell__begin {
   align-self: flex-start;
 }
 
+.shell__subhead {
+  font-size: var(--k-size-lg);
+}
+
+/* The foot: tools in the middle, the season at the right. The strip itself lets presses through to the scene. */
+.shell__dock {
+  z-index: 1;
+  display: flex;
+  gap: var(--k-space-3);
+  align-items: flex-end;
+  align-self: end;
+  justify-content: flex-end;
+  padding: var(--k-space-3);
+  padding-inline-start: 4.25rem;
+  pointer-events: none;
+}
 .shell__tools,
 .shell__run {
-  padding: var(--k-space-2) var(--k-space-3);
-  border-block-start: var(--k-border) solid var(--k-line);
+  pointer-events: auto;
+  flex-wrap: nowrap;
+  padding: var(--k-space-2);
+  border: var(--k-border) solid var(--k-button-line);
+  border-radius: var(--k-radius-2);
   background: var(--k-surface-plate);
+  box-shadow: var(--k-shadow-plate);
 }
 .shell__tools {
-  grid-area: tools;
+  gap: var(--k-space-1);
+  margin-inline: auto;
 }
-.shell[data-status="complete"] .shell__tools {
-  grid-column: 1 / -1;
+/* A tool is a picture over its name, with its number key in the corner. */
+.shell__tools .k-button {
+  position: relative;
+  flex-direction: column;
+  gap: var(--k-space-0);
+  min-inline-size: 4.25rem;
+  padding: var(--k-space-2) var(--k-space-2) var(--k-space-1);
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--k-size-sm);
+  line-height: var(--k-leading-tight);
+  white-space: nowrap;
 }
-.shell__run {
-  grid-area: run;
-  justify-content: flex-end;
+.shell__tools .k-icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
 }
-.shell__run [aria-pressed="true"],
-.shell__tools [aria-expanded="true"] {
-  border-color: var(--k-accent);
-  box-shadow: inset 0 calc(-1 * var(--k-border-heavy)) 0 var(--k-accent);
+.shell__tools [data-key]::after {
+  content: attr(data-key) / "";
+  position: absolute;
+  inset-block-start: 0.2rem;
+  inset-inline-end: 0.4rem;
+  color: var(--k-text-muted);
+  font-size: 0.6875rem;
+}
+@media (hover: hover) {
+  .shell__tools .k-button:hover {
+    background: var(--k-surface-hover);
+  }
+}
+.shell__run .shell__go {
+  min-block-size: 3.5rem;
+  padding-inline: var(--k-space-5);
+  border-radius: calc(var(--k-radius-2) - var(--k-space-2));
+  font-size: var(--k-size-lg);
+}
+.shell__run .k-button {
+  white-space: nowrap;
 }
 .shell__problem {
   grid-area: problem;
@@ -183,10 +310,25 @@
   background: var(--k-surface-plate);
 }
 
-/* Narrow: the panel is a sheet from below, the strip is two rows, and the bar gives its height to the scene. */
+/* Middling: the season stands above the tools. */
+@container frame (max-width: 78rem) {
+  .shell__dock {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: var(--k-space-2);
+  }
+  .shell__tools {
+    margin-inline: 0;
+  }
+  .shell__panel {
+    max-block-size: calc(100% - 12rem);
+  }
+}
+
+/* Narrow: the panel is a sheet from below, the foot is two rows under the scene, and the bar gives its height to the scene. */
 @container frame (max-width: 48rem) {
   .crisis.shell {
-    grid-template: "scene" minmax(0, 1fr) "problem" auto "tools" auto "run" auto / minmax(0, 1fr);
+    grid-template: "scene" minmax(0, 1fr) "problem" auto "dock" auto / minmax(0, 1fr);
   }
   .shell__panel,
   .shell__panel[data-panel="results"] {
@@ -194,44 +336,94 @@
     inline-size: 100%;
     max-inline-size: none;
     max-block-size: 60%;
-    border-inline: 0;
-    border-block-end: 0;
-    border-radius: 0;
+    box-shadow: none;
+    padding-inline: var(--k-space-4);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
   .shell__panel[data-panel="results"] {
     max-block-size: 75%;
   }
   .shell__brief {
+    inline-size: auto;
+    max-inline-size: none;
     gap: var(--k-space-1);
-    padding: var(--k-space-2);
+    justify-self: stretch;
+    margin: var(--k-space-2);
   }
   .shell__title {
-    gap: 0;
-    padding: var(--k-space-1) var(--k-space-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--k-space-3);
+    padding: var(--k-space-1) var(--k-space-3);
+    border-radius: var(--k-radius-1);
   }
   .shell__title .screen__title {
     font-size: var(--k-size-md);
   }
-  .shell__goal {
-    display: none; /* the first line of the briefing's goals says it */
+  .shell__goals {
+    display: none; /* the mission's own list says them */
+  }
+  .shell__coach {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--k-space-1) var(--k-space-3);
+    border-radius: var(--k-radius-1);
+  }
+  .shell__coach p {
+    flex: 1 1 12rem;
+  }
+  .shell[data-panel] .shell__coach {
+    display: none; /* the sheet holds the thing it points at */
+  }
+  .shell__dock {
+    grid-area: dock;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    background: var(--k-surface-plate);
+    pointer-events: auto;
   }
   .shell__tools,
   .shell__run {
+    flex-wrap: wrap;
     gap: var(--k-space-1);
     padding: var(--k-space-1) var(--k-space-2);
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
-  .shell__run {
-    justify-content: flex-start;
-    border-block-start: 0;
+  .shell__tools {
+    gap: 0;
   }
-  .shell :is(.shell__tools, .shell__run, .shell__status) .k-button {
+  .shell :is(.shell__tools, .shell__run) .k-button {
     flex: 1 1 auto;
+  }
+  .shell .shell__run .k-button {
+    min-block-size: var(--k-target);
     padding-inline: var(--k-space-2);
     font-size: var(--k-size-sm);
   }
-  /* Six names in one row at 390 px. */
+  /* Seven tools in one row at 390 px. */
   .shell .shell__tools .k-button {
-    padding-inline: 0.28rem;
+    min-inline-size: 0;
+    padding-inline: 0.125rem;
+    font-size: 0.75rem;
+  }
+  .shell__tools .k-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .shell__tools [data-key]::after {
+    content: none;
+  }
+  /* One row along the foot of the picture, where no name stands. */
+  .shell .am3-view {
+    flex-direction: row;
   }
   .shell[data-panel] .am3-view {
     display: none; /* there is no room beside the sheet; closing it brings the controls back */
@@ -244,7 +436,7 @@
     gap: var(--k-space-1);
   }
   .frame:has(.shell) .frame__nav .k-button {
-    padding-inline: var(--k-space-2);
+    padding-inline: var(--k-space-1);
     font-size: var(--k-size-sm);
   }
   .frame:has(.shell) .frame__brand {
@@ -261,5 +453,18 @@
     block-size: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+
+/* If the 3D view stops, its words stand behind the cards and the tools, which go on working. */
+.shell__scene {
+  isolation: isolate;
+}
+.shell__scene .am3-note {
+  padding: var(--k-space-5) var(--k-space-5) 8rem 24rem;
+}
+@container frame (max-width: 60em) {
+  .shell__scene .am3-note {
+    padding: 14rem var(--k-space-4) 10rem;
   }
 }

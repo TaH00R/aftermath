@@ -2,7 +2,7 @@
 // A picture only (aria-hidden): every screen that shows it says the same in words beside it.
 // Each district is drawn from a few parts; a share of them comes back on as its milestones are done.
 import type { DistrictId } from "@aftermath/contracts";
-import { milestones, planFor, recoveryOf, type Recovery, type Session } from "../game/session.js";
+import { beforeFinale, finaleSolved, milestones, planFor, recoveryOf, type Recovery, type Session } from "../game/session.js";
 import { DISTRICTS } from "./places.js";
 import "./city.css";
 
@@ -16,6 +16,7 @@ export interface DistrictStatus {
 }
 
 export function districtStatus(session: Session, id: DistrictId): DistrictStatus {
+  if (id === "nexus") return beforeFinale(session).length > 0 ? { state: "closed", done: 0, total: 1 } : { state: recoveryOf(session, id), done: Number(finaleSolved(session)), total: 1 };
   if (!planFor(id)) return { state: "closed", done: 0, total: 0 };
   const m = milestones(session, id);
   return { state: recoveryOf(session, id), done: m.filter((x) => x.done).length, total: m.length };

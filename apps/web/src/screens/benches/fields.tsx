@@ -5,6 +5,7 @@ import type { LabSpec } from "@aftermath/contracts";
 import { useId, useState } from "react";
 import { Button, Heading, RangeField, Readout, StatusTag, Stepper, formatNumber } from "../../ui/kit/index.js";
 import type { Bench } from "./index.js";
+import { Apparatus } from "./Apparatus.js";
 import "./benches.css";
 
 const nums = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number) : []);
@@ -77,6 +78,7 @@ function RatioBlocks({ params }: { params: LabSpec["params"] }) {
   };
   return (
     <div className="bench bench--ratio">
+      <Apparatus max={Math.max(...demands, ...given)} columns={demands.map((need, i) => ({ label: labels[i] ?? `Basin ${i + 1}`, value: given[i] ?? 0, words: `${given[i] ?? 0} of ${need}`, need, mark: given[i] === need ? "ok" : "warning" }))} />
       <div className="bench__supply">
         <p className="bench__count">
           <b>{total}</b> blocks in all. <b>{free}</b> not placed yet.
@@ -194,6 +196,7 @@ function LimitingFactor({ params }: { params: LabSpec["params"] }) {
   const limit = water === nutrients ? (growth === 100 ? "Nothing limits it" : "Both limit it equally") : water < nutrients ? "Water sets the limit" : "Nutrients set the limit";
   return (
     <div className="bench bench--limit">
+      <Apparatus max={150} columns={[{ label: "Water", value: v.water, words: `${v.water}%`, need: 100 }, { label: "Nutrients", value: v.nutrients, words: `${v.nutrients}%`, need: 100 }, { label: "Growth", value: growth, words: `${growth}%`, need: 100, mark: growth === 100 ? "ok" : "warning" }]} />
       <div className="limit__layout">
       <div className="bench__controls">
         <RangeField label="Water supplied" unit="%" unitLabel="percent of need" min={0} max={150} step={10} value={v.water} onChange={(n) => setV((x) => ({ ...x, water: n }))} />
@@ -302,6 +305,7 @@ function Depletion({ params }: { params: LabSpec["params"] }) {
   );
   return (
     <div className="bench bench--depletion">
+      <Apparatus max={Math.max(stock, ...rows.map((r) => r.level))} columns={rows.filter((r) => r.d % Math.ceil(rows.length / 6) === 0 || r.d === rows.length - 1).map((r) => ({ label: `Day ${r.d}`, value: r.level, words: `${formatNumber(r.level)} L`, ...(r.level === 0 && { mark: "critical" as const }) }))} />
       <div className="bench__controls">
         {field("draw", "Drawn each day")}
         {field("inflow", "Flowing in each day")}

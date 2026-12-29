@@ -29,10 +29,8 @@
 .item__label {
   margin: 0;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .item__prompt {
   max-inline-size: var(--k-measure);
@@ -125,7 +123,7 @@
 }
 .item__sent b,
 .item__part-value {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
   font-weight: var(--k-weight-medium);
 }

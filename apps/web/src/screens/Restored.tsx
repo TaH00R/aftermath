@@ -84,7 +84,7 @@ export function Restored() {
         <Button variant="primary" onClick={() => goTo("world")}>
           Back to the city
         </Button>
-        <Button onClick={() => open("mirror")}>Open Mirror</Button>
+        <Button onClick={() => open("mirror")}>See my progress</Button>
       </Toolbar>
     </div>
   );

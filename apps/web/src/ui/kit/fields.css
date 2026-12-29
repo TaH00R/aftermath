@@ -111,7 +111,7 @@
 }
 .k-field .k-number .k-input {
   padding-inline-end: calc(var(--k-space-3) + var(--unit-ch) * 1ch + min(var(--unit-ch), 1) * 0.5ch);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-variant-numeric: tabular-nums;
   text-align: end;
   appearance: textfield;
@@ -129,7 +129,7 @@
   display: flex;
   align-items: center;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   pointer-events: none;
 }
 .k-number .k-input:disabled + .k-number__unit {

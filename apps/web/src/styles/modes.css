@@ -29,6 +29,7 @@
   --k-link: var(--k-color-scientific-pale) !important;
   --k-line: var(--k-color-edge) !important;
   --k-edge: var(--k-color-white) !important;
+  --k-button-line: var(--k-color-white) !important;
   --k-accent: var(--k-color-recovery-light) !important;
   --k-accent-hover: var(--k-color-white) !important;
   --k-accent-ink: var(--k-color-black) !important;
@@ -43,7 +44,7 @@
   --k-danger-text: var(--k-color-critical-pale) !important;
   --k-model: var(--k-color-scientific-pale) !important;
   --k-model-text: var(--k-color-scientific-pale) !important;
-  --k-focus: var(--k-color-index) !important;
+  --k-focus: var(--k-color-ring) !important;
   --k-focus-width: var(--k-border-heavy) !important;
   --k-shadow-plate: none !important;
   --k-shadow-well: none !important;
@@ -80,6 +81,7 @@
   --k-font-heading: var(--k-font-readable) !important;
   --k-font-body: var(--k-font-readable) !important;
   --k-font-mono: var(--k-font-readable) !important;
+  --k-font-number: var(--k-font-readable) !important;
   --k-weight-heading: var(--k-weight-strong) !important;
   --k-tracking-heading: 0em !important;
 }
@@ -88,6 +90,7 @@
 :root[data-font="mono"] [data-design] > * {
   --k-font-heading: var(--k-font-mono) !important;
   --k-font-body: var(--k-font-mono) !important;
+  --k-font-number: var(--k-font-mono) !important;
   --k-tracking-heading: 0em !important;
 }
 

@@ -1,15 +1,18 @@
-// The crisis as a place: the 3D scene fills the window, a strip of instruments runs under it, and one panel at a
-// time opens over it. Everything the panel holds is the same component, or the same command, as in the Notebook.
+// The crisis as a place: the 3D scene fills the window. Over it float the mission, a bar of tools, the button that
+// runs the season, and one panel at a time. Everything the panel holds is the same component, or the same command, as in the Notebook.
 import { objectsOf } from "@aftermath/simulation";
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { coachFor, planned } from "../game/coach.js";
+import { gameKey, useControls } from "../game/controls.js";
+import { play as sound } from "../game/sound.js";
 import type { Play } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { NO_INSETS, type Insets } from "../three/insets.js";
 import { useQuality } from "../three/quality.js";
-import { Button, Callout, Icon, IconButton, StatusTag, Toolbar, VisuallyHidden } from "../ui/kit/index.js";
+import { Button, Callout, Icon, IconButton, StatusTag, Toolbar, VisuallyHidden, type IconName } from "../ui/kit/index.js";
 import { BOARDS } from "./boards/index.js";
 import { Goals, Help, Outcome, Predicted, Predictions, useOutcomeFocus, useSeason } from "./crisis-parts.js";
-import { BasinTable, hasJournal, Labs, labsOf, ObjectJournal, useFlows } from "./journal.js";
+import { BasinTable, hasJournal, Labs, labsOf, ObjectJournal, Readings, useFlows } from "./journal.js";
 import { announce } from "./ui.js";
 import { inTerms } from "./words.js";
 import { SceneSlot } from "./SceneSlot.js";
@@ -20,10 +23,12 @@ const CrisisScene = lazy(() => import("../three/CrisisScene.js"));
 type PanelId = "brief" | "objects" | "predict" | "archive" | "basin" | "labs" | "results";
 /** Milliseconds between the steps of a season that is playing. */
 const PACE = { normal: 900, fast: 300 } as const;
-const TITLE: Record<PanelId, string> = { brief: "Briefing", objects: "Objects", predict: "Your prediction", archive: "Archive", basin: "Basin", labs: "Labs", results: "Results" };
+const TITLE: Record<PanelId, string> = { brief: "Mission", objects: "Plan", predict: "Your prediction", archive: "Hint", basin: "Flow map", labs: "Labs", results: "Results" };
 
+/** The view buttons are one row along the foot of a narrow scene. They may cover the ground in front, not an object. */
+const VIEW_ROW = 24;
 /** How much of the scene the title and the open panel cover, so that the camera frames what is left. */
-function useInsets(host: RefObject<HTMLElement | null>, brief: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, open: boolean): Insets {
+function useInsets(host: RefObject<HTMLElement | null>, brief: RefObject<HTMLElement | null>, panel: RefObject<HTMLElement | null>, dock: RefObject<HTMLElement | null>, open: boolean): Insets {
   const [insets, setInsets] = useState<Insets>(NO_INSETS);
   useLayoutEffect(() => {
     const measure = (): void => {
@@ -31,20 +36,23 @@ function useInsets(host: RefObject<HTMLElement | null>, brief: RefObject<HTMLEle
       const h = host.current.getBoundingClientRect();
       const p = panel.current?.getBoundingClientRect();
       const sheet = p !== undefined && p.width > h.width * 0.7; // on a narrow window the panel is a sheet from below
+      const b = brief.current?.getBoundingClientRect();
+      const d = dock.current?.getBoundingClientRect();
+      const beside = b !== undefined && b.width < h.width * 0.45; // a card in the corner; the scene is framed beside it
       const next: Insets = {
-        top: brief.current ? Math.round(brief.current.getBoundingClientRect().bottom - h.top) : 0,
+        top: b && !beside ? Math.round(b.bottom - h.top) : 0,
         right: p && !sheet ? Math.round(h.right - p.left) : 0,
-        bottom: p && sheet ? Math.round(h.bottom - p.top) : 0,
-        left: 0,
+        bottom: p && sheet ? Math.round(h.bottom - p.top) : (d ? Math.max(0, Math.round(h.bottom - d.top)) : 0) + (b && !beside ? VIEW_ROW : 0),
+        left: b && beside ? Math.round(b.right - h.left) : 0,
       };
       setInsets((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
-    for (const el of [host.current, brief.current, panel.current]) if (el) ro.observe(el);
+    for (const el of [host.current, brief.current, panel.current, dock.current]) if (el) ro.observe(el);
     return () => ro.disconnect();
-  }, [host, brief, panel, open]);
+  }, [host, brief, panel, dock, open]);
   return insets;
 }
 
@@ -68,7 +76,12 @@ export function CrisisShell({ play }: { play: Play }) {
   const host = useRef<HTMLDivElement>(null);
   const brief = useRef<HTMLElement>(null);
   const panelBox = useRef<HTMLElement>(null);
-  const insets = useInsets(host, brief, panelBox, panel !== null);
+  const dock = useRef<HTMLDivElement>(null);
+  const insets = useInsets(host, brief, panelBox, dock, panel !== null);
+  const support = useControls((c) => c.support);
+  const shortcuts = useControls((c) => c.shortcuts);
+  const coach = support === "guided" ? coachFor(scenario, state) : null;
+  const ready = !planning || planned(scenario, state);
 
   // Playing sends one step at a time, so leaving, pausing or skipping on finds the season where it was seen.
   const [wanted, setPlay] = useState(false);
@@ -84,6 +97,7 @@ export function CrisisShell({ play }: { play: Play }) {
     if (reducedMotion) return void season("run");
     if (!season("step", true)) return;
     setPlay(true);
+    sound("run");
     if (insets.bottom > 0) setPanel(null); // a sheet from below would cover what is about to happen
     announce(inTerms(scenario, "The season is running."));
   };
@@ -99,6 +113,12 @@ export function CrisisShell({ play }: { play: Play }) {
     setOver(complete);
     if (complete) setPanel("results");
   }
+  const won = complete && objectives.every((o) => o.met);
+  const heard = useRef(state.tick);
+  useEffect(() => {
+    if (state.tick > heard.current) sound(complete ? (won ? "met" : "missed") : "tick");
+    heard.current = state.tick;
+  }, [state.tick, complete, won]);
   useEffect(() => {
     if (panelBox.current) panelBox.current.scrollTop = 0;
   }, [shown, selected]);
@@ -129,15 +149,35 @@ export function CrisisShell({ play }: { play: Play }) {
   const flows = useFlows(play);
   const journal = !whatIf && hasJournal(scenario);
   const canAsk = !whatIf && !attempt.recorded;
-  const tools: { id: PanelId; label: string }[] = [
-    ...(complete ? [{ id: "results" as const, label: "Results" }] : []),
-    { id: "brief", label: "Briefing" },
-    { id: "objects", label: "Objects" },
-    ...(!complete && (planning || state.predictions.length > 0) ? [{ id: "predict" as const, label: "Predict" }] : []),
-    ...(!complete && canAsk ? [{ id: "archive" as const, label: "Archive" }] : []),
-    ...(journal ? [{ id: "basin" as const, label: "Basin" }] : []),
-    ...(complete && !whatIf && !scenario.independent && labsOf(scenario).length > 0 ? [{ id: "labs" as const, label: "Labs" }] : []),
+  const tools: { id: PanelId; label: string; icon: IconName }[] = [
+    ...(complete ? [{ id: "results" as const, label: "Results", icon: "results" as const }] : []),
+    { id: "brief", label: "Mission", icon: "goal" },
+    { id: "objects", label: "Plan", icon: "build" },
+    ...(!complete && (planning || state.predictions.length > 0) ? [{ id: "predict" as const, label: "Predict", icon: "predict" as const }] : []),
+    ...(!complete && canAsk ? [{ id: "archive" as const, label: "Hint", icon: "hint" as const }] : []),
+    ...(journal ? [{ id: "basin" as const, label: "Flow map", icon: "flow" as const }] : []),
+    ...(complete && !whatIf && !scenario.independent && labsOf(scenario).length > 0 ? [{ id: "labs" as const, label: "Labs", icon: "lab" as const }] : []),
   ];
+
+  const go = board.weekly ? () => void (season("step") && sound("run")) : playing ? pause : start;
+  // The same presses from the keyboard, as in any game. gameKey leaves alone whatever is meant for a field or a button.
+  const keys = useRef<(key: string) => boolean>(() => false);
+  keys.current = (key) => {
+    const tool = tools[Number(key) - 1];
+    if (tool) show(shown === tool.id ? null : tool.id);
+    else if (key === "space" && !complete) go();
+    else if (key === "n") pick(objects[(objects.findIndex((o) => o.id === selected) + 1) % objects.length]!.id);
+    else return false;
+    return true;
+  };
+  useEffect(() => {
+    const press = (e: globalThis.KeyboardEvent): void => {
+      const key = gameKey(e);
+      if (key !== null && !e.repeat && keys.current(key)) e.preventDefault();
+    };
+    window.addEventListener("keydown", press);
+    return () => window.removeEventListener("keydown", press);
+  }, []);
 
   return (
     <div className="screen crisis shell" data-status={state.status} data-what-if={whatIf || undefined} data-panel={shown ?? undefined} onKeyDown={onKeyDown}>
@@ -148,13 +188,35 @@ export function CrisisShell({ play }: { play: Play }) {
           </h1>
           {whatIf && <StatusTag status="inactive">What-if, not evidence</StatusTag>}
           <p className="shell__clock">{planning ? "Planning" : complete ? inTerms(scenario, "Season over") : `Step ${state.tick} of ${state.maxTicks}`}</p>
-          <p className="shell__goal">{complete ? `${objectives.filter((o) => o.met).length} of ${objectives.length} goals met.` : objectives[0]?.description}</p>
+          <ul className="shell__goals" aria-label="Goals">
+            {objectives.map((o) => (
+              <li key={o.id} data-met={complete ? String(o.met) : undefined}>
+                <Icon name={complete ? (o.met ? "check" : "close") : "goal"} />
+                <span>
+                  {o.description}
+                  {complete && <VisuallyHidden>{o.met ? " Met." : " Not met."}</VisuallyHidden>}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="shell__status">
-          <Button onClick={() => setPrefs({ renderer: "structured" })}>
-            <VisuallyHidden>Open the </VisuallyHidden>Notebook
-          </Button>
-        </div>
+        {coach && (
+          <div className="shell__coach">
+            <p>
+              <strong>{complete ? "Done." : "Next:"}</strong> {coach.say}
+            </p>
+            {coach.go && shown !== coach.go.panel && (
+              <Button
+                onClick={() => {
+                  if (coach.go?.select) pick(coach.go.select);
+                  else show(coach.go!.panel);
+                }}
+              >
+                {coach.go.label}
+              </Button>
+            )}
+          </div>
+        )}
       </header>
 
       <div className="shell__scene" ref={host}>
@@ -163,14 +225,57 @@ export function CrisisShell({ play }: { play: Play }) {
         </SceneSlot>
       </div>
 
-      <Toolbar label="Panels" className="shell__tools">
-        {tools.map((t) => (
-          <Button key={t.id} id={`tool-${t.id}`} aria-expanded={shown === t.id} aria-controls={shown === t.id ? "shell-panel" : undefined} onClick={() => show(shown === t.id ? null : t.id)}>
-            {t.label}
+      <div className="shell__dock" ref={dock}>
+        <Toolbar label="Tools" className="shell__tools">
+          {tools.map((t, i) => (
+            <Button key={t.id} id={`tool-${t.id}`} icon={t.icon} aria-expanded={shown === t.id} aria-controls={shown === t.id ? "shell-panel" : undefined} aria-keyshortcuts={shortcuts ? String(i + 1) : undefined} data-key={shortcuts ? i + 1 : undefined} onClick={() => show(shown === t.id ? null : t.id)}>
+              {t.label}
+            </Button>
+          ))}
+          <Button icon="rewind" onClick={openEcho}>
+            Rewind
           </Button>
-        ))}
-        <Button onClick={openEcho}>Echo</Button>
-      </Toolbar>
+          <Button icon="book" onClick={() => setPrefs({ renderer: "structured" })}>
+            <VisuallyHidden>Open the </VisuallyHidden>Notebook
+          </Button>
+        </Toolbar>
+        {!complete && (
+          <Toolbar label={inTerms(scenario, "Season controls")} className="shell__run">
+            {/* One button in one place, so focus stays on it as its meaning changes. */}
+            <Button key="play" variant={ready ? "primary" : "quiet"} className="shell__go" icon={playing ? "pause" : "run"} onClick={go}>
+              {board.weekly ? board.stepLabel?.(state) : planning ? inTerms(scenario, "Run the season") : playing ? "Pause" : "Continue"}
+            </Button>
+            {board.weekly ? null : playing ? (
+              <Button key="pace" aria-pressed={fast} onClick={() => setFast(!fast)}>
+                Fast
+              </Button>
+            ) : (
+              <Button key="step" icon="step" onClick={() => season("step")}>
+                {board.stepLabel?.(state) ?? (
+                  <>
+                    Step<VisuallyHidden> one tenth of the season</VisuallyHidden>
+                  </>
+                )}
+              </Button>
+            )}
+            {!planning && (
+              <Button key="end" onClick={() => season("run")}>
+                Run to the end
+              </Button>
+            )}
+            <Button
+              key="over"
+              icon="reset"
+              onClick={() => {
+                setPlay(false);
+                startOver();
+              }}
+            >
+              Start over
+            </Button>
+          </Toolbar>
+        )}
+      </div>
 
       {shown !== null && (
         <section id="shell-panel" className="shell__panel" ref={panelBox} aria-labelledby={shown === "results" ? "outcome-h" : "shell-panel-h"} data-panel={shown}>
@@ -189,13 +294,18 @@ export function CrisisShell({ play }: { play: Play }) {
                   <p>
                     <strong>This is a what-if.</strong> It is a copy of your {inTerms(scenario, "season")} from an earlier point. Change anything and run it. It is never counted as evidence about you.
                   </p>
-                  <Button onClick={() => goTo("echo")}>Back to Echo</Button>
+                  <Button onClick={() => goTo("echo")}>Back to Rewind</Button>
                 </Callout>
               )}
               <p>{scenario.briefing}</p>
+              {planning && !ready && (
+                <Button variant="primary" className="shell__begin" onClick={() => pick(coachFor(scenario, state).go?.select ?? objects[0]!.id)}>
+                  Start planning
+                </Button>
+              )}
               <Goals play={play} heading="h3" />
               <p className="crisis__note">
-                {planning ? "Select something in the scene, or open Objects for the same things as a list. " : ""}
+                {planning ? "Pick something in the scene, or open Plan for the same things as a list. " : ""}
                 {planning && scenario.accessibleDescriptions.controls}
               </p>
             </>
@@ -236,8 +346,10 @@ export function CrisisShell({ play }: { play: Play }) {
             ))}
           {shown === "basin" && (
             <>
-              <p className="crisis__note">In the scene a full line is observed, a dashed line is inferred and a dotted line is uncertain. Take readings under Objects to find out more.</p>
+              <p className="crisis__note">In the scene a full line is observed, a dashed line is inferred and a dotted line is uncertain. Take readings under Plan to find out more.</p>
               <BasinTable play={play} />
+              <h3 className="shell__subhead">Your readings</h3>
+              <Readings play={play} onPick={pick} />
             </>
           )}
           {shown === "labs" && (
@@ -251,42 +363,6 @@ export function CrisisShell({ play }: { play: Play }) {
         </section>
       )}
 
-      {!complete && (
-        <Toolbar label={inTerms(scenario, "Season controls")} className="shell__run">
-          {/* One button in one place, so focus stays on it as its meaning changes. */}
-          <Button key="play" variant="primary" icon={playing ? "pause" : "run"} onClick={playing ? pause : start}>
-            {planning ? inTerms(scenario, "Run the season") : playing ? "Pause" : "Continue"}
-          </Button>
-          {playing ? (
-            <Button key="pace" aria-pressed={fast} onClick={() => setFast(!fast)}>
-              Fast
-            </Button>
-          ) : (
-            <Button key="step" icon="step" onClick={() => season("step")}>
-              {board.stepLabel?.(state) ?? (
-                <>
-                  Step<VisuallyHidden> one tenth of the season</VisuallyHidden>
-                </>
-              )}
-            </Button>
-          )}
-          {!planning && (
-            <Button key="end" onClick={() => season("run")}>
-              Run to the end
-            </Button>
-          )}
-          <Button
-            key="over"
-            icon="reset"
-            onClick={() => {
-              setPlay(false);
-              startOver();
-            }}
-          >
-            Start over
-          </Button>
-        </Toolbar>
-      )}
       {blocked && (
         <p className="crisis__problem shell__problem" role="alert">
           <Icon name="critical" /> <span>{blocked}</span>

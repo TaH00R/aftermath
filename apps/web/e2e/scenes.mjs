@@ -17,6 +17,7 @@ const arg = (name, fallback) => {
 };
 
 const SHOTS = {
+  models: "scene=models",
   "world-damaged": "scene=world&all=damaged",
   "world-mixed": "scene=world&fields=restored&foundry=stabilizing&exchange=damaged&nexus=dormant",
   "world-restored": "scene=world&all=restored",

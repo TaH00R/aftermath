@@ -26,11 +26,9 @@
   color: var(--k-text-muted);
 }
 .overlay .k-section > .k-section__title {
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-weight: var(--k-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--k-text-muted);
 }
 
@@ -99,7 +97,7 @@
 .idea__count {
   grid-column: 1 / -1;
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 .idea[data-evidence="none"] .idea__count {
@@ -168,9 +166,84 @@
 }
 .about__licences dt {
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 .about__licences dd {
   margin: 0;
+}
+
+.settings__keys {
+  display: grid;
+  gap: var(--k-space-2);
+  margin: 0;
+}
+.settings__keys > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: var(--k-space-3);
+  align-items: center;
+}
+.settings__keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1);
+}
+.settings__keys dd {
+  margin: 0;
+}
+
+/* The map: one row of ideas for each district, joined where one idea builds on another. The list under it says it all. */
+.concept-map {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  font-family: var(--k-font-body);
+}
+.concept-map__link {
+  fill: none;
+  stroke: var(--k-edge);
+  stroke-width: 2;
+}
+.concept-map__node {
+  cursor: pointer;
+}
+.concept-map__node circle {
+  fill: var(--k-surface-well);
+  stroke: var(--k-edge);
+  stroke-width: 2.5;
+}
+.concept-map__node[data-state="none"] circle {
+  stroke-dasharray: 4 4;
+}
+.concept-map__node[data-state="shown"] circle {
+  fill: var(--k-status-ok);
+  stroke: var(--k-status-ok);
+}
+.concept-map__node[data-state="transfer"] circle {
+  fill: var(--k-accent);
+  stroke: var(--k-accent);
+}
+.concept-map__node path {
+  fill: var(--k-accent-ink);
+}
+.concept-map text {
+  fill: var(--k-text);
+  font-size: 13px;
+  text-anchor: middle;
+}
+.concept-map .concept-map__district {
+  font-weight: 700;
+  font-size: 15px;
+  text-anchor: start;
+}
+.concept-map__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--k-space-1) var(--k-space-4);
+  margin: var(--k-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--k-text-muted);
+  font-size: var(--k-size-sm);
 }

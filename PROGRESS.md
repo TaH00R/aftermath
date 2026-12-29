@@ -516,3 +516,49 @@ measures both). Narrow windows, large text sizes and the 2D plan keep the page l
 build machine: `pnpm check` pass (302 web tests), `play.mjs --strict --jobs 2` PASSED with equal hashes,
 `shell.mjs` PASSED (every district picked by mouse and by finger), `modes.mjs` PASSED (96 screens, no focus
 covered), `faults.mjs` PASSED.
+
+### 29 December: a game to look at and to play, and the rest of the upgrade plan
+
+- Models: about 50 CC0 buildings, foods, vehicles and props by Kay Lousberg (KayKit), packed into one 1.8 MB file
+  by `tools/assets/pack_models.py`. Credited in About, the README and `public/assets/NOTICE.md`.
+- Interface: new look (night blue, cream and gold; rounded, raised buttons). The world fills the crisis screen, with a
+  mission card, a line that says what to do next, a numbered tool bar and one large run button. Sliders for amounts.
+  WASD, Q, E, Space and number keys. On phones, one row of tools and a sheet from below.
+- Simpler words: Mission, Plan, Hint, Flow map, Rewind (was Echo), My progress (was Mirror). Claims are optional.
+- Help: Guide me, Hints when I ask, or Leave me to it. Sound made in code, off by default.
+- The finale in the Nexus and practice crises with other numbers: `docs/CITY_SYSTEM.md`.
+- 3D apparatus in all nine lab benches, search and filter over readings, a map of the ideas, a session file to save,
+  and the two versions for the pilot (`?pilot=adaptive`, `?pilot=static`).
+- Found by the checks and fixed: the flat city map said "Not open" after the finale; the words shown when the 3D view
+  stops covered the tools; thin power lines were hard to tap on a phone; the step bar was too wide at 320 px with
+  200% text.
+
+```
+pnpm check                                        # pass (315 web, 220 simulation, 31 research and the site tests)
+pnpm --filter @aftermath/simulation check:parity  # all fixtures current
+node apps/web/e2e/play.mjs --strict ...           # PASSED in parts: 17 walks and the notebook design, equal hashes, 0 axe findings
+node apps/web/e2e/shell.mjs                       # PASSED: mouse and touch
+node apps/web/e2e/modes.mjs                       # PASSED in parts: 96 screens in 8 modes
+node apps/web/e2e/faults.mjs                      # PASSED
+cd apps/api && uv run pytest -q && uv run ruff check . && uv run mypy src   # pass
+pnpm --filter @aftermath/research eval            # same scores as before
+```
+
+**Demo film and slides.** `e2e/demo.mjs` plays the game by script and records it: 2 min 45 s, 1080p, captions, no sound
+(`docs/demo.md`). The film stays out of git, in `apps/web/shots/demo/`. A deck of 24 slides explains the whole project,
+with the film in it; it is a private Claude artifact. Watching the film showed the close button over the words "goals
+met" in the results panel: fixed. After that fix:
+
+```
+pnpm check                                   # pass (315 web, 220 simulation, 31 research and the site tests)
+node apps/web/e2e/play.mjs --strict          # PASSED in parts: 16 walks in the three districts, equal hashes
+node apps/web/e2e/shell.mjs                  # PASSED
+node apps/web/e2e/modes.mjs                  # PASSED in parts: 96 screens in 8 modes
+```
+
+`modes.mjs --only` with a wrong name used to pass with 0 screens; it now stops with an error. `reel.mjs` now turns
+the view with the buttons, as its slider is gone; no full clip has been filmed with it since.
+
+Not done: Hindi (optional; it needs a reviewer who reads it). Needs a person: a screen reader, frame rate on real
+devices, how the sound and read aloud sound, the pilot. The five other designs of the design lab
+were not walked again after the new look.

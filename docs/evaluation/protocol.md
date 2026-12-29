@@ -195,13 +195,13 @@ The risks are low. A participant can find the crisis frustrating or tiring. The 
 
 ### 3.13 What must be built or decided first
 
-None of these exists or has been decided today.
+The state of each on 29 December 2026.
 
 | Needed | State today |
 | --- | --- |
-| A static version of the app that offers activities in the fixed order | The engine has `fixedBaseline`. The app does not use it. |
-| The same cap of three activities in both versions | Not built |
-| An export of one session as a file, with the code and with none of the items in the "not recorded" list | Not built. On the status date the app keeps a session in the browser only. |
+| A static version of the app that offers activities in the fixed order | Built (29 December): `?pilot=static` in the address, and `?pilot=adaptive` for the other version |
+| The same cap of three activities in both versions | Built: `forPilot` in `apps/web/src/game/export.ts`. The cap is on what is recommended; a participant can still open other steps |
+| An export of one session as a file, with the code and with none of the items in the "not recorded" list | Partly built: Settings, "Save my session as a file". It has no date, no session length and no feedback, so the facilitator records those. The view is the one in use at the end, not for each task |
 | The optional typed question in step 7 | Not built |
 | The swap of form order | Not built |
 | A decision on whether an ethics review is required, by the person responsible | Not made. No review has been asked for. |

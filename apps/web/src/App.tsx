@@ -2,7 +2,9 @@
 import "./styles/index.js";
 import "./screens/frame.css";
 import { useEffect, useRef, type ComponentType } from "react";
-import { currentPlay, planFor, recoveryOf, type Phase, type Session } from "./game/session.js";
+import { isPractice } from "@aftermath/simulation";
+import { currentPlay, isEvidence, planFor, recoveryOf, type Phase, type Session } from "./game/session.js";
+import { startSound } from "./game/sound.js";
 import { useGame } from "./game/store.js";
 import { Access } from "./screens/Access.js";
 import { Awakening } from "./screens/Awakening.js";
@@ -37,9 +39,11 @@ const IN_DISTRICT: readonly Phase[] = ["crisis", "review", "intervention", "echo
 /** Where the learner is in the district they are working on. Position only: it is not navigation. */
 function Loop({ session, phase }: { session: Session; phase: Phase }) {
   const plan = session.district ? planFor(session.district) : null;
+  const now = currentPlay(session);
+  if (now && IN_DISTRICT.includes(phase) && !isEvidence(now.scenario)) return <p className="frame__mode">{isPractice(now.scenario.id) ? "Practice: nothing here counts for or against you" : "The whole city"}</p>;
   if (!plan || !IN_DISTRICT.includes(phase)) return null;
-  const steps = ["Crisis", "Archive's review", ...(plan.retry ? ["Second attempt"] : []), "Transfer", "Restored"];
-  const second = currentPlay(session)?.scenario.independent === true;
+  const steps = ["Play", "Review", ...(plan.retry ? ["Second try"] : []), "New problems", "Restored"];
+  const second = now?.scenario.independent === true;
   const current = phase === "restored" ? steps.length - 1 : phase === "transfer" ? steps.length - 2 : second ? 2 : phase === "crisis" ? 0 : 1;
   return (
     <div className="frame__loop">
@@ -62,6 +66,7 @@ export function App() {
   const first = useRef(true);
 
   useEffect(() => applyPrefs(prefs), [prefs]);
+  useEffect(startSound, []);
   // A new screen starts at its heading, for the keyboard and for screen readers.
   useEffect(() => {
     if (first.current) {
@@ -83,11 +88,11 @@ export function App() {
           </p>
           <Loop session={session} phase={shown} />
           <nav className="frame__nav" aria-label="Game">
-            {shown !== "world" && shown !== "access" && shown !== "awakening" && <Button onClick={() => goTo("world")}>City</Button>}
+            {shown !== "world" && shown !== "access" && shown !== "awakening" && <Button icon="city" onClick={() => goTo("world")}>City</Button>}
             {prefs.readAloud && <ReadAloud screen={shown} />}
-            <Button onClick={() => open("mirror")}>Mirror</Button>
-            <Button onClick={() => open("settings")}>Settings</Button>
-            <Button onClick={() => open("about")}>About</Button>
+            <Button icon="person" onClick={() => open("mirror")}>My progress</Button>
+            <Button icon="settings" onClick={() => open("settings")}>Settings</Button>
+            <Button icon="note" onClick={() => open("about")}>About</Button>
           </nav>
         </header>
       )}

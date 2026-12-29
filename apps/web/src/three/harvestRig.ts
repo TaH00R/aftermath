@@ -5,6 +5,7 @@ import { mulberry32 } from "@aftermath/simulation";
 import { APRON_END, ROWS, slotsFor, type HarvestView } from "./crisisModel.js";
 import { part, UNIT_BLOB, UNIT_BOX } from "./geo.js";
 import { MAT } from "./materials.js";
+import type { UnitModel } from "./models.js";
 import { mix, TONE } from "./palette.js";
 import { CHANNEL_X, CRATE, dockAt, FIELD_DEPTH, FURROWS, LEVEL_DEPTH, RIDGES, STEP, type Site } from "./site.js";
 
@@ -100,7 +101,7 @@ export interface HarvestRig {
  * `crops` names each field's crop. `mounds` is how many compost heaps exist in all, `crates` how many fit on the dock. `marks` draws the plan
  * markers (the crisis shows them; the city's Fields district does not).
  */
-export function createHarvestRig(site: Site, crops: readonly string[], mounds: number, crates: number, marks: boolean): HarvestRig {
+export function createHarvestRig(site: Site, crops: readonly string[], mounds: number, crates: number, marks: boolean, food: readonly UnitModel[] | null = null): HarvestRig {
   const rand = mulberry32(41);
   const fields = site.levels.map((L, i) => {
     const slots = slotsFor(L.length);
@@ -134,9 +135,11 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
   const water = new Batch(UNIT_BOX, MAT.water, n * 12 + 4, false);
   const lines = new Batch(UNIT_BOX, MAT.mark, n * 7 + 1, false);
   const lumps = new Batch(UNIT_BLOB, MAT.tint, mounds + sum((f) => f.stones.length));
+  // Crates of the harvest itself, once the models are there; plain boxes until then.
+  const boxes = (food ?? []).map((m) => new Batch(m.shape, m.material, crates));
   const foam = new Batch(UNIT_BOX, MAT.tint, 80, false);
   const group = new THREE.Group();
-  group.add(blocks.mesh, water.mesh, lines.mesh, lumps.mesh, foam.mesh, ...fields.map((f) => f.mesh));
+  group.add(blocks.mesh, water.mesh, lines.mesh, lumps.mesh, foam.mesh, ...boxes.map((x) => x.mesh), ...fields.map((f) => f.mesh));
 
   /** Stretches of channel that carry water right now: [x0, z0, x1, z1, y]. */
   const wet: [number, number, number, number, number][] = [];
@@ -182,7 +185,7 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
     update(v, dim = 1) {
       shade = dim;
       const value = (i: number, j: number): number => v[HEAD + i * PER_FIELD + j]!;
-      for (const batch of [blocks, water, lines, lumps]) batch.begin();
+      for (const batch of [blocks, water, lines, lumps, ...boxes]) batch.begin();
       wet.length = 0;
       const run = (x0: number, z0: number, x1: number, z1: number, y: number, flow: number): void => {
         const w = 0.1 + 0.3 * Math.min(1, flow);
@@ -200,7 +203,9 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
       // The harvest so far on the dock: whole crates, and the last one as full as its share.
       for (let c = 0; c < Math.min(crates, Math.ceil(v[2]! - 1e-6)); c++) {
         const at = dockAt(site, c + 0.5);
-        blocks.put(at.x, at.y, at.z, CRATE.size, CRATE.size * clamp01(v[2]! - c), CRATE.size, c % 2 ? TONE.timber : TONE.straw, 0, dim);
+        const box = boxes[c % boxes.length];
+        if (box) box.put(at.x, at.y, at.z, CRATE.size, CRATE.size * clamp01(v[2]! - c), CRATE.size);
+        else blocks.put(at.x, at.y, at.z, CRATE.size, CRATE.size * clamp01(v[2]! - c), CRATE.size, c % 2 ? TONE.timber : TONE.straw, 0, dim);
       }
 
       // Water still on its way to each terrace and everything below it.
@@ -275,12 +280,12 @@ export function createHarvestRig(site: Site, crops: readonly string[], mounds: n
       });
 
       for (let m = 0, at = HEAD + n * PER_FIELD; m < mounds; m++, at += 3) lumps.put(v[at]!, v[at + 1]!, v[at + 2]!, 0.17, 0.1, 0.17, TONE.compost, m * 1.7, dim * 0.9);
-      for (const batch of [blocks, water, lines, lumps]) batch.end();
+      for (const batch of [blocks, water, lines, lumps, ...boxes]) batch.end();
       ripple(0);
     },
 
     dispose() {
-      for (const m of [blocks.mesh, water.mesh, lines.mesh, lumps.mesh, foam.mesh, ...fields.map((f) => f.mesh)]) m.dispose();
+      for (const m of [blocks.mesh, water.mesh, lines.mesh, lumps.mesh, foam.mesh, ...boxes.map((x) => x.mesh), ...fields.map((f) => f.mesh)]) m.dispose();
     },
   };
 }

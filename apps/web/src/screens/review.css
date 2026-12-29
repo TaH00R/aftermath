@@ -32,11 +32,9 @@
   gap: var(--k-space-2);
   margin: 0;
   color: var(--k-model-text);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-weight: var(--k-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .review__readouts {
   display: flex;
@@ -85,11 +83,9 @@
 .suggestion__why-label {
   margin: 0;
   color: var(--k-model-text);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
   font-weight: var(--k-weight-medium);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .suggestion__title {
   font-size: var(--k-size-xl);
@@ -150,7 +146,7 @@
 }
 .steps-list__note {
   color: var(--k-text-muted);
-  font-family: var(--k-font-mono);
+  font-family: var(--k-font-number);
   font-size: var(--k-size-sm);
 }
 .steps-list__item .k-button {

@@ -19,8 +19,7 @@
   align-items: center;
   gap: var(--k-space-2) var(--k-space-5);
   padding: var(--k-space-2) var(--k-space-5);
-  border-block-end: var(--k-border) solid var(--k-line);
-  background: var(--k-surface-plate);
+  background: var(--k-surface-ground);
 }
 .frame__brand {
   display: flex;
@@ -97,4 +96,76 @@
   max-inline-size: var(--k-measure);
   color: var(--k-text-muted);
   font-size: var(--k-size-lg);
+}
+
+/* The bar's own buttons are quiet until they are pointed at. */
+.frame__nav .k-button {
+  background: transparent;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .frame__nav .k-button:hover {
+    background: var(--k-surface-raised);
+  }
+}
+.frame__mode {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--k-text-muted);
+  font-weight: var(--k-weight-medium);
+}
+/* The steps stay one line in the bar: with little room, only the current one keeps its name in sight. */
+@container (max-width: 34em) {
+  .frame__bar .k-steps {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--k-space-1);
+  }
+  .frame__bar .k-step {
+    grid-template-columns: auto auto;
+    gap: var(--k-space-2);
+    padding: 0 var(--k-space-3) 0 0;
+  }
+  .frame__bar .k-step::before {
+    content: none;
+  }
+  .frame__bar .k-step:not([data-state="current"]) .k-step__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* On a phone the bar is one row: a picture over a small word for each. */
+@media (max-width: 40rem) {
+  .frame__bar {
+    flex-wrap: nowrap;
+    gap: var(--k-space-2);
+  }
+  .frame:has(.frame__nav) .frame__brand {
+    font-size: 0;
+  }
+  .frame__mark {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+  .frame .frame__nav {
+    flex: 1 1 auto;
+    gap: 0;
+    justify-content: flex-end;
+  }
+  .frame .frame__nav .k-button {
+    flex-direction: column;
+    gap: 0;
+    padding-inline: var(--k-space-1);
+    font-size: 0.75rem;
+  }
+  .frame__mode {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
