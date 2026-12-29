@@ -16,7 +16,7 @@ import { Models, Sails, useUnitModels } from "./models.js";
 import { TONE } from "./palette.js";
 import { Brackets, Scatter } from "./props.js";
 import { buildSite, buildSiteTerrain, dockAt, layoutSite, siteModels, siteSpots, X0, type Rect, type Site } from "./site.js";
-import { Stage, useCursor, useEased, useIdle, type Framing } from "./stage.js";
+import { Stage, useCursor, useEased, useIdle, useStageQuality, type Framing } from "./stage.js";
 
 export { describeScene } from "./crisisModel.js";
 export type { CrisisSceneProps } from "./crisisModel.js";
@@ -82,7 +82,8 @@ function TerraceWorld({ site, view, state, playing, changed, selected, onSelect,
   const crops = view.fields.map((f) => f.crop).join();
   const mounds = Math.min(60, state.compost.initial); // shortcut: at most 60 heaps are drawn; raise it if a scenario has more compost units
   const { slots, goal } = view.dock;
-  const statics = useMemo(() => ({ mass: buildSite(site, view.scale, { slots, goal }), land: buildSiteTerrain(site), spots: siteSpots(site), models: siteModels(site) }), [site, view.scale, slots, goal]);
+  const full = useStageQuality() === "full";
+  const statics = useMemo(() => ({ mass: buildSite(site, view.scale, { slots, goal }), land: buildSiteTerrain(site), spots: siteSpots(site, 9, full), models: siteModels(site) }), [site, view.scale, slots, goal, full]);
   const food = useUnitModels(HARVEST);
   const rig = useMemo(() => createHarvestRig(site, crops.split(","), mounds, slots, true, food), [site, crops, mounds, slots, food]);
   useEffect(() => () => void (statics.mass.dispose(), statics.land.dispose()), [statics]);

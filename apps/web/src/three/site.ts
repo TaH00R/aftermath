@@ -331,7 +331,7 @@ export function buildSiteTerrain(site: Site): THREE.BufferGeometry {
 }
 
 /** Rocks, dead trees and scrub on the ground around the site, and rubble on its shelves. */
-export function siteSpots(site: Site, seed = 9): Spot[] {
+export function siteSpots(site: Site, seed = 9, cover = true): Spot[] {
   const rand = mulberry32(seed);
   const out: Spot[] = [];
   const road = roadSlabs(site);
@@ -359,7 +359,7 @@ export function siteSpots(site: Site, seed = 9): Spot[] {
       if (taken(x, z) || (z > site.zEnd && Math.abs(z - riverZ(site, x)) < 3.4)) return 0;
       const d = Math.hypot(Math.max(X0 - x, x - X1, 0), Math.max(-TOP_DEPTH - z, z - site.zEnd, 0));
       return smooth(1.2, 5, d) * (1 - smooth(site.zEnd, site.zEnd + 12, z) * 0.8);
-    }),
+    }, 1, cover),
   );
   const shelves = [{ y: site.topY, z0: -TOP_DEPTH, depth: TOP_DEPTH, from: X0 + 0.3, zc: 99 }, ...site.levels.map((L) => ({ y: L.y, z0: L.z0, depth: LEVEL_DEPTH, from: L.length + 0.7, zc: L.zc }))];
   for (const shelf of shelves) {

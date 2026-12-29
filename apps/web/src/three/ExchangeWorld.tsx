@@ -16,7 +16,7 @@ import { Models, useUnitModels, type Put, type UnitModel } from "./models.js";
 import { TONE } from "./palette.js";
 import { Brackets, Scatter, type Spot } from "./props.js";
 import { landTone } from "./site.js";
-import { Stage, useCursor, useEased, type Framing } from "./stage.js";
+import { Stage, useCursor, useEased, useStageQuality, type Framing } from "./stage.js";
 
 const ANGLES = { wide: { azimuth: 16, elevation: 36 }, tall: { azimuth: 46, elevation: 48 }, turn: 60 };
 const NONE: readonly string[] = [];
@@ -98,7 +98,7 @@ function buildShop(shop: Shop, s: ExchangeState, view: ShopView): THREE.BufferGe
   return g.build();
 }
 
-function spotsOf(shop: Shop): Spot[] {
+function spotsOf(shop: Shop, cover: boolean): Spot[] {
   const rand = mulberry32(29);
   const out: Spot[] = [];
   for (let i = 0; i < 230; i++) {
@@ -109,7 +109,7 @@ function spotsOf(shop: Shop): Spot[] {
     out.push({ kind, x, z, y: ground(shop, x, z), size: kind === "dead" ? 1.2 + rand() * 1.4 : 0.18 + rand() * rand() * 0.8, turn: rand() * 6.28 });
   }
   const open = (x: number, z: number): number => Math.max(Math.abs(x) - shop.width / 2 - 8, -19 - z, z - RACK.z - 2, 0);
-  out.push(...woods(41, [shop.extent.min[0] - 30, -50, shop.extent.max[0] + 30, RACK.z + 22], (x, z) => ground(shop, x, z), (x, z) => smooth(2, 8, open(x, z)) * (1 - smooth(RACK.z, RACK.z + 14, z) * 0.85)));
+  out.push(...woods(41, [shop.extent.min[0] - 30, -50, shop.extent.max[0] + 30, RACK.z + 22], (x, z) => ground(shop, x, z), (x, z) => smooth(2, 8, open(x, z)) * (1 - smooth(RACK.z, RACK.z + 14, z) * 0.85), 1, cover));
   return out;
 }
 
@@ -196,14 +196,15 @@ export function Shopfront({ scenario, state, selected, onSelect, reducedMotion, 
 type WorldProps = Pick<Inner<ExchangeState>, "scenario" | "state" | "selected" | "onSelect"> & { start: ExchangeState; shape: ShopView; shop: Shop; view: ShopView; at: (id: string) => V3 | null; changed: readonly string[] };
 
 function World({ start, shape, shop, view, scenario, state, at, changed, selected, onSelect }: WorldProps) {
+  const full = useStageQuality() === "full";
   const statics = useMemo(
     () => ({
       mass: buildShop(shop, start, shape),
       land: heightfield(shop.extent.min[0] - 44, -70, shop.extent.max[0] + 44, RACK.z + 30, 1.7, (x, z) => ground(shop, x, z), (x, z, _y, steep) => landTone(x, z, steep)),
-      spots: spotsOf(shop),
+      spots: spotsOf(shop, full),
       models: townOf(shop),
     }),
-    [shop, start, shape],
+    [shop, start, shape, full],
   );
   const boxes = useUnitModels(start.goods.map((g) => packed(g.name)));
   const rig = useMemo(() => createShopRig(shop, start.goods.length, boxes), [shop, start, boxes]);

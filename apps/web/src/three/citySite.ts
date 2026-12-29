@@ -49,12 +49,15 @@ let valley: THREE.BufferGeometry | undefined;
 /** The same on every visit, so built once (12 ms). Disposing it on leaving frees only its copy on the graphics card. */
 export const buildValley = (): THREE.BufferGeometry => (valley ??= heightfield(-66, -74, 66, 48, 2, height, (x, z, _y, steep) => landTone(x, z, steep)));
 
-const scenery = new Map<number, Spot[]>();
-/** Scenery in the open, the same on every visit: built once per seed (about 65 ms with the ground cover). */
-export const valleySpots = (seed = 21): readonly Spot[] => scenery.get(seed) ?? (scenery.set(seed, scatterValley(seed)), scenery.get(seed)!);
+const scenery = new Map<string, Spot[]>();
+/** Scenery in the open, the same on every visit: built once (about 65 ms with the ground cover). */
+export const valleySpots = (seed = 21, cover = true): readonly Spot[] => {
+  const key = `${seed}:${cover}`;
+  return scenery.get(key) ?? (scenery.set(key, scatterValley(seed, cover)), scenery.get(key)!);
+};
 
 /** Scenery in the open. It thins out where people are at work again, and is the same otherwise. */
-function scatterValley(seed: number): Spot[] {
+function scatterValley(seed: number, cover: boolean): Spot[] {
   const g = new Geo(seed);
   const out: Spot[] = [];
   for (let i = 0; i < 300; i++) {
@@ -63,7 +66,7 @@ function scatterValley(seed: number): Spot[] {
     const kind = roll < 0.45 ? "rock" : roll < 0.7 ? "scrub" : "dead";
     out.push({ kind, x, z, y: height(x, z), size: kind === "dead" ? 1.1 + g.rand() * 1.3 : 0.2 + g.rand() * g.rand() * 0.9, turn: g.rand() * 6.28 });
   }
-  out.push(...woods(seed + 5, [-56, -60, 56, 40], height, (x, z) => smooth(1.5, 5, clearOf(x, z)) * (1 - smooth(6, 18, z) * 0.85), 0.42));
+  out.push(...woods(seed + 5, [-56, -60, 56, 40], height, (x, z) => smooth(1.5, 5, clearOf(x, z)) * (1 - smooth(6, 18, z) * 0.85), 0.42, cover));
   return out;
 }
 

@@ -16,7 +16,7 @@ import { MAT } from "./materials.js";
 import { Models } from "./models.js";
 import { TONE } from "./palette.js";
 import { Brackets, Scatter } from "./props.js";
-import { Stage, useCursor, useEased, useIdle, type Framing } from "./stage.js";
+import { Stage, useCursor, useEased, useIdle, useStageQuality, type Framing } from "./stage.js";
 
 const ANGLES = { wide: { azimuth: 24, elevation: 38 }, tall: { azimuth: 42, elevation: 48 }, turn: 60 };
 const NONE: readonly string[] = [];
@@ -196,7 +196,8 @@ type WorldProps = Pick<Props, "scenario" | "state" | "selected" | "onSelect"> & 
 
 function World({ site, view, scenario, state, playing, changed, selected, onSelect }: WorldProps) {
   const shape = useMemo(() => gridView(scenario, moduleFor(scenario).init(scenario) as BlackoutState), [scenario]);
-  const statics = useMemo(() => ({ mass: buildGrid(site, shape), land: buildGround(site), spots: groundSpots(site), models: gridModels(site) }), [site, shape]);
+  const full = useStageQuality() === "full";
+  const statics = useMemo(() => ({ mass: buildGrid(site, shape), land: buildGround(site), spots: groundSpots(site, full), models: gridModels(site) }), [site, shape, full]);
   const rig = useMemo(() => createGridRig(site, shape), [site, shape]);
   useEffect(() => () => void (statics.mass.dispose(), statics.land.dispose()), [statics]);
   useEffect(() => () => rig.dispose(), [rig]);

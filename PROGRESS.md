@@ -596,8 +596,8 @@ here is on the full setting only; the light setting, which CI and slow devices u
 - Greenery: grass tufts (twelve blades each, pale at the tip and dark at the root, lit like the ground under them,
   in patches of lush, green, olive and dry grass), ferns at the edges of the woods, wildflowers (amber, white and
   mauve) in open meadows, weeds on the abandoned terrace shelves, and denser woods: trees where there were
-  shrubs, shrubs where there was open grass. One instanced draw for each kind. The light setting draws none of
-  it and fewer shrubs than before, so its cost went down: city 450k triangles (was 510k), Fields 145k (was
+  shrubs, shrubs where there was open grass. One instanced draw for each kind. The light setting neither makes
+  nor draws the cover, and draws fewer shrubs than before, so its cost went down: city 450k triangles (was 510k), Fields 145k (was
   153k), Foundry 173k (was 186k), Exchange 118k (was 128k).
 - Left out, because the scenes already have them or have nothing they apply to: noise on the ground (the land
   is already fbm noise and every prop stands on the same height function), normal and roughness maps made in
@@ -629,9 +629,14 @@ had a concrete case.
   tab saves; `faults.mjs` checks it); labs opened from a practice season counted as evidence; the landing page
   said "3 of 4 districts restored" when all four were; sound off left the audio clock running.
 - `apps/api`: a rollback after SQLite had already rolled back hid the first error. No service uses it yet.
-- Caching: the city's scenery and terrain are the same on every visit, so they are built once. Before, each
-  return to the city spent 66 ms and 12 ms on them (Node, on this box). The crisis scenes still build theirs
-  (about 45 ms), because their layout comes from the crisis.
+- Caching: the city's scenery and terrain are the same on every visit, so they are built once. With the ground
+  cover, each return to the city spent about 65 ms and 12 ms on them (Node, on this box). The crisis scenes still
+  build theirs, because their layout comes from the crisis: Fields takes 28 ms on the full setting and 4 ms on
+  the light one, which skips the cover.
+- GitHub CI for `afb39c6` passed, and Pages deployed. The check job took 17 min 49 s; the one before took
+  10 min 17 s. Every step was slower, the unit tests and the browser install too, which this change does not
+  touch, so most of it looks like a slower runner; the runs before it already took 223 to 406 s for the same
+  keyboard runs.
 - Not changed: `apps/web/src/copy/` is used by no screen yet, as IMPLEMENTATION_ROADMAP.md plans.
 
 ```

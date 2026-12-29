@@ -210,7 +210,7 @@ const ground = (site: GridSite, x: number, z: number): number => {
 export const buildGround = (site: GridSite): THREE.BufferGeometry =>
   heightfield(site.extent.min[0] - 46, site.extent.min[2] - 62, site.extent.max[0] + 62, site.extent.max[2] + 30, 1.7, (x, z) => ground(site, x, z), (x, z, _y, steep) => landTone(x, z, steep));
 
-export function groundSpots(site: GridSite): Spot[] {
+export function groundSpots(site: GridSite, cover = true): Spot[] {
   const rand = mulberry32(17);
   const out: Spot[] = [];
   const [a, b] = [site.extent.min, site.extent.max];
@@ -222,7 +222,7 @@ export function groundSpots(site: GridSite): Spot[] {
     const kind = roll < 0.45 ? "rock" : roll < 0.6 ? "rubble" : roll < 0.75 ? "dead" : "scrub";
     out.push({ kind, x, y: ground(site, x, z), z, size: kind === "dead" ? 1.2 + rand() * 1.4 : 0.18 + rand() * rand() * 0.8, turn: rand() * 6.28 });
   }
-  out.push(...woods(23, [a[0] - 30, a[2] - 40, b[0] + 40, b[2] + 22], (x, z) => ground(site, x, z), (x, z) => (TOWN.some(([, a, c, size]) => Math.hypot(x - a, z - c) < size * 1.3) ? 0 : 1) * smooth(2, 7, near(site, x, z)) * (1 - smooth(b[2] - 4, b[2] + 8, z) * 0.9)));
+  out.push(...woods(23, [a[0] - 30, a[2] - 40, b[0] + 40, b[2] + 22], (x, z) => ground(site, x, z), (x, z) => (TOWN.some(([, a, c, size]) => Math.hypot(x - a, z - c) < size * 1.3) ? 0 : 1) * smooth(2, 7, near(site, x, z)) * (1 - smooth(b[2] - 4, b[2] + 8, z) * 0.9), 1, cover));
   return out;
 }
 

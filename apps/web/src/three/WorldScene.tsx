@@ -13,7 +13,7 @@ import { TONE } from "./palette.js";
 import { cityModels } from "./places.js";
 import { Brackets, Scatter } from "./props.js";
 import { useQuality } from "./quality.js";
-import { Stage, useCursor, useIdle, type Framing } from "./stage.js";
+import { Stage, useCursor, useIdle, useStageQuality, type Framing } from "./stage.js";
 import { describeScene, LEVEL, shownAs, type District, type Shown, type WorldSceneProps } from "./worldModel.js";
 
 const ANGLES = { wide: { azimuth: 12, elevation: 34 }, tall: { azimuth: 30, elevation: 50 }, turn: 60 };
@@ -41,7 +41,8 @@ export default function WorldScene({ districts, selected, onSelect, onEnter, red
 
 export function Valley() {
   const land = useMemo(buildValley, []);
-  const spots = useMemo(() => valleySpots(), []);
+  const full = useStageQuality() === "full";
+  const spots = useMemo(() => valleySpots(21, full), [full]);
   useEffect(() => () => land.dispose(), [land]);
   return (
     <>
