@@ -572,3 +572,33 @@ site has a favicon, a touch icon and a picture for shared links. No trademark se
 Not done: Hindi (optional; it needs a reviewer who reads it). Needs a person: a screen reader, frame rate on real
 devices, how the sound and read aloud sound, the pilot. The five other designs of the design lab
 were not walked again after the new look.
+
+### 29 December: realism pass (the fork only, branch `realism`)
+
+A list of game-lighting steps written for a snowy racing game, applied where they fit these scenes. Everything
+here is on the full setting only; the light setting, which CI and slow devices use, is unchanged.
+
+- Evening light. The day sky is now an evening panorama (Poly Haven, `belfast_sunset_puresky`, CC0). It lights
+  the scene and stands behind it, turned so that its sun (found as the brightest column when it loads) stands
+  where the one warm orange sun light comes from: 16 degrees up, at the right of the views. Not ahead of the
+  camera as the list asks: from there each terrace wall shades the bed in front of it, and the beds show how the
+  crops are doing. No fill light once the panorama has arrived; the sky gives a cool shade.
+- Light in the air (`AirPass`, post.tsx): for each pixel 30 steps from the camera through thin haze and a low,
+  uneven mist. Each step takes sunlight where the sun's shadow map says the sun reaches, so trees throw shafts,
+  plus sky light; far things take the sky's colour, warmer towards the sun. Half size, jittered, then blended in
+  with a depth-aware blur. It replaces the linear fog on full.
+- Leaves glow at their edges when the sun is behind them (a cheap stand-in for light scattered inside them),
+  never in shade. Seen when the view is turned towards the sun.
+- The grade, last: the ACES curve three.js uses, cool shade and slightly warm light, darker corners, a faint colour
+  shift at the edges of the lens, fine grain that changes with every picture, then sRGB once. Bloom stays before
+  it, on the linear picture. The tilt-shift blur is gone: it made the scenes read as models.
+- Surface textures use 16x anisotropic filtering (three.js caps it at what the GPU allows).
+- Left out, because the scenes already have them or have nothing they apply to: noise on the ground (the land
+  is already fbm noise and every prop stands on the same height function), normal and roughness maps made in
+  code (the CC0 photo maps are there, read from three sides), GTAOPass (not in three.js 0.188; the scenes have
+  their own occlusion pass), a planar mirror (the only water is a small reservoir seen from above, which the
+  sky panorama already mirrors), snow thrown by wheels, motion blur and the speed camera (nothing drives, and
+  the camera mostly stands still).
+
+Pictures before and after: `apps/web/shots/realism/` (not in git; made with `e2e/scenes.mjs` on the build
+machine, software WebGL, so they show the look, not the frame rate).

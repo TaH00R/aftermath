@@ -40,8 +40,8 @@ LAYERS = [
     ("plaster", "Plaster001"),
 ]
 
-# Image-based light: a day sky with soft cloud, and a night sky for the Foundry.
-HDRIS = ["kloofendal_48d_partly_cloudy_puresky", "moonless_golf"]
+# Image-based light: an evening sky with the sun low on the horizon, and a night sky for the Foundry.
+HDRIS = ["belfast_sunset_puresky", "moonless_golf"]
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path(__file__).resolve().parent / ".cache"

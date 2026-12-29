@@ -108,6 +108,7 @@ export function loadSurfaces(base = import.meta.env.BASE_URL): void {
     tex.magFilter = THREE.LinearFilter;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.generateMipmaps = true;
+    tex.anisotropy = 16; // sharp ground at a glancing view; three.js caps it at what the GPU allows
     tex.anisotropy = 8;
     if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
@@ -240,6 +241,25 @@ const ROUGH = /* glsl */ `
 #endif
 `;
 
+/**
+ * Sunlight through thin leaves (a cheap stand-in for light scattered inside them): when the sun is behind a crown
+ * as seen from the camera, its edges glow with the sun's colour, more where they are lit and thin, never in shade.
+ */
+const GLOW = /* glsl */ `
+#if defined(SURFACE_DETAIL) && NUM_DIR_LIGHTS > 0
+{
+  vec3 toEye = normalize(vViewPosition);
+  float behind = pow(max(dot(-toEye, directionalLights[0].direction), 0.0), 3.0);
+  float edge = 1.0 - abs(dot(normal, toEye));
+  float lit = 1.0;
+  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+    lit = getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]);
+  #endif
+  outgoingLight += diffuseColor.rgb * directionalLights[0].color * behind * mix(0.2, 1.0, edge) * lit * 0.7;
+}
+#endif
+`;
+
 /** A standard (PBR) material whose surfaces are picked from vertex or instance colours. `fixed` forces one layer. */
 /** `photo`: how much of the photograph's own colour shows. `wear`: how much grime and streaking. */
 export function surfaced(params: THREE.MeshStandardMaterialParameters, fixed?: Layer, photo = 0.35, wear = 1): THREE.MeshStandardMaterial {
@@ -255,7 +275,8 @@ export function surfaced(params: THREE.MeshStandardMaterialParameters, fixed?: L
       .replace("#include <common>", `#include <common>\n${COMMON}\nflat varying float vLayer;\nuniform float uPhoto;\nuniform float uWear;`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${SAMPLE}`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\n${ROUGH}`)
-      .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${BUMP}`);
+      .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${BUMP}`)
+      .replace("#include <opaque_fragment>", `${fixed === "foliage" ? GLOW : ""}\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `surfaced-${fixed ?? "auto"}`; // uPhoto and uWear are uniforms: one program serves every amount
   return track(m);
@@ -402,7 +423,7 @@ export function waterMaterial(): THREE.MeshStandardMaterial {
       .replace("#include <common>", head)
       .replace("#include <color_fragment>", "#include <color_fragment>\n#ifdef SURFACE_DETAIL\ndiffuseColor.rgb *= 0.45;\n#endif")
       .replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>\n${RIPPLE}`)
-      .replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n#ifdef SURFACE_DETAIL\nradiance *= 3.0;\n#endif");
+      .replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n#ifdef SURFACE_DETAIL\nradiance *= 1.8;\n#endif");
   };
   m.customProgramCacheKey = () => "water";
   return track(m);

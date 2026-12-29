@@ -199,7 +199,7 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
         >
           <StageContext.Provider value={stage}>
             <Atmosphere box={extent} night={night} quality={quality} />
-            {quality === "full" && <Post night={night} />}
+            {quality === "full" && <Post night={night} box={extent} />}
             <Rig framing={framing} turn={turn} onTurn={setTurn} zoom={zoom} onZoom={wheel ? zoomBy : null} focus={focus} drift={drift} pan={pan} />
             <Budget />
             {children}
@@ -233,19 +233,45 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
 
 /** A low sun in the west: tops and west faces are warm and bright, south faces are half lit, and shadows run long to the east. */
 const SUN = new THREE.Vector3(-0.8, 0.52, 0.22).normalize();
+/**
+ * Full setting, by day: an evening sun 16 degrees up, at the right of the views (they look from about 20 degrees
+ * round from +z), so shadows run long to the left. Not ahead of the camera, where it would put the leaves' glow in
+ * view: from there each terrace wall would shade the bed in front of it, and the beds show how the crops are doing.
+ * The sky panorama is turned to put its own sun there (Atmosphere), which stands only 2 degrees up: too flat to light by.
+ */
+const EVENING = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(74), THREE.MathUtils.degToRad(88));
+const EMBER = new THREE.Color(1, 0.5, 0.22);
 
 /** Image-based light: a sky panorama, fetched once per visit. CC0, Poly Haven (see tools/assets/fetch_textures.py). */
-const SKY = { day: "sky-kloofendal_48d_partly_cloudy_puresky.hdr", night: "sky-moonless_golf.hdr" };
-const skies = new Map<string, Promise<THREE.DataTexture>>();
-const skyOf = (file: string): Promise<THREE.DataTexture> => {
+const SKY = { day: "sky-belfast_sunset_puresky.hdr", night: "sky-moonless_golf.hdr" };
+/** A panorama, and where its sun is: the angle atan2(z, x) at which three.js shows its brightest column. */
+interface Sky {
+  hdr: THREE.DataTexture;
+  sun: number;
+}
+const skies = new Map<string, Promise<Sky>>();
+const skyOf = (file: string): Promise<Sky> => {
   let p = skies.get(file);
-  if (!p) skies.set(file, (p = new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}`)));
+  if (!p) skies.set(file, (p = new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}`).then((hdr) => ({ hdr, sun: sunOf(hdr) }))));
   return p;
 };
+function sunOf(hdr: THREE.DataTexture): number {
+  const { data, width, height } = hdr.image as { data: Uint16Array | Float32Array; width: number; height: number };
+  const at = data instanceof Uint16Array ? (i: number): number => THREE.DataUtils.fromHalfFloat(data[i]!) : (i: number): number => data[i]!;
+  let best = -1;
+  let column = 0;
+  for (let i = 0; i < width * height; i++) {
+    const v = at(i * 4) + at(i * 4 + 1) + at(i * 4 + 2);
+    if (v > best) [best, column] = [v, i % width];
+  }
+  return ((column + 0.5) / width - 0.5) * Math.PI * 2;
+}
 
 /**
  * Sky, haze and the one light that casts shadows. The same in every scene, so they read as one place.
- * Until the sky panorama arrives, a hemisphere light stands in for it, so nothing waits and nothing is black.
+ * Light setting: a hemisphere light, a plain sky colour and linear fog. Full setting: the sky panorama lights the
+ * scene and stands behind it, and the air pass (post.tsx) gives the haze; the hemisphere light stands in only
+ * until the panorama arrives, so nothing waits and nothing is black.
  */
 function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality: Quality }) {
   const sun = useRef<THREE.DirectionalLight>(null);
@@ -264,6 +290,7 @@ function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality
   }, [cx, cy, cz, r, gl]);
   // Photographic surfaces and sky light only on full: on a slow device they would hold up every frame.
   const full = quality === "full";
+  const evening = full && !night;
   useLayoutEffect(() => setDetail(full), [full]); // before the first frame, so no shader is built twice
   useEffect(() => {
     if (!full) return;
@@ -277,14 +304,21 @@ function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality
     if (!full) return;
     let live = true;
     let env: THREE.Texture | null = null;
+    scene.background = night ? TONE.fog : TONE.haze;
     skyOf(night ? SKY.night : SKY.day)
-      .then((hdr) => {
+      .then(({ hdr, sun }) => {
         if (!live) return;
         const pm = new THREE.PMREMGenerator(gl);
         env = pm.fromEquirectangular(hdr).texture;
         pm.dispose();
         scene.environment = env;
-        scene.environmentIntensity = night ? 1.8 : 0.7;
+        scene.environmentIntensity = night ? 1.8 : 0.4;
+        // three.js turns a panorama by -y about the vertical: this puts the panorama's sun where the light comes from.
+        const turn = night ? 0 : sun - Math.atan2(EVENING.z, EVENING.x);
+        scene.environmentRotation.set(0, turn, 0);
+        scene.backgroundRotation.set(0, turn, 0);
+        hdr.mapping = THREE.EquirectangularReflectionMapping;
+        scene.background = hdr;
         setLit(true);
         invalidate();
       })
@@ -294,27 +328,29 @@ function Atmosphere({ box, night, quality }: { box: Box; night: boolean; quality
     return () => {
       live = false;
       if (scene.environment === env) scene.environment = null;
+      scene.background = null;
       env?.dispose();
       setLit(false);
     };
   }, [gl, scene, night, invalidate, full]);
   const haze = night ? TONE.fog : TONE.haze;
+  const toSun = evening ? EVENING : SUN;
   return (
     <>
-      <color attach="background" args={[haze]} />
-      <fog attach="fog" args={[haze, 40, 200]} />
-      {/* Light from the whole sky, so a face in shadow is cool and dim but never black. Less once the sky panorama lights the scene. */}
-      <hemisphereLight args={[night ? TONE.moon : TONE.sky, TONE.bounce, (night ? 1.5 : 1.9) * (lit ? 0.25 : 1)]} />
+      {!full && <color attach="background" args={[haze]} />}
+      {!full && <fog attach="fog" args={[haze, 40, 200]} />}
+      {/* Light from the whole sky, so a face in shadow is cool and dim but never black. Once the sky panorama lights the scene, by day it is all sky. */}
+      <hemisphereLight args={[night ? TONE.moon : TONE.sky, TONE.bounce, (night ? 1.5 : 1.9) * (lit ? (night ? 0.25 : 0) : 1)]} />
       <directionalLight
         ref={sun}
-        color={night ? TONE.moon : TONE.sun}
-        intensity={night ? 1.6 : 3.4}
-        position={[cx + SUN.x * r * 2.2, cy + SUN.y * r * 2.2, cz + SUN.z * r * 2.2]}
+        color={night ? TONE.moon : evening ? EMBER : TONE.sun}
+        intensity={night ? 1.6 : evening ? 5.5 : 3.4}
+        position={[cx + toSun.x * r * 2.2, cy + toSun.y * r * 2.2, cz + toSun.z * r * 2.2]}
         castShadow
         shadow-mapSize={quality === "full" ? [4096, 4096] : [1024, 1024]}
-        shadow-radius={2.5}
+        shadow-radius={2}
         shadow-bias={-0.0004}
-        shadow-normalBias={0.04}
+        shadow-normalBias={evening ? 0.06 : 0.04}
       >
         <orthographicCamera attach="shadow-camera" args={[-r, r, r, -r, 0.5, r * 4.4]} />
       </directionalLight>

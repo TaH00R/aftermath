@@ -1,16 +1,16 @@
-// The camera's film: ambient occlusion, bloom on lamps, a little tilt-shift, grading, tone mapping and smooth edges.
-// Built from three.js's own passes plus two small shaders here, so it follows the installed three.js exactly.
+// The camera's film: ambient occlusion, light in the air, bloom on lamps, a film curve and grade, and smooth edges.
+// Built from three.js's own passes plus a few small shaders here, so it follows the installed three.js exactly.
 // It draws only when the scene draws (the canvas renders on demand), and not at all on the light quality setting.
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { Pass, FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import type { Box } from "./frame.js";
 
 /** Layer for name plates: drawn last, after the film effects, so they stay sharp. */
 export const OVERLAY = 1;
@@ -26,6 +26,8 @@ class OcclusionPass extends Pass {
   private readonly mixQuad: FullScreenQuad;
   private readonly aoMat: THREE.ShaderMaterial;
   private readonly mixMat: THREE.ShaderMaterial;
+  /** The depth of this frame's scene. The composer's second buffer has a depth texture of its own that nothing draws into. */
+  depth: THREE.Texture | null = null;
 
   constructor(private readonly camera: THREE.PerspectiveCamera, radius: number, strength: number) {
     super();
@@ -123,6 +125,7 @@ class OcclusionPass extends Pass {
 
   override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget): void {
     const depth = readBuffer.depthTexture;
+    this.depth = depth;
     for (const m of [this.aoMat, this.mixMat]) {
       m.uniforms.tDepth!.value = depth;
       m.uniforms.uProjInv!.value.copy(this.camera.projectionMatrixInverse);
@@ -145,59 +148,249 @@ class OcclusionPass extends Pass {
   }
 }
 
-/** Tilt-shift (the top and bottom of the picture a little soft, as in a photo of a model), vignette and a gentle grade. */
-const FinishShader = {
+const FULL_QUAD = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+/** How the air looks: thin haze everywhere, and a low mist `height` deep over the ground, uneven and thickest at `ground`. */
+interface Air {
+  haze: number;
+  mist: number;
+  height: number;
+  /** Sky light the air scatters, the same from every side. */
+  sky: THREE.Color;
+}
+const AIR: Record<"day" | "night", Air> = {
+  day: { haze: 0.0005, mist: 0.022, height: 2.6, sky: new THREE.Color(0.12, 0.14, 0.22) },
+  night: { haze: 0.0008, mist: 0.02, height: 2.2, sky: new THREE.Color(0.012, 0.016, 0.03) },
+};
+
+/**
+ * Light in the air. For each pixel a ray runs from the camera to the surface in 30 steps (each pixel starts at a
+ * slightly different place, so no bands show) through the haze and the mist. Each step adds sunlight where the
+ * sun's shadow map says the sun reaches, so trees throw shafts, plus sky light, then dims what is behind it: far
+ * things take the colour of the sky, warmer towards the sun. Half size, then blended into the picture in place
+ * (picture x what gets through + light) with a small depth-aware blur, so it does not bleed over near edges.
+ * It reads the depth `depth` gives and never draws into a buffer that holds it, which WebGL would refuse.
+ */
+class AirPass extends Pass {
+  private readonly air: THREE.WebGLRenderTarget;
+  private readonly marchMat: THREE.ShaderMaterial;
+  private readonly mixMat: THREE.ShaderMaterial;
+  private readonly marchQuad: FullScreenQuad;
+  private readonly mixQuad: FullScreenQuad;
+  sun: THREE.DirectionalLight | null = null;
+
+  constructor(private readonly camera: THREE.PerspectiveCamera, private readonly depth: () => THREE.Texture | null, look: Air, ground: number, far: number) {
+    super();
+    this.needsSwap = false;
+    this.air = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+    this.marchMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tDepth: { value: null },
+        uShadow: { value: null },
+        uShadowOn: { value: 0 },
+        uShadowMatrix: { value: new THREE.Matrix4() },
+        uProjInv: { value: new THREE.Matrix4() },
+        uCamWorld: { value: new THREE.Matrix4() },
+        uCamPos: { value: new THREE.Vector3() },
+        uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+        uSunColor: { value: new THREE.Color() },
+        uSky: { value: look.sky },
+        uGround: { value: ground },
+        uMist: { value: look.mist },
+        uMistHeight: { value: look.height },
+        uHaze: { value: look.haze },
+        uFar: { value: far },
+      },
+      vertexShader: FULL_QUAD,
+      fragmentShader: /* glsl */ `
+        uniform highp sampler2D tDepth;
+        uniform sampler2DShadow uShadow;
+        uniform float uShadowOn;
+        uniform mat4 uShadowMatrix, uProjInv, uCamWorld;
+        uniform vec3 uCamPos, uSunDir, uSunColor, uSky;
+        uniform float uGround, uMist, uMistHeight, uHaze, uFar;
+        varying vec2 vUv;
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + 0.1);
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+        float noise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+                     mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+        }
+        void main() {
+          float d = texture2D(tDepth, vUv).x;
+          vec4 v = uProjInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
+          vec3 ray = (uCamWorld * vec4(v.xyz / v.w, 1.0)).xyz - uCamPos;
+          float len = length(ray);
+          vec3 dir = ray / len;
+          len = d >= 1.0 ? uFar : min(len, uFar);
+          // Henyey-Greenstein phase, g = 0.6: the air shines most when you look towards the sun.
+          float mu = dot(dir, uSunDir);
+          float phase = 0.64 / (12.566 * pow(1.36 - 1.2 * mu, 1.5));
+          float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          const int N = 30;
+          float dt = len / float(N);
+          vec3 light = vec3(0.0);
+          float through = 1.0;
+          for (int i = 0; i < N; i++) {
+            vec3 x = uCamPos + dir * ((float(i) + jitter) * dt);
+            float mist = uMist * exp(-max(x.y - uGround, 0.0) / uMistHeight) * (0.3 + 1.4 * noise(x * vec3(0.06, 0.16, 0.06)));
+            float sun = 1.0;
+            if (uShadowOn > 0.5) {
+              vec3 sc = (uShadowMatrix * vec4(x, 1.0)).xyz;
+              if (all(greaterThan(sc, vec3(0.0))) && all(lessThan(sc, vec3(1.0)))) sun = texture(uShadow, vec3(sc.xy, sc.z - 0.001));
+            }
+            float a = 1.0 - exp(-(uHaze + mist) * dt);
+            light += through * a * (uSunColor * sun * phase + uSky);
+            through *= 1.0 - a;
+          }
+          gl_FragColor = vec4(light, through);
+        }`,
+    });
+    this.mixMat = new THREE.ShaderMaterial({
+      uniforms: { tAir: { value: null }, tDepth: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uHalf: { value: new THREE.Vector2(1, 1) } },
+      // colour = light + picture x what gets through; the picture's alpha is kept
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.SrcAlphaFactor,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: FULL_QUAD,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D tAir;
+        uniform highp sampler2D tDepth;
+        uniform mat4 uProjInv;
+        uniform vec2 uHalf;
+        varying vec2 vUv;
+        float viewZ(vec2 uv) {
+          vec4 p = uProjInv * vec4(uv * 2.0 - 1.0, texture2D(tDepth, uv).x * 2.0 - 1.0, 1.0);
+          return p.z / p.w;
+        }
+        void main() {
+          float z0 = viewZ(vUv);
+          vec2 h = vUv * uHalf;
+          vec2 c0 = floor(h) + 0.5;
+          vec4 sum = vec4(0.0);
+          float wsum = 0.0;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+            vec2 t = c0 + vec2(float(i), float(j));
+            vec2 uv = t / uHalf;
+            float w = max(0.0, 1.6 - length(t - h)) * exp(-abs(viewZ(uv) - z0) / max(abs(z0), 1.0) * 40.0);
+            sum += texture2D(tAir, uv) * w;
+            wsum += w;
+          }
+          gl_FragColor = wsum > 1e-4 ? sum / wsum : texture2D(tAir, vUv);
+        }`,
+    });
+    this.marchQuad = new FullScreenQuad(this.marchMat);
+    this.mixQuad = new FullScreenQuad(this.mixMat);
+  }
+
+  override setSize(width: number, height: number): void {
+    const w = Math.max(1, width >> 1);
+    const h = Math.max(1, height >> 1);
+    this.air.setSize(w, h);
+    this.mixMat.uniforms.uHalf!.value.set(w, h);
+  }
+
+  override render(renderer: THREE.WebGLRenderer, _writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget): void {
+    const m = this.marchMat.uniforms;
+    const cam = this.camera;
+    const depth = this.depth();
+    m.tDepth!.value = depth;
+    m.uProjInv!.value.copy(cam.projectionMatrixInverse);
+    m.uCamWorld!.value.copy(cam.matrixWorld);
+    m.uCamPos!.value.setFromMatrixPosition(cam.matrixWorld);
+    const sun = this.sun;
+    const map = sun?.shadow.map?.depthTexture ?? null;
+    m.uShadow!.value = map;
+    m.uShadowOn!.value = map ? 1 : 0;
+    if (sun) {
+      m.uShadowMatrix!.value.copy(sun.shadow.matrix);
+      m.uSunDir!.value.subVectors(sun.position, sun.target.position).normalize();
+      m.uSunColor!.value.copy(sun.color).multiplyScalar(sun.intensity);
+    }
+    renderer.setRenderTarget(this.air);
+    this.marchQuad.render(renderer);
+    const x = this.mixMat.uniforms;
+    x.tAir!.value = this.air.texture;
+    x.tDepth!.value = depth;
+    x.uProjInv!.value.copy(cam.projectionMatrixInverse);
+    const clears = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
+    this.mixQuad.render(renderer);
+    renderer.autoClear = clears;
+  }
+
+  override dispose(): void {
+    this.air.dispose();
+    this.marchMat.dispose();
+    this.mixMat.dispose();
+    this.marchQuad.dispose();
+    this.mixQuad.dispose();
+  }
+}
+
+/**
+ * The grade, last and in linear light, then sRGB once: a film curve (the ACES fit three.js uses) that rolls the
+ * brightest light off instead of cutting it, cool shade and slightly warm light, darker corners, a faint colour
+ * shift towards the edges of the lens, and fine grain that changes with every picture. Each is meant to go unseen
+ * on its own. Bloom comes before it, on the linear picture, so only light far brighter than white glows.
+ */
+const GradeShader = {
   uniforms: {
     tDiffuse: { value: null },
-    uSize: { value: new THREE.Vector2(1, 1) },
-    uBlur: { value: 1 },
-    uFocus: { value: 0.55 },
-    uVignette: { value: 0.32 },
-    uWarm: { value: 0.03 },
+    uExposure: { value: 1 },
+    uVignette: { value: 0.12 },
+    uTone: { value: 1 },
+    uShift: { value: 0.0035 },
+    uGrain: { value: 0.045 },
+    uSeed: { value: 0 },
   },
-  vertexShader: /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  vertexShader: FULL_QUAD,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
-    uniform vec2 uSize;
-    uniform float uBlur;
-    uniform float uFocus;
-    uniform float uVignette;
-    uniform float uWarm;
+    uniform float uExposure, uVignette, uTone, uShift, uGrain, uSeed;
     varying vec2 vUv;
+    vec3 aces(vec3 c) {
+      const mat3 IN = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777));
+      const mat3 OUT = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));
+      c = IN * (c * uExposure / 0.6);
+      c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081);
+      return clamp(OUT * c, 0.0, 1.0);
+    }
     void main() {
-      // Distance from the band in focus, a little below the middle where the subject usually sits.
-      float off = abs(vUv.y - uFocus) * 2.0;
-      float r = smoothstep(0.35, 1.0, off) * uBlur * 3.0;
-      vec3 c = texture2D(tDiffuse, vUv).rgb;
-      if (r > 0.05) {
-        vec3 acc = c;
-        float n = 1.0;
-        for (int i = 0; i < 8; i++) {
-          float a = float(i) * 0.785398;
-          vec2 o = vec2(cos(a), sin(a)) * r / uSize;
-          acc += texture2D(tDiffuse, vUv + o).rgb + texture2D(tDiffuse, vUv + o * 2.0).rgb;
-          n += 2.0;
-        }
-        c = acc / n;
-      }
-      // Warm the light, cool the shade: split toning by brightness.
-      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      c *= mix(vec3(1.0 - uWarm, 1.0, 1.0 + uWarm * 1.2), vec3(1.0 + uWarm, 1.0, 1.0 - uWarm), smoothstep(0.02, 0.5, l));
       vec2 q = vUv - 0.5;
-      c *= 1.0 - uVignette * smoothstep(0.25, 0.85, dot(q, q) * 2.2);
+      vec2 shift = q * dot(q, q) * uShift;
+      vec3 c = vec3(texture2D(tDiffuse, vUv - shift).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv + shift).b);
+      c = aces(c);
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      c *= mix(mix(vec3(1.0), vec3(0.94, 0.985, 1.07), uTone), mix(vec3(1.0), vec3(1.04, 1.0, 0.95), uTone), smoothstep(0.04, 0.5, l));
+      c *= 1.0 - uVignette * smoothstep(0.15, 0.9, dot(q, q) * 2.0);
+      uvec2 g = uvec2(gl_FragCoord.xy) * uvec2(1597334673u, 3812015801u) + uint(uSeed) * 2654435761u;
+      float n = float((g.x ^ g.y) * 1597334673u) / 4294967295.0;
+      c = clamp(c * (1.0 + (n - 0.5) * uGrain), 0.0, 1.0);
+      c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
       gl_FragColor = vec4(c, 1.0);
     }`,
 };
 
 /** Takes over drawing the canvas: the scene goes through the passes above, then to the screen. `night`: lamps glow. */
-export function Post({ night }: { night: boolean }) {
+export function Post({ night, box }: { night: boolean; box: Box }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const dpr = useThree((s) => s.viewport.dpr);
-  // Tilt-shift only on a picture large enough for it to read as a lens, not as blur.
-  const lens = size.width >= 720;
+  const [ground, far] = [box.min[1], Math.hypot(box.max[0] - box.min[0], box.max[2] - box.min[2]) * 3];
   const parts = useMemo(() => {
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 0 });
     target.depthTexture = new THREE.DepthTexture(1, 1);
@@ -206,23 +399,25 @@ export function Post({ night }: { night: boolean }) {
     composer.addPass(new RenderPass(scene, camera));
     const ao = new OcclusionPass(camera, 1.5, 1);
     composer.addPass(ao);
-    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), night ? 0.42 : 0.12, 0.5, night ? 0.9 : 1.6);
-    composer.addPass(bloom);
-    const finish = new ShaderPass(FinishShader);
-    composer.addPass(finish);
-    composer.addPass(new OutputPass());
+    const air = new AirPass(camera, () => ao.depth, night ? AIR.night : AIR.day, ground, far);
+    composer.addPass(air);
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), night ? 0.42 : 0.12, 0.5, night ? 0.9 : 1.6));
+    const grade = new ShaderPass(GradeShader);
+    composer.addPass(grade);
     composer.addPass(new SMAAPass());
-    return { composer, finish, bloom };
-  }, [gl, scene, camera, night]);
+    return { composer, grade, air };
+  }, [gl, scene, camera, night, ground, far]);
   useEffect(() => {
     parts.composer.setPixelRatio(dpr);
     parts.composer.setSize(size.width, size.height);
-    parts.finish.uniforms.uSize!.value.set(size.width * dpr, size.height * dpr);
-    parts.finish.uniforms.uBlur!.value = lens ? 0.45 : 0;
-    parts.finish.uniforms.uVignette!.value = night ? 0.22 : 0.1;
-  }, [parts, size.width, size.height, dpr, lens, night]);
+    parts.grade.uniforms.uVignette!.value = night ? 0.2 : 0.12;
+  }, [parts, size.width, size.height, dpr, night]);
   useEffect(() => () => parts.composer.dispose(), [parts]);
   useFrame(() => {
+    // The light that casts shadows lights the air too; found once, again if the scene replaces it.
+    if (!parts.air.sun?.parent) parts.air.sun = scene.children.find((o): o is THREE.DirectionalLight => o instanceof THREE.DirectionalLight && o.castShadow) ?? null;
+    parts.grade.uniforms.uExposure!.value = gl.toneMappingExposure;
+    parts.grade.uniforms.uSeed!.value = (parts.grade.uniforms.uSeed!.value + 1) % 4096;
     const all = camera.layers.mask;
     camera.layers.disable(OVERLAY);
     parts.composer.render();

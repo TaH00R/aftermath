@@ -135,8 +135,8 @@
  "license": "CC0 1.0, ambientCG (https://ambientcg.com)",
  "skies": [
   {
-   "file": "sky-kloofendal_48d_partly_cloudy_puresky.hdr",
-   "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+   "file": "sky-belfast_sunset_puresky.hdr",
+   "url": "https://polyhaven.com/a/belfast_sunset_puresky",
    "license": "CC0 1.0, Poly Haven"
   },
   {
