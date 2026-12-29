@@ -27,7 +27,7 @@ async function open(state) {
 }
 try {
   const first = await open();
-  check((await first.page.getByRole("button", { name: /^Begin/ }).count()) === 1, "a new visitor sees the title and Begin");
+  check((await first.page.getByRole("button", { name: /^Play$/ }).count()) === 1, "a new visitor sees the title and Play");
   await first.context.close();
   for (const district of ["Fields", "Foundry", "Exchange"]) {
     const { context, page, button } = await open("city");
