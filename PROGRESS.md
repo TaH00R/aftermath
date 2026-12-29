@@ -673,5 +673,5 @@ node apps/web/e2e/shots.mjs --states city-restored --widths 1440 --view --render
   --press "Enter Foundry|Close mission" --out apps/web/shots/readme2
 ```
 
-Not checked: how the films sound (a person must listen), and whether GitHub shows a player for an mp4 in its file
-view (the README links to the Pages copy, which browsers play).
+GitHub's file view has no player for an mp4, only "View raw", so the README posters link to the Pages copy,
+which browsers play. Not checked: how the films sound (a person must listen).

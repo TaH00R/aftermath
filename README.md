@@ -13,9 +13,12 @@ The game runs entirely in the browser. It needs no server, account, API key or `
 
 ## Films
 
-| | |
-| --- | --- |
-| [![Play the launch film: the words "The city stopped working." over the ruined 3D city.](docs/film/aftermath-yc.jpg)](https://tah00r.github.io/aftermath/film/aftermath-yc.mp4) **Launch film** (1 min 22 s) | [![Play the documentary: the US Northeast from orbit on the night of the 2003 blackout.](docs/film/aftermath-documentary.jpg)](https://tah00r.github.io/aftermath/film/aftermath-documentary.mp4) **Documentary: systems fail together** (1 min 26 s) |
+<table>
+<tr>
+<td width="50%"><a href="https://tah00r.github.io/aftermath/film/aftermath-yc.mp4"><img src="docs/film/aftermath-yc.jpg" alt="Play the launch film: the words &quot;The city stopped working.&quot; over the ruined 3D city."></a><br><b>Launch film</b> (1 min 22 s)</td>
+<td width="50%"><a href="https://tah00r.github.io/aftermath/film/aftermath-documentary.mp4"><img src="docs/film/aftermath-documentary.jpg" alt="Play the documentary: the US Northeast from orbit on the night of the 2003 blackout."></a><br><b>Documentary: systems fail together</b> (1 min 26 s)</td>
+</tr>
+</table>
 
 Both films have a synthetic voice and captions. [docs/film](docs/film/README.md) has the transcripts, the source of
 each fact and the picture credits.
