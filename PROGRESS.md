@@ -573,7 +573,7 @@ Not done: Hindi (optional; it needs a reviewer who reads it). Needs a person: a 
 devices, how the sound and read aloud sound, the pilot. The five other designs of the design lab
 were not walked again after the new look.
 
-### 29 December: realism pass (the fork only, branch `realism`)
+### 29 December: realism pass (branch `realism`, then `main` on both remotes)
 
 A list of game-lighting steps written for a snowy racing game, applied where they fit these scenes. Everything
 here is on the full setting only; the light setting, which CI and slow devices use, is unchanged.
@@ -593,6 +593,12 @@ here is on the full setting only; the light setting, which CI and slow devices u
   shift at the edges of the lens, fine grain that changes with every picture, then sRGB once. Bloom stays before
   it, on the linear picture. The tilt-shift blur is gone: it made the scenes read as models.
 - Surface textures use 16x anisotropic filtering (three.js caps it at what the GPU allows).
+- Greenery: grass tufts (twelve blades each, pale at the tip and dark at the root, lit like the ground under them,
+  in patches of lush, green, olive and dry grass), ferns at the edges of the woods, wildflowers (amber, white and
+  mauve) in open meadows, weeds on the abandoned terrace shelves, and denser woods: trees where there were
+  shrubs, shrubs where there was open grass. One instanced draw for each kind. The light setting draws none of
+  it and fewer shrubs than before, so its cost went down: city 450k triangles (was 510k), Fields 145k (was
+  153k), Foundry 173k (was 186k), Exchange 118k (was 128k).
 - Left out, because the scenes already have them or have nothing they apply to: noise on the ground (the land
   is already fbm noise and every prop stands on the same height function), normal and roughness maps made in
   code (the CC0 photo maps are there, read from three sides), GTAOPass (not in three.js 0.188; the scenes have
@@ -602,3 +608,38 @@ here is on the full setting only; the light setting, which CI and slow devices u
 
 Pictures before and after: `apps/web/shots/realism/` (not in git; made with `e2e/scenes.mjs` on the build
 machine, software WebGL, so they show the look, not the frame rate).
+
+### 29 December: audit fixes, memory and caching
+
+An audit of the whole repository (the 3D code by me, the rest by one helper), then fixes for every finding that
+had a concrete case.
+
+- Old renderers stayed in memory. Each scene has its own canvas, and three.js leaves a listener on each shared
+  geometry, material and texture that a renderer draws. The shared ones live for the whole visit, so each trip
+  between scenes kept the old renderer and its WebGL context. Chrome's object count after forced garbage
+  collection: 11 contexts after 8 trips before the fix, 1 after it, on both settings. `release()` in `stage.tsx`
+  frees what a scene drew when its canvas goes. `faults.mjs` now fails above 2 contexts after 12 trips.
+- The post-processing passes were not freed when the composer was made again.
+- A failed download of the models, the kit, a sky or the textures was kept for the whole visit. A later scene
+  now tries again.
+- A second line set the texture filtering back to 8x. It is now 16x.
+- Game: a practice check took away "Used in a new problem" on the concept map; a save that this version cannot
+  open was written over at the next change (now it is kept as `aftermath.session.v1.unrestored`, and the landing
+  page says so); an older tab wrote its session over progress made in a newer one (now it reloads when another
+  tab saves; `faults.mjs` checks it); labs opened from a practice season counted as evidence; the landing page
+  said "3 of 4 districts restored" when all four were; sound off left the audio clock running.
+- `apps/api`: a rollback after SQLite had already rolled back hid the first error. No service uses it yet.
+- Caching: the city's scenery and terrain are the same on every visit, so they are built once. Before, each
+  return to the city spent 66 ms and 12 ms on them (Node, on this box). The crisis scenes still build theirs
+  (about 45 ms), because their layout comes from the crisis.
+- Not changed: `apps/web/src/copy/` is used by no screen yet, as IMPLEMENTATION_ROADMAP.md plans.
+
+```
+# on the build machine, this state
+pnpm check                                    # exit 0: web 320 tests, simulation 220, film 9, shared 12, research 31
+node apps/web/e2e/play.mjs --strict --jobs 2  # PASSED: 17 runs in 3 districts by keyboard, equal state hashes
+node apps/web/e2e/shell.mjs                   # PASSED: the shell works with a mouse and with a finger
+node apps/web/e2e/modes.mjs                   # PASSED: 96 screens in 8 modes
+node apps/web/e2e/faults.mjs                  # PASSED, with the context and two-tab checks
+(cd apps/api && uv run pytest -q)             # 76 passed
+```

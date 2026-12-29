@@ -1,7 +1,7 @@
 // The first screen: the name, what this is, and a way in. With a save on this device it offers to go on,
 // says where you left the city, and asks before anything is erased.
 import { useId, useState } from "react";
-import { cityRecovery, planFor } from "../game/session.js";
+import { cityRecovery, finaleSolved, planFor } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { Button, StatusTag } from "../ui/kit/index.js";
 import { CityMap, districtStatus } from "./cityMap.js";
@@ -24,6 +24,7 @@ const TONE = { ok: "ok", warning: "warning", critical: "critical" } as const;
 export function Landing() {
   const session = useGame((g) => g.session);
   const hasSave = useGame((g) => g.hasSave);
+  const oldSave = useGame((g) => g.oldSave);
   const begin = useGame((g) => g.begin);
   const resume = useGame((g) => g.resume);
   const open = useGame((g) => g.open);
@@ -63,6 +64,7 @@ export function Landing() {
             </ul>
           </div>
         )}
+        {oldSave && !hasSave && <p className="landing__about">A save from an older version of the game could not be opened. A copy of it is kept in this browser.</p>}
         <div className="landing__actions">
           {hasSave ? (
             <>
@@ -107,7 +109,7 @@ export function Landing() {
           <figcaption className="landing__plate-caption">
             <span>Plan of the city</span>
             <span>
-              {restored} of {DISTRICTS.length} districts restored
+              {restored + Number(finaleSolved(session))} of {DISTRICTS.length} districts restored
             </span>
           </figcaption>
         </figure>

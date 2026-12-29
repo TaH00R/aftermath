@@ -208,7 +208,7 @@ export const directorFor = (s: Session, scenario: Scenario): DirectorResult => r
  */
 export type ConceptState = "none" | "some" | "shown" | "transfer";
 export function conceptState(s: Session, conceptId: string): ConceptState {
-  const carried = content.assessments.some((a) => a.role === "transfer" && a.conceptIds.includes(conceptId) && s.answers[a.id]?.correct === true && s.answers[a.id]?.assisted === false && s.answers[a.id]?.tries === 1);
+  const carried = content.assessments.some((a) => a.role === "transfer" && a.conceptIds.includes(conceptId) && s.answers[a.id]?.correct === true && s.answers[a.id]?.assisted === false);
   const m = masteryOf(content, learnerOf(s), conceptId);
   return carried ? "transfer" : m.n === 0 ? "none" : m.p >= 0.6 ? "shown" : "some";
 }

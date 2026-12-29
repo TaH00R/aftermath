@@ -45,10 +45,16 @@ const height = (x: number, z: number): number => {
   const far = Math.max(0, Math.hypot(x, z * 1.15) - 21);
   return -0.12 + smooth(0.5, 6, clearOf(x, z)) * (fbm(x * 0.13 + 4, z * 0.13 + 1) - 0.4) * 2.6 + smooth(0, 34, far) * 13 * (z < 8 ? 1 : 0.35) * (0.7 + fbm(x * 0.07, z * 0.07) * 0.6);
 };
-export const buildValley = (): THREE.BufferGeometry => heightfield(-66, -74, 66, 48, 2, height, (x, z, _y, steep) => landTone(x, z, steep));
+let valley: THREE.BufferGeometry | undefined;
+/** The same on every visit, so built once (12 ms). Disposing it on leaving frees only its copy on the graphics card. */
+export const buildValley = (): THREE.BufferGeometry => (valley ??= heightfield(-66, -74, 66, 48, 2, height, (x, z, _y, steep) => landTone(x, z, steep)));
+
+const scenery = new Map<number, Spot[]>();
+/** Scenery in the open, the same on every visit: built once per seed (about 65 ms with the ground cover). */
+export const valleySpots = (seed = 21): readonly Spot[] => scenery.get(seed) ?? (scenery.set(seed, scatterValley(seed)), scenery.get(seed)!);
 
 /** Scenery in the open. It thins out where people are at work again, and is the same otherwise. */
-export function valleySpots(seed = 21): Spot[] {
+function scatterValley(seed: number): Spot[] {
   const g = new Geo(seed);
   const out: Spot[] = [];
   for (let i = 0; i < 300; i++) {

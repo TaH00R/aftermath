@@ -199,6 +199,7 @@ export function heightfield(
 export function woods(seed: number, bounds: readonly [number, number, number, number], height: (x: number, z: number) => number, room: (x: number, z: number) => number, scale = 1): Spot[] {
   const step = 2.1 * scale;
   const rand = mulberry32(seed);
+  const lay = mulberry32(seed + 1013); // the ground cover's own numbers, so the trees stay where they are
   const [x0, z0, x1, z1] = bounds;
   const [cx, cz, near] = [(x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) * 0.22];
   const out: Spot[] = [];
@@ -210,10 +211,19 @@ export function woods(seed: number, bounds: readonly [number, number, number, nu
       if (r <= 0) continue;
       const stand = fbm((x / scale) * 0.05 + seed, (z / scale) * 0.05 - seed) + (r - 1) * 0.4;
       const y = height(x, z);
-      if (stand > 0.52) {
+      if (stand > 0.48) {
         const pine = fbm((x / scale) * 0.03 - 40, (z / scale) * 0.03 + 7) + (y / scale) * 0.02 > 0.55;
-        out.push({ kind: pine ? "pine" : "tree", x, y, z, size: ((pine ? 3 : 2.5) + size * 1.6 * r) * scale, turn, lo: scale < 0.6 || Math.hypot(x - cx, z - cz) > near });
-      } else if (stand > 0.44 || (scale >= 0.6 && roll < 0.12 * r)) out.push({ kind: "scrub", x, y, z, size: (0.3 + size * 0.4) * scale, turn, lo: scale < 0.6 || Math.hypot(x - cx, z - cz) > near });
+        out.push({ kind: pine ? "pine" : "tree", x, y, z, size: ((pine ? 3 : 2.5) + size * 1.6 * r) * scale, turn, lo: scale < 0.6 || Math.hypot(x - cx, z - cz) > near, extra: stand <= 0.52 });
+      } else if (stand > 0.41 || (scale >= 0.6 && roll < 0.12 * r)) out.push({ kind: "scrub", x, y, z, size: (0.3 + size * 0.4) * scale, turn, lo: scale < 0.6 || Math.hypot(x - cx, z - cz) > near, extra: stand <= 0.44 && !(scale >= 0.6 && roll < 0.12 * r) });
+      // Ground cover, by area: grass everywhere there is room and long in meadow patches, ferns at the edge of the woods, flowers in the open.
+      const meadow = fbm((x / scale) * 0.07 - seed, (z / scale) * 0.07 + 13);
+      for (let n = Math.floor(step * step * (1 + meadow * 2) + lay()); n > 0; n--) {
+        const [tx, tz, tall, turn2] = [x + (lay() - 0.5) * step, z + (lay() - 0.5) * step, lay(), lay() * 6.28];
+        if (room(tx, tz) > 0) out.push({ kind: "grass", x: tx, y: height(tx, tz), z: tz, size: (0.28 + tall * 0.32) * (0.55 + meadow) * scale, turn: turn2 });
+      }
+      const [plant, px, pz] = [lay(), x + (lay() - 0.5) * step * 0.6, z + (lay() - 0.5) * step * 0.6];
+      if (stand > 0.38 && stand < 0.58 && plant < 0.45) out.push({ kind: "fern", x: px, y: height(px, pz), z: pz, size: (0.5 + size * 0.45) * scale, turn });
+      else if (stand < 0.42 && meadow > 0.45 && plant < 0.7) out.push({ kind: "flower", x: px, y: height(px, pz), z: pz, size: (0.35 + size * 0.3) * scale, turn });
     }
   }
   return out;

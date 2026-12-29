@@ -180,6 +180,13 @@ describe("interventions, answers and Echo", () => {
     expect(hinted.session.observations[0]).toMatchObject({ correct: true, assisted: true, independent: false });
   });
 
+  it("an unaided transfer answer stays shown after the item is checked again for practice", () => {
+    const once = S.answer(fresh(), "a.harvest.transfer-bakery", 120).session;
+    const concept = "c.limiting-factor";
+    expect(S.conceptState(once, concept)).toBe("transfer");
+    expect(S.conceptState(S.answer(once, "a.harvest.transfer-bakery", 120).session, concept)).toBe("transfer");
+  });
+
   it("an Echo fork is a what-if: it can solve the crisis, and it is never evidence", () => {
     const reviewed = firstSeason("equal-shares");
     expect(S.milestones(reviewed, "fields").map((m) => m.done)).toEqual([false, false, false]);

@@ -10,7 +10,7 @@ import { clearArea, NO_INSETS, SHORT, type Insets } from "./insets.js";
 import { TONE } from "./palette.js";
 import { OVERLAY, Post } from "./post.js";
 import type { Quality } from "./quality.js";
-import { loadSurfaces, onSurfaces, setDetail } from "./surfaces.js";
+import { loadSurfaces, onSurfaces, releaseSurfaces, setDetail } from "./surfaces.js";
 import "./scene.css";
 
 /** Vertical field of view. Narrow, so the view is close to isometric but keeps some depth. */
@@ -156,6 +156,9 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
   useViewKeys(framing.turn > 0, { turnBy, zoomBy, panBy: (x, z) => setPan((p) => [clampPan(p[0] + x), clampPan(p[1] + z)]), resetView });
   const [lost, setLost] = useState(false);
   const host = useRef<HTMLDivElement>(null);
+  const drawn = useRef<THREE.Scene | null>(null);
+  // Before the canvas goes (React first, then three.js a moment later), while its scene is still whole.
+  useEffect(() => () => void (drawn.current && release(drawn.current)), [quality]);
   const onScreen = useRef(true);
   useEffect(() => {
     if (!host.current || typeof IntersectionObserver === "undefined") return;
@@ -182,7 +185,8 @@ export function Stage({ description, reducedMotion, framing, extent, drift = fal
           dpr={quality === "full" ? [1, 1.75] : 1}
           gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.98 }}
           camera={{ manual: true, fov: FOV, near: 1, far: 900, position: [20, 30, 40] }}
-          onCreated={({ gl, camera, raycaster }) => {
+          onCreated={({ gl, camera, raycaster, scene }) => {
+            drawn.current = scene;
             camera.layers.enable(OVERLAY);
             raycaster.layers.enable(OVERLAY);
             gl.shadowMap.autoUpdate = false; // the shadow map is redrawn only when something that casts one changes
@@ -243,6 +247,27 @@ const EVENING = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.de
 const EMBER = new THREE.Color(1, 0.5, 0.22);
 
 /** Image-based light: a sky panorama, fetched once per visit. CC0, Poly Haven (see tools/assets/fetch_textures.py). */
+/**
+ * Frees what a scene drew with, shared things too. A renderer leaves a listener on every geometry, material and
+ * texture it draws, and through it stays alive after its canvas has gone. The next renderer uploads them again,
+ * as it must anyway.
+ */
+function release(scene: THREE.Scene): void {
+  const all = new Set<{ dispose(): void }>();
+  scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.geometry) all.add(m.geometry);
+    if ((o as THREE.InstancedMesh).isInstancedMesh) all.add(o as THREE.InstancedMesh);
+    for (const mat of [m.material ?? []].flat()) {
+      all.add(mat);
+      for (const v of Object.values(mat)) if ((v as THREE.Texture | null)?.isTexture) all.add(v as THREE.Texture);
+    }
+  });
+  if ((scene.background as THREE.Texture | null)?.isTexture) all.add(scene.background as THREE.Texture);
+  for (const x of all) x.dispose();
+  releaseSurfaces();
+}
+
 const SKY = { day: "sky-belfast_sunset_puresky.hdr", night: "sky-moonless_golf.hdr" };
 /** A panorama, and where its sun is: the angle atan2(z, x) at which three.js shows its brightest column. */
 interface Sky {
@@ -252,7 +277,11 @@ interface Sky {
 const skies = new Map<string, Promise<Sky>>();
 const skyOf = (file: string): Promise<Sky> => {
   let p = skies.get(file);
-  if (!p) skies.set(file, (p = new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}`).then((hdr) => ({ hdr, sun: sunOf(hdr) }))));
+  if (!p) {
+    p = new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}assets/${file}`).then((hdr) => ({ hdr, sun: sunOf(hdr) }));
+    skies.set(file, p);
+    p.catch(() => skies.delete(file)); // a later scene tries again
+  }
   return p;
 };
 function sunOf(hdr: THREE.DataTexture): number {

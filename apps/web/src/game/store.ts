@@ -16,17 +16,24 @@ const storage = (): Storage | null => {
 };
 const newId = (): string => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `local-${Date.now().toString(36)}`);
 
-function load(): { session: S.Session; restored: boolean } {
+function load(): { session: S.Session; restored: boolean; kept: boolean } {
   const raw = storage()?.getItem(KEY);
   if (raw) {
     try {
       const session = S.restore(JSON.parse(raw));
-      if (session) return { session, restored: true };
+      if (session) return { session, restored: true, kept: false };
     } catch {
       /* unreadable save: start fresh below */
     }
+    // Kept aside before the next change saves over it: a later version may open it again.
+    try {
+      storage()?.setItem(`${KEY}.unrestored`, raw);
+      return { session: S.newSession(newId()), restored: false, kept: true };
+    } catch {
+      /* no room to keep it */
+    }
   }
-  return { session: S.newSession(newId()), restored: false };
+  return { session: S.newSession(newId()), restored: false, kept: false };
 }
 
 export type Overlay = "settings" | "mirror" | "about" | null;
@@ -35,6 +42,8 @@ export interface Game {
   session: S.Session;
   /** A saved session was found and passed its checks. */
   hasSave: boolean;
+  /** A save was found that this version cannot open. It is kept aside, not used. */
+  oldSave: boolean;
   /** Could not write to local storage: progress will not survive closing the tab. */
   unsaved: boolean;
   overlay: Overlay;
@@ -90,6 +99,7 @@ export const useGame = create<Game>()((set, get) => {
   return {
     session: initial.restored ? { ...initial.session } : initial.session,
     hasSave: initial.restored && initial.session.phase !== "landing",
+    oldSave: initial.kept,
     unsaved: false,
     overlay: null,
     rejection: null,
@@ -135,6 +145,9 @@ export const useGame = create<Game>()((set, get) => {
     closeEcho: () => apply(S.closeEcho),
   };
 });
+
+// Another tab saved: this one reloads and offers that save, so it never writes its older session over the newer one.
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => void (e.key === KEY && e.newValue !== null && location.reload()));
 
 // Save after every change. A saved session at the landing screen is offered as "Continue", never resumed silently.
 useGame.subscribe((g, prev) => {

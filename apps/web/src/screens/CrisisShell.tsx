@@ -5,7 +5,7 @@ import { lazy, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent,
 import { coachFor, planned } from "../game/coach.js";
 import { gameKey, useControls } from "../game/controls.js";
 import { play as sound } from "../game/sound.js";
-import type { Play } from "../game/session.js";
+import { isEvidence, type Play } from "../game/session.js";
 import { useGame } from "../game/store.js";
 import { NO_INSETS, type Insets } from "../three/insets.js";
 import { useQuality } from "../three/quality.js";
@@ -156,7 +156,7 @@ export function CrisisShell({ play }: { play: Play }) {
     ...(!complete && (planning || state.predictions.length > 0) ? [{ id: "predict" as const, label: "Predict", icon: "predict" as const }] : []),
     ...(!complete && canAsk ? [{ id: "archive" as const, label: "Hint", icon: "hint" as const }] : []),
     ...(journal ? [{ id: "basin" as const, label: "Flow map", icon: "flow" as const }] : []),
-    ...(complete && !whatIf && !scenario.independent && labsOf(scenario).length > 0 ? [{ id: "labs" as const, label: "Labs", icon: "lab" as const }] : []),
+    ...(complete && !whatIf && !scenario.independent && isEvidence(scenario) && labsOf(scenario).length > 0 ? [{ id: "labs" as const, label: "Labs", icon: "lab" as const }] : []),
   ];
 
   const go = board.weekly ? () => void (season("step") && sound("run")) : playing ? pause : start;

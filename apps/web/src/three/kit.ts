@@ -75,6 +75,9 @@ export function loadKit(base = import.meta.env.BASE_URL): Promise<Kit> {
       if ((o as THREE.Mesh).isMesh) out.set(o.name, paint((o as THREE.Mesh).geometry));
     });
     return (loaded = out);
+  }).catch((e: unknown) => {
+    loading = null; // a later scene tries again
+    throw e;
   }));
 }
 

@@ -412,7 +412,13 @@ export function Post({ night, box }: { night: boolean; box: Box }) {
     parts.composer.setSize(size.width, size.height);
     parts.grade.uniforms.uVignette!.value = night ? 0.2 : 0.12;
   }, [parts, size.width, size.height, dpr, night]);
-  useEffect(() => () => parts.composer.dispose(), [parts]);
+  useEffect(
+    () => () => {
+      for (const p of parts.composer.passes) p.dispose(); // the composer frees only its own two targets
+      parts.composer.dispose();
+    },
+    [parts],
+  );
   useFrame(() => {
     // The light that casts shadows lights the air too; found once, again if the scene replaces it.
     if (!parts.air.sun?.parent) parts.air.sun = scene.children.find((o): o is THREE.DirectionalLight => o instanceof THREE.DirectionalLight && o.castShadow) ?? null;

@@ -47,7 +47,8 @@ export function play(cue: Cue): void {
 /** The wind over the valley: filtered noise at the ambience volume, and silence when sound is off. */
 function breathe(): void {
   const { sound, ambience } = useControls.getState();
-  const level = sound ? (ambience / 100) * 0.09 : 0;
+  if (!sound) return void audio?.suspend(); // the audio clock stops too, so a phone can let its sound hardware sleep
+  const level = (ambience / 100) * 0.09;
   if (!wind) {
     if (level === 0) return;
     const ctx = context();
@@ -70,6 +71,7 @@ function breathe(): void {
     source.start();
     swell.start();
   }
+  context(); // wakes the clock if sound was off
   wind.gain.setTargetAtTime(level, wind.context.currentTime, 0.4);
 }
 

@@ -80,6 +80,12 @@ const track = <M extends THREE.Material>(m: M): M => {
   made.push(m);
   return m;
 };
+/** Frees the shared textures and textured materials, so no old renderer stays alive through its listeners on them. They are uploaded again when next drawn. */
+export function releaseSurfaces(): void {
+  for (const m of made) m.dispose();
+  for (const u of [uniforms.uAlbedo, uniforms.uNormal, uniforms.uRough]) u.value.dispose();
+}
+
 let started = false;
 /** Fetch the texture strips once. Safe to call from every scene; failures leave the flat tiles in place. */
 export function loadSurfaces(base = import.meta.env.BASE_URL): void {
@@ -109,7 +115,6 @@ export function loadSurfaces(base = import.meta.env.BASE_URL): void {
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.generateMipmaps = true;
     tex.anisotropy = 16; // sharp ground at a glancing view; three.js caps it at what the GPU allows
-    tex.anisotropy = 8;
     if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
     const means: THREE.Vector3[] = [];
@@ -141,7 +146,7 @@ export function loadSurfaces(base = import.meta.env.BASE_URL): void {
       for (const cb of listeners) cb();
     })
     .catch(() => {
-      /* the scenes keep their plain colours */
+      started = false; // the scenes keep their plain colours; a later scene tries again
     });
 }
 

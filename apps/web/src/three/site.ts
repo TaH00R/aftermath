@@ -363,12 +363,14 @@ export function siteSpots(site: Site, seed = 9): Spot[] {
   );
   const shelves = [{ y: site.topY, z0: -TOP_DEPTH, depth: TOP_DEPTH, from: X0 + 0.3, zc: 99 }, ...site.levels.map((L) => ({ y: L.y, z0: L.z0, depth: LEVEL_DEPTH, from: L.length + 0.7, zc: L.zc }))];
   for (const shelf of shelves) {
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 40; i++) {
       const x = shelf.from + rand() * (X1 - 0.4 - shelf.from);
       const z = shelf.z0 + 0.7 + rand() * (shelf.depth - 1);
       const inBasin = shelf.zc === 99 && ((x > site.basin.x0 - 0.8 && x < site.basin.x1 + 0.8 && z < site.basin.z1 + 0.7) || (x > site.store.x0 - 0.5 && x < site.store.x1 + 0.5 && z < site.store.z1 + 0.3) || Math.abs(x - CHANNEL_X) < 0.6);
       if (inBasin || Math.abs(z - shelf.zc) < 0.5) continue;
-      out.push({ kind: rand() < 0.75 ? "rubble" : "scrub", x, y: shelf.y + 0.06, z, size: 0.07 + rand() * 0.12, turn: rand() * 6.28 });
+      const roll = rand();
+      if (roll < 0.65) out.push({ kind: "grass", x, y: shelf.y, z, size: 0.22 + rand() * 0.3, turn: rand() * 6.28 }); // weeds through the cracks
+      else out.push({ kind: roll < 0.9 ? "rubble" : "scrub", x, y: shelf.y + 0.06, z, size: 0.07 + rand() * 0.12, turn: rand() * 6.28 });
     }
   }
   return out;

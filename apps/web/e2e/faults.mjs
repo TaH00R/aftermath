@@ -109,18 +109,44 @@ async function backAndForth() {
   page.on("console", (m) => /context/i.test(m.text()) && warnings.push(m.text()));
   await button("Continue").click();
   await page.locator(".city__map canvas").waitFor();
-  const heap = async () => page.evaluate(() => (window.gc?.(), performance.memory?.usedJSHeapSize ?? 0));
-  let early = 0;
+  // Graphics contexts still in memory: one per old canvas if something shared keeps its renderer alive.
+  const cdp = await context.newCDPSession(page);
+  const contexts = async () => {
+    await page.waitForTimeout(2500); // three.js lets a renderer go a moment after its canvas
+    await cdp.send("HeapProfiler.collectGarbage");
+    const { result } = await cdp.send("Runtime.evaluate", { expression: "WebGL2RenderingContext.prototype", objectGroup: "count" });
+    const { objects } = await cdp.send("Runtime.queryObjects", { prototypeObjectId: result.objectId, objectGroup: "count" });
+    const n = (await cdp.send("Runtime.callFunctionOn", { objectId: objects.objectId, functionDeclaration: "function () { return this.length; }", returnByValue: true })).result.value;
+    await cdp.send("Runtime.releaseObjectGroup", { objectGroup: "count" }); // what the console holds, it keeps alive
+    return n;
+  };
   for (let i = 0; i < 12; i++) {
     await page.getByRole("button", { name: /^(Enter|Return to) (Fields|Foundry|Exchange)$/ }).nth(i % 3).click();
     await page.locator(".shell canvas").waitFor();
     await button("City").click();
     await page.locator(".city__map canvas").waitFor();
-    if (i === 3) early = await heap();
   }
-  const late = await heap();
+  const live = await contexts();
   check(errors.length === 0 && !warnings.some((w) => /too many/i.test(w)), `12 trips between city and crisis: no errors${warnings[0] ? ` (${warnings[0].slice(0, 90)})` : ""}`);
-  console.log(`     heap after 4 trips ${(early / 1e6).toFixed(0)} MB, after 12 trips ${(late / 1e6).toFixed(0)} MB`);
+  check(live <= 2, `12 trips between city and crisis: ${live} graphics context${live === 1 ? "" : "s"} left in memory (at most 2)`);
+  await context.close();
+}
+
+// Two tabs: playing on in one must not let the other, older one write over it later.
+async function twoTabs() {
+  const { context, page, button } = await open(state("city"));
+  const other = await context.newPage();
+  await other.goto(page.url());
+  const loads = { page: 0, other: 0 };
+  page.on("load", () => loads.page++);
+  other.on("load", () => loads.other++);
+  await other.getByRole("button", { name: "Continue", exact: true }).click();
+  await other.getByRole("button", { name: /^(Enter|Return to) Fields$/ }).click();
+  await other.locator(".shell canvas").waitFor();
+  await page.waitForTimeout(4000);
+  const newest = await other.evaluate(() => localStorage.getItem("aftermath.session.v1"));
+  const after = await page.evaluate(() => localStorage.getItem("aftermath.session.v1"));
+  check(loads.page === 1 && loads.other === 0 && after === newest && (await button("Continue").isVisible()), `two tabs: the older one reloads once and offers the newer save (reloads ${loads.page} and ${loads.other})`);
   await context.close();
 }
 
@@ -145,7 +171,7 @@ async function cost(name, save, enter) {
   await context.close();
 }
 
-const jobs = [contextLoss, () => noScene("crisis-plan", /could not be loaded[\s\S]*Run the season/), () => noScene("city", /could not be loaded[\s\S]*Enter Fields/), badSaves, midRun, backAndForth, () => cost("city", state("city")), () => cost("Fields", state("city"), "Enter Fields"), () => cost("Foundry", state("city"), "Enter Foundry"), () => cost("Exchange", state("city"), "Enter Exchange")].values();
+const jobs = [contextLoss, () => noScene("crisis-plan", /could not be loaded[\s\S]*Run the season/), () => noScene("city", /could not be loaded[\s\S]*Enter Fields/), badSaves, midRun, backAndForth, twoTabs, () => cost("city", state("city")), () => cost("Fields", state("city"), "Enter Fields"), () => cost("Foundry", state("city"), "Enter Foundry"), () => cost("Exchange", state("city"), "Enter Exchange")].values();
 const worker = async () => {
   for (const job of jobs) await job().catch((e) => check(false, `${job.name || "a check"}: ${e.message.split("\n").slice(0, 2).join(" ")}`));
 };

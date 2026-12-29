@@ -37,6 +37,9 @@ const load = (): Promise<Pack> =>
       map ??= (mesh.material as THREE.MeshStandardMaterial).map;
     });
     return (loaded = { shapes, origins, material: new THREE.MeshStandardMaterial({ map, roughness: 0.85, metalness: 0 }) });
+  }).catch((e: unknown) => {
+    loading = null; // a later scene tries again
+    throw e;
   }));
 
 /** The pack has arrived, so a scene can start with its buildings in place. */

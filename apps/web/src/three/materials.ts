@@ -20,6 +20,13 @@ export const MAT = {
   /** The ground around a site: grass, dirt, gravel and rock, blended by the land colour. */
   land: terrainMaterial(),
   water: waterMaterial(),
+  /** Grass, ferns and flowers: thin, seen from both sides, and lit like the ground they grow from. */
+  cover: (() => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+    // The back of a blade keeps the upward normal; flipped, it would be lit from below and turn black.
+    m.onBeforeCompile = (s) => void (s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\n\tnormal = normalize(vNormal);"));
+    return m;
+  })(),
   /** Survey marks and selection brackets: lit, but never lost in shadow. */
   mark: new THREE.MeshLambertMaterial({ color: TONE.mark, emissive: TONE.mark, emissiveIntensity: 0.35 }),
   /** Lamps: unlit and brighter than white, so they glow through the bloom without costing a light. */

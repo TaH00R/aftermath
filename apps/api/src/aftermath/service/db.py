@@ -32,7 +32,8 @@ def transaction(conn: sqlite3.Connection, write: bool = True) -> Iterator[None]:
     try:
         yield
     except BaseException:
-        conn.execute("ROLLBACK")
+        if conn.in_transaction:  # SQLite may have rolled back already (disk full, I/O error); keep the first error
+            conn.execute("ROLLBACK")
         raise
     conn.execute("COMMIT")
 
