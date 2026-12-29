@@ -1,0 +1,131 @@
+1
+00:00:00,080 --> 00:00:01,470
+The city stopped working.
+
+2
+00:00:01,950 --> 00:00:03,700
+Your job is to find out why.
+
+3
+00:00:04,330 --> 00:00:06,520
+Aftermath is an investigation game.
+
+4
+00:00:07,100 --> 00:00:09,750
+You rebuild a city by understanding how it works.
+
+5
+00:00:10,430 --> 00:00:13,620
+In the Fields, one reservoir holds a thousand litres,
+
+6
+00:00:13,969 --> 00:00:15,500
+and three terraces need it.
+
+7
+00:00:15,746 --> 00:00:17,476
+You split the water and the compost,
+
+8
+00:00:17,766 --> 00:00:20,136
+predict the harvest, then run the season.
+
+9
+00:00:20,779 --> 00:00:22,269
+Equal shares feel fair.
+
+10
+00:00:22,990 --> 00:00:26,479
+In this run they grew 1,468 kilos.
+
+11
+00:00:27,139 --> 00:00:29,767
+The settlement needed 1,800.
+
+12
+00:00:30,080 --> 00:00:31,049
+So you look closer.
+
+13
+00:00:31,529 --> 00:00:33,300
+The lowland runs short of water.
+
+14
+00:00:34,063 --> 00:00:37,243
+Archive weighs seven explanations against what you did,
+
+15
+00:00:37,243 --> 00:00:39,473
+and names the one that fits best.
+
+16
+00:00:40,163 --> 00:00:43,813
+In Rewind, you change one decision and compare two timelines.
+
+17
+00:00:44,680 --> 00:00:45,230
+Observe.
+
+18
+00:00:45,270 --> 00:00:45,920
+Explain.
+
+19
+00:00:46,260 --> 00:00:46,630
+Test.
+
+20
+00:00:47,090 --> 00:00:48,980
+Then carry the idea somewhere new.
+
+21
+00:00:49,463 --> 00:00:52,223
+The Foundry asks the same question of a power grid
+
+22
+00:00:52,223 --> 00:00:52,813
+at night.
+
+23
+00:00:53,446 --> 00:00:55,896
+The Exchange asks it again, of a market.
+
+24
+00:00:57,430 --> 00:00:59,910
+The Notebook plays the same simulation as text,
+
+25
+00:00:59,910 --> 00:01:02,200
+for keyboards and screen readers.
+
+26
+00:01:02,730 --> 00:01:04,500
+Every control works from the keyboard.
+
+27
+00:01:05,200 --> 00:01:08,090
+Contrast, text size and narration are settings.
+
+28
+00:01:08,846 --> 00:01:10,556
+The whole game runs in your browser.
+
+29
+00:01:11,256 --> 00:01:12,786
+No account, no paid service.
+
+30
+00:01:13,613 --> 00:01:16,773
+Each district comes back when you understand what went wrong
+
+31
+00:01:16,773 --> 00:01:17,283
+in it.
+
+32
+00:01:17,596 --> 00:01:18,246
+Aftermath.
+
+33
+00:01:18,526 --> 00:01:19,656
+Play it free, in your browser.

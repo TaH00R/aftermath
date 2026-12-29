@@ -11,6 +11,8 @@
 //   --vs ID    split the screen with a second design, as the lab's Compare does
 //   --lab      leave the design lab's bar on the page (default: off, so it does not cover the screen)
 //   --open X   open an overlay after the screen loads: mirror, settings or about
+//   --press B  press the button named B after the screen loads, e.g. "Enter Foundry|Close mission" for two
+//   --quality full|light  force the 3D setting; --wait MS  time for a 3D scene to settle (default 4000 with --renderer 3d)
 //   --view     capture the first viewport only, not the whole page
 //   --contrast high, --text 2, --renderer 3d|structured: add a setting on top of the saved ones
 //   --axe      run axe on each capture and print what it finds
@@ -64,16 +66,18 @@ try {
           if (arg("renderer", "")) session.prefs.renderer = arg("renderer");
           await context.addInitScript((s) => localStorage.setItem("aftermath.session.v1", s), JSON.stringify(session));
         }
-        const query = new URLSearchParams({ design, lab: flag("lab") ? "open" : "off", ...(vs ? { vs } : {}) });
+        const query = new URLSearchParams({ design, lab: flag("lab") ? "open" : "off", ...(vs ? { vs } : {}), ...(arg("quality", "") ? { quality: arg("quality") } : {}) });
         await page.goto(`${origin}/?${state === "kit" || state === "specimen" ? `${state}&` : ""}${query}`, { waitUntil: "load" });
         // A saved session is offered from the landing screen, never resumed silently.
         if (session && session.phase !== "landing") await page.getByRole("button", { name: /^Continue/ }).click();
         if (overlay) await page.getByRole("button", { name: new RegExp(`^${overlay}$`, "i") }).click();
+        for (const name of arg("press", "").split("|").filter(Boolean)) await page.getByRole("button", { name, exact: true }).click();
         // Every screen has a heading; a page that is loaded on demand has it a moment later.
         await page.waitForSelector("h1", { timeout: 10000 });
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(arg("renderer", "") === "3d" ? 4000 : 150); // a 3D scene needs a moment for its first frames
-        const name = `${state}${overlay ? `+${overlay}` : ""}--${design}${vs ? `-vs-${vs}` : ""}--${width}`;
+        await page.waitForTimeout(Number(arg("wait", arg("renderer", "") === "3d" ? "4000" : "150"))); // a 3D scene needs a moment for its first frames
+        const press = arg("press", "").split("|")[0].toLowerCase().replace(/\W+/g, "-");
+        const name = `${state}${overlay ? `+${overlay}` : ""}${press ? `+${press}` : ""}--${design}${vs ? `-vs-${vs}` : ""}--${width}`;
         await page.screenshot({ path: resolve(out, `${name}.png`), fullPage: !flag("view") });
         const notes = [];
         if (flag("axe")) {

@@ -9,7 +9,16 @@ suggests an experiment that would help separate them.
 
 The game runs entirely in the browser. It needs no server, account, API key or `.env` file.
 
-![The Harvest crisis after a season: terraces of crops at different heights below an empty reservoir, a village with a windmill, and the goals in the corner.](docs/screenshots/harvest-3d.jpg)
+![The Harvest crisis after a season: terraces of crops at different heights below the reservoir, a village with windmills, and the goals in the corner.](docs/screenshots/harvest-3d.jpg)
+
+## Films
+
+| | |
+| --- | --- |
+| [![Play the launch film: the words "The city stopped working." over the ruined 3D city.](docs/film/aftermath-yc.jpg)](https://tah00r.github.io/aftermath/film/aftermath-yc.mp4) **Launch film** (1 min 22 s) | [![Play the documentary: the US Northeast from orbit on the night of the 2003 blackout.](docs/film/aftermath-documentary.jpg)](https://tah00r.github.io/aftermath/film/aftermath-documentary.mp4) **Documentary: systems fail together** (1 min 26 s) |
+
+Both films have a synthetic voice and captions. [docs/film](docs/film/README.md) has the transcripts, the source of
+each fact and the picture credits.
 
 ## Screenshots
 
@@ -17,7 +26,7 @@ The game runs entirely in the browser. It needs no server, account, API key or `
 | --- | --- |
 | ![The title screen: the word Aftermath and a Play button over the 3D city.](docs/screenshots/landing.jpg) **Title screen** | ![The city from above, with Fields restored and green, and Foundry and Exchange in ruins.](docs/screenshots/city-3d.jpg) **The city after one district** |
 | ![Foundry at dusk: generators, yards, a clinic, homes and a workshop joined by power lines, one of them failed.](docs/screenshots/foundry-3d.jpg) **Foundry: where the power goes** | ![Exchange before it opens: three stalls with price posts and a rack of credits.](docs/screenshots/exchange-3d.jpg) **Exchange: stock, prices and cash** |
-| ![The Nexus practice run: four districts joined by dotted lines, with the goals for six weeks.](docs/screenshots/nexus-3d.jpg) **Nexus: the whole city as one system** | ![A lab: three glass columns with rings at the level each needs.](docs/screenshots/lab.jpg) **A lab that tests one idea** |
+| ![Nexus: four districts joined by dotted lines, with the goals for six weeks.](docs/screenshots/nexus-3d.jpg) **Nexus: the whole city as one system** | ![A lab: three glass columns with rings at the level each needs.](docs/screenshots/lab.jpg) **A lab that tests one idea** |
 | ![Archive's review: three pieces of evidence, the explanation that fits best and a suggested lab.](docs/screenshots/review.jpg) **Archive's review: what might explain the result** | ![Rewind: the steps of a season beside a what-if that branches from it.](docs/screenshots/echo.jpg) **Rewind: change one decision and compare** |
 | ![My progress: a map of the ideas in each district, some with a star.](docs/screenshots/progress.jpg) **My progress: a map of the ideas** | ![Harvest as a flat drawing with number fields beside it.](docs/screenshots/harvest-notebook.jpg) **Harvest in the Notebook, without 3D** |
 
@@ -207,3 +216,6 @@ Its buildings, food and props are from [Kay Lousberg's KayKit packs](https://www
 Hexagon Pack, Restaurant Bits), its surface textures from [ambientCG](https://ambientcg.com) and its skies from
 [Poly Haven](https://polyhaven.com). All are CC0 1.0. The sources are listed in
 [`apps/web/public/assets/NOTICE.md`](apps/web/public/assets/NOTICE.md). Its trees and rocks are made in Blender by `tools/blender/kit.py`.
+
+The documentary in `docs/film` uses public-domain pictures from NOAA, Wikimedia Commons and NASA.
+[docs/film/README.md](docs/film/README.md) lists them.

@@ -40,6 +40,9 @@ jobs:
         run: pnpm --filter @aftermath/web e2e:modes
       - name: Lost graphics, missing code, damaged saves and a page closed mid-run
         run: pnpm --filter @aftermath/web e2e:faults
+      - name: Add the films to the site, where browsers play them
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: cp -r docs/film apps/web/dist/film
       - name: Keep the checked build for the deploy job
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

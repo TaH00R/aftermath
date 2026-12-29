@@ -648,3 +648,30 @@ node apps/web/e2e/modes.mjs                   # PASSED: 96 screens in 8 modes
 node apps/web/e2e/faults.mjs                  # PASSED, with the context and two-tab checks
 (cd apps/api && uv run pytest -q)             # 76 passed
 ```
+
+### 29 December: two films, and the README pictures again
+
+- Two films made with the launch-film skill and rendered on the build machine at 1080p60: a launch film in the
+  YC format (82.1 s, -14.1 LUFS) and a short documentary (86.4 s, -14.0 LUFS). Copies at 1080p30 (H.264, CRF 31,
+  9.4 MB and 10.6 MB) are in `docs/film` with posters, captions, transcripts, the sources and the picture credits.
+  CI copies `docs/film` into the Pages site, so the README links play in the browser.
+- Checking the words against the sources changed three lines before release. The blackout report says the trees
+  grew too tall, "not because the lines sagged into short trees", so the film now says the lines "touched trees
+  that had grown too tall". The two satellite pictures carry their real dates (NOAA, 13 August is the night
+  before). The engine shows that with equal shares only Lowland C is short of water (334 of 500 L), so "the
+  lowland dries out first" became "the lowland runs short of water".
+- All 11 README pictures are new, on the full setting: evening light, grass and the denser woods. The Nexus
+  picture is the real run now, not the practice run. `shots.mjs` gained `--quality`, `--press` (press buttons by
+  name, for example to close a panel) and `--wait` for this.
+
+```
+# from .local/films (git-ignored), with the skill at ~/.claude/skills/launch-film
+launch.py render aftermath-yc     # 82.1 s, 1920x1080 60 fps, 97% of the words understood by a listener model
+launch.py render aftermath-doc    # 86.4 s, 1920x1080 60 fps, 99%
+# shots, on the build machine, for example the Foundry picture:
+node apps/web/e2e/shots.mjs --states city-restored --widths 1440 --view --renderer 3d --quality full \
+  --press "Enter Foundry|Close mission" --out apps/web/shots/readme2
+```
+
+Not checked: how the films sound (a person must listen), and whether GitHub shows a player for an mp4 in its file
+view (the README links to the Pages copy, which browsers play).
